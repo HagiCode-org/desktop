@@ -159,6 +159,15 @@ jobs:
           echo "AGENT_CLI_RESULTS=$RUNNER_TEMP/agent-cli-probe/results" >> "$GITHUB_ENV"
           echo "HAGICODE_AGENT_CLI_PROBE_STATE=$RUNNER_TEMP/agent-cli-probe/state.json" >> "$GITHUB_ENV"
 
+      # The probe reads agent-cli-metadata.json from a Server package root. CI does not check out hagicode-core,
+      # so this stages a deliberate duplicate of the seed (test/fixtures/agent-cli-metadata/) for CI only.
+      - name: Stage Server package metadata
+        run: |
+          server_root="$RUNNER_TEMP/server-package"
+          mkdir -p "$server_root"
+          cp test/fixtures/agent-cli-metadata/agent-cli-metadata.json "$server_root/agent-cli-metadata.json"
+          echo "HAGICODE_SERVER_PACKAGE_ROOT=$server_root" >> "$GITHUB_ENV"
+
       - name: Setup pnpm
         if: ${{ matrix.container == '' }}
         uses: pnpm/action-setup@v4
