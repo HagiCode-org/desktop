@@ -8,49 +8,5 @@ export interface RuntimeManagedPackageManifestEntry {
 }
 
 export const runtimeManagedPackageManifestPackages: Readonly<Record<string, RuntimeManagedPackageManifestEntry>> = {
-  "@anthropic-ai/claude-code": {
-    version: "2.1.159",
-    target: "2.1.159",
-  },
-  "@earendil-works/pi-coding-agent": {
-    version: "0.78.1",
-    target: "0.78.1",
-    installArgs: ["--ignore-scripts"],
-  },
-  "@fission-ai/openspec": {
-    version: "1.3.1",
-    target: "1.3.1",
-  },
-  "@github/copilot": {
-    version: "1.0.56",
-    target: "1.0.56",
-  },
-  "@google/gemini-cli": {
-    version: "0.44.1",
-    target: "0.44.1",
-  },
-  "@hagicode/cli": {
-    version: "0.12.0",
-    target: "0.12.0",
-  },
-  "@openai/codex": {
-    version: "0.135.0",
-    target: "0.135.0",
-  },
-  "@opencode/cli": {
-    version: "2.2.7",
-    target: "2.2.7",
-  },
-  "@qoder-ai/qodercli": {
-    version: "1.0.10",
-    target: "1.0.10",
-  },
-  "@tencent-ai/codebuddy-code": {
-    version: "2.100.1",
-    target: "2.100.1",
-  },
-  "skills": {
-    version: "1.5.1",
-    target: "1.5.1",
-  },
+
 } as const;

@@ -95,42 +95,10 @@ phases:
       - dotnet/runtime/win-x64
 
 npmSync:
-  packages:
-    "@anthropic-ai/claude-code":
-      version: 2.1.159
-      target: 2.1.159
-    "@github/copilot":
-      version: 1.0.56
-      target: 1.0.56
-    "@google/gemini-cli":
-      version: 0.44.1
-      target: 0.44.1
-    "@qoder-ai/qodercli":
-      version: 1.0.10
-      target: 1.0.10
-    "@tencent-ai/codebuddy-code":
-      version: 2.100.1
-      target: 2.100.1
-    "@fission-ai/openspec":
-      version: 1.3.1
-      target: 1.3.1
-    "@openai/codex":
-      version: 0.135.0
-      target: 0.135.0
-    "@earendil-works/pi-coding-agent":
-      version: 0.78.1
-      target: 0.78.1
-      installArgs:
-        - --ignore-scripts
-    "@opencode/cli":
-      version: 2.2.7
-      target: 2.2.7
-    skills:
-      version: 1.5.1
-      target: 1.5.1
-    "@hagicode/cli":
-      version: 0.12.0
-      target: 0.12.0
+  # The Agent CLIs, OpenSpec, Skills and the HAGI CLI are no longer pinned here: their versions,
+  # install specs and installers come from agent-cli-metadata.json in the installed Server package.
+  # Add a package here only if it is outside that scope (see scripts/generate-managed-npm-packages.js).
+  packages: {}
 
 desktopExtensions:
   distribution:

@@ -10,6 +10,23 @@ function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+// Managed CLIs whose version, install spec and installer now come from the Server package's
+// agent-cli-metadata.json. Desktop must not pin them in its runtime manifest.
+const SERVER_METADATA_MANAGED_PACKAGES = Object.freeze([
+  '@anthropic-ai/claude-code',
+  '@earendil-works/pi-coding-agent',
+  '@fission-ai/openspec',
+  '@github/copilot',
+  '@google/gemini-cli',
+  '@hagicode/cli',
+  '@oh-my-pi/pi-coding-agent',
+  '@openai/codex',
+  '@opencode/cli',
+  '@qoder-ai/qodercli',
+  '@tencent-ai/codebuddy-code',
+  'skills',
+]);
+
 function validateManifestPackages(rawPackages) {
   if (!isRecord(rawPackages)) {
     throw new Error('resources/manifest.yml npmSync.packages must be a mapping.');
@@ -18,6 +35,11 @@ function validateManifestPackages(rawPackages) {
   const entries = Object.entries(rawPackages)
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([packageName, rawEntry]) => {
+      if (SERVER_METADATA_MANAGED_PACKAGES.includes(packageName)) {
+        throw new Error(
+          `npmSync.packages.${packageName} must not be pinned in resources/manifest.yml; its requirements come from the Server package agent-cli-metadata.json.`,
+        );
+      }
       if (!isRecord(rawEntry)) {
         throw new Error(`npmSync.packages.${packageName} must be an object.`);
       }
