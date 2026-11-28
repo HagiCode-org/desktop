@@ -2,8 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   buildBatchInstallCommand,
+  filterBatchDefinitions,
   getManagedPackageDisplayStatus,
+  getPackageWebsiteLinks,
+  getRequirementsUnavailableNoticeKey,
   isManagedPackageOutdated,
+  isPackageSelectable,
+  splitManagedPackageGroups,
 } from './dependencyManagementPageModel.js';
 import type {
   ManagedNpmPackageDefinition,
@@ -20,6 +25,7 @@ const definitions: ManagedNpmPackageDefinition[] = [
     installSpec: '@fission-ai/openspec',
     category: 'workflow',
     required: true,
+    requirementsAvailable: true,
   },
   {
     id: 'pi',
@@ -31,6 +37,7 @@ const definitions: ManagedNpmPackageDefinition[] = [
     installArgs: ['--ignore-scripts'],
     category: 'agent-cli',
     agentCliId: 'pi',
+    requirementsAvailable: true,
   },
 ];
 
@@ -74,6 +81,80 @@ describe('buildBatchInstallCommand', () => {
   });
 });
 
+describe('buildBatchInstallCommand for installer-kind CLIs', () => {
+  const ohMyPi: ManagedNpmPackageDefinition = {
+    id: 'oh-my-pi',
+    packageName: '@oh-my-pi/pi-coding-agent',
+    displayName: 'Oh My Pi',
+    descriptionKey: 'dependencyManagement.packages.ohMyPi.description',
+    binName: 'omp',
+    installSpec: '@oh-my-pi/pi-coding-agent',
+    category: 'agent-cli',
+    agentCliId: 'pi',
+    requirementsAvailable: true,
+    externalCli: {
+      installers: {
+        darwin: { command: 'sh', args: ['-c', 'curl -fsSL https://omp.sh/install | sh'], shell: false },
+        linux: { command: 'sh', args: ['-c', 'curl -fsSL https://omp.sh/install | sh'], shell: false },
+        win32: {
+          command: 'powershell.exe',
+          args: ['-NoProfile', '-NonInteractive', '-Command', 'irm https://omp.sh/install.ps1 | iex'],
+          shell: false,
+        },
+      },
+      versionProbe: ['--version'],
+    },
+  };
+  const openspec = definitions[0];
+
+  it('emits the sh -c installer pipeline on linux instead of the npm line', () => {
+    assert.equal(
+      buildBatchInstallCommand([ohMyPi], null, 'linux'),
+      "sh -c 'curl -fsSL https://omp.sh/install | sh'",
+    );
+  });
+
+  it('emits the sh -c installer pipeline on darwin', () => {
+    assert.equal(
+      buildBatchInstallCommand([ohMyPi], 'https://registry.example.test/', 'darwin'),
+      "sh -c 'curl -fsSL https://omp.sh/install | sh'",
+    );
+  });
+
+  it('emits the powershell.exe installer line on win32 with cmd quoting', () => {
+    assert.equal(
+      buildBatchInstallCommand([ohMyPi], null, 'win32'),
+      'powershell.exe -NoProfile -NonInteractive -Command "irm https://omp.sh/install.ps1 | iex"',
+    );
+  });
+
+  it('emits the powershell.exe installer line on win32 in PowerShell with a failure guard', () => {
+    const command = buildBatchInstallCommand([ohMyPi], null, 'win32', 'powershell');
+
+    assert.equal(
+      command,
+      [
+        "powershell.exe '-NoProfile' '-NonInteractive' '-Command' 'irm https://omp.sh/install.ps1 | iex'",
+        'if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }',
+      ].join('\n'),
+    );
+  });
+
+  it('keeps the npm line for a package without an installer and mixes both kinds in one copy', () => {
+    assert.equal(
+      buildBatchInstallCommand([openspec], null, 'linux'),
+      'npm install -g @fission-ai/openspec',
+    );
+    assert.equal(
+      buildBatchInstallCommand([ohMyPi, openspec], null, 'linux'),
+      [
+        "sh -c 'curl -fsSL https://omp.sh/install | sh'",
+        'npm install -g @fission-ai/openspec',
+      ].join(' && \\\n'),
+    );
+  });
+});
+
 describe('managed package outdated status against a pinned minimum', () => {
   const pinnedOpenspec: ManagedNpmPackageDefinition = {
     ...definitions[0],
@@ -104,5 +185,75 @@ describe('managed package outdated status against a pinned minimum', () => {
 
     assert.equal(isManagedPackageOutdated(item), true);
     assert.equal(getManagedPackageDisplayStatus(item), 'outdated');
+  });
+});
+
+function statusOf(definition: ManagedNpmPackageDefinition): ManagedNpmPackageStatusSnapshot {
+  return {
+    id: definition.id,
+    definition,
+    status: 'unknown',
+    version: null,
+    packageRoot: null,
+    executablePath: null,
+  };
+}
+
+describe('requirements unavailable state', () => {
+  const unavailableRequired: ManagedNpmPackageDefinition = {
+    ...definitions[0],
+    installSpec: '',
+    requirementsAvailable: false,
+  };
+  const unavailableAgent: ManagedNpmPackageDefinition = {
+    ...definitions[1],
+    installSpec: '',
+    requirementsAvailable: false,
+  };
+
+  it('blocks selection only for packages whose metadata is unavailable', () => {
+    assert.equal(isPackageSelectable(statusOf(unavailableRequired)), false);
+    assert.equal(isPackageSelectable(statusOf(definitions[0])), true);
+  });
+
+  it('explains the blocked row with the required-tool or optional-tool note', () => {
+    assert.equal(getRequirementsUnavailableNoticeKey(unavailableRequired), 'dependencyManagement.requirements.requiredUnavailable');
+    assert.equal(getRequirementsUnavailableNoticeKey(unavailableAgent), 'dependencyManagement.requirements.optionalUnavailable');
+  });
+
+  it('keeps unavailable definitions out of the batch command', () => {
+    const filtered = filterBatchDefinitions([definitions[0], unavailableRequired, definitions[1], unavailableAgent]);
+    assert.deepEqual(filtered.map((definition) => definition.id), ['openspec', 'pi']);
+  });
+});
+
+describe('managed package links and grouping', () => {
+  it('offers only https links and drops a docs link that repeats the homepage', () => {
+    const links = getPackageWebsiteLinks({
+      ...definitions[1],
+      website: { homepage: 'https://example.test/', docs: 'https://example.test/' },
+    });
+    assert.deepEqual(links, [{ kind: 'homepage', url: 'https://example.test/' }]);
+
+    const mixed = getPackageWebsiteLinks({
+      ...definitions[1],
+      website: { homepage: 'http://insecure.test/', docs: 'https://example.test/docs' },
+    });
+    assert.deepEqual(mixed, [{ kind: 'docs', url: 'https://example.test/docs' }]);
+  });
+
+  it('splits required tools, base dependencies and optional Agent CLIs', () => {
+    const developerTool = statusOf({
+      ...definitions[0],
+      id: 'impeccable',
+      packageName: 'impeccable',
+      displayName: 'Impeccable',
+      required: false,
+      category: 'developer-tool',
+    });
+    const groups = splitManagedPackageGroups([statusOf(definitions[0]), developerTool, statusOf(definitions[1])]);
+    assert.deepEqual(groups.requiredPackages.map((item) => item.id), ['openspec']);
+    assert.deepEqual(groups.basePackages.map((item) => item.id), ['impeccable']);
+    assert.deepEqual(groups.agentCliPackages.map((item) => item.id), ['pi']);
   });
 });

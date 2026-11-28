@@ -218,8 +218,14 @@ dependencyManagement:
     requiredVersion: Erforderliche Version
     versionMismatch: Die aktuelle Version {{current}} erfüllt {{required}} nicht.
     packageName: Paket
+    minimumVersion: "Mindestversion"
+    recommendedVersion: "Empfohlene Version"
+    links: "Verknüpfungen"
+    homepage: "Webseite"
+    docs: "Dokumentation"
     category: Kategorie
   packageStatus:
+    requirementsUnavailable: "Anforderungen nicht verfügbar"
     installed: Installiert
     outdated: Upgrade erforderlich
     not-installed: Nicht installiert
@@ -282,11 +288,18 @@ dependencyManagement:
     groups:
       base:
         title: Grundabhängigkeiten
+      required:
+        title: "Pflicht-Tools"
       agentCli:
-        title: "Agent-CLI"
+        title: "Optionale Agent-CLIs"
     tool: Werkzeug
     status: "Zustand"
     action: Aktion
+  requirements:
+    bannerTitle: "Server-Paket-Metadaten nicht verfügbar"
+    bannerDescription: "Desktop kann agent-cli-metadata.json im installierten Server-Paket nicht lesen. Installation und Aktualisierung bleiben deaktiviert, bis die Datei lesbar ist. Nach der Reparatur des Server-Pakets aktualisieren."
+    requiredUnavailable: "Server-Paket-Metadaten nicht lesbar"
+    optionalUnavailable: "Installation und Aktualisierung sind deaktiviert, bis die Server-Paket-Metadaten lesbar sind."
   batchLog:
     title: Batch-Installationsprotokoll
     empty: Nach dem Start der Batch-Installation werden hier Protokolle angezeigt.

@@ -218,8 +218,14 @@ dependencyManagement:
     requiredVersion: Versão necessária
     versionMismatch: A versão atual {{current}} não atende a {{required}}.
     packageName: Pacote
+    minimumVersion: "Versão mínima"
+    recommendedVersion: "Versão recomendada"
+    links: "Links úteis"
+    homepage: "Site oficial"
+    docs: "Documentação"
     category: Categoria
   packageStatus:
+    requirementsUnavailable: "Requisitos indisponíveis"
     installed: Instalado
     outdated: Atualização necessária
     not-installed: Não instalado
@@ -282,11 +288,18 @@ dependencyManagement:
     groups:
       base:
         title: Dependências básicas
+      required:
+        title: "Ferramentas obrigatórias"
       agentCli:
-        title: "CLI de agente"
+        title: "Agent CLIs opcionais"
     tool: Ferramenta
     status: Estado
     action: Ação
+  requirements:
+    bannerTitle: "Metadados do pacote Server indisponíveis"
+    bannerDescription: "O Desktop não consegue ler o agent-cli-metadata.json no pacote Server instalado. Instalação e atualização permanecem desativadas até que o arquivo possa ser lido; atualize após reparar o pacote Server."
+    requiredUnavailable: "Metadados do pacote Server ilegíveis"
+    optionalUnavailable: "Instalação e atualização ficam desativadas até que os metadados do pacote Server possam ser lidos."
   batchLog:
     title: Registro de instalação em lote
     empty: Os logs aparecerão aqui após o início da instalação em lote.

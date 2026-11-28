@@ -218,8 +218,14 @@ dependencyManagement:
     requiredVersion: Required version
     versionMismatch: Current version {{current}} does not satisfy {{required}}.
     packageName: Package
+    minimumVersion: "Minimum version"
+    recommendedVersion: "Recommended version"
+    links: "Links"
+    homepage: "Website"
+    docs: "Docs"
     category: Category
   packageStatus:
+    requirementsUnavailable: "Requirements unavailable"
     installed: Installed
     outdated: Upgrade required
     not-installed: Not installed
@@ -282,11 +288,18 @@ dependencyManagement:
     groups:
       base:
         title: Base dependencies
+      required:
+        title: "Required tools"
       agentCli:
-        title: Agent CLI
+        title: "Optional Agent CLIs"
     tool: Tool
     status: Status
     action: Action
+  requirements:
+    bannerTitle: "Server package metadata unavailable"
+    bannerDescription: "Desktop cannot read agent-cli-metadata.json from the installed Server package. Install and update actions stay disabled until it can be read; refresh after repairing the Server package."
+    requiredUnavailable: "Server package metadata unreadable"
+    optionalUnavailable: "Install and update are disabled until the Server package metadata can be read."
   batchLog:
     title: Batch install log
     empty: Logs will appear here after the batch install starts.

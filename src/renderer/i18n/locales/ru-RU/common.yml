@@ -218,8 +218,14 @@ dependencyManagement:
     requiredVersion: Требуемая версия
     versionMismatch: Текущая версия {{current}} не соответствует требованию {{required}}.
     packageName: Пакет
+    minimumVersion: "Минимальная версия"
+    recommendedVersion: "Рекомендуемая версия"
+    links: "Ссылки"
+    homepage: "Сайт"
+    docs: "Документация"
     category: Категория
   packageStatus:
+    requirementsUnavailable: "Требования недоступны"
     installed: Установлено
     outdated: Требуется обновление
     not-installed: Не установлено
@@ -282,11 +288,18 @@ dependencyManagement:
     groups:
       base:
         title: Базовые зависимости
+      required:
+        title: "Обязательные инструменты"
       agentCli:
-        title: "CLI агента"
+        title: "Необязательные Agent CLI"
     tool: Инструмент
     status: Статус
     action: Действие
+  requirements:
+    bannerTitle: "Метаданные пакета Server недоступны"
+    bannerDescription: "Desktop не может прочитать agent-cli-metadata.json в установленном пакете Server. Установка и обновление отключены, пока файл не станет доступен; обновите страницу после восстановления пакета Server."
+    requiredUnavailable: "Метаданные пакета Server не читаются"
+    optionalUnavailable: "Установка и обновление отключены, пока метаданные пакета Server не станут доступны."
   batchLog:
     title: Журнал пакетной установки
     empty: Журналы появятся здесь после начала пакетной установки.

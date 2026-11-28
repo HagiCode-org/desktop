@@ -8,7 +8,13 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageHeader } from '@/components/ui/page-header';
 import { PageShell } from '@/components/ui/page-shell';
-import { evaluateDependencyRepairIntent, prioritizePackagesForRepair } from './dependency-management/dependencyManagementPageModel';
+import {
+  evaluateDependencyRepairIntent,
+  filterBatchDefinitions,
+  prioritizePackagesForRepair,
+  splitManagedPackageGroups,
+  type DependencyManagementSelectionGroup,
+} from './dependency-management/dependencyManagementPageModel';
 import { BatchCommandDialog } from './dependency-management/BatchCommandDialog';
 import { DependencyManagementTabContent } from '../features/dependency-management/DependencyManagementTabContent';
 import { useDependencyManagementTab } from '../features/dependency-management/useDependencyManagementTab';
@@ -70,12 +76,13 @@ export default function DependencyManagementPage() {
   const managedPackages = snapshot?.packages ?? [];
   const highlightedPackageIds = repairIntent?.targetPackageIds ?? [];
   const prioritizedPackages = prioritizePackagesForRepair(managedPackages, highlightedPackageIds);
-  const basePackages = prioritizedPackages.filter((item) => item.definition.category !== 'agent-cli');
-  const agentCliPackages = prioritizedPackages.filter((item) => item.definition.category === 'agent-cli');
+  const { requiredPackages, basePackages, agentCliPackages } = splitManagedPackageGroups(prioritizedPackages);
+  const requiredIds = new Set(requiredPackages.map((item) => item.id));
   const baseIds = new Set(basePackages.map((item) => item.id));
   const agentIds = new Set(agentCliPackages.map((item) => item.id));
-  const updateSelectedIds = (ids: string[], group: 'base' | 'agent-cli') => {
-    const groupIds = group === 'base' ? baseIds : agentIds;
+  const groupIdSets: Record<DependencyManagementSelectionGroup, Set<string>> = { required: requiredIds, base: baseIds, 'agent-cli': agentIds };
+  const updateSelectedIds = (ids: string[], group: DependencyManagementSelectionGroup) => {
+    const groupIds = groupIdSets[group];
     setSelectedPackageIds((current) => {
       const next = new Set([...current].filter((id) => !groupIds.has(id)));
       ids.forEach((id) => next.add(id as ManagedNpmPackageId));
@@ -83,9 +90,10 @@ export default function DependencyManagementPage() {
     });
   };
   const mirrorRegistryUrl = snapshot?.mirrorSettings.registryUrl ?? NPM_MIRROR_REGISTRY_URL;
-  const selectedBatchPackageDefinitions = snapshot?.packages
+  const selectedBatchPackageDefinitions = filterBatchDefinitions(snapshot?.packages
     .filter((item) => selectedPackageIds.has(item.id))
-    .map((item) => item.definition) ?? [];
+    .map((item) => item.definition) ?? []);
+  const requirementsUnavailable = snapshot?.requirements.status === 'unavailable' ? snapshot.requirements : null;
   const updateMirrorSettings = async (enabled: boolean) => {
     if (!snapshot) return;
     const previous = snapshot;
@@ -107,16 +115,17 @@ export default function DependencyManagementPage() {
     } catch { setRepairCompletionState('failed'); }
   };
   const generateBatchCommand = () => {
-    if (!snapshot || selectedPackageIds.size === 0) return;
+    if (!snapshot || selectedBatchPackageDefinitions.length === 0 || requirementsUnavailable) return;
     setIsBatchCommandDialogOpen(true);
   };
   const activeConfig = tabs.find((tab) => tab.id === activeTab) ?? tabs[0];
   return <PageShell>
     <PageHeader icon={PackageOpen} titleKey="dependencyManagement.title" />
     {pageStatus === 'error' ? <Alert variant="destructive"><AlertCircle className="h-4 w-4" /><AlertTitle>{t('dependencyManagement.errors.loadFailed')}</AlertTitle><AlertDescription>{errorMessage}</AlertDescription></Alert> : null}
+    {requirementsUnavailable ? <Alert variant="destructive" role="alert"><AlertCircle className="h-4 w-4" /><AlertTitle>{t('dependencyManagement.requirements.bannerTitle')}</AlertTitle><AlertDescription><p>{t('dependencyManagement.requirements.bannerDescription')}</p><p className="mt-1 break-all font-mono text-xs">{requirementsUnavailable.message}</p></AlertDescription></Alert> : null}
     {pageStatus === 'ready' && snapshot ? <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as typeof activeTab)} className="w-full">
       <TabsList className="mb-4 flex h-auto w-full flex-wrap justify-start gap-1 rounded-xl border border-border/70 bg-muted/25 p-1.5">{tabs.map((tab) => { const Icon = tab.icon; return <TabsTrigger key={tab.id} value={tab.id} className="gap-2 rounded-lg px-3 py-2"><Icon className="h-4 w-4" />{t(tab.labelKey, { ns: 'pages' })}</TabsTrigger>; })}</TabsList>
-      <DependencyManagementTabContent activeTab={activeConfig} snapshot={snapshot} basePackages={basePackages} agentCliPackages={agentCliPackages} baseHighlightedPackageIds={highlightedPackageIds.filter((id) => baseIds.has(id))} agentCliHighlightedPackageIds={highlightedPackageIds.filter((id) => agentIds.has(id))} selectedPackageIds={selectedPackageIds} onSelectionChange={updateSelectedIds} onGenerateBatchCommand={generateBatchCommand} onRefresh={() => void refreshSnapshot()} isRefreshing={isRefreshingSnapshot} onOpenNodeEnvironmentFaq={() => void window.electronAPI.openExternal(t('dependencyManagement.environment.faqUrl'))} onUpdateMirrorSettings={updateMirrorSettings} isSavingMirrorSettings={isSavingMirrorSettings} mirrorRegistryUrl={mirrorRegistryUrl} mirrorSaveError={mirrorSaveError} />
+      <DependencyManagementTabContent activeTab={activeConfig} snapshot={snapshot} requiredPackages={requiredPackages} basePackages={basePackages} agentCliPackages={agentCliPackages} requiredHighlightedPackageIds={highlightedPackageIds.filter((id) => requiredIds.has(id))} baseHighlightedPackageIds={highlightedPackageIds.filter((id) => baseIds.has(id))} agentCliHighlightedPackageIds={highlightedPackageIds.filter((id) => agentIds.has(id))} selectedPackageIds={selectedPackageIds} onSelectionChange={updateSelectedIds} onGenerateBatchCommand={generateBatchCommand} onRefresh={() => void refreshSnapshot()} isRefreshing={isRefreshingSnapshot} onOpenNodeEnvironmentFaq={() => void window.electronAPI.openExternal(t('dependencyManagement.environment.faqUrl'))} onUpdateMirrorSettings={updateMirrorSettings} isSavingMirrorSettings={isSavingMirrorSettings} mirrorRegistryUrl={mirrorRegistryUrl} mirrorSaveError={mirrorSaveError} />
     </Tabs> : null}
     <BatchCommandDialog
       open={isBatchCommandDialogOpen}

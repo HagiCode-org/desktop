@@ -218,8 +218,14 @@ dependencyManagement:
     requiredVersion: 必要なバージョン
     versionMismatch: 現在のバージョン {{current}} は {{required}} を満たしていません。
     packageName: パッケージ
+    minimumVersion: "最低バージョン"
+    recommendedVersion: "推奨バージョン"
+    links: "リンク"
+    homepage: "公式サイト"
+    docs: "ドキュメント"
     category: カテゴリ
   packageStatus:
+    requirementsUnavailable: "要件を利用できません"
     installed: インストール済み
     outdated: アップグレードが必要
     not-installed: インストールされていません
@@ -282,11 +288,18 @@ dependencyManagement:
     groups:
       base:
         title: 基本依存関係
+      required:
+        title: "必須ツール"
       agentCli:
-        title: "エージェント CLI"
+        title: "オプションの Agent CLI"
     tool: ツール
     status: ステータス
     action: アクション
+  requirements:
+    bannerTitle: "Server パッケージのメタデータを利用できません"
+    bannerDescription: "Desktop はインストール済みの Server パッケージにある agent-cli-metadata.json を読み取れません。読み取れるようになるまで、インストールと更新は無効のままです。Server パッケージを修復してから再読み込みしてください。"
+    requiredUnavailable: "Server パッケージのメタデータを読み取れません"
+    optionalUnavailable: "Server パッケージのメタデータを読み取れるまで、インストールと更新は無効です。"
   batchLog:
     title: バッチインストールログ
     empty: バッチインストールが開始されると、ここにログが表示されます。

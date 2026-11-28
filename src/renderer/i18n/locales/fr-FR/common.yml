@@ -218,8 +218,14 @@ dependencyManagement:
     requiredVersion: Version requise
     versionMismatch: La version actuelle {{current}} ne satisfait pas {{required}}.
     packageName: Forfait
+    minimumVersion: "Version minimale"
+    recommendedVersion: "Version recommandée"
+    links: "Liens"
+    homepage: "Site web"
+    docs: "Documentation"
     category: Catégorie
   packageStatus:
+    requirementsUnavailable: "Exigences indisponibles"
     installed: Installé
     outdated: Mise à niveau requise
     not-installed: Non installé
@@ -282,11 +288,18 @@ dependencyManagement:
     groups:
       base:
         title: Dépendances de base
+      required:
+        title: "Outils requis"
       agentCli:
-        title: "CLI d’agent"
+        title: "Agent CLI optionnels"
     tool: Outil
     status: Statut
     action: "Opération"
+  requirements:
+    bannerTitle: "Métadonnées du paquet Server indisponibles"
+    bannerDescription: "Desktop ne peut pas lire agent-cli-metadata.json dans le paquet Server installé. L'installation et la mise à jour restent désactivées tant qu'il n'est pas lisible ; actualisez après avoir réparé le paquet Server."
+    requiredUnavailable: "Métadonnées du paquet Server illisibles"
+    optionalUnavailable: "L'installation et la mise à jour sont désactivées tant que les métadonnées du paquet Server ne sont pas lisibles."
   batchLog:
     title: Journal d'installation par lots
     empty: Les journaux apparaîtront ici après le démarrage de l'installation par lots.

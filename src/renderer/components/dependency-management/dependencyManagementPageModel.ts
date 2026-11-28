@@ -1,5 +1,4 @@
 import {
-  buildManagedPackageGlobalInstallCommand,
   getManagedPackageRequiredVersionRange,
   getManagedPackageInstallArgs,
   isManagedPackageVersionSatisfied,
@@ -30,25 +29,70 @@ export function getManagedPackageRequiredVersion(item: ManagedNpmPackageStatusSn
   return getManagedPackageRequiredVersionRange(item.definition);
 }
 
+type BatchQuoteStyle = 'posix' | 'cmd' | 'powershell';
+
 export function buildBatchInstallCommand(
   definitions: ManagedNpmPackageDefinition[],
   registryUrl?: string | null,
   platform?: string,
   shell: BatchCommandShell = 'cmd',
 ): string {
-  if (platform?.toLowerCase().includes('win') && shell === 'powershell') {
+  const isWindows = resolveInstallerPlatform(platform) === 'win32';
+  if (isWindows && shell === 'powershell') {
     return definitions
       .flatMap((definition) => [
-        `npm ${getManagedPackageInstallArgs(definition, registryUrl).map(quotePowerShellArgument).join(' ')}`,
+        buildBatchInstallLine(definition, registryUrl, platform, 'powershell'),
         'if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }',
       ])
       .join('\n');
   }
 
-  const continuation = platform?.toLowerCase().includes('win') ? ' && ^\n' : ' && \\\n';
+  const continuation = isWindows ? ' && ^\n' : ' && \\\n';
   return definitions
-    .map((definition) => buildManagedPackageGlobalInstallCommand(definition, registryUrl))
+    .map((definition) => buildBatchInstallLine(definition, registryUrl, platform, isWindows ? 'cmd' : 'posix'))
     .join(continuation);
+}
+
+/**
+ * One copy line for a definition. Installer-kind CLIs use the installer the file declares for the
+ * current platform; everything else (and any platform without an installer) keeps the npm line.
+ */
+function buildBatchInstallLine(
+  definition: ManagedNpmPackageDefinition,
+  registryUrl: string | null | undefined,
+  platform: string | undefined,
+  style: BatchQuoteStyle,
+): string {
+  const installerPlatform = resolveInstallerPlatform(platform);
+  const installer = installerPlatform ? definition.externalCli?.installers[installerPlatform] : undefined;
+  if (installer) {
+    return [installer.command, ...installer.args.map((argument) => quoteBatchArgument(argument, style))].join(' ');
+  }
+
+  const npmArgs = getManagedPackageInstallArgs(definition, registryUrl);
+  return ['npm', ...(style === 'powershell' ? npmArgs.map(quotePowerShellArgument) : npmArgs)].join(' ');
+}
+
+/** Maps a platform string to the installer key. Matches "win..." only, so "darwin" is not Windows. */
+function resolveInstallerPlatform(platform: string | undefined): 'darwin' | 'linux' | 'win32' | null {
+  const normalized = platform?.toLowerCase() ?? '';
+  if (normalized === 'win32' || normalized.startsWith('win')) {
+    return 'win32';
+  }
+  return normalized === 'darwin' || normalized === 'linux' ? normalized : null;
+}
+
+function quoteBatchArgument(argument: string, style: BatchQuoteStyle): string {
+  if (style === 'powershell') {
+    return quotePowerShellArgument(argument);
+  }
+  if (/^[\w@+=:,./-]+$/u.test(argument)) {
+    return argument;
+  }
+  if (style === 'cmd') {
+    return `"${argument.replace(/"/gu, '\\"')}"`;
+  }
+  return `'${argument.replace(/'/gu, "'\\''")}'`;
 }
 
 function quotePowerShellArgument(argument: string): string {
@@ -136,4 +180,59 @@ export function evaluateDependencyRepairIntent(
     ready: pendingPackageIds.length === 0,
     pendingPackageIds,
   };
+}
+
+export type DependencyManagementSelectionGroup = 'required' | 'base' | 'agent-cli';
+
+export interface ManagedPackageLink {
+  kind: 'homepage' | 'docs';
+  url: string;
+}
+
+/** A package can be picked for a batch command only when the Server package metadata was readable. */
+export function isPackageSelectable(item: ManagedNpmPackageStatusSnapshot): boolean {
+  return item.definition.requirementsAvailable;
+}
+
+/** Only https links are offered; anything else from the metadata file is dropped. */
+export function getPackageWebsiteLinks(definition: ManagedNpmPackageDefinition): ManagedPackageLink[] {
+  const website = definition.website;
+  if (!website) {
+    return [];
+  }
+  const links: ManagedPackageLink[] = [];
+  if (isHttpsUrl(website.homepage)) {
+    links.push({ kind: 'homepage', url: website.homepage });
+  }
+  if (isHttpsUrl(website.docs) && website.docs !== website.homepage) {
+    links.push({ kind: 'docs', url: website.docs });
+  }
+  return links;
+}
+
+function isHttpsUrl(value: string): boolean {
+  try {
+    return new URL(value).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+/** Translation key for the explanatory note on a row whose requirements cannot be read. */
+export function getRequirementsUnavailableNoticeKey(definition: ManagedNpmPackageDefinition): string {
+  return definition.required === true
+    ? 'dependencyManagement.requirements.requiredUnavailable'
+    : 'dependencyManagement.requirements.optionalUnavailable';
+}
+
+export function splitManagedPackageGroups(packages: readonly ManagedNpmPackageStatusSnapshot[]) {
+  const requiredPackages = packages.filter((item) => item.definition.required === true);
+  const agentCliPackages = packages.filter((item) => item.definition.required !== true && item.definition.category === 'agent-cli');
+  const basePackages = packages.filter((item) => item.definition.required !== true && item.definition.category !== 'agent-cli');
+  return { requiredPackages, basePackages, agentCliPackages };
+}
+
+/** Definitions whose metadata is unavailable never reach the batch install command. */
+export function filterBatchDefinitions(definitions: readonly ManagedNpmPackageDefinition[]): ManagedNpmPackageDefinition[] {
+  return definitions.filter((definition) => definition.requirementsAvailable);
 }

@@ -218,8 +218,14 @@ dependencyManagement:
     requiredVersion: 필요한 버전
     versionMismatch: 현재 버전 {{current}}이(가) 요구 사항 {{required}}을(를) 충족하지 않습니다.
     packageName: 패키지
+    minimumVersion: "최소 버전"
+    recommendedVersion: "권장 버전"
+    links: "링크"
+    homepage: "공식 사이트"
+    docs: "문서"
     category: 카테고리
   packageStatus:
+    requirementsUnavailable: "요구 사항 사용 불가"
     installed: 설치됨
     outdated: 업그레이드 필요
     not-installed: 설치되지 않음
@@ -282,11 +288,18 @@ dependencyManagement:
     groups:
       base:
         title: 기본 의존성
+      required:
+        title: "필수 도구"
       agentCli:
-        title: "에이전트 CLI"
+        title: "선택 Agent CLI"
     tool: 도구
     status: 상태
     action: 액션
+  requirements:
+    bannerTitle: "Server 패키지 메타데이터를 사용할 수 없음"
+    bannerDescription: "Desktop이 설치된 Server 패키지의 agent-cli-metadata.json을 읽을 수 없습니다. 읽을 수 있을 때까지 설치와 업데이트가 비활성화됩니다. Server 패키지를 복구한 뒤 새로고침하세요."
+    requiredUnavailable: "Server 패키지 메타데이터를 읽을 수 없음"
+    optionalUnavailable: "Server 패키지 메타데이터를 읽을 수 있을 때까지 설치와 업데이트가 비활성화됩니다."
   batchLog:
     title: 일괄 설치 로그
     empty: 일괄 설치가 시작되면 여기에 로그가 표시됩니다.
