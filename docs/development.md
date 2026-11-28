@@ -206,7 +206,7 @@ The smoke test validates the staged and packaged .NET runtime and rejects Deskto
 
 ### Managed npm packages and the Node version
 
-The required managed package `@hagicode/cli` (executable `hagi`) is pinned in `resources/manifest.yml` under `npmSync.packages`, the same as OpenSpec and Skills; `src/shared/generated/managed-package-manifest.ts` is generated from that pin. Its published `engines.node` is `>=24.0.0`. The managed install runs a bare `npm` from `PATH` and deletes `npm_node_execpath`, so the Node that runs the install is whichever `node` is first on the user's `PATH`.
+The required managed package `@hagicode/cli` (executable `hagi`) is not pinned in Desktop. Its version, install spec and minimum come from the `agent-cli-metadata.json` file in the installed Server package, the same as OpenSpec and Skills (see `src/main/agent-cli-metadata-reader.ts`). Its published `engines.node` is `>=24.0.0`. The managed install runs a bare `npm` from `PATH` and deletes `npm_node_execpath`, so the Node that runs the install is whichever `node` is first on the user's `PATH`.
 
 Observed on 2026-11-27 with `@hagicode/cli@0.12.0` installed into a scratch prefix (`npm install -g --prefix <dir>`):
 
