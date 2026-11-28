@@ -670,6 +670,19 @@ async function validateRequiredManagedDependenciesForWebServiceStart(): Promise<
     };
   }
 
+  if (!readiness.requirementsAvailable) {
+    // Required tools cannot be checked without the Server package metadata. Agent CLIs never reach this check.
+    const metadataReason = readiness.blockingReasons.find((item) => item.code === 'server-metadata-unavailable');
+    return {
+      ok: false,
+      details: `${metadataReason?.message ?? 'Server package metadata unreadable'}. Install or update the Server package, then try again.`,
+      missing: classifyMissingStartDependencies({
+        reason: 'required-packages',
+        unsatisfiedCount: readiness.requiredPackages.length,
+      }),
+    };
+  }
+
   if (readiness.requiredReady) {
     return { ok: true };
   }
@@ -2867,7 +2880,9 @@ app.whenReady().then(async () => {
     log.info('[App] System Diagnostic IPC handlers registered');
   }
 
-  dependencyManagementService = new DependencyManagementService();
+  dependencyManagementService = new DependencyManagementService({
+    resolveServerPackageRoot: () => webServiceManager?.getActiveServerPackageRoot() ?? null,
+  });
   webServiceManager?.setDependencyManagementService(dependencyManagementService);
   // An unexpected backend exit restarts the service without a user action: trigger `auto`.
   webServiceManager?.setAutomaticStartListener(() => {

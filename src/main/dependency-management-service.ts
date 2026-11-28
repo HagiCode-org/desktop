@@ -9,9 +9,11 @@ import { executeCliStreaming } from './utils/cli-executor.js';
 import { resolveManagedCliExecutablePath } from './managed-cli-executable-resolver.js';
 import { type NodeMajorNpmGlobalPaths } from './portable-toolchain-paths.js';
 import {
-  managedNpmPackages,
+  buildManagedNpmPackageDefinitions,
   findManagedNpmPackage,
 } from '../shared/npm-managed-packages.js';
+import { readAgentCliMetadata } from './agent-cli-metadata-reader.js';
+import type { AgentCliMetadataReadResult } from '../types/agent-cli-metadata.js';
 import {
   onVendoredRuntimeActivationProgress,
 } from './vendored-runtime-activation-state.js';
@@ -24,6 +26,7 @@ import type {
   NpmMirrorSettings,
   NpmMirrorSettingsInput,
   DependencyManagementSnapshot,
+  ManagedCliRequirementsStatus,
   VendoredRuntimeStatusSnapshot,
 } from '../types/dependency-management.js';
 
@@ -32,6 +35,8 @@ interface DependencyManagementServiceOptions {
   existsSync?: (targetPath: string) => boolean;
   platform?: NodeJS.Platform;
   settingsStore?: Store<DependencyManagementSettingsStoreSchema>;
+  /** Root of the installed Server package Desktop would start; read for `agent-cli-metadata.json`. */
+  resolveServerPackageRoot?: () => string | null;
 }
 
 interface DependencyManagementSettingsStoreSchema {
@@ -141,16 +146,30 @@ function parseInstalledPackageInventoryEntry(
   }
 }
 
+function toRequirementsStatus(result: AgentCliMetadataReadResult): ManagedCliRequirementsStatus {
+  if (result.status === 'ready') {
+    return { status: 'ready', path: result.path };
+  }
+  return {
+    status: 'unavailable',
+    reason: result.reason,
+    message: result.message,
+    path: result.path,
+  };
+}
+
 export class DependencyManagementService {
   private readonly pathManager: PathManager;
   private readonly existsSync: (targetPath: string) => boolean;
   private readonly platform: NodeJS.Platform;
   private readonly settingsStore: Store<DependencyManagementSettingsStoreSchema>;
+  private readonly resolveServerPackageRoot: () => string | null;
 
   constructor(options: DependencyManagementServiceOptions = {}) {
     this.pathManager = options.pathManager ?? PathManager.getInstance();
     this.existsSync = options.existsSync ?? fsSync.existsSync;
     this.platform = options.platform ?? process.platform;
+    this.resolveServerPackageRoot = options.resolveServerPackageRoot ?? (() => null);
     this.settingsStore = options.settingsStore ?? new Store<DependencyManagementSettingsStoreSchema>({
       name: 'npm-management',
     });
@@ -162,16 +181,31 @@ export class DependencyManagementService {
     return onVendoredRuntimeActivationProgress(listener);
   }
 
+  /**
+   * Reads `agent-cli-metadata.json` from the installed Server package. Logs the reason whenever the
+   * metadata is unavailable, so a blocked required tool can be traced in the Desktop log.
+   */
+  readAgentCliRequirements(): AgentCliMetadataReadResult {
+    const result = readAgentCliMetadata({ serverPackageRoot: this.resolveServerPackageRoot() });
+    if (result.status === 'unavailable') {
+      log.warn('[DependencyManagement] Agent CLI metadata unavailable:', result.reason, result.message);
+    }
+    return result;
+  }
+
   async getSnapshot(): Promise<DependencyManagementSnapshot> {
     const environment = await this.detectEnvironment();
+    const requirements = this.readAgentCliRequirements();
+    const definitions = buildManagedNpmPackageDefinitions(requirements);
     const packages = await Promise.all(
-      managedNpmPackages.map((definition) => this.detectPackageStatus(definition, environment)),
+      definitions.map((definition) => this.detectPackageStatus(definition, environment)),
     );
     const vendoredRuntimes = await this.getVendoredRuntimeSnapshots();
     const mirrorSettings = this.getMirrorSettings();
 
     return {
       environment,
+      requirements: toRequirementsStatus(requirements),
       packages,
       vendoredRuntimes,
       mirrorSettings,
@@ -202,7 +236,10 @@ export class DependencyManagementService {
   async getManagedCommandContext(packageId: ManagedNpmPackageId): Promise<ManagedNpmCommandContext> {
     const environment = await this.detectEnvironment();
     const commandEnv = this.buildCommandEnv(environment.nodeVersion);
-    const definition = findManagedNpmPackage(packageId);
+    const definition = findManagedNpmPackage(
+      buildManagedNpmPackageDefinitions(this.readAgentCliRequirements()),
+      packageId,
+    );
 
     if (!definition) {
       return {
@@ -536,6 +573,19 @@ export class DependencyManagementService {
     definition: ManagedNpmPackageDefinition,
     environment: DependencyManagementEnvironmentStatus,
   ): Promise<ManagedNpmPackageStatusSnapshot> {
+    if (!definition.requirementsAvailable) {
+      // Without metadata there is no package name to probe, so the row reports unknown rather than missing.
+      return {
+        id: definition.id,
+        definition,
+        status: 'unknown',
+        version: null,
+        packageRoot: '',
+        executablePath: null,
+        message: 'Requirements unavailable: Server package metadata unreadable',
+      };
+    }
+
     if (definition.externalCli) {
       return this.detectExternalCliStatus(definition, environment);
     }

@@ -5,9 +5,12 @@ import path from 'node:path';
 import log from 'electron-log';
 import type { DetectionResult, Region, RegionDetector } from './region-detector.js';
 import {
+  buildManagedNpmPackageDefinitions,
   buildManagedPackageGlobalInstallCommand,
   findManagedNpmPackage,
 } from '../shared/npm-managed-packages.js';
+import type { ManagedNpmPackageDefinition } from '../types/dependency-management.js';
+import { readAgentCliMetadata } from './agent-cli-metadata-reader.js';
 import type { PromptGuidanceSource } from '../types/prompt-guidance.js';
 import type { Dependency, DependencyVersionWithRuntime, Manifest } from './manifest-reader.js';
 
@@ -78,12 +81,17 @@ function formatVersionLines(version: Dependency['version'], region: Region): str
   return lines;
 }
 
-function resolveInstallCommand(name: string, dependency: Dependency, region: Region): string | null {
+function resolveInstallCommand(
+  name: string,
+  dependency: Dependency,
+  region: Region,
+  managedPackages: readonly ManagedNpmPackageDefinition[],
+): string | null {
   if (dependency.type !== 'npm') {
     return null;
   }
 
-  const managedPackage = findManagedNpmPackage(name);
+  const managedPackage = findManagedNpmPackage(managedPackages, name);
   if (managedPackage?.installSpec) {
     return buildManagedPackageGlobalInstallCommand(managedPackage);
   }
@@ -97,8 +105,8 @@ function resolveInstallCommand(name: string, dependency: Dependency, region: Reg
     : 'The manifest does not provide an actionable npm package name. Do not guess.';
 }
 
-function getFallbackCheckCommand(name: string): string | null {
-  const managedPackage = findManagedNpmPackage(name);
+function getFallbackCheckCommand(name: string, managedPackages: readonly ManagedNpmPackageDefinition[]): string | null {
+  const managedPackage = findManagedNpmPackage(managedPackages, name);
   if (managedPackage?.binName) {
     return `${managedPackage.binName} --version`;
   }
@@ -110,9 +118,14 @@ function getFallbackCheckCommand(name: string): string | null {
   return null;
 }
 
-function formatDependencyBlock(name: string, dependency: Dependency, region: Region): string {
+function formatDependencyBlock(
+  name: string,
+  dependency: Dependency,
+  region: Region,
+  managedPackages: readonly ManagedNpmPackageDefinition[],
+): string {
   const versionLines = formatVersionLines(dependency.version, region);
-  const installCommand = resolveInstallCommand(name, dependency, region);
+  const installCommand = resolveInstallCommand(name, dependency, region, managedPackages);
   const installHintLabel = region === 'CN' ? '安装提示' : 'Install hint';
   const descriptionLabel = region === 'CN' ? '描述' : 'Description';
   const checkLabel = region === 'CN' ? '检查命令' : 'Check command';
@@ -125,7 +138,7 @@ function formatDependencyBlock(name: string, dependency: Dependency, region: Reg
   if ('checkCommand' in dependency && typeof dependency.checkCommand === 'string' && dependency.checkCommand.trim()) {
     lines.push(`- ${checkLabel}: ${dependency.checkCommand}`);
   } else {
-    const fallbackCheckCommand = getFallbackCheckCommand(name);
+    const fallbackCheckCommand = getFallbackCheckCommand(name, managedPackages);
     if (fallbackCheckCommand) {
       lines.push(`- ${checkLabel}: ${fallbackCheckCommand}`);
     }
@@ -148,13 +161,17 @@ function formatDependencyBlock(name: string, dependency: Dependency, region: Reg
   return lines.join('\n');
 }
 
-function buildGeneratedPrompt(manifest: Manifest, region: Region): string {
+function buildGeneratedPrompt(
+  manifest: Manifest,
+  region: Region,
+  managedPackages: readonly ManagedNpmPackageDefinition[],
+): string {
   const version = manifest.package?.version || 'unknown';
   const platform = getCurrentDesktopPlatform();
   const dependencies = Object.entries(manifest.dependencies ?? {});
   const dependencySection = dependencies.length > 0
     ? dependencies
-        .map(([name, dependency]) => formatDependencyBlock(name, dependency, region))
+        .map(([name, dependency]) => formatDependencyBlock(name, dependency, region, managedPackages))
         .join('\n\n')
     : (region === 'CN'
         ? '- manifest 中没有可执行的依赖清单，请先确认发行包是否完整。\n- 不要猜测缺失的依赖项名称或安装命令。'
@@ -268,7 +285,11 @@ export async function loadLlmPromptFromManifest(
     }
   }
 
-  const promptContent = buildGeneratedPrompt(manifest, region);
+  // The managed npm install hints come from the Server package that ships this manifest.
+  const managedPackages = buildManagedNpmPackageDefinitions(
+    readAgentCliMetadata({ serverPackageRoot: path.dirname(manifestPath) }),
+  );
+  const promptContent = buildGeneratedPrompt(manifest, region, managedPackages);
   const generatedPromptPath = await materializeGeneratedPrompt(manifestPath, version, region, promptContent);
   return {
     version,

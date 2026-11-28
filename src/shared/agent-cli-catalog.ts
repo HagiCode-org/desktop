@@ -8,7 +8,6 @@ export const desktopAgentCliCatalog: readonly AgentCliDefinition[] = [
     commandName: 'claude',
     commandCandidates: ['claude'],
     providerId: 'claude-code',
-    docsLinkId: 'claudeCodeSetup',
   },
   {
     id: 'codex',
@@ -17,7 +16,6 @@ export const desktopAgentCliCatalog: readonly AgentCliDefinition[] = [
     commandName: 'codex',
     commandCandidates: ['codex'],
     providerId: 'codex',
-    docsLinkId: 'codexSetup',
   },
   {
     id: 'pi',
@@ -34,7 +32,6 @@ export const desktopAgentCliCatalog: readonly AgentCliDefinition[] = [
     commandName: 'copilot',
     commandCandidates: ['copilot', 'github-copilot-cli'],
     providerId: 'copilot',
-    docsLinkId: 'copilotSetup',
   },
   {
     id: 'opencode',
@@ -43,7 +40,6 @@ export const desktopAgentCliCatalog: readonly AgentCliDefinition[] = [
     commandName: 'opencode',
     commandCandidates: ['opencode'],
     providerId: 'opencode',
-    docsLinkId: 'opencodeSetup',
   },
   {
     id: 'qoder',
@@ -52,7 +48,6 @@ export const desktopAgentCliCatalog: readonly AgentCliDefinition[] = [
     commandName: 'qodercli',
     commandCandidates: ['qodercli', 'qoder'],
     providerId: 'qoder',
-    docsLinkId: 'qoderSetup',
   },
   {
     id: 'kiro-cli',
@@ -79,7 +74,6 @@ export const desktopAgentCliCatalog: readonly AgentCliDefinition[] = [
     commandName: 'gemini',
     commandCandidates: ['gemini'],
     providerId: 'gemini',
-    docsLinkId: 'geminiSetup',
   },
   {
     id: 'deepagents',

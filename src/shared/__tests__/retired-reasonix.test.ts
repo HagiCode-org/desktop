@@ -3,10 +3,13 @@ import { describe, it } from 'node:test';
 import { desktopAgentCliCatalog } from '../agent-cli-catalog.js';
 import { runtimeManagedPackageManifestPackages } from '../generated/managed-package-manifest.js';
 import {
+  buildManagedNpmPackageDefinitions,
   findManagedNpmPackage,
   isManagedNpmPackageId,
-  managedNpmPackages,
 } from '../npm-managed-packages.js';
+import { readyAgentCliRequirements } from './agent-cli-metadata.fixture.js';
+
+const managedNpmPackages = buildManagedNpmPackageDefinitions(readyAgentCliRequirements());
 
 describe('retired Reasonix CLI', () => {
   it('keeps the directory at 12 entries without the reasonix id or its dsnix candidate', () => {
@@ -19,7 +22,7 @@ describe('retired Reasonix CLI', () => {
   });
 
   it('agrees across the catalog, package definitions and the generated runtime manifest', () => {
-    assert.equal(findManagedNpmPackage('reasonix'), null);
+    assert.equal(findManagedNpmPackage(managedNpmPackages, 'reasonix'), null);
     assert.equal(isManagedNpmPackageId('reasonix'), false);
     assert.equal(managedNpmPackages.some((definition) => definition.id === 'reasonix'), false);
     assert.equal(runtimeManagedPackageManifestPackages['reasonix'], undefined);

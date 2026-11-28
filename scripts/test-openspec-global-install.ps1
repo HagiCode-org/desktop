@@ -1,5 +1,29 @@
+<#
+.SYNOPSIS
+  Checks that a global npm install of the OpenSpec package succeeds, with and without a script-shell override.
+
+.DESCRIPTION
+  The package version is not pinned here. The caller supplies it through -PackageSpec, using the
+  version from the Server agent CLI metadata (agent-cli-metadata.json).
+
+.PARAMETER PackageSpec
+  Required. npm package spec to install globally, for example '@fission-ai/openspec@<version>'.
+
+.PARAMETER NodeExe
+  Node executable or command name. Default: 'node'.
+
+.PARAMETER NpmCli
+  Path to npm-cli.js. Inferred from the Node install when omitted.
+
+.PARAMETER WorkingRoot
+  Directory for the test install roots. A temporary directory is used when omitted.
+
+.EXAMPLE
+  powershell -NoProfile -File scripts\test-openspec-global-install.ps1 -PackageSpec '@fission-ai/openspec@<version from agent-cli-metadata.json>'
+#>
 param(
-  [string]$PackageSpec = '@fission-ai/openspec@1.3.1',
+  [Parameter(Mandatory = $true)]
+  [string]$PackageSpec,
   [string]$NodeExe = 'node',
   [string]$NpmCli = '',
   [string]$WorkingRoot = ''
@@ -81,11 +105,8 @@ function Invoke-NpmInstallCase {
 
   $envMap = @{
     npm_config_prefix = $prefix
-    NPM_CONFIG_PREFIX = $prefix
     npm_config_cache = $cache
-    NPM_CONFIG_CACHE = $cache
     npm_config_tmp = $tmp
-    NPM_CONFIG_TMP = $tmp
     TMP = $tmp
     TEMP = $tmp
     USERPROFILE = $home

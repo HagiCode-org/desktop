@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { desktopAgentCliCatalog } from '../../shared/agent-cli-catalog.js';
-import { managedNpmPackages, buildManagedPackageGlobalInstallCommand } from '../../shared/npm-managed-packages.js';
+import { buildManagedNpmPackageDefinitions, buildManagedPackageGlobalInstallCommand } from '../../shared/npm-managed-packages.js';
+import { readyAgentCliRequirements } from '../../shared/__tests__/agent-cli-metadata.fixture.js';
 import { catalogCliIds, documentedMethods, exclusions, installCases } from '../../../scripts/agent-cli-probe/install-cases.mjs';
 import { buildInstallPlan } from '../../../scripts/agent-cli-probe/install-cli.mjs';
 import { getManagedPackageInstallArgs } from '../../shared/npm-managed-packages.js';
+
+const managedNpmPackages = buildManagedNpmPackageDefinitions(readyAgentCliRequirements());
 
 interface CoverageCase { id: string; cliId: string; method: string; managedPackageId: string | null }
 interface CoverageExclusion { cliId: string; method: string; reason: string }

@@ -2,29 +2,41 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { minVersion } from 'semver';
 import {
+  buildManagedNpmPackageDefinitions,
+  buildUnavailableManagedNpmPackageDefinitions,
   evaluateDependencyReadiness,
   getManagedPackageRequiredVersionRange,
   isManagedPackageVersionSatisfied,
-  managedNpmPackages,
-  npmInstallableAgentCliPackages,
-  optionalManagedNpmPackages,
-  requiredManagedNpmPackages,
-} from '../../../dist/shared/npm-managed-packages.js';
+} from '../npm-managed-packages.js';
 import type {
+  ManagedCliRequirementsStatus,
   ManagedNpmPackageId,
   ManagedNpmPackageDefinition,
   ManagedNpmPackageStatus,
   ManagedNpmPackageStatusSnapshot,
   DependencyManagementSnapshot,
-} from '../../../dist/types/dependency-management.js';
-import { runtimeManagedPackageManifestPackages } from '../../../dist/shared/generated/managed-package-manifest.js';
+} from '../../types/dependency-management.js';
+import { readyAgentCliRequirements, unavailableAgentCliRequirements } from './agent-cli-metadata.fixture.js';
+
+const managedNpmPackages = buildManagedNpmPackageDefinitions(readyAgentCliRequirements());
+const requiredManagedNpmPackages = managedNpmPackages.filter((item) => item.required === true);
+const optionalManagedNpmPackages = managedNpmPackages.filter(
+  (item) => item.required !== true && item.category !== 'agent-cli',
+);
+const npmInstallableAgentCliPackages = managedNpmPackages.filter(
+  (item) => item.category === 'agent-cli' && Boolean(item.agentCliId),
+);
+
+const READY_REQUIREMENTS: ManagedCliRequirementsStatus = { status: 'ready', path: '/server/agent-cli-metadata.json' };
 
 function createSnapshot(
   statusOverrides: Partial<Record<ManagedNpmPackageId, ManagedNpmPackageStatus>>,
   versionOverrides: Partial<Record<ManagedNpmPackageId, string | null>> = {},
   definitionOverrides: Partial<Record<ManagedNpmPackageId, Partial<ManagedNpmPackageDefinition>>> = {},
+  requirements: ManagedCliRequirementsStatus = READY_REQUIREMENTS,
+  definitions: readonly ManagedNpmPackageDefinition[] = managedNpmPackages,
 ): DependencyManagementSnapshot {
-  const packages: ManagedNpmPackageStatusSnapshot[] = managedNpmPackages.map((definition) => {
+  const packages: ManagedNpmPackageStatusSnapshot[] = definitions.map((definition) => {
     const effectiveDefinition = {
       ...definition,
       ...definitionOverrides[definition.id],
@@ -50,6 +62,7 @@ function createSnapshot(
   });
 
   return {
+    requirements,
     environment: {
       available: true,
       toolchainRoot: '/managed',
@@ -90,15 +103,15 @@ describe('dependency readiness evaluation', () => {
 
     assert.deepEqual(
       summary.requiredPackages.map((item) => item.id),
-      requiredManagedNpmPackages.map((item) => item.id),
+      ['openspec', 'skills', 'hagi-cli'],
     );
     assert.deepEqual(
       summary.optionalPackages.map((item) => item.id),
-      optionalManagedNpmPackages.map((item) => item.id),
+      ['impeccable'],
     );
     assert.deepEqual(
       summary.agentCliPackages.map((item) => item.id),
-      npmInstallableAgentCliPackages.map((item) => item.id),
+      ['claude-code', 'codex', 'pi', 'github-copilot', 'codebuddy', 'opencode', 'qoder', 'gemini', 'oh-my-pi'],
     );
   });
 
@@ -364,13 +377,123 @@ describe('HAGI CLI required managed package', () => {
     assert.equal(summary.ready, true);
   });
 
-  it('takes installSpec and requiredVersionRange from the runtime manifest pin', () => {
-    const pin = runtimeManagedPackageManifestPackages['@hagicode/cli'];
-    assert.ok(pin, 'runtime manifest must pin @hagicode/cli under npmSync.packages');
-
+  it('takes installSpec, minimum and recommended versions from the Server metadata file', () => {
     const definition = managedNpmPackages.find((item) => item.id === 'hagi-cli');
-    assert.equal(definition?.installSpec, `@hagicode/cli@${pin.target}`);
-    assert.equal(definition?.requiredVersionRange, pin.version);
+    assert.equal(definition?.installSpec, '@hagicode/cli@0.12.0');
+    assert.equal(definition?.requiredVersionRange, '0.12.0');
+    assert.equal(definition?.recommendedVersion, '0.12.0');
     assert.equal(definition?.binName, 'hagi');
+    assert.equal(definition?.website?.docs, 'https://docs.hagicode.com');
+  });
+
+  it('follows a higher minimum from a newer Server package without a Desktop change', () => {
+    const newer = readyAgentCliRequirementsWith('hagi-cli', { minimumVersion: '0.13.0', recommendedVersion: '0.13.0' });
+    const definitions = buildManagedNpmPackageDefinitions(newer);
+    const summary = evaluateDependencyReadiness(
+      createSnapshot({}, { 'hagi-cli': '0.12.0' }, {}, READY_REQUIREMENTS, definitions),
+      ['codex'],
+    );
+
+    assert.equal(summary.requiredPackages.find((item) => item.id === 'hagi-cli')?.requiredVersionRange, '0.13.0');
+    assert.deepEqual(summary.versionMismatchRequiredPackageIds, ['hagi-cli']);
+    assert.equal(summary.requiredReady, false);
   });
 });
+
+describe('managed CLI metadata unavailable', () => {
+  const unavailableDefinitions = buildManagedNpmPackageDefinitions(unavailableAgentCliRequirements());
+  const unknownStatuses = Object.fromEntries(
+    unavailableDefinitions.map((item) => [item.id, 'unknown']),
+  ) as Partial<Record<ManagedNpmPackageId, ManagedNpmPackageStatus>>;
+  const unavailableRequirements: ManagedCliRequirementsStatus = {
+    status: 'unavailable',
+    reason: 'file-missing',
+    message: 'agent-cli-metadata.json is missing from the Server package.',
+    path: '/server/agent-cli-metadata.json',
+  };
+
+  it('keeps presentation rows and leaves install specs empty while unavailable', () => {
+    const definitions = buildUnavailableManagedNpmPackageDefinitions();
+    const codex = definitions.find((item) => item.id === 'codex');
+    const hagi = definitions.find((item) => item.id === 'hagi-cli');
+
+    assert.equal(codex?.requirementsAvailable, false);
+    assert.equal(codex?.installSpec, '');
+    assert.equal(codex?.requiredVersionRange, undefined);
+    assert.equal(hagi?.required, true);
+    assert.equal(hagi?.requirementsAvailable, false);
+    assert.equal(unavailableDefinitions.length, managedNpmPackages.length);
+  });
+
+  it('blocks readiness for required tools with the metadata reason, not a version mismatch', () => {
+    const summary = evaluateDependencyReadiness(
+      createSnapshot(unknownStatuses, {}, {}, unavailableRequirements, unavailableDefinitions),
+      [],
+    );
+
+    assert.equal(summary.requirementsAvailable, false);
+    assert.equal(summary.requiredReady, false);
+    assert.equal(summary.ready, false);
+    const blocking = summary.blockingReasons.find((reason) => reason.code === 'server-metadata-unavailable');
+    assert.equal(blocking?.message, 'Server package metadata unreadable');
+    assert.deepEqual(blocking?.packageIds, ['openspec', 'skills', 'hagi-cli']);
+    assert.equal(summary.blockingReasons.some((reason) => reason.code === 'required-packages-missing'), false);
+  });
+
+  it('never blocks on Agent CLI rows when metadata is unavailable, even with a selected Agent CLI', () => {
+    const summary = evaluateDependencyReadiness(
+      createSnapshot(unknownStatuses, {}, {}, unavailableRequirements, unavailableDefinitions),
+      ['codex', 'claude-code'],
+    );
+
+    assert.equal(summary.agentCliReady, true);
+    assert.equal(summary.blockingReasons.some((reason) => reason.code === 'agent-cli-not-installed'), false);
+    assert.deepEqual(summary.blockingReasons.map((reason) => reason.code), ['server-metadata-unavailable']);
+    assert.equal(summary.requiredReady, false);
+  });
+
+  it('reports unavailable rows as unknown rather than outdated', () => {
+    const summary = evaluateDependencyReadiness(
+      createSnapshot(unknownStatuses, {}, {}, unavailableRequirements, unavailableDefinitions),
+      ['codex'],
+    );
+
+    assert.equal(summary.versionMismatchRequiredPackageIds.length, 0);
+    assert.equal(summary.versionMismatchSelectedAgentCliPackageIds.length, 0);
+    assert.equal(summary.requiredPackages.every((item) => item.status === 'unknown'), true);
+  });
+
+  it('treats a required package missing from the snapshot as unavailable instead of ready', () => {
+    const summary = evaluateDependencyReadiness(
+      createSnapshot({}, {}, {}, READY_REQUIREMENTS, managedNpmPackages.filter((item) => item.id !== 'skills')),
+      ['codex'],
+    );
+
+    assert.equal(summary.missingRequiredPackageIds.includes('skills'), true);
+    assert.equal(summary.requiredReady, false);
+  });
+});
+
+function readyAgentCliRequirementsWith(
+  id: string,
+  overrides: { minimumVersion: string; recommendedVersion: string },
+) {
+  const requirements = readyAgentCliRequirements();
+  if (requirements.status !== 'ready') {
+    throw new Error('fixture must be ready');
+  }
+  const clis = requirements.clis.map((entry) => (
+    entry.id === id
+      ? {
+        ...entry,
+        ...overrides,
+        progression: [
+          { version: entry.minimumVersion, introducedInServer: '0.1.0-beta.0' },
+          { version: overrides.minimumVersion, introducedInServer: '0.2.0' },
+        ],
+        install: { kind: 'npm' as const, spec: `${entry.packageName}@${overrides.minimumVersion}`, args: [] },
+      }
+      : entry
+  ));
+  return { ...requirements, clis };
+}

@@ -1,4 +1,5 @@
 import type { AgentCliId } from './agent-cli-catalog.js';
+import type { AgentCliMetadataUnavailableReason } from './agent-cli-metadata.js';
 
 export type ManagedNpmPackageId =
   | 'openspec'
@@ -35,21 +36,44 @@ export type VendoredRuntimeActivationStage =
   | 'completed'
   | 'failed';
 
+export interface ManagedPackageWebsite {
+  homepage: string;
+  docs: string;
+}
+
 export interface ManagedNpmPackageDefinition {
   id: ManagedNpmPackageId;
   packageName: string;
   displayName: string;
   descriptionKey: string;
   binName: string;
+  /** Install spec from the Server metadata file; empty while requirements are unavailable. */
   installSpec: string;
   installArgs?: string[];
+  /** Minimum version from the Server metadata file, evaluated with the minimum-version (gte) rule. */
   requiredVersionRange?: string;
+  recommendedVersion?: string;
+  website?: ManagedPackageWebsite;
   category: ManagedNpmPackageCategory;
   externalCli?: ManagedExternalCliMetadata;
   agentCliId?: AgentCliId;
-  docsLinkId?: string;
+  /** Required tools (OpenSpec, Skills, HAGI CLI) block readiness; Agent CLIs never do. */
   required?: boolean;
+  /** False when the Server package metadata cannot be read, so install and update actions are disabled. */
+  requirementsAvailable: boolean;
 }
+
+export type ManagedCliRequirementsStatus =
+  | {
+    status: 'ready';
+    path: string;
+  }
+  | {
+    status: 'unavailable';
+    reason: AgentCliMetadataUnavailableReason;
+    message: string;
+    path: string | null;
+  };
 
 export interface ManagedExternalCliInstaller {
   command: string;
@@ -193,6 +217,7 @@ export interface NpmMirrorSettingsInput {
 
 export interface DependencyManagementSnapshot {
   environment: DependencyManagementEnvironmentStatus;
+  requirements: ManagedCliRequirementsStatus;
   packages: ManagedNpmPackageStatusSnapshot[];
   vendoredRuntimes: VendoredRuntimeStatusSnapshot[];
   mirrorSettings: NpmMirrorSettings;
@@ -202,6 +227,7 @@ export interface DependencyManagementSnapshot {
 
 export type DependencyReadinessBlockingReasonCode =
   | 'environment-unavailable'
+  | 'server-metadata-unavailable'
   | 'required-packages-missing'
   | 'agent-cli-not-selected'
   | 'agent-cli-not-installed'
@@ -227,6 +253,7 @@ export interface DependencyReadinessBlockingReason {
 
 export interface DependencyReadinessSummary {
   environmentAvailable: boolean;
+  requirementsAvailable: boolean;
   requiredReady: boolean;
   agentCliReady: boolean;
   ready: boolean;

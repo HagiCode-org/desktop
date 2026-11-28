@@ -45,6 +45,23 @@ export function minimalInstallEnv(env = process.env) {
  * @param {object} row registry row
  * @param {{platform: string, managedPackages: object[], buildInstallArgs: Function}} context
  */
+/**
+ * Managed npm and external installers come from the Server package's agent-cli-metadata.json, not from
+ * Desktop. The probe reads it from HAGICODE_SERVER_PACKAGE_ROOT (an installed Server package root).
+ */
+export async function loadManagedPackageDefinitions(serverPackageRoot = process.env.HAGICODE_SERVER_PACKAGE_ROOT) {
+  const managed = await import('../../src/shared/npm-managed-packages.ts');
+  const reader = await import('../../src/main/agent-cli-metadata-reader.ts');
+  const requirements = reader.readAgentCliMetadata({ serverPackageRoot });
+  if (requirements.status !== 'ready') {
+    throw new Error(
+      `Agent CLI metadata unavailable (${requirements.reason}): ${requirements.message} `
+      + 'Set HAGICODE_SERVER_PACKAGE_ROOT to an installed Server package root that contains agent-cli-metadata.json.',
+    );
+  }
+  return managed.buildManagedNpmPackageDefinitions(requirements);
+}
+
 export function buildInstallPlan(row, { platform, managedPackages = [], buildInstallArgs }) {
   const kind = row.install.kind;
   if (kind === 'managed-npm' || kind === 'managed-external') {
@@ -182,9 +199,10 @@ async function main() {
   if (!row.os.includes(osName)) throw new Error(`${row.id} does not run on ${osName}`);
 
   const managed = await import('../../src/shared/npm-managed-packages.ts');
+  const managedPackages = await loadManagedPackageDefinitions();
   const plan = buildInstallPlan(row, {
     platform,
-    managedPackages: managed.managedNpmPackages,
+    managedPackages,
     buildInstallArgs: (definition) => managed.getManagedPackageInstallArgs(definition),
   });
 
@@ -203,7 +221,7 @@ async function main() {
   const statePath = options.state ?? path.join(process.env.RUNNER_TEMP ?? '/tmp', 'agent-cli-probe', 'state.json');
   const catalog = await import('../../src/shared/agent-cli-catalog.ts');
   const catalogEntry = catalog.desktopAgentCliCatalog.find((item) => item.id === row.cliId);
-  const managedDefinition = managed.managedNpmPackages.find((item) => item.id === row.managedPackageId);
+  const managedDefinition = managedPackages.find((item) => item.id === row.managedPackageId);
   const binName = managedDefinition?.binName ?? catalogEntry?.commandName ?? row.cliId;
   const outcome = await runWithRetries({
     plan,

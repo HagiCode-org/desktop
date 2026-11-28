@@ -408,6 +408,11 @@ export class PCodeWebServiceManager {
     });
   }
 
+  /** Root of the Server package that Desktop would start, or null when no package is active. */
+  getActiveServerPackageRoot(): string | null {
+    return this.activeVersionPath;
+  }
+
   setActiveRuntime(runtime: ActiveRuntimeDescriptor | null): void {
     this.activeRuntime = runtime;
     this.activeVersionId = runtime?.versionId ?? null;

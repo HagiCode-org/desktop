@@ -29,36 +29,6 @@ export interface DocLink {
  */
 export const DOC_LINKS: Record<string, DocLink> = {
   // Agent CLI Documentation
-  claudeCodeSetup: {
-    id: 'claude-code-setup',
-    url: 'https://docs.hagicode.com/related-software-installation/claude-code/setup-claude-code-with-domestic-providers/',
-    label: 'Claude Code Setup Guide',
-    category: LinkCategory.AgentCli,
-  },
-  codexSetup: {
-    id: 'codex-setup',
-    url: 'https://docs.hagicode.com/related-software-installation/codex/setup-codex/',
-    label: 'Codex Setup Guide',
-    category: LinkCategory.AgentCli,
-  },
-  copilotSetup: {
-    id: 'copilot-cli-setup',
-    url: 'https://docs.github.com/copilot/how-tos/use-copilot-agents/copilot-cli',
-    label: 'GitHub Copilot CLI Setup Guide',
-    category: LinkCategory.AgentCli,
-  },
-  opencodeSetup: {
-    id: 'opencode-setup',
-    url: 'https://opencode.ai/docs/',
-    label: 'OpenCode Setup Guide',
-    category: LinkCategory.AgentCli,
-  },
-  qoderSetup: {
-    id: 'qoder-setup',
-    url: 'https://docs.qoder.com/cli/quick-start',
-    label: 'QoderCLI Setup Guide',
-    category: LinkCategory.AgentCli,
-  },
   kiroSetup: {
     id: 'kiro-setup',
     url: 'https://kiro.dev/docs/cli/installation',
@@ -69,12 +39,6 @@ export const DOC_LINKS: Record<string, DocLink> = {
     id: 'kimi-setup',
     url: 'https://www.kimi.com/code/docs/en/kimi-code-cli/getting-started.html',
     label: 'Kimi CLI Setup Guide',
-    category: LinkCategory.AgentCli,
-  },
-  geminiSetup: {
-    id: 'gemini-setup',
-    url: 'https://google-gemini.github.io/gemini-cli/docs/get-started/',
-    label: 'Gemini CLI Setup Guide',
     category: LinkCategory.AgentCli,
   },
   deepagentsSetup: {

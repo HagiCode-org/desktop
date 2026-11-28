@@ -1,0 +1,263 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { after, before, describe, it } from 'node:test';
+import {
+  AGENT_CLI_INSTALLER_COMMAND_ALLOWLIST,
+  parseAgentCliMetadataText,
+  readAgentCliMetadata,
+} from '../agent-cli-metadata-reader.js';
+
+const FILE_NAME = 'agent-cli-metadata.json';
+
+function npm(packageName: string, version: string, extra: Record<string, unknown> = {}) {
+  return {
+    id: packageName.replace(/^@/, '').replace(/[/@.]/g, '-'),
+    packageName,
+    binName: 'bin',
+    required: false,
+    minimumVersion: version,
+    recommendedVersion: version,
+    progression: [{ version, introducedInServer: '0.1.0-beta.0' }],
+    install: { npm: { spec: `${packageName}@${version}`, args: [] } },
+    website: { homepage: 'https://example.com', docs: 'https://example.com/docs' },
+    ...extra,
+  };
+}
+
+function requiredEntry(id: string, packageName: string, version: string) {
+  return {
+    ...npm(packageName, version),
+    id,
+    binName: id,
+    required: true,
+  };
+}
+
+/** Mirrors the seed shape: the three required tools plus one npm Agent CLI and the Oh My Pi installer. */
+function validDocument(): Record<string, unknown> {
+  return {
+    $schema: '../schemas/agent-cli-metadata-v1.json',
+    schemaVersion: 1,
+    clis: [
+      requiredEntry('openspec', '@fission-ai/openspec', '1.3.1'),
+      requiredEntry('skills', 'skills', '1.5.1'),
+      requiredEntry('hagi-cli', '@hagicode/cli', '0.12.0'),
+      {
+        ...npm('@openai/codex', '0.135.0'),
+        id: 'codex',
+        binName: 'codex',
+      },
+      {
+        id: 'omp',
+        packageName: '@oh-my-pi/pi-coding-agent',
+        binName: 'omp',
+        required: false,
+        minimumVersion: '0.0.0',
+        recommendedVersion: '0.0.0',
+        progression: [{ version: '0.0.0', introducedInServer: '0.1.0-beta.0' }],
+        install: {
+          installers: {
+            darwin: { command: 'sh', args: ['-c', 'curl -fsSL https://omp.sh/install | sh'] },
+            linux: { command: 'sh', args: ['-c', 'curl -fsSL https://omp.sh/install | sh'] },
+            win32: {
+              command: 'powershell.exe',
+              args: ['-NoProfile', '-NonInteractive', '-Command', 'irm https://omp.sh/install.ps1 | iex'],
+            },
+          },
+        },
+        website: { homepage: 'https://omp.sh', docs: 'https://omp.sh' },
+      },
+    ],
+  };
+}
+
+function withEntry(document: Record<string, unknown>, id: string, patch: Record<string, unknown>) {
+  const clis = (document.clis as Array<Record<string, unknown>>).map((entry) => (
+    entry.id === id ? { ...entry, ...patch } : entry
+  ));
+  return { ...document, clis };
+}
+
+function parse(document: unknown) {
+  return parseAgentCliMetadataText(JSON.stringify(document), `/server/${FILE_NAME}`);
+}
+
+function assertUnavailable(result: ReturnType<typeof parse>, reason: string) {
+  assert.equal(result.status, 'unavailable', `expected unavailable (${reason})`);
+  if (result.status === 'unavailable') {
+    assert.equal(result.reason, reason);
+    assert.ok(result.message.length > 0);
+  }
+}
+
+describe('readAgentCliMetadata from the installed Server package', () => {
+  let root: string;
+  let emptyRoot: string;
+  let missingRoot: string;
+
+  before(() => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-cli-metadata-'));
+    emptyRoot = path.join(root, 'empty-package');
+    missingRoot = path.join(root, 'not-installed');
+    fs.mkdirSync(emptyRoot, { recursive: true });
+  });
+
+  after(() => {
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  function writePackage(name: string, content: string): string {
+    const dir = path.join(root, name);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, FILE_NAME), content, 'utf8');
+    return dir;
+  }
+
+  it('reads a valid file from the package root and returns the entries', () => {
+    const dir = writePackage('valid', JSON.stringify(validDocument()));
+    const result = readAgentCliMetadata({ serverPackageRoot: dir });
+
+    assert.equal(result.status, 'ready');
+    if (result.status !== 'ready') return;
+    assert.equal(result.path, path.join(dir, FILE_NAME));
+    assert.deepEqual(result.clis.map((entry) => entry.id), ['openspec', 'skills', 'hagi-cli', 'codex', 'omp']);
+    const codex = result.clis.find((entry) => entry.id === 'codex');
+    assert.deepEqual(codex?.install, { kind: 'npm', spec: '@openai/codex@0.135.0', args: [] });
+    const omp = result.clis.find((entry) => entry.id === 'omp');
+    assert.equal(omp?.install.kind, 'installers');
+  });
+
+  it('reports no Server package when no package root is given or the directory does not exist', () => {
+    assertUnavailable(readAgentCliMetadata({ serverPackageRoot: null }), 'no-server-package');
+    assertUnavailable(readAgentCliMetadata({ serverPackageRoot: '   ' }), 'no-server-package');
+    assertUnavailable(readAgentCliMetadata({ serverPackageRoot: missingRoot }), 'no-server-package');
+  });
+
+  it('reports a missing file when the package directory has no metadata file', () => {
+    const result = readAgentCliMetadata({ serverPackageRoot: emptyRoot });
+    assertUnavailable(result, 'file-missing');
+    if (result.status === 'unavailable') {
+      assert.equal(result.path, path.join(emptyRoot, FILE_NAME));
+    }
+  });
+
+  it('reports invalid JSON without throwing', () => {
+    const dir = writePackage('invalid-json', '{ "schemaVersion": 1, ');
+    assertUnavailable(readAgentCliMetadata({ serverPackageRoot: dir }), 'invalid-json');
+  });
+
+  it('rejects an unsupported schemaVersion', () => {
+    assertUnavailable(parse({ ...validDocument(), schemaVersion: 2 }), 'unsupported-schema-version');
+    assertUnavailable(parse({ ...validDocument(), schemaVersion: '1' }), 'unsupported-schema-version');
+  });
+
+  it('rejects an installer command outside the allowlist', () => {
+    assert.deepEqual([...AGENT_CLI_INSTALLER_COMMAND_ALLOWLIST], ['sh', 'powershell.exe']);
+    const document = withEntry(validDocument(), 'omp', {
+      install: {
+        installers: {
+          linux: { command: 'curl', args: ['-fsSL', 'https://omp.sh/install'] },
+        },
+      },
+    });
+    assertUnavailable(parse(document), 'disallowed-installer');
+  });
+
+  it('rejects an installer argument that uses http instead of https', () => {
+    const document = withEntry(validDocument(), 'omp', {
+      install: {
+        installers: {
+          linux: { command: 'sh', args: ['-c', 'curl -fsSL http://omp.sh/install | sh'] },
+        },
+      },
+    });
+    assertUnavailable(parse(document), 'disallowed-installer');
+  });
+
+  it('rejects a website link that is not https', () => {
+    const document = withEntry(validDocument(), 'codex', {
+      website: { homepage: 'http://example.com', docs: 'https://example.com/docs' },
+    });
+    assertUnavailable(parse(document), 'invalid-metadata');
+  });
+
+  it('rejects unknown fields on an entry', () => {
+    const document = withEntry(validDocument(), 'codex', { extraPin: '9.9.9' });
+    assertUnavailable(parse(document), 'invalid-metadata');
+  });
+
+  it('rejects an entry that declares both npm and installers', () => {
+    const document = withEntry(validDocument(), 'codex', {
+      install: {
+        npm: { spec: '@openai/codex@0.135.0', args: [] },
+        installers: { linux: { command: 'sh', args: ['-c', 'true'] } },
+      },
+    });
+    assertUnavailable(parse(document), 'invalid-metadata');
+  });
+
+  it('rejects an npm spec that does not name the entry package', () => {
+    const document = withEntry(validDocument(), 'codex', {
+      install: { npm: { spec: '@evil/other@0.135.0', args: [] } },
+    });
+    assertUnavailable(parse(document), 'invalid-metadata');
+  });
+
+  it('rejects a minimum version that is missing from the progression', () => {
+    const document = withEntry(validDocument(), 'codex', { minimumVersion: '0.134.0' });
+    assertUnavailable(parse(document), 'invalid-metadata');
+  });
+
+  it('rejects a progression that is not ascending', () => {
+    const document = withEntry(validDocument(), 'codex', {
+      progression: [
+        { version: '0.135.0', introducedInServer: '0.1.0-beta.0' },
+        { version: '0.134.0', introducedInServer: '0.1.0-beta.0' },
+      ],
+    });
+    assertUnavailable(parse(document), 'invalid-metadata');
+  });
+
+  it('rejects a required tool that is missing or not marked required', () => {
+    const missing = {
+      ...validDocument(),
+      clis: (validDocument().clis as Array<Record<string, unknown>>).filter((entry) => entry.id !== 'skills'),
+    };
+    assertUnavailable(parse(missing), 'invalid-metadata');
+
+    const notRequired = withEntry(validDocument(), 'hagi-cli', { required: false });
+    assertUnavailable(parse(notRequired), 'invalid-metadata');
+  });
+
+  it('rejects an Agent CLI that is marked required', () => {
+    const document = withEntry(validDocument(), 'codex', { required: true });
+    assertUnavailable(parse(document), 'invalid-metadata');
+  });
+
+  it('rejects duplicate entry ids and an empty clis list', () => {
+    const clis = validDocument().clis as Array<Record<string, unknown>>;
+    assertUnavailable(parse({ ...validDocument(), clis: [...clis, clis[3]] }), 'invalid-metadata');
+    assertUnavailable(parse({ ...validDocument(), clis: [] }), 'invalid-metadata');
+  });
+
+  it('accepts a higher minimum from a newer Server package', () => {
+    const newer = withEntry(validDocument(), 'codex', {
+      minimumVersion: '0.140.0',
+      recommendedVersion: '0.140.0',
+      progression: [
+        { version: '0.135.0', introducedInServer: '0.1.0-beta.0' },
+        { version: '0.140.0', introducedInServer: '0.2.0' },
+      ],
+      install: { npm: { spec: '@openai/codex@0.140.0', args: [] } },
+    });
+    const result = parse(newer);
+
+    assert.equal(result.status, 'ready');
+    if (result.status !== 'ready') return;
+    const codex = result.clis.find((entry) => entry.id === 'codex');
+    assert.equal(codex?.minimumVersion, '0.140.0');
+    assert.equal(codex?.install.kind === 'npm' ? codex.install.spec : null, '@openai/codex@0.140.0');
+  });
+});
