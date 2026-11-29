@@ -78,7 +78,7 @@ async function loadWindowsConsoleEnvironment(): Promise<Record<string, string>> 
   const candidates = ['pwsh.exe', 'powershell.exe'];
   for (const executable of candidates) {
     try {
-      const stdout = await executeCommand(executable, ['-ExecutionPolicy', 'Bypass', '-Command', command]);
+      const stdout = await executeCommand(executable, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', command]);
       const envMap = parseNullDelimitedEnv(stdout);
       log.info('[ShellEnvLoader] Loaded console env from PowerShell:', {
         executable,

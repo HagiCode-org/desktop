@@ -118,7 +118,7 @@ function Invoke-NpmInstallCase {
     $envMap['NPM_CONFIG_SCRIPT_SHELL'] = 'powershell.exe'
   }
 
-  $args = @(
+  $npmArgList = @(
     $Tooling.NpmCli,
     'install',
     '--global',
@@ -128,7 +128,7 @@ function Invoke-NpmInstallCase {
   )
 
   if ($UseScriptShellOverride) {
-    $args = @(
+    $npmArgList = @(
       $Tooling.NpmCli,
       'install',
       '--script-shell=powershell.exe',
@@ -139,7 +139,7 @@ function Invoke-NpmInstallCase {
     )
   }
 
-  $commandLine = @($Tooling.NodeExe) + $args
+  $commandLine = @($Tooling.NodeExe) + $npmArgList
 
   $originalValues = @{}
   foreach ($entry in $envMap.GetEnumerator()) {
@@ -148,7 +148,7 @@ function Invoke-NpmInstallCase {
   }
 
   try {
-    $output = & $Tooling.NodeExe @args 2>&1 | Tee-Object -FilePath $logPath
+    $output = & $Tooling.NodeExe @npmArgList 2>&1 | Tee-Object -FilePath $logPath
     $exitCode = $LASTEXITCODE
   } finally {
     foreach ($entry in $originalValues.GetEnumerator()) {
