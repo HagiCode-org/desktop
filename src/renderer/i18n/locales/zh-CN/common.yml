@@ -264,6 +264,8 @@ dependencyManagement:
       description: 为 AI 编码代理提供设计技能、命令与反模式检测的 Impeccable 工具。
     ohMyPi:
       description: 通过官方 @oh-my-pi/pi-coding-agent 包分发的 Oh My Pi 编码代理 CLI。
+    tokscale:
+      description: 本地 AI 令牌用量报告，来自 @tokscale/cli 命令行工具。可选；仅在您选择时安装。
   categories:
     bootstrap: 旧版兼容
     workflow: 工作流

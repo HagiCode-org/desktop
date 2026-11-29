@@ -14,7 +14,8 @@ export type ManagedNpmPackageId =
   | 'qoder'
   | 'gemini'
   | 'impeccable'
-  | 'oh-my-pi';
+  | 'oh-my-pi'
+  | 'tokscale';
 
 export type NpmEnvironmentComponentStatus = 'available' | 'unavailable' | 'error';
 export type ManagedNpmPackageStatus = 'installed' | 'not-installed' | 'unknown';

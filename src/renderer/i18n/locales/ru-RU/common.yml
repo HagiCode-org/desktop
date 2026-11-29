@@ -264,6 +264,8 @@ dependencyManagement:
       description: Инструмент Impeccable для дизайн-навыков, команд и обнаружения анти-паттернов у ИИ-агентов для программирования.
     ohMyPi:
       description: Агент программирования Oh My Pi (CLI) распространяется через официальный пакет @oh-my-pi/pi-coding-agent.
+    tokscale:
+      description: Локальные отчёты об использовании токенов ИИ из утилиты командной строки @tokscale/cli. Необязательно; устанавливается только по вашему выбору.
   categories:
     bootstrap: Наследие
     workflow: Рабочий процесс

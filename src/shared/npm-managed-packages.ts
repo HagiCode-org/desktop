@@ -166,6 +166,16 @@ export const managedNpmPackagePresentations: readonly ManagedNpmPackagePresentat
     agentCliId: 'pi',
     externalVersionProbe: ['--version'],
   },
+  {
+    // Optional developer tool: listed in the metadata "tools" list, never in "clis", never required.
+    id: 'tokscale',
+    metadataId: 'tokscale',
+    packageName: '@tokscale/cli',
+    binName: 'tokscale',
+    displayName: 'Tokscale',
+    descriptionKey: 'dependencyManagement.packages.tokscale.description',
+    category: 'developer-tool',
+  },
 ];
 
 type ManagedNpmPackageStaticDefinition = Omit<
@@ -272,9 +282,10 @@ function buildScopedDefinition(
     return unavailable;
   }
 
-  const entry: AgentCliMetadataEntry | undefined = requirements.clis.find(
-    (item) => item.id === presentation.metadataId,
-  );
+  // Agent CLIs and required tools are in "clis"; optional developer tools are in "tools" (searched after "clis").
+  const entry: AgentCliMetadataEntry | undefined =
+    requirements.clis.find((item) => item.id === presentation.metadataId)
+    ?? requirements.tools.find((item) => item.id === presentation.metadataId);
   if (!entry) {
     return unavailable;
   }

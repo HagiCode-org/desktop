@@ -99,10 +99,32 @@ export const seedAgentCliMetadataEntries: AgentCliMetadataEntry[] = [
   },
 ];
 
+/** The optional `tools` list of the seed: tokscale, required false, never in `clis`. */
+export const seedAgentCliMetadataTools: AgentCliMetadataEntry[] = [
+  {
+    id: 'tokscale',
+    packageName: '@tokscale/cli',
+    binName: 'tokscale',
+    required: false,
+    minimumVersion: '4.23.0',
+    recommendedVersion: '4.23.1',
+    progression: [
+      { version: '4.23.0', introducedInServer: '0.2.5' },
+      { version: '4.23.1', introducedInServer: '0.2.5' },
+    ],
+    install: { kind: 'npm', spec: '@tokscale/cli@4.23.1', args: [] },
+    website: {
+      homepage: 'https://github.com/junhoyeo/tokscale#readme',
+      docs: 'https://github.com/junhoyeo/tokscale#readme',
+    },
+  },
+];
+
 export function readyAgentCliRequirements(
   clis: AgentCliMetadataEntry[] = seedAgentCliMetadataEntries,
+  tools: AgentCliMetadataEntry[] = seedAgentCliMetadataTools,
 ): AgentCliMetadataReadResult {
-  return { status: 'ready', path: '/server/agent-cli-metadata.json', clis };
+  return { status: 'ready', path: '/server/agent-cli-metadata.json', clis, tools };
 }
 
 export function unavailableAgentCliRequirements(): AgentCliMetadataReadResult {

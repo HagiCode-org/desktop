@@ -264,6 +264,8 @@ dependencyManagement:
       description: Ferramenta Impeccable com habilidades de design, comandos e detecção de antipadrões para agentes de codificação com IA.
     ohMyPi:
       description: CLI do agente de codificação Oh My Pi distribuído pelo pacote oficial @oh-my-pi/pi-coding-agent.
+    tokscale:
+      description: Relatórios locais de uso de tokens de IA da ferramenta de linha de comando @tokscale/cli. Opcional; instalada somente se você escolher.
   categories:
     bootstrap: Legado
     workflow: Fluxo de trabalho

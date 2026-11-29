@@ -264,6 +264,8 @@ dependencyManagement:
       description: Impeccable design skills, commands, and anti-pattern detection for AI coding agents.
     ohMyPi:
       description: Oh My Pi coding agent CLI distributed through the official @oh-my-pi/pi-coding-agent package.
+    tokscale:
+      description: Local AI token usage reports from the @tokscale/cli command-line tool. Optional; installed only when you choose it.
   categories:
     bootstrap: Legacy
     workflow: Workflow

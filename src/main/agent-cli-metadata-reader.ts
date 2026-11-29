@@ -3,6 +3,7 @@ import path from 'node:path';
 import {
   AGENT_CLI_METADATA_FILE_NAME,
   AGENT_CLI_METADATA_SUPPORTED_SCHEMA_VERSION,
+  OPTIONAL_MANAGED_TOOL_METADATA_IDS,
   REQUIRED_MANAGED_CLI_METADATA_IDS,
   type AgentCliMetadataEntry,
   type AgentCliMetadataInstallerPlatform,
@@ -17,7 +18,7 @@ import {
  */
 export const AGENT_CLI_INSTALLER_COMMAND_ALLOWLIST: readonly string[] = ['sh', 'powershell.exe'];
 
-const ROOT_KEYS = ['$schema', 'schemaVersion', 'clis'] as const;
+const ROOT_KEYS = ['$schema', 'schemaVersion', 'clis', 'tools'] as const;
 const ENTRY_KEYS = [
   'id',
   'packageName',
@@ -92,8 +93,8 @@ export function parseAgentCliMetadataText(text: string, filePath: string | null 
   }
 
   try {
-    const clis = validateAgentCliMetadataDocument(document);
-    return { status: 'ready', path: filePath ?? AGENT_CLI_METADATA_FILE_NAME, clis };
+    const { clis, tools } = validateAgentCliMetadataDocument(document);
+    return { status: 'ready', path: filePath ?? AGENT_CLI_METADATA_FILE_NAME, clis, tools };
   } catch (error) {
     if (error instanceof AgentCliMetadataValidationError) {
       return unavailable(error.reason, filePath, `${AGENT_CLI_METADATA_FILE_NAME} is unusable: ${error.message}`);
@@ -110,7 +111,10 @@ function unavailable(
   return { status: 'unavailable', path: filePath, reason, message };
 }
 
-function validateAgentCliMetadataDocument(value: unknown): AgentCliMetadataEntry[] {
+function validateAgentCliMetadataDocument(value: unknown): {
+  clis: AgentCliMetadataEntry[];
+  tools: AgentCliMetadataEntry[];
+} {
   const root = expectRecord(value, 'document', 'invalid-metadata');
   if (!('schemaVersion' in root)) {
     fail('invalid-metadata', 'schemaVersion is missing');
@@ -155,7 +159,37 @@ function validateAgentCliMetadataDocument(value: unknown): AgentCliMetadataEntry
     }
   }
 
-  return clis;
+  const tools = validateOptionalTools(root.tools, seenIds);
+  return { clis, tools };
+}
+
+/**
+ * The optional `tools` list. An absent key reads as an empty list. Each entry is validated with the same field rules as
+ * `clis`, must be `required: false`, must be on the optional tool whitelist, and must not repeat an id from `clis` or `tools`.
+ */
+function validateOptionalTools(value: unknown, cliIds: ReadonlySet<string>): AgentCliMetadataEntry[] {
+  if (value === undefined) {
+    return [];
+  }
+  if (!Array.isArray(value)) {
+    fail('invalid-metadata', 'tools must be an array');
+  }
+  const seenToolIds = new Set<string>();
+  return value.map((item, index) => {
+    const where = `tools[${index}]`;
+    const entry = validateEntry(item, where);
+    if (entry.required) {
+      fail('invalid-metadata', `${where}.required must be false: optional developer tools are never required`);
+    }
+    if (!(OPTIONAL_MANAGED_TOOL_METADATA_IDS as readonly string[]).includes(entry.id)) {
+      fail('invalid-metadata', `${where}.id "${entry.id}" is not on the optional tool list`);
+    }
+    if (seenToolIds.has(entry.id) || cliIds.has(entry.id)) {
+      fail('invalid-metadata', `${where}.id "${entry.id}" is duplicated`);
+    }
+    seenToolIds.add(entry.id);
+    return entry;
+  });
 }
 
 function validateEntry(value: unknown, where: string): AgentCliMetadataEntry {

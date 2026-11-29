@@ -257,3 +257,31 @@ describe('managed package links and grouping', () => {
     assert.deepEqual(groups.agentCliPackages.map((item) => item.id), ['pi']);
   });
 });
+
+describe('tokscale in the dependency management page model', () => {
+  const tokscale: ManagedNpmPackageDefinition = {
+    id: 'tokscale',
+    packageName: '@tokscale/cli',
+    displayName: 'Tokscale',
+    descriptionKey: 'dependencyManagement.packages.tokscale.description',
+    binName: 'tokscale',
+    installSpec: '@tokscale/cli@4.23.1',
+    requiredVersionRange: '4.23.0',
+    recommendedVersion: '4.23.1',
+    category: 'developer-tool',
+    required: false,
+    requirementsAvailable: true,
+  };
+
+  it('lands in the base developer-tool group and never in the required or Agent CLI groups', () => {
+    const groups = splitManagedPackageGroups([statusOf(definitions[0]), statusOf(tokscale), statusOf(definitions[1])]);
+    assert.deepEqual(groups.basePackages.map((item) => item.id), ['tokscale']);
+    assert.deepEqual(groups.requiredPackages.map((item) => item.id), ['openspec']);
+    assert.deepEqual(groups.agentCliPackages.map((item) => item.id), ['pi']);
+  });
+
+  it('is selectable when its metadata is available and blocked when the metadata has no tokscale entry', () => {
+    assert.equal(isPackageSelectable(statusOf(tokscale)), true);
+    assert.equal(isPackageSelectable(statusOf({ ...tokscale, installSpec: '', requirementsAvailable: false })), false);
+  });
+});

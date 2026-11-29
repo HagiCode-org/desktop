@@ -261,3 +261,75 @@ describe('readAgentCliMetadata from the installed Server package', () => {
     assert.equal(codex?.install.kind === 'npm' ? codex.install.spec : null, '@openai/codex@0.140.0');
   });
 });
+
+/** A valid `tools` entry for tokscale, the only optional developer tool on the whitelist. */
+function tokscaleTool(patch: Record<string, unknown> = {}) {
+  return {
+    ...npm('@tokscale/cli', '4.23.1', { required: false }),
+    id: 'tokscale',
+    binName: 'tokscale',
+    minimumVersion: '4.23.0',
+    progression: [
+      { version: '4.23.0', introducedInServer: '0.2.5' },
+      { version: '4.23.1', introducedInServer: '0.2.5' },
+    ],
+    ...patch,
+  };
+}
+
+describe('the optional tools list', () => {
+  it('reads a valid tools list next to clis', () => {
+    const result = parse({ ...validDocument(), tools: [tokscaleTool()] });
+
+    assert.equal(result.status, 'ready');
+    if (result.status !== 'ready') return;
+    assert.deepEqual(result.tools.map((entry) => entry.id), ['tokscale']);
+    assert.equal(result.tools[0].required, false);
+    assert.deepEqual(result.tools[0].install, { kind: 'npm', spec: '@tokscale/cli@4.23.1', args: [] });
+    assert.deepEqual(result.clis.map((entry) => entry.id), ['openspec', 'skills', 'hagi-cli', 'codex', 'omp']);
+  });
+
+  it('reads an absent tools key as an empty list', () => {
+    const result = parse(validDocument());
+
+    assert.equal(result.status, 'ready');
+    if (result.status !== 'ready') return;
+    assert.deepEqual(result.tools, []);
+  });
+
+  it('rejects a tools value that is not an array', () => {
+    assertUnavailable(parse({ ...validDocument(), tools: { id: 'tokscale' } }), 'invalid-metadata');
+  });
+
+  it('rejects a malformed tools entry', () => {
+    assertUnavailable(parse({ ...validDocument(), tools: [tokscaleTool({ extraPin: '9.9.9' })] }), 'invalid-metadata');
+  });
+
+  it('rejects a tools entry that is required true', () => {
+    assertUnavailable(parse({ ...validDocument(), tools: [tokscaleTool({ required: true })] }), 'invalid-metadata');
+  });
+
+  it('rejects a tools entry whose id is not on the optional tool list', () => {
+    assertUnavailable(parse({ ...validDocument(), tools: [tokscaleTool({ id: 'playwright' })] }), 'invalid-metadata');
+  });
+
+  it('rejects a tools entry that repeats an id in tools or in clis', () => {
+    assertUnavailable(
+      parse({ ...validDocument(), tools: [tokscaleTool(), tokscaleTool()] }),
+      'invalid-metadata',
+    );
+    const withTokscaleInClis = {
+      ...validDocument(),
+      clis: [...(validDocument().clis as Array<Record<string, unknown>>), tokscaleTool({ required: false })],
+      tools: [tokscaleTool()],
+    };
+    assertUnavailable(parse(withTokscaleInClis), 'invalid-metadata');
+  });
+
+  it('rejects a tools entry whose npm spec does not name its package', () => {
+    assertUnavailable(
+      parse({ ...validDocument(), tools: [tokscaleTool({ install: { npm: { spec: '@evil/cli@4.23.1', args: [] } } })] }),
+      'invalid-metadata',
+    );
+  });
+});

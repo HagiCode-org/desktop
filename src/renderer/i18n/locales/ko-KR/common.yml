@@ -264,6 +264,8 @@ dependencyManagement:
       description: AI 코딩 에이전트를 위한 디자인 스킬, 명령, 안티패턴 탐지를 제공하는 Impeccable 도구입니다.
     ohMyPi:
       description: Oh My Pi 코딩 에이전트 CLI는 공식 @oh-my-pi/pi-coding-agent 패키지를 통해 배포됩니다.
+    tokscale:
+      description: "@tokscale/cli 명령줄 도구가 만드는 로컬 AI 토큰 사용량 보고서입니다. 선택 사항이며 직접 선택했을 때만 설치됩니다."
   categories:
     bootstrap: 레거시
     workflow: 작업흐름

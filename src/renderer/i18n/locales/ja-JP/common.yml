@@ -264,6 +264,8 @@ dependencyManagement:
       description: AI コーディングエージェント向けの設計スキル、コマンド、アンチパターン検出を提供する Impeccable ツール。
     ohMyPi:
       description: 公式の @oh-my-pi/pi-coding-agent パッケージを通じて配布される Oh My Pi コーディングエージェント CLI。
+    tokscale:
+      description: "@tokscale/cli コマンドラインツールによるローカルの AI トークン使用量レポート。任意項目で、選択したときだけインストールされます。"
   categories:
     bootstrap: 旧互換
     workflow: ワークフロー

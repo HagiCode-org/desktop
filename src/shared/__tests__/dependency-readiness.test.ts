@@ -16,7 +16,11 @@ import type {
   ManagedNpmPackageStatusSnapshot,
   DependencyManagementSnapshot,
 } from '../../types/dependency-management.js';
-import { readyAgentCliRequirements, unavailableAgentCliRequirements } from './agent-cli-metadata.fixture.js';
+import {
+  readyAgentCliRequirements,
+  seedAgentCliMetadataEntries,
+  unavailableAgentCliRequirements,
+} from './agent-cli-metadata.fixture.js';
 
 const managedNpmPackages = buildManagedNpmPackageDefinitions(readyAgentCliRequirements());
 const requiredManagedNpmPackages = managedNpmPackages.filter((item) => item.required === true);
@@ -107,7 +111,7 @@ describe('dependency readiness evaluation', () => {
     );
     assert.deepEqual(
       summary.optionalPackages.map((item) => item.id),
-      ['impeccable'],
+      ['tokscale', 'impeccable'],
     );
     assert.deepEqual(
       summary.agentCliPackages.map((item) => item.id),
@@ -497,3 +501,59 @@ function readyAgentCliRequirementsWith(
   ));
   return { ...requirements, clis };
 }
+
+describe('tokscale optional developer tool from the metadata tools list', () => {
+  function resolveTokscaleDefinition(): ManagedNpmPackageDefinition {
+    const definition = managedNpmPackages.find((item) => item.id === 'tokscale');
+    if (!definition) {
+      throw new Error('tokscale definition missing from managed catalog');
+    }
+
+    return definition;
+  }
+
+  it('takes its install spec and versions from the tools entry, not from a Desktop pin', () => {
+    const definition = resolveTokscaleDefinition();
+
+    assert.equal(definition.packageName, '@tokscale/cli');
+    assert.equal(definition.binName, 'tokscale');
+    assert.equal(definition.category, 'developer-tool');
+    assert.equal(definition.installSpec, '@tokscale/cli@4.23.1');
+    assert.equal(definition.requiredVersionRange, '4.23.0');
+    assert.equal(definition.recommendedVersion, '4.23.1');
+    assert.equal(definition.required, false);
+    assert.equal(definition.requirementsAvailable, true);
+  });
+
+  it('is in the optional set and never in the required or Agent CLI sets', () => {
+    assert.equal(optionalManagedNpmPackages.some((item) => item.id === 'tokscale'), true);
+    assert.equal(requiredManagedNpmPackages.some((item) => item.id === 'tokscale'), false);
+    assert.equal(npmInstallableAgentCliPackages.some((item) => item.id === 'tokscale'), false);
+    assert.equal(managedNpmPackages.some((item) => item.id === 'tokscale' && item.category === 'agent-cli'), false);
+  });
+
+  it('never blocks readiness when tokscale is not installed', () => {
+    const summary = evaluateDependencyReadiness(createSnapshot({ tokscale: 'not-installed' }), ['codex']);
+
+    assert.equal(summary.requiredReady, true);
+    assert.equal(summary.agentCliReady, true);
+    assert.equal(summary.ready, true);
+    assert.equal(summary.missingRequiredPackageIds.includes('tokscale'), false);
+    assert.equal(
+      summary.optionalPackages.some((item) => item.id === 'tokscale' && item.status === 'not-installed'),
+      true,
+    );
+  });
+
+  it('is an unavailable row with no install action when the metadata has no tokscale entry', () => {
+    const definitions = buildManagedNpmPackageDefinitions(readyAgentCliRequirements(seedAgentCliMetadataEntries, []));
+    const definition = definitions.find((item) => item.id === 'tokscale');
+
+    assert.ok(definition, 'tokscale row is still listed with presentation data');
+    assert.equal(definition.requirementsAvailable, false);
+    assert.equal(definition.installSpec, '');
+    assert.equal(definition.packageName, '@tokscale/cli');
+    assert.equal(definition.category, 'developer-tool');
+    assert.equal(definition.required, false);
+  });
+});

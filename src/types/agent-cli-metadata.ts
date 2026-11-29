@@ -13,6 +13,13 @@ export const AGENT_CLI_METADATA_SUPPORTED_SCHEMA_VERSION = 1;
  */
 export const REQUIRED_MANAGED_CLI_METADATA_IDS = ['openspec', 'skills', 'hagi-cli'] as const;
 
+/**
+ * Optional developer tools that may appear in the file's top-level `tools` list. Each has `required: false`,
+ * is never an Agent CLI, and is never in `clis`. This list is the reader's whitelist, the same way
+ * REQUIRED_MANAGED_CLI_METADATA_IDS is the required set; the Server checkers hold the matching whitelist.
+ */
+export const OPTIONAL_MANAGED_TOOL_METADATA_IDS = ['tokscale'] as const;
+
 export type AgentCliMetadataInstallerPlatform = 'win32' | 'linux' | 'darwin';
 
 export interface AgentCliMetadataInstaller {
@@ -68,6 +75,8 @@ export type AgentCliMetadataReadResult =
     status: 'ready';
     path: string;
     clis: AgentCliMetadataEntry[];
+    /** Optional developer tools from the `tools` list; empty when the file has no such key. */
+    tools: AgentCliMetadataEntry[];
   }
   | {
     status: 'unavailable';

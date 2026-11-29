@@ -264,6 +264,8 @@ dependencyManagement:
       description: Outil Impeccable fournissant des compétences de design, des commandes et la détection d anti-patterns pour les agents de codage IA.
     ohMyPi:
       description: CLI de l’agent de codage Oh My Pi distribué via le package officiel @oh-my-pi/pi-coding-agent.
+    tokscale:
+      description: Rapports locaux d’utilisation des jetons d’IA de l’outil en ligne de commande @tokscale/cli. Facultatif ; installé uniquement si vous le choisissez.
   categories:
     bootstrap: Hérité
     workflow: Flux de travail
