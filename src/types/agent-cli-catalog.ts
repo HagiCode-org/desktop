@@ -8,7 +8,6 @@ export type AgentCliId =
   | 'qoder'
   | 'kiro-cli'
   | 'kimi'
-  | 'gemini'
   | 'deepagents'
   | 'hermes';
 

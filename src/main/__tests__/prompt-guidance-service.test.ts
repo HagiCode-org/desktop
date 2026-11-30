@@ -46,7 +46,6 @@ describe('PromptGuidanceService', () => {
         'qoder',
         'kiro-cli',
         'kimi',
-        'gemini',
         'deepagents',
         'codebuddy',
         'hermes',

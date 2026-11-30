@@ -67,10 +67,6 @@ export const seedAgentCliMetadataEntries: AgentCliMetadataEntry[] = [
     homepage: 'https://docs.qoder.com',
     docs: 'https://docs.qoder.com/cli/quick-start',
   }),
-  npmEntry('gemini', '@google/gemini-cli', 'gemini', '0.44.1', {
-    homepage: 'https://github.com/google-gemini/gemini-cli',
-    docs: 'https://google-gemini.github.io/gemini-cli/docs/get-started/',
-  }),
   npmEntry('pi', '@earendil-works/pi-coding-agent', 'pi', '0.78.1', {
     args: ['--ignore-scripts'],
     homepage: 'https://pi.dev',

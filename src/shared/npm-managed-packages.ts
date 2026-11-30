@@ -146,16 +146,6 @@ export const managedNpmPackagePresentations: readonly ManagedNpmPackagePresentat
     agentCliId: 'qoder',
   },
   {
-    id: 'gemini',
-    metadataId: 'gemini',
-    packageName: '@google/gemini-cli',
-    binName: 'gemini',
-    displayName: 'Gemini',
-    descriptionKey: 'dependencyManagement.packages.gemini.description',
-    category: 'agent-cli',
-    agentCliId: 'gemini',
-  },
-  {
     id: 'oh-my-pi',
     metadataId: 'omp',
     packageName: '@oh-my-pi/pi-coding-agent',

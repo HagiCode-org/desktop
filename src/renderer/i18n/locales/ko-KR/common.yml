@@ -258,8 +258,6 @@ dependencyManagement:
       description: OpenCode Agent CLI는 @opencode/cli npm 패키지를 통해 배포됩니다.
     qoder:
       description: QoderCLI 공식 @qoder-ai/qodercli npm 패키지를 통해 배포됩니다.
-    gemini:
-      description: Google Gemini CLI 공식 @google/gemini-cli npm 패키지를 통해 배포됩니다.
     impeccable:
       description: AI 코딩 에이전트를 위한 디자인 스킬, 명령, 안티패턴 탐지를 제공하는 Impeccable 도구입니다.
     ohMyPi:

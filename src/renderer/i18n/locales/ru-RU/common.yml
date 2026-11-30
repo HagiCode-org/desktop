@@ -258,8 +258,6 @@ dependencyManagement:
       description: Агент OpenCode CLI распространяется через пакет @opencode/cli npm.
     qoder:
       description: QoderCLI распространяется через официальный пакет @qder-ai/qodercli npm.
-    gemini:
-      description: Google Gemini CLI распространяется через официальный пакет @google/gemini-cli npm.
     impeccable:
       description: Инструмент Impeccable для дизайн-навыков, команд и обнаружения анти-паттернов у ИИ-агентов для программирования.
     ohMyPi:

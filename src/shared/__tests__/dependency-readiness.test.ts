@@ -115,7 +115,7 @@ describe('dependency readiness evaluation', () => {
     );
     assert.deepEqual(
       summary.agentCliPackages.map((item) => item.id),
-      ['claude-code', 'codex', 'pi', 'github-copilot', 'codebuddy', 'opencode', 'qoder', 'gemini', 'oh-my-pi'],
+      ['claude-code', 'codex', 'pi', 'github-copilot', 'codebuddy', 'opencode', 'qoder', 'oh-my-pi'],
     );
   });
 

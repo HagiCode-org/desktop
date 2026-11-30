@@ -12,7 +12,6 @@ export type ManagedNpmPackageId =
   | 'codebuddy'
   | 'opencode'
   | 'qoder'
-  | 'gemini'
   | 'impeccable'
   | 'oh-my-pi'
   | 'tokscale';

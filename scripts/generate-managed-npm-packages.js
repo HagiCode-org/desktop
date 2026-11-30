@@ -17,7 +17,6 @@ const SERVER_METADATA_MANAGED_PACKAGES = Object.freeze([
   '@earendil-works/pi-coding-agent',
   '@fission-ai/openspec',
   '@github/copilot',
-  '@google/gemini-cli',
   '@hagicode/cli',
   '@oh-my-pi/pi-coding-agent',
   '@openai/codex',

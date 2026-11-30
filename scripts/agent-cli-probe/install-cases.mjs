@@ -17,7 +17,7 @@ export const RESULT_CLASSES = Object.freeze(['pass', 'probe-defect', 'env-failur
 /** Mirror of `desktopAgentCliCatalog` ids. The coverage guard fails if this list drifts. */
 export const catalogCliIds = Object.freeze([
   'claude-code', 'codex', 'pi', 'copilot', 'opencode', 'qoder',
-  'kiro-cli', 'kimi', 'gemini', 'deepagents', 'codebuddy', 'hermes',
+  'kiro-cli', 'kimi', 'deepagents', 'codebuddy', 'hermes',
 ]);
 
 export const VERIFIED_ON = '2026-10-15';
@@ -35,7 +35,6 @@ const ANTHROPIC_NATIVE = 'https://code.claude.com/docs/en/setup';
 const ANTHROPIC_APT = 'https://code.claude.com/docs/en/setup';
 const COPILOT_DOCS = 'https://docs.github.com/copilot/how-tos/copilot-cli';
 const OPENCODE_DOCS = 'https://github.com/anomalyco/opencode';
-const GEMINI_DOCS = 'https://www.geminicli.com/docs/get-started/installation';
 const CODEX_DOCS = 'https://github.com/openai/codex';
 const KIRO_DOCS = 'https://kiro.dev/docs/cli/installation/';
 const KIMI_DOCS = 'https://www.kimi.com/code/docs/en/kimi-code-cli/getting-started';
@@ -178,7 +177,7 @@ export const installCases = [
     notes: 'Surface B only. Oh My Pi is not a catalog CLI. Installer locations are not pinned; confirm on the first run.',
   },
 
-  // ---- codebuddy, qoder, opencode, gemini, copilot ------------
+  // ---- codebuddy, qoder, opencode, copilot ------------
   {
     id: 'codebuddy/npm', cliId: 'codebuddy', method: 'npm', tier: 'core', os: ['linux', 'macos', 'windows'],
     container: null, install: { kind: 'managed-npm' }, managedPackageId: 'codebuddy', probeSurfaces: ['A', 'B'],
@@ -230,21 +229,6 @@ export const installCases = [
     runnerPreinstalled: [], knownIssue: null, timeoutMinutes: 15,
     verification: 'secondary', verifiedOn: VERIFIED_ON, source: OPENCODE_DOCS,
     notes: 'Chocolatey 2.7.4 is listed on the Windows2025 runner image. Choco package freshness is unverified.',
-  },
-  {
-    id: 'gemini/npm', cliId: 'gemini', method: 'npm', tier: 'core', os: ['linux', 'macos', 'windows'],
-    container: null, install: { kind: 'managed-npm' }, managedPackageId: 'gemini', probeSurfaces: ['A', 'B'],
-    expectedLocation: { linux: ['npm-global-bin'], macos: ['npm-global-bin'], windows: ['npm-global-bin'] },
-    runnerPreinstalled: [], knownIssue: null, timeoutMinutes: 10,
-    verification: 'managed', verifiedOn: VERIFIED_ON, source: GEMINI_DOCS,
-  },
-  {
-    id: 'gemini/homebrew', cliId: 'gemini', method: 'homebrew', tier: 'core', os: ['linux', 'macos'],
-    container: null, install: { kind: 'shell', command: BREW_ENV + 'brew install gemini-cli' },
-    managedPackageId: null, probeSurfaces: ['A'],
-    expectedLocation: { linux: ['brew-bin'], macos: ['brew-bin'] },
-    runnerPreinstalled: [], knownIssue: LINUX_BREW_PATH_ISSUE, timeoutMinutes: 15,
-    verification: 'official', verifiedOn: VERIFIED_ON, source: GEMINI_DOCS,
   },
   {
     id: 'copilot/npm', cliId: 'copilot', method: 'npm', tier: 'core', os: ['linux', 'macos', 'windows'],
@@ -352,9 +336,6 @@ export const exclusions = [
   { cliId: 'codex', method: 'release-binary-archive', reason: 'Placement of release archives is chosen by the user, so there is no fixed expected location to assert.', source: CODEX_DOCS, verifiedOn: VERIFIED_ON },
   { cliId: 'copilot', method: 'winget', reason: 'WinGet is not listed in the Windows2025 runner-images inventory (checked 2026-10-15), so the hosted runner cannot provide the prerequisite.', source: 'https://github.com/actions/runner-images/blob/main/images/windows/Windows2025-Readme.md', verifiedOn: VERIFIED_ON },
   { cliId: 'opencode', method: 'scoop', reason: 'Scoop was not verified against the runner-images inventory. Excluded until verified.', source: OPENCODE_DOCS, verifiedOn: VERIFIED_ON },
-  { cliId: 'gemini', method: 'npx', reason: 'npx runs the CLI without installing it, so there is no installation to detect.', source: GEMINI_DOCS, verifiedOn: VERIFIED_ON },
-  { cliId: 'gemini', method: 'macports', reason: 'MacPorts is not preinstalled on the hosted macOS runner, so no hosted-runner prerequisite exists.', source: GEMINI_DOCS, verifiedOn: VERIFIED_ON },
-  { cliId: 'gemini', method: 'conda', reason: 'Restricted-environment route through Anaconda. Out of scope for a hosted runner.', source: GEMINI_DOCS, verifiedOn: VERIFIED_ON },
   { cliId: 'kiro-cli', method: 'homebrew', reason: 'Official docs say the Kiro CLI binary is not available through Homebrew and is not supported.', source: KIRO_DOCS, verifiedOn: VERIFIED_ON },
   { cliId: 'kimi', method: 'npm', reason: 'Two Moonshot products install a binary called kimi. The npm package name is easy to confuse, so the official script is the only recorded method.', source: KIMI_DOCS, verifiedOn: VERIFIED_ON },
   { cliId: 'deepagents', method: 'install-powershell', reason: 'No verified native Windows installer in the vendor docs reviewed. The uv and pip routes need a Python toolchain setup. Revisit in a follow-up.', source: DEEPAGENTS_DOCS, verifiedOn: VERIFIED_ON },
@@ -367,7 +348,6 @@ export const exclusions = [
 export const documentedMethods = Object.freeze({
   'claude-code': ['npm', 'native-sh', 'native-powershell', 'native-cmd', 'homebrew-cask', 'homebrew-cask-latest', 'winget', 'apt', 'dnf', 'apk', 'channel-stable', 'wsl'],
   codex: ['npm', 'homebrew-cask', 'install-script', 'release-binary-archive'],
-  gemini: ['npm', 'homebrew', 'npx', 'macports', 'conda'],
   copilot: ['npm', 'winget', 'homebrew', 'install-script'],
   opencode: ['npm', 'install-script', 'homebrew', 'scoop', 'chocolatey'],
   'kiro-cli': ['install-script', 'install-powershell', 'homebrew'],

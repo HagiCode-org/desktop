@@ -62,7 +62,6 @@ const AGENT_CLI_VERSION_ARGS: Partial<Record<AgentCliId, string[][]>> = {
   qoder: [['--version'], ['version'], ['-v']],
   'kiro-cli': [['--version'], ['version'], ['-v']],
   kimi: [['--version'], ['version'], ['-v']],
-  gemini: [['--version'], ['version'], ['-v']],
   deepagents: [['--version'], ['version'], ['-v']],
   hermes: [['--version'], ['version'], ['-v']],
 };

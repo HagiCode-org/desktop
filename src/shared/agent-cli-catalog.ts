@@ -68,14 +68,6 @@ export const desktopAgentCliCatalog: readonly AgentCliDefinition[] = [
     docsLinkId: 'kimiSetup',
   },
   {
-    id: 'gemini',
-    displayName: 'Gemini',
-    descriptionKey: 'dependencyManagement.packages.gemini.description',
-    commandName: 'gemini',
-    commandCandidates: ['gemini'],
-    providerId: 'gemini',
-  },
-  {
     id: 'deepagents',
     displayName: 'DeepAgents',
     descriptionKey: 'promptGuidance.tools.deepagents.description',

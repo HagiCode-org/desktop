@@ -129,20 +129,6 @@
       }
     },
     {
-      "id": "gemini",
-      "packageName": "@google/gemini-cli",
-      "binName": "gemini",
-      "required": false,
-      "minimumVersion": "0.44.1",
-      "recommendedVersion": "0.44.1",
-      "progression": [{ "version": "0.44.1", "introducedInServer": "0.1.0-beta.0" }],
-      "install": { "npm": { "spec": "@google/gemini-cli@0.44.1", "args": [] } },
-      "website": {
-        "homepage": "https://github.com/google-gemini/gemini-cli",
-        "docs": "https://google-gemini.github.io/gemini-cli/docs/get-started/"
-      }
-    },
-    {
       "id": "pi",
       "packageName": "@earendil-works/pi-coding-agent",
       "binName": "pi",

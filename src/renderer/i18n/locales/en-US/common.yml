@@ -258,8 +258,6 @@ dependencyManagement:
       description: OpenCode Agent CLI distributed through the @opencode/cli npm package.
     qoder:
       description: QoderCLI distributed through the official @qoder-ai/qodercli npm package.
-    gemini:
-      description: Google Gemini CLI distributed through the official @google/gemini-cli npm package.
     impeccable:
       description: Impeccable design skills, commands, and anti-pattern detection for AI coding agents.
     ohMyPi:
