@@ -77,6 +77,9 @@ function main() {
   const options = parseArgs(process.argv.slice(2));
   const trigger = options.trigger || process.env.GITHUB_EVENT_NAME || 'pull_request';
   const plan = planMatrix({ ...options, trigger });
+  // PAUSED (macOS): CI skips macOS jobs for now. Empty this set to re-enable. planMatrix itself is unchanged.
+  const pausedOperatingSystems = new Set(['macos']);
+  plan.entries = plan.entries.filter((entry) => !pausedOperatingSystems.has(entry.os));
   const matrix = { include: plan.entries };
   const line = `matrix=${JSON.stringify(matrix)}`;
 

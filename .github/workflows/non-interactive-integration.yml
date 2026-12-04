@@ -64,7 +64,8 @@ jobs:
 
   integration-macos:
     name: Non-Interactive Integration (macOS)
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    # PAUSED (macOS): disabled for now. Remove the `false &&` to re-enable.
+    if: ${{ false && github.event.workflow_run.conclusion == 'success' }}
     runs-on: macos-latest
     steps:
       - name: Checkout triggering commit

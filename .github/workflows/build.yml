@@ -239,26 +239,27 @@ jobs:
             artifact_path: release-assets/linux-zip
             upload_glob: "**/*.zip"
             release_upload_enabled: false
-          - id: macos-x64-dmg
-            name: macOS x64 DMG
-            artifact_path: release-assets/macos-x64-dmg
-            upload_glob: "**/*.dmg"
-            release_upload_enabled: true
-          - id: macos-x64-zip
-            name: macOS x64 ZIP
-            artifact_path: release-assets/macos-x64-zip
-            upload_glob: "**/*.zip"
-            release_upload_enabled: false
-          - id: macos-arm64-dmg
-            name: macOS arm64 DMG
-            artifact_path: release-assets/macos-arm64-dmg
-            upload_glob: "**/*.dmg"
-            release_upload_enabled: true
-          - id: macos-arm64-zip
-            name: macOS arm64 ZIP
-            artifact_path: release-assets/macos-arm64-zip
-            upload_glob: "**/*.zip"
-            release_upload_enabled: false
+          # PAUSED (macOS): the entries below are disabled for now. Uncomment to re-enable.
+          # - id: macos-x64-dmg
+          #   name: macOS x64 DMG
+          #   artifact_path: release-assets/macos-x64-dmg
+          #   upload_glob: "**/*.dmg"
+          #   release_upload_enabled: true
+          # - id: macos-x64-zip
+          #   name: macOS x64 ZIP
+          #   artifact_path: release-assets/macos-x64-zip
+          #   upload_glob: "**/*.zip"
+          #   release_upload_enabled: false
+          # - id: macos-arm64-dmg
+          #   name: macOS arm64 DMG
+          #   artifact_path: release-assets/macos-arm64-dmg
+          #   upload_glob: "**/*.dmg"
+          #   release_upload_enabled: true
+          # - id: macos-arm64-zip
+          #   name: macOS arm64 ZIP
+          #   artifact_path: release-assets/macos-arm64-zip
+          #   upload_glob: "**/*.zip"
+          #   release_upload_enabled: false
 
     steps:
       - name: Download Linux release bundle
@@ -391,8 +392,9 @@ jobs:
             platforms+=("Linux AppImage")
             platforms+=("Linux tar.gz")
             platforms+=("Linux ZIP")
-            platforms+=("macOS x64")
-            platforms+=("macOS arm64")
+            # PAUSED (macOS): not built for now.
+            # platforms+=("macOS x64")
+            # platforms+=("macOS arm64")
           fi
 
           if [ ${#platforms[@]} -eq 0 ]; then

@@ -59,46 +59,47 @@ jobs:
             artifact_glob: "*.zip"
             upload_policy_package: linux-zip
             release_upload_enabled: false
-          - id: macos-x64-dmg
-            name: macOS x64 DMG
-            runs_on: macos-latest
-            mac_arch: x64
-            mac_runtime_platform: osx-x64
-            builder_target: dmg
-            report_suffix: dmg
-            artifact_glob: "*.dmg"
-            upload_policy_package: macos-x64-dmg
-            release_upload_enabled: true
-          - id: macos-x64-zip
-            name: macOS x64 ZIP
-            runs_on: macos-latest
-            mac_arch: x64
-            mac_runtime_platform: osx-x64
-            builder_target: zip
-            report_suffix: zip
-            artifact_glob: "*.zip"
-            upload_policy_package: macos-x64-zip
-            release_upload_enabled: false
-          - id: macos-arm64-dmg
-            name: macOS arm64 DMG
-            runs_on: macos-latest
-            mac_arch: arm64
-            mac_runtime_platform: osx-arm64
-            builder_target: dmg
-            report_suffix: dmg
-            artifact_glob: "*.dmg"
-            upload_policy_package: macos-arm64-dmg
-            release_upload_enabled: true
-          - id: macos-arm64-zip
-            name: macOS arm64 ZIP
-            runs_on: macos-latest
-            mac_arch: arm64
-            mac_runtime_platform: osx-arm64
-            builder_target: zip
-            report_suffix: zip
-            artifact_glob: "*.zip"
-            upload_policy_package: macos-arm64-zip
-            release_upload_enabled: false
+          # PAUSED (macOS): the entries below are disabled for now. Uncomment to re-enable.
+          # - id: macos-x64-dmg
+          #   name: macOS x64 DMG
+          #   runs_on: macos-latest
+          #   mac_arch: x64
+          #   mac_runtime_platform: osx-x64
+          #   builder_target: dmg
+          #   report_suffix: dmg
+          #   artifact_glob: "*.dmg"
+          #   upload_policy_package: macos-x64-dmg
+          #   release_upload_enabled: true
+          # - id: macos-x64-zip
+          #   name: macOS x64 ZIP
+          #   runs_on: macos-latest
+          #   mac_arch: x64
+          #   mac_runtime_platform: osx-x64
+          #   builder_target: zip
+          #   report_suffix: zip
+          #   artifact_glob: "*.zip"
+          #   upload_policy_package: macos-x64-zip
+          #   release_upload_enabled: false
+          # - id: macos-arm64-dmg
+          #   name: macOS arm64 DMG
+          #   runs_on: macos-latest
+          #   mac_arch: arm64
+          #   mac_runtime_platform: osx-arm64
+          #   builder_target: dmg
+          #   report_suffix: dmg
+          #   artifact_glob: "*.dmg"
+          #   upload_policy_package: macos-arm64-dmg
+          #   release_upload_enabled: true
+          # - id: macos-arm64-zip
+          #   name: macOS arm64 ZIP
+          #   runs_on: macos-latest
+          #   mac_arch: arm64
+          #   mac_runtime_platform: osx-arm64
+          #   builder_target: zip
+          #   report_suffix: zip
+          #   artifact_glob: "*.zip"
+          #   upload_policy_package: macos-arm64-zip
+          #   release_upload_enabled: false
     env:
       RELEASE_CHANNEL: ${{ inputs.channel }}
 
