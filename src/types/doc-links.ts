@@ -7,10 +7,10 @@
  * Documentation link categories
  */
 export enum LinkCategory {
-  AgentCli = "agent-cli",
-  Installation = "installation",
-  Configuration = "configuration",
-  Troubleshooting = "troubleshooting",
+  AgentCli = 'agent-cli',
+  Installation = 'installation',
+  Configuration = 'configuration',
+  Troubleshooting = 'troubleshooting',
 }
 
 /**
@@ -30,27 +30,27 @@ export interface DocLink {
 export const DOC_LINKS: Record<string, DocLink> = {
   // Agent CLI Documentation
   kiroSetup: {
-    id: "kiro-setup",
-    url: "https://kiro.dev/docs/cli/installation",
-    label: "Kiro CLI Setup Guide",
+    id: 'kiro-setup',
+    url: 'https://kiro.dev/docs/cli/installation',
+    label: 'Kiro CLI Setup Guide',
     category: LinkCategory.AgentCli,
   },
   kimiSetup: {
-    id: "kimi-setup",
-    url: "https://www.kimi.com/code/docs/en/kimi-code-cli/getting-started.html",
-    label: "Kimi CLI Setup Guide",
+    id: 'kimi-setup',
+    url: 'https://www.kimi.com/code/docs/en/kimi-code-cli/getting-started.html',
+    label: 'Kimi CLI Setup Guide',
     category: LinkCategory.AgentCli,
   },
   deepagentsSetup: {
-    id: "deepagents-setup",
-    url: "https://docs.langchain.com/oss/python/deepagents/overview",
-    label: "DeepAgents Setup Guide",
+    id: 'deepagents-setup',
+    url: 'https://docs.langchain.com/oss/python/deepagents/overview',
+    label: 'DeepAgents Setup Guide',
     category: LinkCategory.AgentCli,
   },
   hermesSetup: {
-    id: "hermes-setup",
-    url: "https://hermes-agent.nousresearch.com/docs/getting-started/installation/",
-    label: "Hermes Setup Guide",
+    id: 'hermes-setup',
+    url: 'https://hermes-agent.nousresearch.com/docs/getting-started/installation/',
+    label: 'Hermes Setup Guide',
     category: LinkCategory.AgentCli,
   },
 

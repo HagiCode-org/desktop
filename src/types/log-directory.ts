@@ -1,4 +1,4 @@
-export const logDirectoryTargets = ["desktop", "web-app"] as const
+export const logDirectoryTargets = ['desktop', 'web-app'] as const
 
 /**
  * Stable target identifiers exposed through preload so renderer callers do not
@@ -8,7 +8,7 @@ export const logDirectoryTargets = ["desktop", "web-app"] as const
  */
 export type LogDirectoryTarget = (typeof logDirectoryTargets)[number]
 
-export const logDirectoryErrorCodes = ["logs_not_found", "no_active_version", "open_failed"] as const
+export const logDirectoryErrorCodes = ['logs_not_found', 'no_active_version', 'open_failed'] as const
 
 /**
  * Stable error codes returned by the main process for all log-directory IPC calls.

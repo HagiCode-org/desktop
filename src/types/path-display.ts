@@ -1,4 +1,4 @@
-export type PathVirtualizationKind = "none" | "windows-store-appdata"
+export type PathVirtualizationKind = 'none' | 'windows-store-appdata'
 
 export interface PathDisplayInfo {
   logicalPath: string

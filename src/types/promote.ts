@@ -36,6 +36,6 @@ export interface PromoteBridge {
 }
 
 export const promoteChannels = {
-  getItems: "promote:get-items",
-  getImage: "promote:get-image",
+  getItems: 'promote:get-items',
+  getImage: 'promote:get-image',
 } as const

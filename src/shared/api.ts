@@ -1,8 +1,8 @@
-export type NotificationLevel = "info" | "success" | "warning" | "error"
+export type NotificationLevel = 'info' | 'success' | 'warning' | 'error'
 
-export type NotificationTransport = "macos-notification-center" | "windows-toast" | "linux-libnotify"
+export type NotificationTransport = 'macos-notification-center' | 'windows-toast' | 'linux-libnotify'
 
-export type NotificationClickAction = { type: "open-url"; url: string } | { type: "focus-window" }
+export type NotificationClickAction = { type: 'open-url'; url: string } | { type: 'focus-window' }
 
 export interface NotificationParams {
   title: string
@@ -29,7 +29,7 @@ export interface NotificationShownPayload {
 export interface NotificationClickedPayload {
   notificationId: string
   transport: NotificationTransport
-  actionType: NotificationClickAction["type"]
+  actionType: NotificationClickAction['type']
 }
 
 export interface HagihubApi {

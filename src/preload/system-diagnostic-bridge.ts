@@ -1,4 +1,4 @@
-import type { SystemDiagnosticBridge, SystemDiagnosticChannelMap, SystemDiagnosticResult } from "../types/system-diagnostic.js"
+import type { SystemDiagnosticBridge, SystemDiagnosticChannelMap, SystemDiagnosticResult } from '../types/system-diagnostic.js'
 
 export interface SystemDiagnosticInvoker {
   invoke: (channel: string, ...args: unknown[]) => Promise<unknown>

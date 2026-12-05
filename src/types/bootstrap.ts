@@ -1,12 +1,12 @@
-export type DesktopBootstrapStatus = "loading" | "ready" | "error"
+export type DesktopBootstrapStatus = 'loading' | 'ready' | 'error'
 
-export type DesktopBootstrapStage = "bootstrap-start" | "config-ready" | "data-directory-ready" | "preload-bridge" | "renderer-shell" | "shell-ready"
+export type DesktopBootstrapStage = 'bootstrap-start' | 'config-ready' | 'data-directory-ready' | 'preload-bridge' | 'renderer-shell' | 'shell-ready'
 
-export type DataDirectorySource = "default"
+export type DataDirectorySource = 'default'
 
-export type DataDirectoryDiagnosticCode = "invalid-path" | "mkdir-failed" | "write-test-failed" | "apply-failed" | "unknown"
+export type DataDirectoryDiagnosticCode = 'invalid-path' | 'mkdir-failed' | 'write-test-failed' | 'apply-failed' | 'unknown'
 
-export type DataDirectoryDiagnosticOperation = "normalize" | "mkdir" | "write-test" | "apply"
+export type DataDirectoryDiagnosticOperation = 'normalize' | 'mkdir' | 'write-test' | 'apply'
 
 export interface DataDirectoryDiagnostic {
   code: DataDirectoryDiagnosticCode

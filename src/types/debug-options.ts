@@ -4,7 +4,7 @@ export interface DebugOptionsSettings {
   msstoreInstallDateRaw?: string
 }
 
-export type DebugOptionsSaveStatus = "unchanged" | "saved" | "failed"
+export type DebugOptionsSaveStatus = 'unchanged' | 'saved' | 'failed'
 
 export interface DebugOptionsSettingsSnapshot extends DebugOptionsSettings {
   msstoreInstallAgeDays: number | null
@@ -26,6 +26,6 @@ export interface DebugOptionsBridge {
 }
 
 export const debugOptionsChannels = {
-  get: "debug-options:get",
-  set: "debug-options:set",
+  get: 'debug-options:get',
+  set: 'debug-options:set',
 } as const

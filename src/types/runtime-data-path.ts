@@ -1,15 +1,15 @@
-import type { PathDisplayInfo } from "./path-display.js"
+import type { PathDisplayInfo } from './path-display.js'
 
-export const runtimeDataPathPresets = ["userData-runtime-data", "home-runtime-data"] as const
+export const runtimeDataPathPresets = ['userData-runtime-data', 'home-runtime-data'] as const
 
 export type RuntimeDataPathPreset = (typeof runtimeDataPathPresets)[number]
 
 export const runtimeDataPathChannels = {
-  get: "runtime-data-path:get",
-  set: "runtime-data-path:set",
+  get: 'runtime-data-path:get',
+  set: 'runtime-data-path:set',
 } as const
 
-export type RuntimeDataPathSaveStatus = "unchanged" | "restarted" | "failed"
+export type RuntimeDataPathSaveStatus = 'unchanged' | 'restarted' | 'failed'
 
 export interface RuntimeDataPathSettingsSnapshot {
   configuredPreset: RuntimeDataPathPreset

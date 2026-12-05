@@ -1,19 +1,19 @@
-import type { AgentCliId } from "./agent-cli-catalog.js"
+import type { AgentCliId } from './agent-cli-catalog.js'
 
 export const systemDiagnosticChannels = {
-  run: "system-diagnostic:run",
-  getLast: "system-diagnostic:get-last",
+  run: 'system-diagnostic:run',
+  getLast: 'system-diagnostic:get-last',
 } as const
 
 export type SystemDiagnosticChannelMap = typeof systemDiagnosticChannels
 
-export type SystemDiagnosticOverallStatus = "success" | "partial-failure"
-export type SystemDiagnosticIssueKind = "missing" | "error"
-export type SystemDiagnosticCommandStatus = "available" | "missing" | "error"
-export type SystemDiagnosticAgentCliStatus = "available" | "missing" | "error"
-export type SystemDiagnosticCommandScope = "required-by-core-runtime"
-export type SystemDiagnosticRuntimeStatus = "healthy" | "warning" | "missing" | "invalid" | "unknown"
-export type SystemDiagnosticRuntimeSource = "external" | "host" | "unknown"
+export type SystemDiagnosticOverallStatus = 'success' | 'partial-failure'
+export type SystemDiagnosticIssueKind = 'missing' | 'error'
+export type SystemDiagnosticCommandStatus = 'available' | 'missing' | 'error'
+export type SystemDiagnosticAgentCliStatus = 'available' | 'missing' | 'error'
+export type SystemDiagnosticCommandScope = 'required-by-core-runtime'
+export type SystemDiagnosticRuntimeStatus = 'healthy' | 'warning' | 'missing' | 'invalid' | 'unknown'
+export type SystemDiagnosticRuntimeSource = 'external' | 'host' | 'unknown'
 
 export interface SystemDiagnosticCoverageMatrix {
   auditedConsumers: string[]
@@ -88,7 +88,7 @@ export interface SystemDiagnosticNpmConfigInfo {
   packageRootPath: string | null
   nodeMajorVersion: string | null
   mirrorEnabled: boolean | null
-  source: "npm-config" | "unknown"
+  source: 'npm-config' | 'unknown'
   status: SystemDiagnosticRuntimeStatus
   message: string | null
 }

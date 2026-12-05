@@ -1,8 +1,8 @@
 /**
  * Onboarding wizard types and interfaces
  */
-import type { DistributionModeState } from "./distribution-mode.js"
-import type { StartFailureDetail } from "../main/telemetry/start-funnel.js"
+import type { DistributionModeState } from './distribution-mode.js'
+import type { StartFailureDetail } from '../main/telemetry/start-funnel.js'
 
 /**
  * Onboarding step enumeration
@@ -14,11 +14,11 @@ export enum OnboardingStep {
   Download = 3,
 }
 
-export type LegalDocumentType = "eula" | "privacy-policy"
-export type LegalMetadataSource = "remote" | "cache" | "unavailable"
-export type OnboardingMode = "full" | "legal-only" | "none"
+export type LegalDocumentType = 'eula' | 'privacy-policy'
+export type LegalMetadataSource = 'remote' | 'cache' | 'unavailable'
+export type OnboardingMode = 'full' | 'legal-only' | 'none'
 export interface OnboardingShowPayload {
-  mode: Exclude<OnboardingMode, "none">
+  mode: Exclude<OnboardingMode, 'none'>
   runtimeProvisioned?: boolean
 }
 
@@ -71,12 +71,12 @@ export interface LegalConsentState {
   privacyPolicyRevision: string
   acceptedAt: string
   locale: string
-  acceptedFrom: Exclude<OnboardingMode, "none">
+  acceptedFrom: Exclude<OnboardingMode, 'none'>
 }
 
 export interface AcceptLegalDocumentsPayload {
   locale: string
-  mode: Exclude<OnboardingMode, "none">
+  mode: Exclude<OnboardingMode, 'none'>
   documents: Array<{
     documentType: LegalDocumentType
     revision: string
@@ -110,15 +110,15 @@ export interface DownloadProgress {
 export interface DependencyItem {
   name: string
   type: string
-  status: "checking" | "pending" | "installing" | "installed" | "error" | "manual-action-required"
+  status: 'checking' | 'pending' | 'installing' | 'installed' | 'error' | 'manual-action-required'
   progress: number // 0-100
   version?: string
   requiredVersion?: string
   error?: string
   installHint?: string
-  resolutionSource?: "bundled-desktop" | "system"
+  resolutionSource?: 'bundled-desktop' | 'system'
   sourcePath?: string
-  primaryAction?: "install" | "visit-website" | "reinstall-desktop" | "update-desktop" | "manual-install"
+  primaryAction?: 'install' | 'visit-website' | 'reinstall-desktop' | 'update-desktop' | 'manual-install'
   manualAction?: ExternalCliManualAction
 }
 
@@ -128,22 +128,22 @@ export interface ExternalCliManualAction {
   version: string
   binName: string
   aliases: string[]
-  installMode: "manual" | "auto"
-  installState: "pending" | "installed"
+  installMode: 'manual' | 'auto'
+  installState: 'pending' | 'installed'
   installSpec: string
   manualActionId: string
   command?: string
 }
 
 export interface DependencyActionPlan {
-  status: "manual-action-required"
+  status: 'manual-action-required'
   message: string
   packages: ExternalCliManualAction[]
 }
 
 export interface OnboardingDependencyInstallResult {
   success: boolean
-  status?: "manual-action-required"
+  status?: 'manual-action-required'
   error?: string
   manualAction?: DependencyActionPlan
 }
@@ -152,7 +152,7 @@ export interface OnboardingDependencyInstallResult {
  * Service launch progress
  */
 export interface ServiceLaunchProgress {
-  phase: "idle" | "starting" | "running" | "error"
+  phase: 'idle' | 'starting' | 'running' | 'error'
   progress: number // 0-100
   message: string
   port?: number
@@ -193,7 +193,7 @@ export interface OnboardingRecoveryResult {
  * Script output log entry
  */
 export interface ScriptOutput {
-  type: "stdout" | "stderr"
+  type: 'stdout' | 'stderr'
   data: string
   dependencyName?: string
   timestamp: string
@@ -249,8 +249,8 @@ export interface DependencyCheckResult {
   versionMismatch?: boolean
   description?: string
   isChecking?: boolean // True while check is in progress
-  primaryAction?: "install" | "visit-website" | "reinstall-desktop" | "update-desktop" | "manual-install"
-  status?: "installed" | "missing" | "version-mismatch" | "manual-install-required"
+  primaryAction?: 'install' | 'visit-website' | 'reinstall-desktop' | 'update-desktop' | 'manual-install'
+  status?: 'installed' | 'missing' | 'version-mismatch' | 'manual-install-required'
   manualAction?: ExternalCliManualAction
 }
 

@@ -4,7 +4,7 @@
  * its JSON Schema live in repos/hagicode-core (`metadata/` and `schemas/agent-cli-metadata-v1.json`).
  */
 
-export const AGENT_CLI_METADATA_FILE_NAME = "agent-cli-metadata.json"
+export const AGENT_CLI_METADATA_FILE_NAME = 'agent-cli-metadata.json'
 export const AGENT_CLI_METADATA_SUPPORTED_SCHEMA_VERSION = 1
 
 /**
@@ -13,16 +13,16 @@ export const AGENT_CLI_METADATA_SUPPORTED_SCHEMA_VERSION = 1
  * `skills` ship in the Server package's `bin/` and are no longer managed by Desktop, so their entries are retired
  * and no entry is a required tool.
  */
-export const RETIRED_MANAGED_CLI_METADATA_IDS = ["hagi-cli", "openspec", "skills"] as const
+export const RETIRED_MANAGED_CLI_METADATA_IDS = ['hagi-cli', 'openspec', 'skills'] as const
 
 /**
  * Optional developer tools that may appear in the file's top-level `tools` list. Each has `required: false`,
  * is never an Agent CLI, and is never in `clis`. This list is the reader's whitelist; the Server checkers hold
  * the matching whitelist.
  */
-export const OPTIONAL_MANAGED_TOOL_METADATA_IDS = ["tokscale"] as const
+export const OPTIONAL_MANAGED_TOOL_METADATA_IDS = ['tokscale'] as const
 
-export type AgentCliMetadataInstallerPlatform = "win32" | "linux" | "darwin"
+export type AgentCliMetadataInstallerPlatform = 'win32' | 'linux' | 'darwin'
 
 export interface AgentCliMetadataInstaller {
   command: string
@@ -41,13 +41,13 @@ export interface AgentCliMetadataWebsite {
 }
 
 export interface AgentCliMetadataNpmInstall {
-  kind: "npm"
+  kind: 'npm'
   spec: string
   args: string[]
 }
 
 export interface AgentCliMetadataInstallerInstall {
-  kind: "installers"
+  kind: 'installers'
   installers: Partial<Record<AgentCliMetadataInstallerPlatform, AgentCliMetadataInstaller>>
 }
 
@@ -63,18 +63,18 @@ export interface AgentCliMetadataEntry {
   website: AgentCliMetadataWebsite
 }
 
-export type AgentCliMetadataUnavailableReason = "no-server-package" | "file-missing" | "file-unreadable" | "invalid-json" | "invalid-metadata" | "unsupported-schema-version" | "disallowed-installer"
+export type AgentCliMetadataUnavailableReason = 'no-server-package' | 'file-missing' | 'file-unreadable' | 'invalid-json' | 'invalid-metadata' | 'unsupported-schema-version' | 'disallowed-installer'
 
 export type AgentCliMetadataReadResult =
   | {
-      status: "ready"
+      status: 'ready'
       path: string
       clis: AgentCliMetadataEntry[]
       /** Optional developer tools from the `tools` list; empty when the file has no such key. */
       tools: AgentCliMetadataEntry[]
     }
   | {
-      status: "unavailable"
+      status: 'unavailable'
       path: string | null
       reason: AgentCliMetadataUnavailableReason
       message: string

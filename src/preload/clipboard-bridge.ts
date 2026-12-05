@@ -1,4 +1,4 @@
-import type { ClipboardChannelMap } from "../types/clipboard.js"
+import type { ClipboardChannelMap } from '../types/clipboard.js'
 
 export interface ClipboardInvoker {
   invoke: (channel: string, ...args: unknown[]) => Promise<unknown>

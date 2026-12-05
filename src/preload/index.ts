@@ -1,4 +1,4 @@
-import * as electron from "electron"
+import * as electron from 'electron'
 import type {
   AcceptLegalDocumentsPayload,
   LegalDocumentType,
@@ -9,48 +9,48 @@ import type {
   OnboardingStartServiceResult,
   ResolvedLegalDocumentsPayload,
   StartupFailurePayload,
-} from "../types/onboarding.js"
-import { clipboardChannels } from "../types/clipboard.js"
-import type { PromptGuidanceResponse } from "../types/prompt-guidance.js"
-import type { DistributionMode, DistributionModeState } from "../types/distribution-mode.js"
-import type { DesktopVersionInfoPayload } from "../types/version-info.js"
-import type { VersionDownloadProgress } from "../types/version-download.js"
-import type { SystemDiagnosticBridge } from "../types/system-diagnostic.js"
-import { systemDiagnosticChannels } from "../types/system-diagnostic.js"
-import type { DependencyManagementBridge } from "../types/dependency-management.js"
-import type { VendoredRuntimeId } from "../types/dependency-management.js"
-import type { NpmMirrorSettingsInput } from "../types/dependency-management.js"
-import { dependencyManagementChannels } from "../types/dependency-management.js"
-import type { HagiNodeRuntimeBridge, HagiNodeRuntimeMetadata } from "../types/node-runtime.js"
-import type { InstallWebServicePackageOptions, InstallWebServicePackageResult } from "../types/version-install.js"
-import type { LogDirectoryBridge, LogDirectoryOpenResult, LogDirectoryTarget, LogDirectoryTargetStatus } from "../types/log-directory.js"
-import type { RuntimeDataPathBridge, RuntimeDataPathPreset } from "../types/runtime-data-path.js"
-import { runtimeDataPathChannels } from "../types/runtime-data-path.js"
-import type { DebugOptionsBridge, DebugOptionsSettings } from "../types/debug-options.js"
-import { debugOptionsChannels } from "../types/debug-options.js"
-import type { SubscriptionBridge } from "../types/subscription.js"
-import { subscriptionChannels } from "../types/subscription.js"
-import type { TurboEngineLicenseBridge } from "../types/turboengine-license.js"
-import { turboEngineChannels } from "../types/turboengine-license.js"
-import type { MsstoreDonationItemBridge } from "../types/msstore-donation-item.js"
-import { msstoreDonationItemChannels } from "../types/msstore-donation-item.js"
-import type { PromoteBridge } from "../types/promote.js"
-import { promoteChannels } from "../types/promote.js"
-import type { DesktopBootstrapSnapshot } from "../types/bootstrap.js"
-import type { HagihubApi, NotificationClickedPayload, NotificationParams, NotificationShownPayload } from "../shared/api.js"
-import { createClipboardBridge } from "./clipboard-bridge.js"
-import { createSystemDiagnosticBridge } from "./system-diagnostic-bridge.js"
-import type { InterfaceOpeningMethod } from "../main/config.js"
-import type { ServiceRegion, ServiceRegionState, SetServiceRegionResult } from "../types/service-region.js"
+} from '../types/onboarding.js'
+import { clipboardChannels } from '../types/clipboard.js'
+import type { PromptGuidanceResponse } from '../types/prompt-guidance.js'
+import type { DistributionMode, DistributionModeState } from '../types/distribution-mode.js'
+import type { DesktopVersionInfoPayload } from '../types/version-info.js'
+import type { VersionDownloadProgress } from '../types/version-download.js'
+import type { SystemDiagnosticBridge } from '../types/system-diagnostic.js'
+import { systemDiagnosticChannels } from '../types/system-diagnostic.js'
+import type { DependencyManagementBridge } from '../types/dependency-management.js'
+import type { VendoredRuntimeId } from '../types/dependency-management.js'
+import type { NpmMirrorSettingsInput } from '../types/dependency-management.js'
+import { dependencyManagementChannels } from '../types/dependency-management.js'
+import type { HagiNodeRuntimeBridge, HagiNodeRuntimeMetadata } from '../types/node-runtime.js'
+import type { InstallWebServicePackageOptions, InstallWebServicePackageResult } from '../types/version-install.js'
+import type { LogDirectoryBridge, LogDirectoryOpenResult, LogDirectoryTarget, LogDirectoryTargetStatus } from '../types/log-directory.js'
+import type { RuntimeDataPathBridge, RuntimeDataPathPreset } from '../types/runtime-data-path.js'
+import { runtimeDataPathChannels } from '../types/runtime-data-path.js'
+import type { DebugOptionsBridge, DebugOptionsSettings } from '../types/debug-options.js'
+import { debugOptionsChannels } from '../types/debug-options.js'
+import type { SubscriptionBridge } from '../types/subscription.js'
+import { subscriptionChannels } from '../types/subscription.js'
+import type { TurboEngineLicenseBridge } from '../types/turboengine-license.js'
+import { turboEngineChannels } from '../types/turboengine-license.js'
+import type { MsstoreDonationItemBridge } from '../types/msstore-donation-item.js'
+import { msstoreDonationItemChannels } from '../types/msstore-donation-item.js'
+import type { PromoteBridge } from '../types/promote.js'
+import { promoteChannels } from '../types/promote.js'
+import type { DesktopBootstrapSnapshot } from '../types/bootstrap.js'
+import type { HagihubApi, NotificationClickedPayload, NotificationParams, NotificationShownPayload } from '../shared/api.js'
+import { createClipboardBridge } from './clipboard-bridge.js'
+import { createSystemDiagnosticBridge } from './system-diagnostic-bridge.js'
+import type { InterfaceOpeningMethod } from '../main/config.js'
+import type { ServiceRegion, ServiceRegionState, SetServiceRegionResult } from '../types/service-region.js'
 
 const { contextBridge, ipcRenderer } = electron
-const SUBSCRIPTION_FEATURE_ARG = "--desktop-subscription-enabled=1"
-const TURBOENGINE_LICENSE_FEATURE_ARG = "--desktop-turboengine-license-enabled=1"
-export type { DesktopBootstrapSnapshot } from "../types/bootstrap.js"
-export type { HagihubApi, NotificationClickedPayload, NotificationParams, NotificationShownPayload } from "../shared/api.js"
+const SUBSCRIPTION_FEATURE_ARG = '--desktop-subscription-enabled=1'
+const TURBOENGINE_LICENSE_FEATURE_ARG = '--desktop-turboengine-license-enabled=1'
+export type { DesktopBootstrapSnapshot } from '../types/bootstrap.js'
+export type { HagihubApi, NotificationClickedPayload, NotificationParams, NotificationShownPayload } from '../shared/api.js'
 
 function readInitialBootstrapSnapshot(): DesktopBootstrapSnapshot | null {
-  const argPrefix = "--desktop-bootstrap-snapshot="
+  const argPrefix = '--desktop-bootstrap-snapshot='
   const serialized = process.argv.find((arg) => arg.startsWith(argPrefix))?.slice(argPrefix.length)
 
   if (!serialized) {
@@ -60,7 +60,7 @@ function readInitialBootstrapSnapshot(): DesktopBootstrapSnapshot | null {
   try {
     return JSON.parse(decodeURIComponent(serialized)) as DesktopBootstrapSnapshot
   } catch (error) {
-    console.error("[Preload] Failed to parse initial bootstrap snapshot:", error)
+    console.error('[Preload] Failed to parse initial bootstrap snapshot:', error)
     return null
   }
 }
@@ -84,19 +84,19 @@ export interface StartWebServiceResult {
   /** Telemetry-safe failure detail (enumerations and counts only). */
   telemetry?: {
     failedPhase?: string
-    missingDependency?: "dotnet-runtime" | "nodejs" | "java-runtime" | "claude-code" | "cli-tool" | "unknown"
+    missingDependency?: 'dotnet-runtime' | 'nodejs' | 'java-runtime' | 'claude-code' | 'cli-tool' | 'unknown'
     missingCount?: number
   }
 }
 
 export interface WebServiceProcessInfo {
-  status: "running" | "stopped" | "error" | "starting" | "stopping"
+  status: 'running' | 'stopped' | 'error' | 'starting' | 'stopping'
   uptime: number
   startTime: number | null
   pid: number | null
   url: string | null
   restartCount: number
-  phase: "idle" | "checking_version" | "checking_dependencies" | "spawning" | "waiting_listening" | "health_check" | "running" | "error"
+  phase: 'idle' | 'checking_version' | 'checking_dependencies' | 'spawning' | 'waiting_listening' | 'health_check' | 'running' | 'error'
   phaseMessage?: string
   host: string
   port: number
@@ -105,7 +105,7 @@ export interface WebServiceProcessInfo {
 }
 
 export interface WebServiceStartupPhaseEvent {
-  phase: WebServiceProcessInfo["phase"]
+  phase: WebServiceProcessInfo['phase']
   message?: string
   timestamp: number
   slow?: boolean
@@ -115,7 +115,7 @@ export interface WebServiceStartupPhaseEvent {
 export interface SetWebServiceConfigResult {
   success: boolean
   error: string | null
-  errorCode?: "invalid-listen-host" | "invalid-port" | "unknown"
+  errorCode?: 'invalid-listen-host' | 'invalid-port' | 'unknown'
 }
 
 export interface DesktopCompatibilityPayload {
@@ -142,10 +142,10 @@ export interface InstalledVersionPayload {
   packageFilename: string
   installedPath: string
   installedAt: string
-  status: "installed-ready" | "payload-invalid" | "runtime-incompatible" | "desktop-incompatible"
+  status: 'installed-ready' | 'payload-invalid' | 'runtime-incompatible' | 'desktop-incompatible'
   dependencies: any[]
   isActive: boolean
-  runtimeSource?: "installed-version" | "portable-fixed"
+  runtimeSource?: 'installed-version' | 'portable-fixed'
   isReadOnly?: boolean
   validation?: InstalledVersionValidationPayload
 }
@@ -153,7 +153,7 @@ export interface InstalledVersionPayload {
 export interface VersionSwitchResultPayload {
   success: boolean
   error?: string
-  errorCode?: "not-installed" | "desktop-incompatible" | "portable-version-mode" | "unknown"
+  errorCode?: 'not-installed' | 'desktop-incompatible' | 'portable-version-mode' | 'unknown'
   desktopCompatibility?: DesktopCompatibilityPayload
 }
 
@@ -182,13 +182,13 @@ export interface VersionUpdateCachedArchivePayload {
 }
 
 export interface VersionUpdateSnapshotPayload {
-  status: "idle" | "checking" | "downloading" | "ready" | "failed" | "disabled"
+  status: 'idle' | 'checking' | 'downloading' | 'ready' | 'failed' | 'disabled'
   currentVersion: VersionUpdateVersionPayload | null
   latestVersion: VersionUpdateVersionPayload | null
   downloadedVersionId: string | null
   lastCheckedAt: string | null
   lastUpdatedAt: string | null
-  disabledReason: "settings-disabled" | "portable-mode" | "steam-mode" | "no-package-source" | null
+  disabledReason: 'settings-disabled' | 'portable-mode' | 'steam-mode' | 'no-package-source' | null
   cachedArchives: VersionUpdateCachedArchivePayload[]
   failure: { message: string; at: string } | null
 }
@@ -197,7 +197,7 @@ export type VersionInstallProgressPayload = VersionDownloadProgress
 
 export interface AboutWindowOpenResult {
   success: boolean
-  status: "created" | "focused" | "suppressed"
+  status: 'created' | 'focused' | 'suppressed'
   error?: string
 }
 
@@ -331,8 +331,8 @@ interface ElectronAPI {
   }
 
   // Prompt Guidance APIs
-  llmGetPromptGuidance: (resourceKey: "smartConfig", customPromptPath?: string) => Promise<PromptGuidanceResponse>
-  llmGetVersionPromptGuidance: (versionId: string, region?: "cn" | "international") => Promise<PromptGuidanceResponse>
+  llmGetPromptGuidance: (resourceKey: 'smartConfig', customPromptPath?: string) => Promise<PromptGuidanceResponse>
+  llmGetVersionPromptGuidance: (versionId: string, region?: 'cn' | 'international') => Promise<PromptGuidanceResponse>
 
   // Onboarding APIs
   checkTriggerCondition: () => Promise<OnboardingTriggerResult>
@@ -359,8 +359,8 @@ interface ElectronAPI {
 const clipboardBridge = createClipboardBridge(ipcRenderer, clipboardChannels)
 const systemDiagnosticBridge = createSystemDiagnosticBridge(ipcRenderer, systemDiagnosticChannels)
 const logDirectoryBridge: LogDirectoryBridge = {
-  listTargets: () => ipcRenderer.invoke("log-directory:list-targets"),
-  open: (target) => ipcRenderer.invoke("log-directory:open", target),
+  listTargets: () => ipcRenderer.invoke('log-directory:list-targets'),
+  open: (target) => ipcRenderer.invoke('log-directory:open', target),
 }
 const rendererEventTarget = globalThis as unknown as {
   dispatchEvent: (event: unknown) => void
@@ -377,7 +377,7 @@ const dependencyManagementBridge: DependencyManagementBridge = {
   stopVendoredRuntime: (runtimeId: VendoredRuntimeId) => ipcRenderer.invoke(dependencyManagementChannels.stopVendoredRuntime, runtimeId),
   restartVendoredRuntime: (runtimeId: VendoredRuntimeId) => ipcRenderer.invoke(dependencyManagementChannels.restartVendoredRuntime, runtimeId),
   repairVendoredRuntime: (runtimeId: VendoredRuntimeId) => ipcRenderer.invoke(dependencyManagementChannels.repairVendoredRuntime, runtimeId),
-  openVendoredRuntimePath: (runtimeId: VendoredRuntimeId, target: "logs" | "runtime-root") => ipcRenderer.invoke(dependencyManagementChannels.openVendoredRuntimePath, runtimeId, target),
+  openVendoredRuntimePath: (runtimeId: VendoredRuntimeId, target: 'logs' | 'runtime-root') => ipcRenderer.invoke(dependencyManagementChannels.openVendoredRuntimePath, runtimeId, target),
   onVendoredRuntimeActivationProgress: (callback) => {
     const listener = (_event, progress) => {
       callback(progress)
@@ -426,20 +426,20 @@ const turboEngineLicenseBridge: TurboEngineLicenseBridge = {
 }
 
 const hagihubApi: HagihubApi = {
-  sendNotification: (params: NotificationParams) => ipcRenderer.invoke("hagihub:send-notification", params),
+  sendNotification: (params: NotificationParams) => ipcRenderer.invoke('hagihub:send-notification', params),
   onNotificationClicked: (callback) => {
     const listener = (_event, payload: NotificationClickedPayload) => {
       callback(payload)
     }
-    ipcRenderer.on("hagihub:notification-clicked", listener)
-    return () => ipcRenderer.removeListener("hagihub:notification-clicked", listener)
+    ipcRenderer.on('hagihub:notification-clicked', listener)
+    return () => ipcRenderer.removeListener('hagihub:notification-clicked', listener)
   },
   onNotificationShown: (callback) => {
     const listener = (_event, payload: NotificationShownPayload) => {
       callback(payload)
     }
-    ipcRenderer.on("hagihub:notification-shown", listener)
-    return () => ipcRenderer.removeListener("hagihub:notification-shown", listener)
+    ipcRenderer.on('hagihub:notification-shown', listener)
+    return () => ipcRenderer.removeListener('hagihub:notification-shown', listener)
   },
 }
 
@@ -471,159 +471,159 @@ const msstoreDonationItemBridge: MsstoreDonationItemBridge = {
 
 const electronAPI: ElectronAPI = {
   cloudTelemetry: {
-    status: () => ipcRenderer.invoke("cloud-telemetry:status"),
-    error: () => ipcRenderer.invoke("cloud-telemetry:error"),
-    event: (name, properties) => ipcRenderer.invoke("cloud-telemetry:event", name, properties),
-    identify: (id) => ipcRenderer.invoke("cloud-telemetry:identify", id),
+    status: () => ipcRenderer.invoke('cloud-telemetry:status'),
+    error: () => ipcRenderer.invoke('cloud-telemetry:error'),
+    event: (name, properties) => ipcRenderer.invoke('cloud-telemetry:event', name, properties),
+    identify: (id) => ipcRenderer.invoke('cloud-telemetry:identify', id),
   },
   bootstrap: {
     getCachedSnapshot: () => initialBootstrapSnapshot,
-    getSnapshot: () => ipcRenderer.invoke("bootstrap:get-snapshot"),
-    refresh: () => ipcRenderer.invoke("bootstrap:refresh"),
-    openDesktopLogs: () => ipcRenderer.invoke("log-directory:open", "desktop"),
+    getSnapshot: () => ipcRenderer.invoke('bootstrap:get-snapshot'),
+    refresh: () => ipcRenderer.invoke('bootstrap:refresh'),
+    openDesktopLogs: () => ipcRenderer.invoke('log-directory:open', 'desktop'),
   },
-  getAppVersion: () => ipcRenderer.invoke("app-version"),
-  getVersionInfo: () => ipcRenderer.invoke("version-info"),
-  getDistributionMode: () => ipcRenderer.invoke("get-distribution-mode"),
-  getDistributionModeState: () => ipcRenderer.invoke("get-distribution-mode-state"),
-  getMsstoreRatingPromptState: () => ipcRenderer.invoke("get-msstore-rating-prompt-state"),
-  showWindow: () => ipcRenderer.invoke("show-window"),
-  hideWindow: () => ipcRenderer.invoke("hide-window"),
-  openHagicodeInApp: (url: string) => ipcRenderer.invoke("open-hagicode-in-app", url),
-  recordInterfaceOpeningMethod: (method) => ipcRenderer.invoke("record-interface-opening-method", method),
-  openAboutWindow: (url: string) => ipcRenderer.invoke("open-about-window", url),
-  languageChanged: (language: string) => ipcRenderer.invoke("language-changed", language),
+  getAppVersion: () => ipcRenderer.invoke('app-version'),
+  getVersionInfo: () => ipcRenderer.invoke('version-info'),
+  getDistributionMode: () => ipcRenderer.invoke('get-distribution-mode'),
+  getDistributionModeState: () => ipcRenderer.invoke('get-distribution-mode-state'),
+  getMsstoreRatingPromptState: () => ipcRenderer.invoke('get-msstore-rating-prompt-state'),
+  showWindow: () => ipcRenderer.invoke('show-window'),
+  hideWindow: () => ipcRenderer.invoke('hide-window'),
+  openHagicodeInApp: (url: string) => ipcRenderer.invoke('open-hagicode-in-app', url),
+  recordInterfaceOpeningMethod: (method) => ipcRenderer.invoke('record-interface-opening-method', method),
+  openAboutWindow: (url: string) => ipcRenderer.invoke('open-about-window', url),
+  languageChanged: (language: string) => ipcRenderer.invoke('language-changed', language),
   onServerStatusChange: (callback) => {
     const listener = (_event, status) => {
       callback(status)
     }
-    ipcRenderer.on("server-status-changed", listener)
-    return () => ipcRenderer.removeListener("server-status-changed", listener)
+    ipcRenderer.on('server-status-changed', listener)
+    return () => ipcRenderer.removeListener('server-status-changed', listener)
   },
-  startServer: () => ipcRenderer.invoke("start-server"),
-  stopServer: () => ipcRenderer.invoke("stop-server"),
-  getServerStatus: () => ipcRenderer.invoke("get-server-status"),
+  startServer: () => ipcRenderer.invoke('start-server'),
+  stopServer: () => ipcRenderer.invoke('stop-server'),
+  getServerStatus: () => ipcRenderer.invoke('get-server-status'),
 
   // Web Service Management APIs
-  getWebServiceStatus: () => ipcRenderer.invoke("get-web-service-status"),
-  startWebService: (force?: boolean) => ipcRenderer.invoke("start-web-service", force),
-  stopWebService: () => ipcRenderer.invoke("stop-web-service"),
-  restartWebService: () => ipcRenderer.invoke("restart-web-service"),
-  getWebServiceVersion: () => ipcRenderer.invoke("get-web-service-version"),
-  getWebServiceUrl: () => ipcRenderer.invoke("get-web-service-url"),
-  setWebServiceConfig: (config) => ipcRenderer.invoke("set-web-service-config", config),
+  getWebServiceStatus: () => ipcRenderer.invoke('get-web-service-status'),
+  startWebService: (force?: boolean) => ipcRenderer.invoke('start-web-service', force),
+  stopWebService: () => ipcRenderer.invoke('stop-web-service'),
+  restartWebService: () => ipcRenderer.invoke('restart-web-service'),
+  getWebServiceVersion: () => ipcRenderer.invoke('get-web-service-version'),
+  getWebServiceUrl: () => ipcRenderer.invoke('get-web-service-url'),
+  setWebServiceConfig: (config) => ipcRenderer.invoke('set-web-service-config', config),
   onWebServiceStatusChange: (callback) => {
     const listener = (_event, status) => {
       callback(status)
     }
-    ipcRenderer.on("web-service-status-changed", listener)
-    return () => ipcRenderer.removeListener("web-service-status-changed", listener)
+    ipcRenderer.on('web-service-status-changed', listener)
+    return () => ipcRenderer.removeListener('web-service-status-changed', listener)
   },
   onWebServiceStartupPhaseChange: (callback) => {
     const listener = (_event, payload) => {
       callback(payload)
     }
-    ipcRenderer.on("web-service-startup-phase", listener)
-    return () => ipcRenderer.removeListener("web-service-startup-phase", listener)
+    ipcRenderer.on('web-service-startup-phase', listener)
+    return () => ipcRenderer.removeListener('web-service-startup-phase', listener)
   },
 
   // Package Management APIs
-  checkPackageInstallation: () => ipcRenderer.invoke("check-package-installation"),
-  installWebServicePackage: (version, options) => ipcRenderer.invoke("install-web-service-package", version, options),
-  getAvailableVersions: () => ipcRenderer.invoke("get-available-versions"),
-  getPlatform: () => ipcRenderer.invoke("get-platform"),
+  checkPackageInstallation: () => ipcRenderer.invoke('check-package-installation'),
+  installWebServicePackage: (version, options) => ipcRenderer.invoke('install-web-service-package', version, options),
+  getAvailableVersions: () => ipcRenderer.invoke('get-available-versions'),
+  getPlatform: () => ipcRenderer.invoke('get-platform'),
   onPackageInstallProgress: (callback) => {
     const listener = (_event, progress) => {
       callback(progress)
     }
-    ipcRenderer.on("package-install-progress", listener)
-    return () => ipcRenderer.removeListener("package-install-progress", listener)
+    ipcRenderer.on('package-install-progress', listener)
+    return () => ipcRenderer.removeListener('package-install-progress', listener)
   },
 
   // Package Source Management APIs
-  createPackageSource: (config) => ipcRenderer.invoke("package:create-source", config),
-  getAvailableVersionsFromSource: () => ipcRenderer.invoke("package:get-versions"),
-  installPackageFromSource: (versionIdentifier) => ipcRenderer.invoke("package:install-from-source", versionIdentifier),
-  validateSourceConfig: (config) => ipcRenderer.invoke("package:validate-source-config", config),
+  createPackageSource: (config) => ipcRenderer.invoke('package:create-source', config),
+  getAvailableVersionsFromSource: () => ipcRenderer.invoke('package:get-versions'),
+  installPackageFromSource: (versionIdentifier) => ipcRenderer.invoke('package:install-from-source', versionIdentifier),
+  validateSourceConfig: (config) => ipcRenderer.invoke('package:validate-source-config', config),
 
   // Package Source Configuration APIs (new)
   packageSource: {
-    getConfig: () => ipcRenderer.invoke("package-source:get-config"),
-    getAllConfigs: () => ipcRenderer.invoke("package-source:get-all-configs"),
-    setConfig: (config) => ipcRenderer.invoke("package-source:set-config", config),
-    switchSource: (sourceId) => ipcRenderer.invoke("package-source:switch-source", sourceId),
-    validateConfig: (config) => ipcRenderer.invoke("package-source:validate-config", config),
-    scanFolder: (folderPath) => ipcRenderer.invoke("package-source:scan-folder", folderPath),
-    fetchHttpIndex: (config) => ipcRenderer.invoke("package-source:fetch-http-index", config),
+    getConfig: () => ipcRenderer.invoke('package-source:get-config'),
+    getAllConfigs: () => ipcRenderer.invoke('package-source:get-all-configs'),
+    setConfig: (config) => ipcRenderer.invoke('package-source:set-config', config),
+    switchSource: (sourceId) => ipcRenderer.invoke('package-source:switch-source', sourceId),
+    validateConfig: (config) => ipcRenderer.invoke('package-source:validate-config', config),
+    scanFolder: (folderPath) => ipcRenderer.invoke('package-source:scan-folder', folderPath),
+    fetchHttpIndex: (config) => ipcRenderer.invoke('package-source:fetch-http-index', config),
     onConfigChange: (callback) => {
       const listener = (_event, config) => {
         callback(config)
       }
-      ipcRenderer.on("package-source:configChanged", listener)
-      return () => ipcRenderer.removeListener("package-source:configChanged", listener)
+      ipcRenderer.on('package-source:configChanged', listener)
+      return () => ipcRenderer.removeListener('package-source:configChanged', listener)
     },
   },
 
   // Dependency Management APIs
-  checkDependencies: () => ipcRenderer.invoke("check-dependencies"),
-  installDependency: (dependencyType) => ipcRenderer.invoke("install-dependency", dependencyType),
+  checkDependencies: () => ipcRenderer.invoke('check-dependencies'),
+  installDependency: (dependencyType) => ipcRenderer.invoke('install-dependency', dependencyType),
   onDependencyStatusChange: (callback) => {
     const listener = (_event, dependencies) => {
       callback(dependencies)
     }
-    ipcRenderer.on("dependency-status-changed", listener)
-    return () => ipcRenderer.removeListener("dependency-status-changed", listener)
+    ipcRenderer.on('dependency-status-changed', listener)
+    return () => ipcRenderer.removeListener('dependency-status-changed', listener)
   },
 
   // Manifest-based dependency installation APIs
-  installFromManifest: (versionId) => ipcRenderer.invoke("dependency:install-from-manifest", versionId),
-  installSingleDependency: (dependencyKey, versionId) => ipcRenderer.invoke("dependency:install-single", dependencyKey, versionId),
-  getMissingDependencies: (versionId) => ipcRenderer.invoke("dependency:get-missing", versionId),
-  getAllDependencies: (versionId) => ipcRenderer.invoke("dependency:get-all", versionId),
-  getDependencyList: (versionId) => ipcRenderer.invoke("dependency:get-list", versionId),
+  installFromManifest: (versionId) => ipcRenderer.invoke('dependency:install-from-manifest', versionId),
+  installSingleDependency: (dependencyKey, versionId) => ipcRenderer.invoke('dependency:install-single', dependencyKey, versionId),
+  getMissingDependencies: (versionId) => ipcRenderer.invoke('dependency:get-missing', versionId),
+  getAllDependencies: (versionId) => ipcRenderer.invoke('dependency:get-all', versionId),
+  getDependencyList: (versionId) => ipcRenderer.invoke('dependency:get-list', versionId),
   onDependencyInstallProgress: (callback) => {
     const listener = (_event, progress) => {
       callback(progress)
     }
-    ipcRenderer.on("dependency:install-progress", listener)
-    return () => ipcRenderer.removeListener("dependency:install-progress", listener)
+    ipcRenderer.on('dependency:install-progress', listener)
+    return () => ipcRenderer.removeListener('dependency:install-progress', listener)
   },
 
   // Install commands execution with real-time progress
-  executeInstallCommands: (commands: string[], workingDirectory?: string) => ipcRenderer.invoke("dependency:execute-commands", commands, workingDirectory),
+  executeInstallCommands: (commands: string[], workingDirectory?: string) => ipcRenderer.invoke('dependency:execute-commands', commands, workingDirectory),
   onInstallCommandProgress: (callback) => {
     const listener = (_event, progress) => {
       callback(progress)
     }
-    ipcRenderer.on("dependency:command-progress", listener)
-    return () => ipcRenderer.removeListener("dependency:command-progress", listener)
+    ipcRenderer.on('dependency:command-progress', listener)
+    return () => ipcRenderer.removeListener('dependency:command-progress', listener)
   },
 
   // Package Dependencies APIs
-  getPackageDependencies: () => ipcRenderer.invoke("get-package-dependencies"),
-  refreshPackageDependencies: () => ipcRenderer.invoke("refresh-package-dependencies"),
-  installPackageDependency: (dependencyType) => ipcRenderer.invoke("install-package-dependency", dependencyType),
+  getPackageDependencies: () => ipcRenderer.invoke('get-package-dependencies'),
+  refreshPackageDependencies: () => ipcRenderer.invoke('refresh-package-dependencies'),
+  installPackageDependency: (dependencyType) => ipcRenderer.invoke('install-package-dependency', dependencyType),
   onPackageDependenciesUpdated: (callback) => {
     const listener = (_event, dependencies) => {
       callback(dependencies)
     }
-    ipcRenderer.on("package-dependencies-updated", listener)
-    return () => ipcRenderer.removeListener("package-dependencies-updated", listener)
+    ipcRenderer.on('package-dependencies-updated', listener)
+    return () => ipcRenderer.removeListener('package-dependencies-updated', listener)
   },
 
   // Version Management APIs
-  versionList: () => ipcRenderer.invoke("version:list"),
-  versionGetInstalled: () => ipcRenderer.invoke("version:getInstalled"),
-  versionGetActive: () => ipcRenderer.invoke("version:getActive"),
-  versionGetUpdateSnapshot: () => ipcRenderer.invoke("version:getUpdateSnapshot"),
-  versionGetAutoUpdateSettings: () => ipcRenderer.invoke("version:getAutoUpdateSettings"),
-  versionSetAutoUpdateSettings: (settings) => ipcRenderer.invoke("version:setAutoUpdateSettings", settings),
-  versionInstall: (versionId) => ipcRenderer.invoke("version:install", versionId),
-  versionUninstall: (versionId) => ipcRenderer.invoke("version:uninstall", versionId),
-  versionSwitch: (versionId) => ipcRenderer.invoke("version:switch", versionId),
-  versionReinstall: (versionId) => ipcRenderer.invoke("version:reinstall", versionId),
-  versionOpenLogs: (versionId) => ipcRenderer.invoke("version:openLogs", versionId),
-  versionSetChannel: (channel) => ipcRenderer.invoke("version:setChannel", channel),
+  versionList: () => ipcRenderer.invoke('version:list'),
+  versionGetInstalled: () => ipcRenderer.invoke('version:getInstalled'),
+  versionGetActive: () => ipcRenderer.invoke('version:getActive'),
+  versionGetUpdateSnapshot: () => ipcRenderer.invoke('version:getUpdateSnapshot'),
+  versionGetAutoUpdateSettings: () => ipcRenderer.invoke('version:getAutoUpdateSettings'),
+  versionSetAutoUpdateSettings: (settings) => ipcRenderer.invoke('version:setAutoUpdateSettings', settings),
+  versionInstall: (versionId) => ipcRenderer.invoke('version:install', versionId),
+  versionUninstall: (versionId) => ipcRenderer.invoke('version:uninstall', versionId),
+  versionSwitch: (versionId) => ipcRenderer.invoke('version:switch', versionId),
+  versionReinstall: (versionId) => ipcRenderer.invoke('version:reinstall', versionId),
+  versionOpenLogs: (versionId) => ipcRenderer.invoke('version:openLogs', versionId),
+  versionSetChannel: (channel) => ipcRenderer.invoke('version:setChannel', channel),
   logDirectory: logDirectoryBridge,
   runtimeDataPath: runtimeDataPathBridge,
   debugOptions: debugOptionsBridge,
@@ -638,166 +638,166 @@ const electronAPI: ElectronAPI = {
     const listener = (_event, progress) => {
       callback(progress)
     }
-    ipcRenderer.on("version:install-progress", listener)
-    return () => ipcRenderer.removeListener("version:install-progress", listener)
+    ipcRenderer.on('version:install-progress', listener)
+    return () => ipcRenderer.removeListener('version:install-progress', listener)
   },
   onInstalledVersionsChanged: (callback) => {
     const listener = (_event, versions) => {
       callback(versions)
     }
-    ipcRenderer.on("version:installedVersionsChanged", listener)
-    return () => ipcRenderer.removeListener("version:installedVersionsChanged", listener)
+    ipcRenderer.on('version:installedVersionsChanged', listener)
+    return () => ipcRenderer.removeListener('version:installedVersionsChanged', listener)
   },
   onActiveVersionChanged: (callback) => {
     const listener = (_event, version) => {
       callback(version)
     }
-    ipcRenderer.on("version:activeVersionChanged", listener)
-    return () => ipcRenderer.removeListener("version:activeVersionChanged", listener)
+    ipcRenderer.on('version:activeVersionChanged', listener)
+    return () => ipcRenderer.removeListener('version:activeVersionChanged', listener)
   },
   onVersionListChanged: (callback) => {
     const listener = (_event) => {
       callback()
     }
-    ipcRenderer.on("version:list:changed", listener)
-    return () => ipcRenderer.removeListener("version:list:changed", listener)
+    ipcRenderer.on('version:list:changed', listener)
+    return () => ipcRenderer.removeListener('version:list:changed', listener)
   },
   onVersionUpdateChanged: (callback) => {
     const listener = (_event, snapshot) => {
       callback(snapshot)
     }
-    ipcRenderer.on("version:update-state-changed", listener)
-    return () => ipcRenderer.removeListener("version:update-state-changed", listener)
+    ipcRenderer.on('version:update-state-changed', listener)
+    return () => ipcRenderer.removeListener('version:update-state-changed', listener)
   },
   onOnboardingSwitchToWeb: (callback) => {
     const listener = (_event, data) => {
       callback(data)
     }
-    ipcRenderer.on("onboarding:switch-to-web", listener)
-    return () => ipcRenderer.removeListener("onboarding:switch-to-web", listener)
+    ipcRenderer.on('onboarding:switch-to-web', listener)
+    return () => ipcRenderer.removeListener('onboarding:switch-to-web', listener)
   },
   onOnboardingOpenHagicode: (callback) => {
     const listener = (_event, data) => {
       callback(data)
     }
-    ipcRenderer.on("onboarding:open-hagicode", listener)
-    return () => ipcRenderer.removeListener("onboarding:open-hagicode", listener)
+    ipcRenderer.on('onboarding:open-hagicode', listener)
+    return () => ipcRenderer.removeListener('onboarding:open-hagicode', listener)
   },
 
   // View Management APIs
-  switchView: (view: "system" | "web" | "version" | "diagnostic" | "dependency-management" | "settings" | "subscription" | "turboengine") => ipcRenderer.invoke("switch-view", view),
-  getCurrentView: () => ipcRenderer.invoke("get-current-view"),
+  switchView: (view: 'system' | 'web' | 'version' | 'diagnostic' | 'dependency-management' | 'settings' | 'subscription' | 'turboengine') => ipcRenderer.invoke('switch-view', view),
+  getCurrentView: () => ipcRenderer.invoke('get-current-view'),
   onViewChange: (callback) => {
     const listener = (_event, view) => {
       callback(view)
     }
-    ipcRenderer.on("view-changed", listener)
-    return () => ipcRenderer.removeListener("view-changed", listener)
+    ipcRenderer.on('view-changed', listener)
+    return () => ipcRenderer.removeListener('view-changed', listener)
   },
 
   // Region Detection APIs
-  getRegionStatus: () => ipcRenderer.invoke("region:get-status"),
-  redetectRegion: () => ipcRenderer.invoke("region:redetect"),
+  getRegionStatus: () => ipcRenderer.invoke('region:get-status'),
+  redetectRegion: () => ipcRenderer.invoke('region:redetect'),
   serviceRegion: {
-    get: () => ipcRenderer.invoke("service-region:get"),
-    set: (region) => ipcRenderer.invoke("service-region:set", region),
-    resetPreference: () => ipcRenderer.invoke("service-region:reset-preference"),
+    get: () => ipcRenderer.invoke('service-region:get'),
+    set: (region) => ipcRenderer.invoke('service-region:set', region),
+    resetPreference: () => ipcRenderer.invoke('service-region:reset-preference'),
     onDidChange: (callback) => {
       const listener = (_event, state) => callback(state)
-      ipcRenderer.on("service-region:changed", listener)
-      return () => ipcRenderer.removeListener("service-region:changed", listener)
+      ipcRenderer.on('service-region:changed', listener)
+      return () => ipcRenderer.removeListener('service-region:changed', listener)
     },
   },
 
   // Prompt Guidance APIs
-  llmGetPromptGuidance: (resourceKey: "smartConfig", customPromptPath?: string) => ipcRenderer.invoke("llm:get-prompt-guidance", resourceKey, customPromptPath),
-  llmGetVersionPromptGuidance: (versionId: string, region?: "cn" | "international") => ipcRenderer.invoke("llm:get-version-prompt-guidance", versionId, region),
+  llmGetPromptGuidance: (resourceKey: 'smartConfig', customPromptPath?: string) => ipcRenderer.invoke('llm:get-prompt-guidance', resourceKey, customPromptPath),
+  llmGetVersionPromptGuidance: (versionId: string, region?: 'cn' | 'international') => ipcRenderer.invoke('llm:get-version-prompt-guidance', versionId, region),
 
   // Tray service control
   onTrayStartService: (callback) => {
     const listener = () => callback()
-    ipcRenderer.on("tray-start-service", listener)
-    return () => ipcRenderer.removeListener("tray-start-service", listener)
+    ipcRenderer.on('tray-start-service', listener)
+    return () => ipcRenderer.removeListener('tray-start-service', listener)
   },
   onTrayStopService: (callback) => {
     const listener = () => callback()
-    ipcRenderer.on("tray-stop-service", listener)
-    return () => ipcRenderer.removeListener("tray-stop-service", listener)
+    ipcRenderer.on('tray-stop-service', listener)
+    return () => ipcRenderer.removeListener('tray-stop-service', listener)
   },
 
   // Open external link API
-  openExternal: (url: string) => ipcRenderer.invoke("open-external", url),
+  openExternal: (url: string) => ipcRenderer.invoke('open-external', url),
 
   // Onboarding APIs
-  checkTriggerCondition: () => ipcRenderer.invoke("onboarding:check-trigger"),
-  getOnboardingState: () => ipcRenderer.invoke("onboarding:get-state"),
-  getLegalDocuments: (locale: string, refresh = false) => ipcRenderer.invoke("onboarding:get-legal-documents", locale, refresh),
-  openLegalDocument: (documentType: LegalDocumentType, locale: string) => ipcRenderer.invoke("onboarding:open-legal-document", documentType, locale),
-  acceptLegalDocuments: (payload: AcceptLegalDocumentsPayload) => ipcRenderer.invoke("onboarding:accept-legal-documents", payload),
-  declineLegalDocuments: () => ipcRenderer.invoke("onboarding:decline-legal-documents"),
-  skipOnboarding: () => ipcRenderer.invoke("onboarding:skip"),
-  downloadPackage: () => ipcRenderer.invoke("onboarding:download-package"),
-  checkOnboardingDependencies: (version: string) => ipcRenderer.invoke("onboarding:check-dependencies", version),
-  installDependencies: (version: string) => ipcRenderer.invoke("onboarding:install-dependencies", version),
-  startService: (version: string) => ipcRenderer.invoke("onboarding:start-service", version),
-  recoverServiceStartup: (version: string) => ipcRenderer.invoke("onboarding:recover-service-startup", version),
-  completeOnboarding: (version: string) => ipcRenderer.invoke("onboarding:complete", version),
-  resetOnboarding: () => ipcRenderer.invoke("onboarding:reset"),
+  checkTriggerCondition: () => ipcRenderer.invoke('onboarding:check-trigger'),
+  getOnboardingState: () => ipcRenderer.invoke('onboarding:get-state'),
+  getLegalDocuments: (locale: string, refresh = false) => ipcRenderer.invoke('onboarding:get-legal-documents', locale, refresh),
+  openLegalDocument: (documentType: LegalDocumentType, locale: string) => ipcRenderer.invoke('onboarding:open-legal-document', documentType, locale),
+  acceptLegalDocuments: (payload: AcceptLegalDocumentsPayload) => ipcRenderer.invoke('onboarding:accept-legal-documents', payload),
+  declineLegalDocuments: () => ipcRenderer.invoke('onboarding:decline-legal-documents'),
+  skipOnboarding: () => ipcRenderer.invoke('onboarding:skip'),
+  downloadPackage: () => ipcRenderer.invoke('onboarding:download-package'),
+  checkOnboardingDependencies: (version: string) => ipcRenderer.invoke('onboarding:check-dependencies', version),
+  installDependencies: (version: string) => ipcRenderer.invoke('onboarding:install-dependencies', version),
+  startService: (version: string) => ipcRenderer.invoke('onboarding:start-service', version),
+  recoverServiceStartup: (version: string) => ipcRenderer.invoke('onboarding:recover-service-startup', version),
+  completeOnboarding: (version: string) => ipcRenderer.invoke('onboarding:complete', version),
+  resetOnboarding: () => ipcRenderer.invoke('onboarding:reset'),
   onDownloadProgress: (callback) => {
     const listener = (_event, progress) => {
       callback(progress)
     }
-    ipcRenderer.on("onboarding:download-progress", listener)
-    return () => ipcRenderer.removeListener("onboarding:download-progress", listener)
+    ipcRenderer.on('onboarding:download-progress', listener)
+    return () => ipcRenderer.removeListener('onboarding:download-progress', listener)
   },
   onDependencyProgress: (callback) => {
     const listener = (_event, status) => {
       callback(status)
     }
-    ipcRenderer.on("onboarding:dependency-progress", listener)
-    return () => ipcRenderer.removeListener("onboarding:dependency-progress", listener)
+    ipcRenderer.on('onboarding:dependency-progress', listener)
+    return () => ipcRenderer.removeListener('onboarding:dependency-progress', listener)
   },
   onServiceProgress: (callback) => {
     const listener = (_event, progress) => {
       callback(progress)
     }
-    ipcRenderer.on("onboarding:service-progress", listener)
-    return () => ipcRenderer.removeListener("onboarding:service-progress", listener)
+    ipcRenderer.on('onboarding:service-progress', listener)
+    return () => ipcRenderer.removeListener('onboarding:service-progress', listener)
   },
   // Real-time script output during dependency check/install
   onScriptOutput: (callback) => {
     const listener = (_event, output) => {
       callback(output)
     }
-    ipcRenderer.on("onboarding:script-output", listener)
-    return () => ipcRenderer.removeListener("onboarding:script-output", listener)
+    ipcRenderer.on('onboarding:script-output', listener)
+    return () => ipcRenderer.removeListener('onboarding:script-output', listener)
   },
   onOnboardingShow: (callback) => {
     const listener = (_event, payload) => {
       callback(payload)
     }
-    ipcRenderer.on("onboarding:show", listener)
-    return () => ipcRenderer.removeListener("onboarding:show", listener)
+    ipcRenderer.on('onboarding:show', listener)
+    return () => ipcRenderer.removeListener('onboarding:show', listener)
   },
 
   // Claude Config APIs
-  claudeDetect: () => ipcRenderer.invoke("claude:detect"),
-  claudeValidate: (provider: string, apiKey: string, endpoint?: string) => ipcRenderer.invoke("claude:validate", provider, apiKey, endpoint),
-  claudeVerifyCli: () => ipcRenderer.invoke("claude:verify-cli"),
-  claudeSave: (config: any) => ipcRenderer.invoke("claude:save", config),
-  claudeGetStored: () => ipcRenderer.invoke("claude:get-stored"),
-  claudeDelete: () => ipcRenderer.invoke("claude:delete"),
-  claudeTest: () => ipcRenderer.invoke("claude:test"),
-  claudeListBackups: () => ipcRenderer.invoke("claude:list-backups"),
-  claudeRestoreFromBackup: (backupPath: string) => ipcRenderer.invoke("claude:restore-backup", backupPath),
+  claudeDetect: () => ipcRenderer.invoke('claude:detect'),
+  claudeValidate: (provider: string, apiKey: string, endpoint?: string) => ipcRenderer.invoke('claude:validate', provider, apiKey, endpoint),
+  claudeVerifyCli: () => ipcRenderer.invoke('claude:verify-cli'),
+  claudeSave: (config: any) => ipcRenderer.invoke('claude:save', config),
+  claudeGetStored: () => ipcRenderer.invoke('claude:get-stored'),
+  claudeDelete: () => ipcRenderer.invoke('claude:delete'),
+  claudeTest: () => ipcRenderer.invoke('claude:test'),
+  claudeListBackups: () => ipcRenderer.invoke('claude:list-backups'),
+  claudeRestoreFromBackup: (backupPath: string) => ipcRenderer.invoke('claude:restore-backup', backupPath),
 
   // Preset Management APIs
-  presetFetch: () => ipcRenderer.invoke("preset:fetch"),
-  presetRefresh: () => ipcRenderer.invoke("preset:refresh"),
-  presetClearCache: () => ipcRenderer.invoke("preset:clear-cache"),
-  presetGetProvider: (providerId: string) => ipcRenderer.invoke("preset:get-provider", providerId),
-  presetGetAllProviders: () => ipcRenderer.invoke("preset:get-all-providers"),
-  presetGetCacheStats: () => ipcRenderer.invoke("preset:get-cache-stats"),
+  presetFetch: () => ipcRenderer.invoke('preset:fetch'),
+  presetRefresh: () => ipcRenderer.invoke('preset:refresh'),
+  presetClearCache: () => ipcRenderer.invoke('preset:clear-cache'),
+  presetGetProvider: (providerId: string) => ipcRenderer.invoke('preset:get-provider', providerId),
+  presetGetAllProviders: () => ipcRenderer.invoke('preset:get-all-providers'),
+  presetGetCacheStats: () => ipcRenderer.invoke('preset:get-cache-stats'),
 
   clipboard: clipboardBridge,
   systemDiagnostic: systemDiagnosticBridge,
@@ -805,22 +805,22 @@ const electronAPI: ElectronAPI = {
   dependencyManagement: dependencyManagementBridge,
 }
 
-ipcRenderer.on("webview-navigate", (_event, direction: "back" | "forward" | "refresh") => {
-  rendererEventTarget.dispatchEvent(new rendererEventTarget.CustomEvent("webview-navigate", { detail: direction }))
+ipcRenderer.on('webview-navigate', (_event, direction: 'back' | 'forward' | 'refresh') => {
+  rendererEventTarget.dispatchEvent(new rendererEventTarget.CustomEvent('webview-navigate', { detail: direction }))
 })
 
-ipcRenderer.on("webview-devtools", () => {
-  rendererEventTarget.dispatchEvent(new rendererEventTarget.CustomEvent("webview-devtools"))
+ipcRenderer.on('webview-devtools', () => {
+  rendererEventTarget.dispatchEvent(new rendererEventTarget.CustomEvent('webview-devtools'))
 })
 
-ipcRenderer.on("hagihub:notification-clicked", (_event, payload: NotificationClickedPayload) => {
-  rendererEventTarget.dispatchEvent(new rendererEventTarget.CustomEvent("hagihub:notification-clicked", { detail: payload }))
+ipcRenderer.on('hagihub:notification-clicked', (_event, payload: NotificationClickedPayload) => {
+  rendererEventTarget.dispatchEvent(new rendererEventTarget.CustomEvent('hagihub:notification-clicked', { detail: payload }))
 })
 
-ipcRenderer.on("hagihub:notification-shown", (_event, payload: NotificationShownPayload) => {
-  rendererEventTarget.dispatchEvent(new rendererEventTarget.CustomEvent("hagihub:notification-shown", { detail: payload }))
+ipcRenderer.on('hagihub:notification-shown', (_event, payload: NotificationShownPayload) => {
+  rendererEventTarget.dispatchEvent(new rendererEventTarget.CustomEvent('hagihub:notification-shown', { detail: payload }))
 })
 
-contextBridge.exposeInMainWorld("electronAPI", electronAPI)
-contextBridge.exposeInMainWorld("hagiNode", hagiNodeBridge)
-contextBridge.exposeInMainWorld("hagihub", hagihubApi)
+contextBridge.exposeInMainWorld('electronAPI', electronAPI)
+contextBridge.exposeInMainWorld('hagiNode', hagiNodeBridge)
+contextBridge.exposeInMainWorld('hagihub', hagihubApi)

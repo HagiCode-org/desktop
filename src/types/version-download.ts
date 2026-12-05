@@ -1,8 +1,8 @@
-export type VersionAssetKind = "desktop-package" | "desktop-latest" | "web-package" | "web-latest" | "generic"
+export type VersionAssetKind = 'desktop-package' | 'desktop-latest' | 'web-package' | 'web-latest' | 'generic'
 
-export type VersionDownloadMode = "http-direct" | "source-fallback"
+export type VersionDownloadMode = 'http-direct' | 'source-fallback'
 
-export type DownloadSourceKind = "official" | "github-release" | "cloudflare"
+export type DownloadSourceKind = 'official' | 'github-release' | 'cloudflare'
 
 export interface DownloadSource {
   kind: DownloadSourceKind
@@ -13,16 +13,16 @@ export interface DownloadSource {
 }
 
 export type VersionDownloadMessage =
-  | "direct-http"
-  | "source-fallback-active"
-  | "no-sha256-required"
-  | "sha256-verifying"
-  | "sha256-verified"
-  | "extracting-package"
-  | "switching-active-version"
-  | "installation-complete"
+  | 'direct-http'
+  | 'source-fallback-active'
+  | 'no-sha256-required'
+  | 'sha256-verifying'
+  | 'sha256-verified'
+  | 'extracting-package'
+  | 'switching-active-version'
+  | 'installation-complete'
 
-export type VersionInstallStage = "queued" | "downloading" | "verifying" | "extracting" | "switching" | "completed" | "error"
+export type VersionInstallStage = 'queued' | 'downloading' | 'verifying' | 'extracting' | 'switching' | 'completed' | 'error'
 
 export interface VersionDownloadProgress {
   current: number

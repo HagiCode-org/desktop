@@ -15,10 +15,10 @@ import {
   storeLicensePurchaseOutcomeValues,
   storeLicenseStatusValues,
   storeLicenseSyncSources,
-} from "./store-license.js"
+} from './store-license.js'
 
-export const HAGICODE_SPONSOR_PLAN_STORE_ID = "9N0BTGWV23M1"
-export const HAGICODE_SPONSOR_PLAN_PRODUCT_ID = "Hagicode.SponserPlan"
+export const HAGICODE_SPONSOR_PLAN_STORE_ID = '9N0BTGWV23M1'
+export const HAGICODE_SPONSOR_PLAN_PRODUCT_ID = 'Hagicode.SponserPlan'
 export const HAGICODE_SPONSOR_PLAN_STORE_WEB_URL = `https://apps.microsoft.com/detail/${HAGICODE_SPONSOR_PLAN_STORE_ID}`
 
 export const subscriptionAvailabilityValues = storeLicenseAvailabilityValues
@@ -28,23 +28,23 @@ export type SubscriptionStatus = StoreLicenseStatus
 export const subscriptionSyncSources = storeLicenseSyncSources
 export type SubscriptionSyncSource = StoreLicenseSyncSource
 
-export const subscriptionEntitlementNames = ["sponsorBadge", "premiumFeatureGate"] as const
+export const subscriptionEntitlementNames = ['sponsorBadge', 'premiumFeatureGate'] as const
 
 export type SubscriptionEntitlementName = (typeof subscriptionEntitlementNames)[number]
 
 export type SubscriptionDiagnostic = StoreLicenseDiagnostic
 
 export const sponsorPlanProductConfig: StoreLicenseProductConfig<SubscriptionEntitlementName> = {
-  key: "subscription",
+  key: 'subscription',
   storeId: HAGICODE_SPONSOR_PLAN_STORE_ID,
   productId: HAGICODE_SPONSOR_PLAN_PRODUCT_ID,
-  productName: "Hagicode Sponsor Plan",
+  productName: 'Hagicode Sponsor Plan',
   storeWebUrl: HAGICODE_SPONSOR_PLAN_STORE_WEB_URL,
-  licenseKind: "subscription",
+  licenseKind: 'subscription',
   entitlementNames: subscriptionEntitlementNames,
-  purchaseLabel: "sponsor plan",
-  statusLabel: "subscription status",
-  unavailableMessage: "Microsoft Store subscription is unavailable in the current runtime.",
+  purchaseLabel: 'sponsor plan',
+  statusLabel: 'subscription status',
+  unavailableMessage: 'Microsoft Store subscription is unavailable in the current runtime.',
 }
 
 export interface SubscriptionSnapshot extends StoreLicenseSnapshot<SubscriptionEntitlementName> {
@@ -65,11 +65,11 @@ export interface SubscriptionBridge extends StoreLicenseBridge<SubscriptionSnaps
 }
 
 export const subscriptionChannels = {
-  getSnapshot: "subscription:get-snapshot",
-  verifyStartup: "subscription:verify-startup",
-  refresh: "subscription:refresh",
-  purchase: "subscription:purchase",
-  changed: "subscription:changed",
+  getSnapshot: 'subscription:get-snapshot',
+  verifyStartup: 'subscription:verify-startup',
+  refresh: 'subscription:refresh',
+  purchase: 'subscription:purchase',
+  changed: 'subscription:changed',
 } as const
 
 export function createDefaultSubscriptionSnapshot(overrides: Partial<SubscriptionSnapshot> = {}): SubscriptionSnapshot {

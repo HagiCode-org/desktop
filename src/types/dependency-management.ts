@@ -1,19 +1,19 @@
-import type { AgentCliId } from "./agent-cli-catalog.js"
-import type { AgentCliMetadataUnavailableReason } from "./agent-cli-metadata.js"
+import type { AgentCliId } from './agent-cli-catalog.js'
+import type { AgentCliMetadataUnavailableReason } from './agent-cli-metadata.js'
 
-export type ManagedNpmPackageId = "claude-code" | "codex" | "pi" | "github-copilot" | "codebuddy" | "opencode" | "qoder" | "impeccable" | "oh-my-pi" | "tokscale"
+export type ManagedNpmPackageId = 'claude-code' | 'codex' | 'pi' | 'github-copilot' | 'codebuddy' | 'opencode' | 'qoder' | 'impeccable' | 'oh-my-pi' | 'tokscale'
 
-export type NpmEnvironmentComponentStatus = "available" | "unavailable" | "error"
-export type ManagedNpmPackageStatus = "installed" | "not-installed" | "unknown"
-export type ManagedNpmPackageCategory = "workflow" | "agent-cli" | "developer-tool"
-export type DependencyManagementEnvironmentSource = "externally-managed"
+export type NpmEnvironmentComponentStatus = 'available' | 'unavailable' | 'error'
+export type ManagedNpmPackageStatus = 'installed' | 'not-installed' | 'unknown'
+export type ManagedNpmPackageCategory = 'workflow' | 'agent-cli' | 'developer-tool'
+export type DependencyManagementEnvironmentSource = 'externally-managed'
 export type VendoredRuntimeId = never
-export type VendoredRuntimeInstallStatus = "installed" | "not-installed" | "removed" | "failed" | "packaged"
-export type VendoredRuntimeStatus = "ready" | "running" | "stopped" | "missing" | "damaged" | "enable-required" | "extracting"
-export type VendoredRuntimePrimaryAction = "none" | "enable" | "repair" | "reinstall-desktop" | "start" | "stop"
-export type VendoredRuntimeLifecycleAction = "enable" | "start" | "stop" | "restart" | "repair"
-export type VendoredRuntimeSourceStatus = "available" | "missing" | "invalid"
-export type VendoredRuntimeActivationStage = "idle" | "validating-source" | "preparing-staging" | "extracting" | "validating-runtime" | "swapping-runtime" | "completed" | "failed"
+export type VendoredRuntimeInstallStatus = 'installed' | 'not-installed' | 'removed' | 'failed' | 'packaged'
+export type VendoredRuntimeStatus = 'ready' | 'running' | 'stopped' | 'missing' | 'damaged' | 'enable-required' | 'extracting'
+export type VendoredRuntimePrimaryAction = 'none' | 'enable' | 'repair' | 'reinstall-desktop' | 'start' | 'stop'
+export type VendoredRuntimeLifecycleAction = 'enable' | 'start' | 'stop' | 'restart' | 'repair'
+export type VendoredRuntimeSourceStatus = 'available' | 'missing' | 'invalid'
+export type VendoredRuntimeActivationStage = 'idle' | 'validating-source' | 'preparing-staging' | 'extracting' | 'validating-runtime' | 'swapping-runtime' | 'completed' | 'failed'
 
 export interface ManagedPackageWebsite {
   homepage: string
@@ -42,11 +42,11 @@ export interface ManagedNpmPackageDefinition {
 
 export type ManagedCliRequirementsStatus =
   | {
-      status: "ready"
+      status: 'ready'
       path: string
     }
   | {
-      status: "unavailable"
+      status: 'unavailable'
       reason: AgentCliMetadataUnavailableReason
       message: string
       path: string | null
@@ -60,7 +60,7 @@ export interface ManagedExternalCliInstaller {
 
 export interface ManagedExternalCliMetadata {
   // Only catalog-owned commands are allowed; installer output is never trusted without PATH/version validation.
-  installers: Partial<Record<"darwin" | "linux" | "win32", ManagedExternalCliInstaller>>
+  installers: Partial<Record<'darwin' | 'linux' | 'win32', ManagedExternalCliInstaller>>
   versionProbe: string[]
 }
 
@@ -145,7 +145,7 @@ export interface VendoredRuntimeLifecycleResult {
 export interface VendoredRuntimePathOpenResult {
   success: boolean
   runtimeId: VendoredRuntimeId
-  target: "logs" | "runtime-root"
+  target: 'logs' | 'runtime-root'
   path: string
   error?: string
 }
@@ -204,11 +204,11 @@ export interface ExistingNpmHagiInstall {
  * Tools that the Server release package ships in its `bin/` directory, next to `hagi`. Desktop reports them as
  * information only: it never installs, updates, uninstalls or selects them, and they never affect readiness.
  */
-export const BUNDLED_SERVER_TOOL_IDS = ["openspec", "skills"] as const
+export const BUNDLED_SERVER_TOOL_IDS = ['openspec', 'skills'] as const
 export type BundledServerToolId = (typeof BUNDLED_SERVER_TOOL_IDS)[number]
 export const BUNDLED_SERVER_TOOL_DISPLAY_NAMES: Record<BundledServerToolId, string> = {
-  openspec: "OpenSpec",
-  skills: "Skills",
+  openspec: 'OpenSpec',
+  skills: 'Skills',
 }
 
 export interface BundledServerToolInfo {
@@ -232,7 +232,7 @@ export interface DependencyManagementSnapshot {
   generatedAt: string
 }
 
-export type DependencyReadinessBlockingReasonCode = "environment-unavailable" | "agent-cli-not-selected" | "agent-cli-not-installed" | "external-cli-not-ready"
+export type DependencyReadinessBlockingReasonCode = 'environment-unavailable' | 'agent-cli-not-selected' | 'agent-cli-not-installed' | 'external-cli-not-ready'
 
 export interface DependencyReadinessPackageSummary {
   id: ManagedNpmPackageId
@@ -279,22 +279,22 @@ export interface DependencyManagementBridge {
   stopVendoredRuntime: (runtimeId: VendoredRuntimeId) => Promise<VendoredRuntimeLifecycleResult>
   restartVendoredRuntime: (runtimeId: VendoredRuntimeId) => Promise<VendoredRuntimeLifecycleResult>
   repairVendoredRuntime: (runtimeId: VendoredRuntimeId) => Promise<VendoredRuntimeLifecycleResult>
-  openVendoredRuntimePath: (runtimeId: VendoredRuntimeId, target: "logs" | "runtime-root") => Promise<VendoredRuntimePathOpenResult>
+  openVendoredRuntimePath: (runtimeId: VendoredRuntimeId, target: 'logs' | 'runtime-root') => Promise<VendoredRuntimePathOpenResult>
   onVendoredRuntimeActivationProgress: (callback: (event: VendoredRuntimeActivationProgress) => void) => () => void
 }
 
 export const dependencyManagementChannels = {
-  snapshot: "dependency-management:snapshot",
-  refresh: "dependency-management:refresh",
-  getMirrorSettings: "dependency-management:get-mirror-settings",
-  setMirrorSettings: "dependency-management:set-mirror-settings",
-  enableVendoredRuntime: "dependency-management:enable-vendored-runtime",
-  startVendoredRuntime: "dependency-management:start-vendored-runtime",
-  stopVendoredRuntime: "dependency-management:stop-vendored-runtime",
-  restartVendoredRuntime: "dependency-management:restart-vendored-runtime",
-  repairVendoredRuntime: "dependency-management:repair-vendored-runtime",
-  openVendoredRuntimePath: "dependency-management:open-vendored-runtime-path",
-  vendoredRuntimeActivationProgress: "dependency-management:vendored-runtime-activation-progress",
+  snapshot: 'dependency-management:snapshot',
+  refresh: 'dependency-management:refresh',
+  getMirrorSettings: 'dependency-management:get-mirror-settings',
+  setMirrorSettings: 'dependency-management:set-mirror-settings',
+  enableVendoredRuntime: 'dependency-management:enable-vendored-runtime',
+  startVendoredRuntime: 'dependency-management:start-vendored-runtime',
+  stopVendoredRuntime: 'dependency-management:stop-vendored-runtime',
+  restartVendoredRuntime: 'dependency-management:restart-vendored-runtime',
+  repairVendoredRuntime: 'dependency-management:repair-vendored-runtime',
+  openVendoredRuntimePath: 'dependency-management:open-vendored-runtime-path',
+  vendoredRuntimeActivationProgress: 'dependency-management:vendored-runtime-activation-progress',
 } as const
 
 export type DependencyManagementChannelMap = typeof dependencyManagementChannels

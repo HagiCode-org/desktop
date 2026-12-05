@@ -1,4 +1,4 @@
-import type { VendoredRuntimeDefinition, VendoredRuntimeId } from "../types/dependency-management.js"
+import type { VendoredRuntimeDefinition, VendoredRuntimeId } from '../types/dependency-management.js'
 
 export const vendoredRuntimes: readonly VendoredRuntimeDefinition[] = [] as const
 

@@ -1,4 +1,4 @@
-export type ServiceRegion = "CN" | "INTERNATIONAL"
+export type ServiceRegion = 'CN' | 'INTERNATIONAL'
 
 export interface ServiceRegionState {
   region: ServiceRegion

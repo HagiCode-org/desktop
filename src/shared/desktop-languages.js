@@ -1,1 +1,1 @@
-export * from "./desktop-languages.ts"
+export * from './desktop-languages.ts'

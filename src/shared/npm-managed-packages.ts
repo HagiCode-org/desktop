@@ -1,6 +1,6 @@
-import { coerce, gte, satisfies, valid, validRange } from "semver"
-import type { AgentCliId } from "../types/agent-cli-catalog.js"
-import type { AgentCliMetadataEntry, AgentCliMetadataInstallerPlatform, AgentCliMetadataReadResult } from "../types/agent-cli-metadata.js"
+import { coerce, gte, satisfies, valid, validRange } from 'semver'
+import type { AgentCliId } from '../types/agent-cli-catalog.js'
+import type { AgentCliMetadataEntry, AgentCliMetadataInstallerPlatform, AgentCliMetadataReadResult } from '../types/agent-cli-metadata.js'
 import type {
   ManagedExternalCliMetadata,
   ManagedNpmPackageCategory,
@@ -10,8 +10,8 @@ import type {
   DependencyManagementSnapshot,
   DependencyReadinessPackageSummary,
   DependencyReadinessSummary,
-} from "../types/dependency-management.js"
-import { runtimeManagedPackageManifestPackages, type RuntimeManagedPackageManifestEntry } from "./generated/managed-package-manifest.js"
+} from '../types/dependency-management.js'
+import { runtimeManagedPackageManifestPackages, type RuntimeManagedPackageManifestEntry } from './generated/managed-package-manifest.js'
 
 /**
  * Desktop presentation data for the managed npm packages.
@@ -37,99 +37,99 @@ export interface ManagedNpmPackagePresentation {
 
 export const managedNpmPackagePresentations: readonly ManagedNpmPackagePresentation[] = [
   {
-    id: "claude-code",
-    metadataId: "claude-code",
-    packageName: "@anthropic-ai/claude-code",
-    binName: "claude",
-    displayName: "Claude Code",
-    descriptionKey: "dependencyManagement.packages.claudeCode.description",
-    category: "agent-cli",
-    agentCliId: "claude-code",
+    id: 'claude-code',
+    metadataId: 'claude-code',
+    packageName: '@anthropic-ai/claude-code',
+    binName: 'claude',
+    displayName: 'Claude Code',
+    descriptionKey: 'dependencyManagement.packages.claudeCode.description',
+    category: 'agent-cli',
+    agentCliId: 'claude-code',
   },
   {
-    id: "codex",
-    metadataId: "codex",
-    packageName: "@openai/codex",
-    binName: "codex",
-    displayName: "Codex",
-    descriptionKey: "dependencyManagement.packages.codex.description",
-    category: "agent-cli",
-    agentCliId: "codex",
+    id: 'codex',
+    metadataId: 'codex',
+    packageName: '@openai/codex',
+    binName: 'codex',
+    displayName: 'Codex',
+    descriptionKey: 'dependencyManagement.packages.codex.description',
+    category: 'agent-cli',
+    agentCliId: 'codex',
   },
   {
-    id: "pi",
-    metadataId: "pi",
-    packageName: "@earendil-works/pi-coding-agent",
-    binName: "pi",
-    displayName: "PI",
-    descriptionKey: "dependencyManagement.packages.pi.description",
-    category: "agent-cli",
-    agentCliId: "pi",
+    id: 'pi',
+    metadataId: 'pi',
+    packageName: '@earendil-works/pi-coding-agent',
+    binName: 'pi',
+    displayName: 'PI',
+    descriptionKey: 'dependencyManagement.packages.pi.description',
+    category: 'agent-cli',
+    agentCliId: 'pi',
   },
   {
-    id: "github-copilot",
-    metadataId: "copilot",
-    packageName: "@github/copilot",
-    binName: "copilot",
-    displayName: "GitHub Copilot",
-    descriptionKey: "dependencyManagement.packages.githubCopilot.description",
-    category: "agent-cli",
-    agentCliId: "copilot",
+    id: 'github-copilot',
+    metadataId: 'copilot',
+    packageName: '@github/copilot',
+    binName: 'copilot',
+    displayName: 'GitHub Copilot',
+    descriptionKey: 'dependencyManagement.packages.githubCopilot.description',
+    category: 'agent-cli',
+    agentCliId: 'copilot',
   },
   {
-    id: "codebuddy",
-    metadataId: "codebuddy",
-    packageName: "@tencent-ai/codebuddy-code",
-    binName: "codebuddy",
-    displayName: "CodeBuddy",
-    descriptionKey: "dependencyManagement.packages.codebuddy.description",
-    category: "agent-cli",
-    agentCliId: "codebuddy",
+    id: 'codebuddy',
+    metadataId: 'codebuddy',
+    packageName: '@tencent-ai/codebuddy-code',
+    binName: 'codebuddy',
+    displayName: 'CodeBuddy',
+    descriptionKey: 'dependencyManagement.packages.codebuddy.description',
+    category: 'agent-cli',
+    agentCliId: 'codebuddy',
   },
   {
-    id: "opencode",
-    metadataId: "opencode",
-    packageName: "@opencode/cli",
-    binName: "opencode",
-    displayName: "OpenCode",
-    descriptionKey: "dependencyManagement.packages.opencode.description",
-    category: "agent-cli",
-    agentCliId: "opencode",
+    id: 'opencode',
+    metadataId: 'opencode',
+    packageName: '@opencode/cli',
+    binName: 'opencode',
+    displayName: 'OpenCode',
+    descriptionKey: 'dependencyManagement.packages.opencode.description',
+    category: 'agent-cli',
+    agentCliId: 'opencode',
   },
   {
-    id: "qoder",
-    metadataId: "qoder",
-    packageName: "@qoder-ai/qodercli",
-    binName: "qodercli",
-    displayName: "QoderCLI",
-    descriptionKey: "dependencyManagement.packages.qoder.description",
-    category: "agent-cli",
-    agentCliId: "qoder",
+    id: 'qoder',
+    metadataId: 'qoder',
+    packageName: '@qoder-ai/qodercli',
+    binName: 'qodercli',
+    displayName: 'QoderCLI',
+    descriptionKey: 'dependencyManagement.packages.qoder.description',
+    category: 'agent-cli',
+    agentCliId: 'qoder',
   },
   {
-    id: "oh-my-pi",
-    metadataId: "omp",
-    packageName: "@oh-my-pi/pi-coding-agent",
-    binName: "omp",
-    displayName: "Oh My Pi",
-    descriptionKey: "dependencyManagement.packages.ohMyPi.description",
-    category: "agent-cli",
-    agentCliId: "pi",
-    externalVersionProbe: ["--version"],
+    id: 'oh-my-pi',
+    metadataId: 'omp',
+    packageName: '@oh-my-pi/pi-coding-agent',
+    binName: 'omp',
+    displayName: 'Oh My Pi',
+    descriptionKey: 'dependencyManagement.packages.ohMyPi.description',
+    category: 'agent-cli',
+    agentCliId: 'pi',
+    externalVersionProbe: ['--version'],
   },
   {
     // Optional developer tool: listed in the metadata "tools" list, never in "clis".
-    id: "tokscale",
-    metadataId: "tokscale",
-    packageName: "@tokscale/cli",
-    binName: "tokscale",
-    displayName: "Tokscale",
-    descriptionKey: "dependencyManagement.packages.tokscale.description",
-    category: "developer-tool",
+    id: 'tokscale',
+    metadataId: 'tokscale',
+    packageName: '@tokscale/cli',
+    binName: 'tokscale',
+    displayName: 'Tokscale',
+    descriptionKey: 'dependencyManagement.packages.tokscale.description',
+    category: 'developer-tool',
   },
 ]
 
-type ManagedNpmPackageStaticDefinition = Omit<ManagedNpmPackageDefinition, "installSpec" | "requiredVersionRange" | "requirementsAvailable"> & {
+type ManagedNpmPackageStaticDefinition = Omit<ManagedNpmPackageDefinition, 'installSpec' | 'requiredVersionRange' | 'requirementsAvailable'> & {
   installSpec: string
   installArgs?: string[]
   requiredVersionRange?: string
@@ -141,13 +141,13 @@ type ManagedNpmPackageStaticDefinition = Omit<ManagedNpmPackageDefinition, "inst
  */
 const staticManagedNpmPackages = [
   {
-    id: "impeccable",
-    packageName: "impeccable",
-    displayName: "Impeccable",
-    descriptionKey: "dependencyManagement.packages.impeccable.description",
-    binName: "impeccable",
-    installSpec: "impeccable",
-    category: "developer-tool",
+    id: 'impeccable',
+    packageName: 'impeccable',
+    displayName: 'Impeccable',
+    descriptionKey: 'dependencyManagement.packages.impeccable.description',
+    binName: 'impeccable',
+    installSpec: 'impeccable',
+    category: 'developer-tool',
   },
 ] as const satisfies readonly ManagedNpmPackageStaticDefinition[]
 
@@ -157,7 +157,7 @@ function buildInstallSpecFromManifest(packageName: string, override: RuntimeMana
     return packageName
   }
 
-  if (target.startsWith("@") || /[@/:]/.test(target)) {
+  if (target.startsWith('@') || /[@/:]/.test(target)) {
     return target
   }
 
@@ -185,15 +185,15 @@ function applyRuntimeManagedPackageOverride(definition: ManagedNpmPackageStaticD
 
 /** Requirements used when no Server metadata is available; the in-scope rows keep presentation only. */
 const UNAVAILABLE_REQUIREMENTS: AgentCliMetadataReadResult = {
-  status: "unavailable",
+  status: 'unavailable',
   path: null,
-  reason: "no-server-package",
-  message: "No Server package is installed, so Agent CLI metadata cannot be read.",
+  reason: 'no-server-package',
+  message: 'No Server package is installed, so Agent CLI metadata cannot be read.',
 }
 
-function buildInstallers(installers: Partial<Record<AgentCliMetadataInstallerPlatform, { command: string; args: string[] }>>): ManagedExternalCliMetadata["installers"] {
-  const mapped: ManagedExternalCliMetadata["installers"] = {}
-  for (const platform of ["darwin", "linux", "win32"] as const) {
+function buildInstallers(installers: Partial<Record<AgentCliMetadataInstallerPlatform, { command: string; args: string[] }>>): ManagedExternalCliMetadata['installers'] {
+  const mapped: ManagedExternalCliMetadata['installers'] = {}
+  for (const platform of ['darwin', 'linux', 'win32'] as const) {
     const installer = installers[platform]
     if (installer) {
       mapped[platform] = { command: installer.command, args: [...installer.args], shell: false }
@@ -209,13 +209,13 @@ function buildScopedDefinition(presentation: ManagedNpmPackagePresentation, requ
     displayName: presentation.displayName,
     descriptionKey: presentation.descriptionKey,
     binName: presentation.binName,
-    installSpec: "",
+    installSpec: '',
     category: presentation.category,
     ...(presentation.agentCliId ? { agentCliId: presentation.agentCliId } : {}),
     requirementsAvailable: false,
   }
 
-  if (requirements.status !== "ready" || !presentation.metadataId) {
+  if (requirements.status !== 'ready' || !presentation.metadataId) {
     return unavailable
   }
 
@@ -235,7 +235,7 @@ function buildScopedDefinition(presentation: ManagedNpmPackagePresentation, requ
     requirementsAvailable: true,
   }
 
-  if (entry.install.kind === "npm") {
+  if (entry.install.kind === 'npm') {
     return {
       ...base,
       installSpec: entry.install.spec,
@@ -274,7 +274,7 @@ export function buildUnavailableManagedNpmPackageDefinitions(): readonly Managed
   return buildManagedNpmPackageDefinitions(UNAVAILABLE_REQUIREMENTS)
 }
 
-const npmInstallableAgentCliPresentations = managedNpmPackagePresentations.filter((presentation) => presentation.category === "agent-cli" && Boolean(presentation.agentCliId))
+const npmInstallableAgentCliPresentations = managedNpmPackagePresentations.filter((presentation) => presentation.category === 'agent-cli' && Boolean(presentation.agentCliId))
 
 /** Ids of the Agent CLIs that Desktop can install through npm (presentation data only). */
 export const npmInstallableAgentCliPackageIds: readonly ManagedNpmPackageId[] = npmInstallableAgentCliPresentations.map((presentation) => presentation.id)
@@ -336,11 +336,11 @@ export function getManagedPackageRequiredVersionRange(definition: ManagedNpmPack
 }
 
 export function getManagedPackageInstallArgs(definition: ManagedNpmPackageDefinition, registryUrl?: string | null): string[] {
-  return ["install", "-g", ...(definition.installArgs ?? []), ...(registryUrl ? ["--registry", registryUrl] : []), definition.installSpec]
+  return ['install', '-g', ...(definition.installArgs ?? []), ...(registryUrl ? ['--registry', registryUrl] : []), definition.installSpec]
 }
 
 export function buildManagedPackageGlobalInstallCommand(definition: ManagedNpmPackageDefinition, registryUrl?: string | null): string {
-  return `npm ${getManagedPackageInstallArgs(definition, registryUrl).join(" ")}`
+  return `npm ${getManagedPackageInstallArgs(definition, registryUrl).join(' ')}`
 }
 
 export function isManagedPackageVersionSatisfied(definition: ManagedNpmPackageDefinition, installedVersion: string | null | undefined): boolean {
@@ -372,13 +372,13 @@ function toReadinessPackageSummary(definition: ManagedNpmPackageDefinition, snap
   const installedVersion = statusSnapshot?.version ?? null
   const requiredVersionRange = getManagedPackageRequiredVersionRange(effectiveDefinition)
   const versionSatisfied = effectiveDefinition.externalCli
-    ? statusSnapshot?.status === "installed" && Boolean(statusSnapshot.executablePath) && Boolean(installedVersion)
+    ? statusSnapshot?.status === 'installed' && Boolean(statusSnapshot.executablePath) && Boolean(installedVersion)
     : isManagedPackageVersionSatisfied(effectiveDefinition, installedVersion)
 
   return {
     id: definition.id,
     definition: effectiveDefinition,
-    status: statusSnapshot?.status ?? "unknown",
+    status: statusSnapshot?.status ?? 'unknown',
     installedVersion,
     installSpec: effectiveDefinition.installSpec,
     requiredVersionRange,
@@ -404,56 +404,56 @@ export function evaluateDependencyReadiness(
   selectedAgentCliPackageIds: readonly string[],
   selectedDeveloperToolPackageIds: readonly string[] = [],
 ): DependencyReadinessSummary {
-  const requirementsAvailable = snapshot.requirements.status === "ready"
+  const requirementsAvailable = snapshot.requirements.status === 'ready'
   const definitions = resolveReadinessDefinitions(snapshot)
-  const optionalPackages = definitions.filter((definition) => definition.category !== "agent-cli").map((definition) => toReadinessPackageSummary(definition, snapshot))
+  const optionalPackages = definitions.filter((definition) => definition.category !== 'agent-cli').map((definition) => toReadinessPackageSummary(definition, snapshot))
   const agentCliPackages = definitions
-    .filter((definition) => definition.category === "agent-cli" && Boolean(definition.agentCliId))
+    .filter((definition) => definition.category === 'agent-cli' && Boolean(definition.agentCliId))
     .map((definition) => toReadinessPackageSummary(definition, snapshot))
   const selectedSupportedIds = getSupportedSelectedAgentCliPackageIds(selectedAgentCliPackageIds)
   const selectedSupportedSet = new Set(selectedSupportedIds)
   const selectedDeveloperToolIds = selectedDeveloperToolPackageIds.filter((id): id is ManagedNpmPackageId => optionalPackages.some((item) => item.id === id && Boolean(item.definition.externalCli)))
   const missingSelectedDeveloperToolPackageIds = selectedDeveloperToolIds.filter((id) => {
     const item = optionalPackages.find((candidate) => candidate.id === id)
-    return item?.status !== "installed" || !item.versionSatisfied
+    return item?.status !== 'installed' || !item.versionSatisfied
   })
   const agentCliPackageById = new Map(agentCliPackages.map((item) => [item.id, item]))
-  const installedSelectedAgentCliPackageIds = selectedSupportedIds.filter((id) => agentCliPackageById.get(id)?.status === "installed")
+  const installedSelectedAgentCliPackageIds = selectedSupportedIds.filter((id) => agentCliPackageById.get(id)?.status === 'installed')
   const satisfiedSelectedAgentCliPackageIds = selectedSupportedIds.filter((id) => {
     const item = agentCliPackageById.get(id)
-    return item?.status === "installed" && item.versionSatisfied
+    return item?.status === 'installed' && item.versionSatisfied
   })
-  const missingSelectedAgentCliPackageIds = agentCliPackages.filter((item) => selectedSupportedSet.has(item.id) && item.status !== "installed").map((item) => item.id)
-  const versionMismatchSelectedAgentCliPackageIds = agentCliPackages.filter((item) => selectedSupportedSet.has(item.id) && item.status === "installed" && !item.versionSatisfied).map((item) => item.id)
+  const missingSelectedAgentCliPackageIds = agentCliPackages.filter((item) => selectedSupportedSet.has(item.id) && item.status !== 'installed').map((item) => item.id)
+  const versionMismatchSelectedAgentCliPackageIds = agentCliPackages.filter((item) => selectedSupportedSet.has(item.id) && item.status === 'installed' && !item.versionSatisfied).map((item) => item.id)
   const unsatisfiedSelectedAgentCliPackageIds = Array.from(new Set([...missingSelectedAgentCliPackageIds, ...versionMismatchSelectedAgentCliPackageIds]))
   const ignoredSelectedAgentCliPackageIds = selectedAgentCliPackageIds.filter((id) => !isNpmInstallableAgentCliPackageId(id))
   // Agent CLIs are optional: while metadata is unavailable they never block.
   const agentCliReady = selectedAgentCliPackageIds.length === 0 || !requirementsAvailable || (selectedSupportedIds.length > 0 && satisfiedSelectedAgentCliPackageIds.length > 0)
-  const blockingReasons: DependencyReadinessSummary["blockingReasons"] = []
+  const blockingReasons: DependencyReadinessSummary['blockingReasons'] = []
 
   if (!snapshot.environment.available) {
     blockingReasons.push({
-      code: "environment-unavailable",
-      message: snapshot.environment.error ?? "Desktop managed Node/npm environment is unavailable.",
+      code: 'environment-unavailable',
+      message: snapshot.environment.error ?? 'Desktop managed Node/npm environment is unavailable.',
     })
   }
 
   if (selectedAgentCliPackageIds.length > 0 && selectedSupportedIds.length === 0) {
     blockingReasons.push({
-      code: "agent-cli-not-selected",
-      message: "No selected Agent CLI is supported by Desktop.",
+      code: 'agent-cli-not-selected',
+      message: 'No selected Agent CLI is supported by Desktop.',
     })
   } else if (requirementsAvailable && selectedSupportedIds.length > 0 && !agentCliReady) {
     blockingReasons.push({
-      code: "agent-cli-not-installed",
-      message: "At least one selected Agent CLI package must be installed at a supported version in the Desktop managed npm environment.",
+      code: 'agent-cli-not-installed',
+      message: 'At least one selected Agent CLI package must be installed at a supported version in the Desktop managed npm environment.',
       packageIds: unsatisfiedSelectedAgentCliPackageIds,
     })
   }
   if (missingSelectedDeveloperToolPackageIds.length > 0) {
     blockingReasons.push({
-      code: "external-cli-not-ready",
-      message: "Selected developer tools must be installed and pass executable validation.",
+      code: 'external-cli-not-ready',
+      message: 'Selected developer tools must be installed and pass executable validation.',
       packageIds: missingSelectedDeveloperToolPackageIds,
     })
   }

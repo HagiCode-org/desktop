@@ -1,13 +1,13 @@
-export const DEFAULT_WEB_SERVICE_HOST = "localhost"
+export const DEFAULT_WEB_SERVICE_HOST = 'localhost'
 export const DEFAULT_WEB_SERVICE_PORT = 36556
 
-export const LISTEN_HOST_PRESETS = ["localhost", "127.0.0.1", "0.0.0.0"] as const
+export const LISTEN_HOST_PRESETS = ['localhost', '127.0.0.1', '0.0.0.0'] as const
 
-export type ListenHostPreset = (typeof LISTEN_HOST_PRESETS)[number] | "custom"
+export type ListenHostPreset = (typeof LISTEN_HOST_PRESETS)[number] | 'custom'
 
 export function isValidIpv4Address(value: string): boolean {
   const trimmed = value.trim()
-  const segments = trimmed.split(".")
+  const segments = trimmed.split('.')
 
   if (segments.length !== 4) {
     return false
@@ -31,7 +31,7 @@ export function normalizeListenHost(value?: string | null): string | null {
   }
 
   const normalized = trimmed.toLowerCase()
-  if (normalized === "localhost" || normalized === "127.0.0.1" || normalized === "0.0.0.0") {
+  if (normalized === 'localhost' || normalized === '127.0.0.1' || normalized === '0.0.0.0') {
     return normalized
   }
 
@@ -53,12 +53,12 @@ export function resolveListenHostPreset(value?: string | null): ListenHostPreset
     return normalized as ListenHostPreset
   }
 
-  return "custom"
+  return 'custom'
 }
 
 export function deriveAccessHost(value?: string | null): string {
   const normalized = coerceListenHost(value)
-  return normalized === "0.0.0.0" ? "127.0.0.1" : normalized
+  return normalized === '0.0.0.0' ? '127.0.0.1' : normalized
 }
 
 export function buildAccessUrl(host: string, port: number): string {
@@ -68,12 +68,12 @@ export function buildAccessUrl(host: string, port: number): string {
 export function resolveProbeHostsForListenHost(value?: string | null): string[] {
   const normalized = coerceListenHost(value)
 
-  if (normalized === "0.0.0.0") {
-    return ["127.0.0.1", "localhost"]
+  if (normalized === '0.0.0.0') {
+    return ['127.0.0.1', 'localhost']
   }
 
-  if (normalized === "localhost") {
-    return ["localhost", "127.0.0.1"]
+  if (normalized === 'localhost') {
+    return ['localhost', '127.0.0.1']
   }
 
   return [normalized]

@@ -1,15 +1,15 @@
-import type { StoreLicensePurchaseOutcome } from "./store-license.js"
+import type { StoreLicensePurchaseOutcome } from './store-license.js'
 
 /** Stable tip tier ids (renderer/preload → main maps to Store productId). */
-export type MsstoreDonationTipTierId = "coffee" | "dinner" | "candy"
+export type MsstoreDonationTipTierId = 'coffee' | 'dinner' | 'candy'
 
-export const MSSTORE_DONATION_TIP_TIER_IDS = ["coffee", "dinner", "candy"] as const satisfies readonly MsstoreDonationTipTierId[]
+export const MSSTORE_DONATION_TIP_TIER_IDS = ['coffee', 'dinner', 'candy'] as const satisfies readonly MsstoreDonationTipTierId[]
 
 /** Microsoft Store product IDs for one-time tip SKUs (purchase mapping only; UI shows i18n short names, no prices). */
 export const MSSTORE_DONATION_TIP_PRODUCT_IDS = {
-  coffee: "9NNC9S2GVJKC",
-  dinner: "9PBXBJFCL9K5",
-  candy: "9PGSK18H6872",
+  coffee: '9NNC9S2GVJKC',
+  dinner: '9PBXBJFCL9K5',
+  candy: '9PGSK18H6872',
 } as const satisfies Record<MsstoreDonationTipTierId, string>
 
 export type MsstoreDonationTipProductId = (typeof MSSTORE_DONATION_TIP_PRODUCT_IDS)[MsstoreDonationTipTierId]
@@ -37,9 +37,9 @@ export interface MsstoreDonationItemPurchaseRequest {
   productId?: string
 }
 
-export type MsstoreDonationItemPhase = "reconcile" | "purchase" | "idle"
+export type MsstoreDonationItemPhase = 'reconcile' | 'purchase' | 'idle'
 
-export type MsstoreDonationItemExtendedOutcome = StoreLicensePurchaseOutcome | "reconcile-failed" | "busy"
+export type MsstoreDonationItemExtendedOutcome = StoreLicensePurchaseOutcome | 'reconcile-failed' | 'busy'
 
 export interface MsstoreDonationItemPurchaseResult {
   outcome: MsstoreDonationItemExtendedOutcome
@@ -54,7 +54,7 @@ export interface MsstoreDonationItemPurchaseResult {
 }
 
 export interface MsstoreDonationItemReconcileResult {
-  outcome: "succeeded" | "reconcile-failed" | "busy"
+  outcome: 'succeeded' | 'reconcile-failed' | 'busy'
   phase: MsstoreDonationItemPhase
   purchaseCount: number
   purchaseCountsByTier: MsstoreDonationPurchaseCountsByTier
@@ -70,14 +70,14 @@ export interface MsstoreDonationItemBridge {
 }
 
 export const msstoreDonationItemChannels = {
-  getState: "get-msstore-donation-item-state",
-  dismiss: "dismiss-msstore-donation-item",
-  purchase: "purchase-msstore-donation-item",
-  changed: "msstore-donation-item:changed",
+  getState: 'get-msstore-donation-item-state',
+  dismiss: 'dismiss-msstore-donation-item',
+  purchase: 'purchase-msstore-donation-item',
+  changed: 'msstore-donation-item:changed',
 } as const
 
 export function isMsstoreDonationTipTierId(value: unknown): value is MsstoreDonationTipTierId {
-  return value === "coffee" || value === "dinner" || value === "candy"
+  return value === 'coffee' || value === 'dinner' || value === 'candy'
 }
 
 export function resolveMsstoreDonationTipProductId(
@@ -87,7 +87,7 @@ export function resolveMsstoreDonationTipProductId(
     return null
   }
 
-  if (typeof input === "string") {
+  if (typeof input === 'string') {
     if (isMsstoreDonationTipTierId(input)) {
       return { tier: input, productId: MSSTORE_DONATION_TIP_PRODUCT_IDS[input] }
     }
@@ -105,7 +105,7 @@ export function resolveMsstoreDonationTipProductId(
   }
 
   const mapped = MSSTORE_DONATION_TIP_PRODUCT_IDS[tier]
-  if (input.productId != null && input.productId !== "" && input.productId !== mapped) {
+  if (input.productId != null && input.productId !== '' && input.productId !== mapped) {
     // Explicit productId must match whitelist mapping for that tier (or be another whitelist id of same tier only).
     if (!MSSTORE_DONATION_TIP_PRODUCT_ID_SET.has(input.productId)) {
       return null

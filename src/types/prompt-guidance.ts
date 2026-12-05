@@ -1,15 +1,15 @@
-import type { AgentCliId } from "./agent-cli-catalog.js"
+import type { AgentCliId } from './agent-cli-catalog.js'
 
-export type PromptGuidanceEntryPoint = "smartConfig" | "versionDependencies"
-export type PromptGuidanceSource = "custom" | "active-version" | "packaged-resource" | "development-root" | "manifest-entry" | "generated-from-manifest"
+export type PromptGuidanceEntryPoint = 'smartConfig' | 'versionDependencies'
+export type PromptGuidanceSource = 'custom' | 'active-version' | 'packaged-resource' | 'development-root' | 'manifest-entry' | 'generated-from-manifest'
 export type PromptGuidanceErrorCode =
-  | "INVALID_PROMPT_PATH"
-  | "PROMPT_NOT_FOUND"
-  | "MANAGER_NOT_INITIALIZED"
-  | "RESOLVER_NOT_INITIALIZED"
-  | "PROMPT_READ_FAILED"
-  | "PROMPT_LOAD_FAILED"
-  | "MANIFEST_PATH_NOT_FOUND"
+  | 'INVALID_PROMPT_PATH'
+  | 'PROMPT_NOT_FOUND'
+  | 'MANAGER_NOT_INITIALIZED'
+  | 'RESOLVER_NOT_INITIALIZED'
+  | 'PROMPT_READ_FAILED'
+  | 'PROMPT_LOAD_FAILED'
+  | 'MANIFEST_PATH_NOT_FOUND'
 
 export interface PromptGuidanceTool {
   cliType: AgentCliId

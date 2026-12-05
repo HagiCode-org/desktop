@@ -1,10 +1,10 @@
-export type DistributionMode = "normal" | "fusion" | "steam" | "win-store"
+export type DistributionMode = 'normal' | 'fusion' | 'steam' | 'win-store'
 
-export type DistributionMetadataMode = "normal" | "fusion"
+export type DistributionMetadataMode = 'normal' | 'fusion'
 
-export type DistributionChannel = "none" | "steam" | "win-store"
+export type DistributionChannel = 'none' | 'steam' | 'win-store'
 
-export type RuntimeSourceKind = "installed-version" | "portable-fixed"
+export type RuntimeSourceKind = 'installed-version' | 'portable-fixed'
 
 export interface DistributionMetadata {
   schemaVersion: number
@@ -40,7 +40,7 @@ export interface ResolveDistributionModeStateOptions {
 
 export function createDefaultDistributionModeState(): DistributionModeState {
   return {
-    mode: "normal",
+    mode: 'normal',
     fusionMode: false,
     steamMode: false,
     winStoreMode: false,
@@ -49,13 +49,13 @@ export function createDefaultDistributionModeState(): DistributionModeState {
   }
 }
 
-export function isFusionDistributionMode(value: DistributionMode | Pick<DistributionModeState, "fusionMode"> | null | undefined): boolean {
+export function isFusionDistributionMode(value: DistributionMode | Pick<DistributionModeState, 'fusionMode'> | null | undefined): boolean {
   if (!value) {
     return false
   }
 
-  if (typeof value === "string") {
-    return value === "fusion" || value === "steam" || value === "win-store"
+  if (typeof value === 'string') {
+    return value === 'fusion' || value === 'steam' || value === 'win-store'
   }
 
   return value.fusionMode
@@ -65,11 +65,11 @@ export function resolveDistributionModeState(options: ResolveDistributionModeSta
   const metadata = options.metadata ?? null
   const hasBundledRuntime = Boolean(options.hasBundledRuntime)
   const isWindowsStoreRuntime = Boolean(options.isWindowsStoreRuntime)
-  const metadataRequestsFusion = metadata?.channel === "steam" || metadata?.channel === "win-store" || (metadata?.mode === "fusion" && (hasBundledRuntime || isWindowsStoreRuntime))
+  const metadataRequestsFusion = metadata?.channel === 'steam' || metadata?.channel === 'win-store' || (metadata?.mode === 'fusion' && (hasBundledRuntime || isWindowsStoreRuntime))
   const fusionMode = metadataRequestsFusion || hasBundledRuntime
-  const winStoreMode = fusionMode && (metadata?.channel === "win-store" || (metadata?.channel !== "steam" && isWindowsStoreRuntime))
-  const steamMode = fusionMode && !winStoreMode && (metadata?.channel === "steam" || hasBundledRuntime)
-  const mode: DistributionMode = steamMode ? "steam" : winStoreMode ? "win-store" : fusionMode ? "fusion" : "normal"
+  const winStoreMode = fusionMode && (metadata?.channel === 'win-store' || (metadata?.channel !== 'steam' && isWindowsStoreRuntime))
+  const steamMode = fusionMode && !winStoreMode && (metadata?.channel === 'steam' || hasBundledRuntime)
+  const mode: DistributionMode = steamMode ? 'steam' : winStoreMode ? 'win-store' : fusionMode ? 'fusion' : 'normal'
 
   return {
     mode,
@@ -81,4 +81,4 @@ export function resolveDistributionModeState(options: ResolveDistributionModeSta
   }
 }
 
-export const PORTABLE_VERSION_MODE_ERROR = "Portable version mode is read-only. Updates and version changes are managed by the packaged distribution."
+export const PORTABLE_VERSION_MODE_ERROR = 'Portable version mode is read-only. Updates and version changes are managed by the packaged distribution.'

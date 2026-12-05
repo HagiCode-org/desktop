@@ -1,15 +1,15 @@
-import assert from "node:assert/strict"
-import fs from "node:fs/promises"
-import path from "node:path"
-import { describe, it } from "node:test"
+import assert from 'node:assert/strict'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { describe, it } from 'node:test'
 
-const preloadPath = path.resolve(process.cwd(), "src/preload/index.ts")
+const preloadPath = path.resolve(process.cwd(), 'src/preload/index.ts')
 
-describe("dependency management preload contract", () => {
-  it("exposes read-only dependency management methods and progress unsubscribe handling", async () => {
-    const source = await fs.readFile(preloadPath, "utf8")
+describe('dependency management preload contract', () => {
+  it('exposes read-only dependency management methods and progress unsubscribe handling', async () => {
+    const source = await fs.readFile(preloadPath, 'utf8')
 
-    assert.match(source, /dependencyManagement: DependencyManagementBridge;/)
+    assert.match(source, /dependencyManagement: DependencyManagementBridge/)
     assert.match(source, /getSnapshot: \(\) => ipcRenderer\.invoke\(dependencyManagementChannels\.snapshot\)/)
     assert.match(source, /refresh: \(\) => ipcRenderer\.invoke\(dependencyManagementChannels\.refresh\)/)
     assert.match(source, /getMirrorSettings: \(\) => ipcRenderer\.invoke\(dependencyManagementChannels\.getMirrorSettings\)/)
@@ -27,11 +27,11 @@ describe("dependency management preload contract", () => {
     assert.match(source, /return \(\) => ipcRenderer\.removeListener\(dependencyManagementChannels\.vendoredRuntimeActivationProgress, listener\)/)
   })
 
-  it("exposes read-only hagiNode runtime metadata from dependency management snapshots", async () => {
-    const source = await fs.readFile(preloadPath, "utf8")
+  it('exposes read-only hagiNode runtime metadata from dependency management snapshots', async () => {
+    const source = await fs.readFile(preloadPath, 'utf8')
 
-    assert.match(source, /import type \{ HagiNodeRuntimeBridge, HagiNodeRuntimeMetadata \} from '\.\.\/types\/node-runtime\.js';/)
-    assert.match(source, /hagiNode: HagiNodeRuntimeBridge;/)
+    assert.match(source, /import type \{ HagiNodeRuntimeBridge, HagiNodeRuntimeMetadata \} from '\.\.\/types\/node-runtime\.js'/)
+    assert.match(source, /hagiNode: HagiNodeRuntimeBridge/)
     assert.match(source, /const hagiNodeBridge: HagiNodeRuntimeBridge = Object\.freeze\(/)
     assert.match(source, /getMetadata: async \(\): Promise<HagiNodeRuntimeMetadata> =>/)
     assert.match(source, /nodeVersion: snapshot\.environment\.nodeVersion/)
@@ -40,7 +40,7 @@ describe("dependency management preload contract", () => {
     assert.match(source, /npmGlobalBinPath: snapshot\.environment\.npmGlobalBinRoot/)
     assert.match(source, /npmGlobalModulesPath: snapshot\.environment\.npmGlobalModulesRoot/)
     assert.match(source, /contextBridge\.exposeInMainWorld\('hagiNode', hagiNodeBridge\)/)
-    const bridgeBody = source.slice(source.indexOf("const hagiNodeBridge"), source.indexOf("const electronAPI"))
+    const bridgeBody = source.slice(source.indexOf('const hagiNodeBridge'), source.indexOf('const electronAPI'))
     assert.doesNotMatch(bridgeBody, /\b(install|uninstall|delete|rm)\b/)
   })
 })
