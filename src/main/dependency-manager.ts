@@ -1,11 +1,11 @@
-import { manifestReader, ParsedDependency, DependencyTypeName, type Manifest, type EntryPoint, type InstallResult } from "./manifest-reader.js"
-import { electron } from "../electron-api.js"
-import Store from "electron-store"
-import log from "electron-log"
-import path from "node:path"
-import { PathManager } from "./path-manager.js"
-import { resolveAspNetCoreRuntimeRequirement, validateBundledRuntimeForPlatform } from "./embedded-runtime.js"
-import { resolvePinnedRuntimeTarget } from "./embedded-runtime-config.js"
+import { manifestReader, ParsedDependency, DependencyTypeName, type Manifest, type EntryPoint, type InstallResult } from './manifest-reader.js'
+import { electron } from '../electron-api.js'
+import Store from 'electron-store'
+import log from 'electron-log'
+import path from 'node:path'
+import { PathManager } from './path-manager.js'
+import { resolveAspNetCoreRuntimeRequirement, validateBundledRuntimeForPlatform } from './embedded-runtime.js'
+import { resolvePinnedRuntimeTarget } from './embedded-runtime-config.js'
 
 const { app } = electron
 
@@ -13,11 +13,11 @@ const { app } = electron
  * Dependency type enumeration
  */
 export enum DependencyType {
-  DotNetRuntime = "dotnet-runtime",
-  NodeJs = "nodejs",
-  JavaRuntime = "java-runtime",
-  ClaudeCode = "claude-code",
-  CliTool = "cli-tool",
+  DotNetRuntime = 'dotnet-runtime',
+  NodeJs = 'nodejs',
+  JavaRuntime = 'java-runtime',
+  ClaudeCode = 'claude-code',
+  CliTool = 'cli-tool',
 }
 
 export interface ExternalCliManualAction {
@@ -26,15 +26,15 @@ export interface ExternalCliManualAction {
   version: string
   binName: string
   aliases: string[]
-  installMode: "manual" | "auto"
-  installState: "pending" | "installed"
+  installMode: 'manual' | 'auto'
+  installState: 'pending' | 'installed'
   installSpec: string
   manualActionId: string
   command?: string
 }
 
 export interface DependencyActionPlan {
-  status: "manual-action-required"
+  status: 'manual-action-required'
   message: string
   packages: ExternalCliManualAction[]
 }
@@ -55,10 +55,10 @@ export interface DependencyCheckResult {
   downloadUrl?: string
   description?: string
   isChecking?: boolean // True while check is in progress
-  resolutionSource?: "bundled-desktop" | "system"
+  resolutionSource?: 'bundled-desktop' | 'system'
   sourcePath?: string
-  primaryAction?: "install" | "visit-website" | "reinstall-desktop" | "update-desktop" | "manual-install"
-  status?: "installed" | "missing" | "version-mismatch" | "manual-install-required"
+  primaryAction?: 'install' | 'visit-website' | 'reinstall-desktop' | 'update-desktop' | 'manual-install'
+  status?: 'installed' | 'missing' | 'version-mismatch' | 'manual-install-required'
   manualAction?: ExternalCliManualAction
 }
 
@@ -68,9 +68,9 @@ export interface DependencyCheckResult {
 export class DependencyManager {
   private currentManifest: Manifest | null = null
   private readonly pathManager = PathManager.getInstance()
-  private static readonly DESKTOP_DOWNLOAD_URL = "https://hagicode.com/desktop/#download"
+  private static readonly DESKTOP_DOWNLOAD_URL = 'https://hagicode.com/desktop/#download'
   private static readonly MANUAL_DEPENDENCY_HANDOFF_MESSAGE =
-    "Desktop no longer executes dependency installers automatically. Review the dependency status, run the required manual steps outside Desktop, and refresh when finished."
+    'Desktop no longer executes dependency installers automatically. Review the dependency status, run the required manual steps outside Desktop, and refresh when finished.'
 
   constructor(_store?: Store<Record<string, unknown>>) {
     // Constructor kept for compatibility
@@ -82,7 +82,7 @@ export class DependencyManager {
    */
   setManifest(manifest: Manifest | null): void {
     this.currentManifest = manifest
-    log.info("[DependencyManager] Manifest set:", manifest?.package.name, manifest?.package.version)
+    log.info('[DependencyManager] Manifest set:', manifest?.package.name, manifest?.package.version)
   }
 
   /**
@@ -91,7 +91,7 @@ export class DependencyManager {
    * Note: Cache mechanism has been removed, but method kept for compatibility
    */
   clearCheckCache(): void {
-    log.info("[DependencyManager] Check cache cleared (cache mechanism disabled)")
+    log.info('[DependencyManager] Check cache cleared (cache mechanism disabled)')
   }
 
   getManualDependencyHandoffMessage(): string {
@@ -107,7 +107,7 @@ export class DependencyManager {
    * Legacy direct dependency checks remain disabled; version-specific checks use manifest state.
    */
   async checkAllDependencies(): Promise<DependencyCheckResult[]> {
-    log.info("[DependencyManager] checkAllDependencies called (global script execution disabled)")
+    log.info('[DependencyManager] checkAllDependencies called (global script execution disabled)')
     return []
   }
 
@@ -121,9 +121,9 @@ export class DependencyManager {
   async checkFromManifest(
     dependencies: ParsedDependency[],
     entryPoint: EntryPoint | null,
-    onOutput?: (type: "stdout" | "stderr", data: string, dependencyName?: string) => void,
+    onOutput?: (type: 'stdout' | 'stderr', data: string, dependencyName?: string) => void,
   ): Promise<DependencyCheckResult[]> {
-    log.info("[DependencyManager] Checking dependencies from manifest")
+    log.info('[DependencyManager] Checking dependencies from manifest')
 
     return Promise.all(
       dependencies.map(async (dep) => {
@@ -141,18 +141,18 @@ export class DependencyManager {
           requiredVersion: this.formatRequiredVersion(dep.versionConstraints),
           description: dep.description,
           downloadUrl: dep.installHint,
-          status: "missing",
+          status: 'missing',
         }
       }),
     )
   }
 
   async getDependencyListFromManifest(installPath: string): Promise<DependencyCheckResult[]> {
-    log.info("[DependencyManager] Getting dependency list from manifest for:", installPath)
+    log.info('[DependencyManager] Getting dependency list from manifest for:', installPath)
 
     const manifest = await manifestReader.readManifest(installPath)
     if (!manifest) {
-      log.warn("[DependencyManager] No manifest found for install path:", installPath)
+      log.warn('[DependencyManager] No manifest found for install path:', installPath)
       return []
     }
 
@@ -166,7 +166,7 @@ export class DependencyManager {
       versionMismatch: false,
       description: dep.description,
       isChecking: true,
-      status: "missing",
+      status: 'missing',
     }))
   }
 
@@ -175,7 +175,7 @@ export class DependencyManager {
    * @param constraints - Version constraints
    * @returns Formatted version requirement string
    */
-  private formatRequiredVersion(constraints: ParsedDependency["versionConstraints"]): string {
+  private formatRequiredVersion(constraints: ParsedDependency['versionConstraints']): string {
     if (constraints.exact) {
       return `exactly ${constraints.exact}`
     }
@@ -185,12 +185,12 @@ export class DependencyManager {
     if (constraints.max) parts.push(`<= ${constraints.max}`)
     if (constraints.recommended) parts.push(`recommended: ${constraints.recommended}`)
 
-    if (parts.length === 0) return "any"
-    return parts.join(", ")
+    if (parts.length === 0) return 'any'
+    return parts.join(', ')
   }
 
   private async checkBundledDotnetDependency(dep: ParsedDependency): Promise<DependencyCheckResult | null> {
-    if (dep.key !== "dotnet" || process.platform !== "darwin" || !app.isPackaged) {
+    if (dep.key !== 'dotnet' || process.platform !== 'darwin' || !app.isPackaged) {
       return null
     }
 
@@ -223,14 +223,14 @@ export class DependencyManager {
         version: bundledRuntimeValidation.bundledRuntimeVersion,
         requiredVersion: runtimeRequirement.effectiveLabel,
         description: `Bundled with Desktop at ${runtimeRoot}`,
-        resolutionSource: "bundled-desktop",
+        resolutionSource: 'bundled-desktop',
         sourcePath: runtimeRoot,
-        status: "installed",
+        status: 'installed',
       }
     }
 
-    const primaryAction = bundledRuntimeValidation.remediation === "update-desktop" ? "update-desktop" : "reinstall-desktop"
-    const remediationText = primaryAction === "update-desktop" ? "Update Desktop to refresh the bundled runtime." : "Reinstall Desktop to restore the bundled runtime."
+    const primaryAction = bundledRuntimeValidation.remediation === 'update-desktop' ? 'update-desktop' : 'reinstall-desktop'
+    const remediationText = primaryAction === 'update-desktop' ? 'Update Desktop to refresh the bundled runtime.' : 'Reinstall Desktop to restore the bundled runtime.'
 
     return {
       key: dep.key,
@@ -239,12 +239,12 @@ export class DependencyManager {
       installed: false,
       version: bundledRuntimeValidation.bundledRuntimeVersion,
       requiredVersion: runtimeRequirement.effectiveLabel,
-      description: `${bundledRuntimeValidation.message ?? "Bundled Desktop runtime validation failed."} ${remediationText}`,
+      description: `${bundledRuntimeValidation.message ?? 'Bundled Desktop runtime validation failed.'} ${remediationText}`,
       downloadUrl: DependencyManager.DESKTOP_DOWNLOAD_URL,
-      resolutionSource: "bundled-desktop",
+      resolutionSource: 'bundled-desktop',
       sourcePath: runtimeRoot,
       primaryAction,
-      status: "missing",
+      status: 'missing',
     }
   }
 
@@ -269,10 +269,10 @@ export class DependencyManager {
 
     // Fallback based on type
     switch (type) {
-      case "npm":
+      case 'npm':
         return DependencyType.ClaudeCode // Default npm package type
-      case "system-runtime":
-        if (key.includes("dotnet") || key.includes(".net")) {
+      case 'system-runtime':
+        if (key.includes('dotnet') || key.includes('.net')) {
           return DependencyType.DotNetRuntime
         }
         return DependencyType.NodeJs
@@ -292,7 +292,7 @@ export class DependencyManager {
   async installFromManifest(
     manifest: Manifest,
     dependencies?: ParsedDependency[],
-    onProgress?: (progress: { current: number; total: number; dependency: string; status: "installing" | "success" | "error" }) => void,
+    onProgress?: (progress: { current: number; total: number; dependency: string; status: 'installing' | 'success' | 'error' }) => void,
   ): Promise<{
     success: string[]
     failed: Array<{ dependency: string; error: string }>
@@ -309,12 +309,12 @@ export class DependencyManager {
     const depsToCheck = dependencies || []
 
     if (depsToCheck.length === 0) {
-      log.info("[DependencyManager] No dependencies to install")
+      log.info('[DependencyManager] No dependencies to install')
       return results
     }
 
     const handoffMessage = this.getManualDependencyHandoffMessage()
-    log.info("[DependencyManager] Dependency installation request deferred to manual handoff")
+    log.info('[DependencyManager] Dependency installation request deferred to manual handoff')
 
     for (const [index, dep] of depsToCheck.entries()) {
       results.failed.push({
@@ -325,7 +325,7 @@ export class DependencyManager {
         current: index + 1,
         total: depsToCheck.length,
         dependency: dep.name,
-        status: "error",
+        status: 'error',
       })
     }
 
@@ -343,9 +343,9 @@ export class DependencyManager {
    * @param onOutput - Optional callback for real-time output (not used)
    * @returns Installation result with a manual-handoff failure
    */
-  async installSingleDependency(dep: ParsedDependency, entryPoint: EntryPoint | null, onOutput?: (type: "stdout" | "stderr", data: string) => void): Promise<InstallResult> {
+  async installSingleDependency(dep: ParsedDependency, entryPoint: EntryPoint | null, onOutput?: (type: 'stdout' | 'stderr', data: string) => void): Promise<InstallResult> {
     const handoffMessage = this.getManualDependencyHandoffMessage()
-    log.info("[DependencyManager] Single dependency installation request deferred to manual handoff:", dep.name)
+    log.info('[DependencyManager] Single dependency installation request deferred to manual handoff:', dep.name)
 
     // Clear cache after installation attempt
     this.clearCheckCache()
@@ -354,7 +354,7 @@ export class DependencyManager {
       success: false,
       resultSession: {
         exitCode: -1,
-        stdout: "",
+        stdout: '',
         stderr: handoffMessage,
         duration: 0,
         timestamp: new Date().toISOString(),
@@ -364,7 +364,7 @@ export class DependencyManager {
       parsedResult: {
         success: false,
         errorMessage: handoffMessage,
-        rawOutput: "",
+        rawOutput: '',
       },
       installHint: dep.installHint,
     }

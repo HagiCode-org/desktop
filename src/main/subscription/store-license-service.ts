@@ -1,9 +1,9 @@
-import { EventEmitter } from "node:events"
-import log from "electron-log"
-import type { StoreLicenseGetSnapshotOptions, StoreLicenseProductConfig, StoreLicensePurchaseOutcome, StoreLicensePurchaseResult, StoreLicenseSnapshot } from "../../types/store-license.js"
-import type { RawStoreLicenseState, RawStorePurchaseResult, StoreLicensePlatformBroker } from "./subscription-broker.js"
+import { EventEmitter } from 'node:events'
+import log from 'electron-log'
+import type { StoreLicenseGetSnapshotOptions, StoreLicenseProductConfig, StoreLicensePurchaseOutcome, StoreLicensePurchaseResult, StoreLicenseSnapshot } from '../../types/store-license.js'
+import type { RawStoreLicenseState, RawStorePurchaseResult, StoreLicensePlatformBroker } from './subscription-broker.js'
 
-export type StoreLicenseRefreshReason = "startup" | "manual" | "purchase" | "scheduled"
+export type StoreLicenseRefreshReason = 'startup' | 'manual' | 'purchase' | 'scheduled'
 
 export interface StoreLicenseRetryPolicy {
   maxAttempts: number
@@ -68,14 +68,14 @@ export class StoreLicenseService<TSnapshot extends StoreLicenseSnapshot<TEntitle
 
   async refresh(reason: StoreLicenseRefreshReason): Promise<TSnapshot> {
     if (this.refreshInFlight) {
-      log.info("[StoreLicenseService] Reusing in-flight refresh.", {
+      log.info('[StoreLicenseService] Reusing in-flight refresh.', {
         productKey: this.productConfig.key,
         reason,
       })
       return this.refreshInFlight
     }
 
-    log.info("[StoreLicenseService] Starting refresh.", {
+    log.info('[StoreLicenseService] Starting refresh.', {
       productKey: this.productConfig.key,
       reason,
       currentAvailability: this.currentSnapshot.availability,
@@ -90,7 +90,7 @@ export class StoreLicenseService<TSnapshot extends StoreLicenseSnapshot<TEntitle
       try {
         const refreshedSnapshot = await this.querySnapshotWithTolerance(reason, recoverySnapshot)
 
-        log.info("[StoreLicenseService] Refresh completed.", {
+        log.info('[StoreLicenseService] Refresh completed.', {
           productKey: this.productConfig.key,
           reason,
           availability: refreshedSnapshot.availability,
@@ -106,7 +106,7 @@ export class StoreLicenseService<TSnapshot extends StoreLicenseSnapshot<TEntitle
       } catch (error) {
         const fallbackSnapshot = recoverySnapshot ? this.withEntitlements(this.createStaleSnapshot(recoverySnapshot, error)) : this.withEntitlements(this.createUnavailableSnapshot(error))
 
-        log.warn("[StoreLicenseService] Refresh failed, using fallback snapshot.", {
+        log.warn('[StoreLicenseService] Refresh failed, using fallback snapshot.', {
           productKey: this.productConfig.key,
           reason,
           error: error instanceof Error ? { name: error.name, message: error.message } : String(error),
@@ -127,7 +127,7 @@ export class StoreLicenseService<TSnapshot extends StoreLicenseSnapshot<TEntitle
   }
 
   async refreshOnStartup(): Promise<TSnapshot> {
-    return this.refresh("startup")
+    return this.refresh('startup')
   }
 
   async verifyOnStartup(): Promise<TSnapshot> {
@@ -139,14 +139,14 @@ export class StoreLicenseService<TSnapshot extends StoreLicenseSnapshot<TEntitle
   }
 
   async completePurchase(purchaseResult: RawStorePurchaseResult): Promise<StoreLicensePurchaseResult<TSnapshot>> {
-    log.info("[StoreLicenseService] Purchase completed.", {
+    log.info('[StoreLicenseService] Purchase completed.', {
       productKey: this.productConfig.key,
       outcome: purchaseResult.outcome,
       errorCode: purchaseResult.errorCode,
       errorMessage: purchaseResult.errorMessage,
     })
 
-    if (purchaseResult.outcome === "not-supported") {
+    if (purchaseResult.outcome === 'not-supported') {
       return {
         outcome: purchaseResult.outcome,
         message: this.buildPurchaseMessage(purchaseResult.outcome),
@@ -154,9 +154,9 @@ export class StoreLicenseService<TSnapshot extends StoreLicenseSnapshot<TEntitle
       }
     }
 
-    const snapshot = purchaseResult.outcome === "canceled" || purchaseResult.outcome === "not-purchased" ? this.currentSnapshot : await this.refresh("purchase")
+    const snapshot = purchaseResult.outcome === 'canceled' || purchaseResult.outcome === 'not-purchased' ? this.currentSnapshot : await this.refresh('purchase')
 
-    if (purchaseResult.outcome === "failed" || purchaseResult.outcome === "network-error" || purchaseResult.outcome === "server-error") {
+    if (purchaseResult.outcome === 'failed' || purchaseResult.outcome === 'network-error' || purchaseResult.outcome === 'server-error') {
       return {
         outcome: purchaseResult.outcome,
         message: purchaseResult.errorMessage ?? this.buildPurchaseMessage(purchaseResult.outcome),
@@ -172,9 +172,9 @@ export class StoreLicenseService<TSnapshot extends StoreLicenseSnapshot<TEntitle
   }
 
   onDidChange(listener: (snapshot: TSnapshot) => void): () => void {
-    this.events.on("changed", listener)
+    this.events.on('changed', listener)
     return () => {
-      this.events.off("changed", listener)
+      this.events.off('changed', listener)
     }
   }
 
@@ -185,7 +185,7 @@ export class StoreLicenseService<TSnapshot extends StoreLicenseSnapshot<TEntitle
 
   private setCurrentSnapshot(snapshot: TSnapshot): void {
     this.currentSnapshot = snapshot
-    this.events.emit("changed", snapshot)
+    this.events.emit('changed', snapshot)
   }
 
   private withEntitlements(snapshot: TSnapshot): TSnapshot {
@@ -206,7 +206,7 @@ export class StoreLicenseService<TSnapshot extends StoreLicenseSnapshot<TEntitle
 
         if (retryReason && attempt < this.retryPolicy.maxAttempts) {
           lastKnownIssue = this.createRetryError(normalizedSnapshot, retryReason)
-          log.warn("[StoreLicenseService] Refresh returned a transient snapshot; retrying.", {
+          log.warn('[StoreLicenseService] Refresh returned a transient snapshot; retrying.', {
             productKey: this.productConfig.key,
             reason,
             attempt,
@@ -220,8 +220,8 @@ export class StoreLicenseService<TSnapshot extends StoreLicenseSnapshot<TEntitle
           continue
         }
 
-        if (normalizedSnapshot.availability !== "supported" && recoverySnapshot) {
-          throw this.createRetryError(normalizedSnapshot, retryReason ?? "store-unavailable")
+        if (normalizedSnapshot.availability !== 'supported' && recoverySnapshot) {
+          throw this.createRetryError(normalizedSnapshot, retryReason ?? 'store-unavailable')
         }
 
         return normalizedSnapshot
@@ -229,7 +229,7 @@ export class StoreLicenseService<TSnapshot extends StoreLicenseSnapshot<TEntitle
         lastKnownIssue = error
 
         if (attempt < this.retryPolicy.maxAttempts) {
-          log.warn("[StoreLicenseService] Refresh attempt failed; retrying.", {
+          log.warn('[StoreLicenseService] Refresh attempt failed; retrying.', {
             productKey: this.productConfig.key,
             reason,
             attempt,
@@ -242,32 +242,32 @@ export class StoreLicenseService<TSnapshot extends StoreLicenseSnapshot<TEntitle
       }
     }
 
-    throw lastKnownIssue ?? new Error("Microsoft Store refresh failed.")
+    throw lastKnownIssue ?? new Error('Microsoft Store refresh failed.')
   }
 
-  private getRetryReason(snapshot: TSnapshot, recoverySnapshot: TSnapshot | null): "store-unavailable" | "status-regression" | null {
-    if (snapshot.availability !== "supported") {
-      return "store-unavailable"
+  private getRetryReason(snapshot: TSnapshot, recoverySnapshot: TSnapshot | null): 'store-unavailable' | 'status-regression' | null {
+    if (snapshot.availability !== 'supported') {
+      return 'store-unavailable'
     }
 
-    if (recoverySnapshot?.status === "active" && snapshot.status !== "active") {
-      return "status-regression"
+    if (recoverySnapshot?.status === 'active' && snapshot.status !== 'active') {
+      return 'status-regression'
     }
 
     return null
   }
 
-  private createRetryError(snapshot: TSnapshot, retryReason: "store-unavailable" | "status-regression"): Error {
+  private createRetryError(snapshot: TSnapshot, retryReason: 'store-unavailable' | 'status-regression'): Error {
     const primaryDiagnostic = snapshot.diagnostics[0]
     const detail = primaryDiagnostic?.detail ?? primaryDiagnostic?.message
     const summary =
-      retryReason === "status-regression" ? `Microsoft Store refresh temporarily regressed ${this.productConfig.statusLabel}.` : `Microsoft Store refresh reported ${snapshot.availability}.`
+      retryReason === 'status-regression' ? `Microsoft Store refresh temporarily regressed ${this.productConfig.statusLabel}.` : `Microsoft Store refresh reported ${snapshot.availability}.`
 
     return new Error(detail ? `${summary} ${detail}` : summary)
   }
 
   private getRecoverySnapshot(): TSnapshot | null {
-    if (this.currentSnapshot.lastSuccessfulSyncAt || this.currentSnapshot.availability === "supported") {
+    if (this.currentSnapshot.lastSuccessfulSyncAt || this.currentSnapshot.availability === 'supported') {
       return this.currentSnapshot
     }
 

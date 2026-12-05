@@ -1,13 +1,13 @@
-export type WebServiceStartErrorKind = "no_active_version" | "version_not_ready" | "dependencies_missing" | "other"
+export type WebServiceStartErrorKind = 'no_active_version' | 'version_not_ready' | 'dependencies_missing' | 'other'
 
 /** Telemetry-safe failure detail. Every field is an enumeration or a count; no message text. */
 export interface StartFailureDetail {
   failedPhase?: string
-  missingDependency?: "dotnet-runtime" | "nodejs" | "java-runtime" | "claude-code" | "cli-tool" | "unknown"
+  missingDependency?: 'dotnet-runtime' | 'nodejs' | 'java-runtime' | 'claude-code' | 'cli-tool' | 'unknown'
   missingCount?: number
 }
 
-export type MissingStartDependency = "nodejs" | "cli-tool" | "unknown"
+export type MissingStartDependency = 'nodejs' | 'cli-tool' | 'unknown'
 
 export interface WebServiceStartDependencyMissing {
   missingDependency: MissingStartDependency
@@ -21,12 +21,12 @@ export interface WebServiceStartDependencyMissing {
  * The `cli-tool` value stays in the telemetry enumeration for continuity; no start check produces it any more,
  * because no managed npm package is required to start the Server.
  */
-export function classifyMissingStartDependencies(input: { reason: "service-uninitialized" } | { reason: "environment-unavailable" }): WebServiceStartDependencyMissing {
+export function classifyMissingStartDependencies(input: { reason: 'service-uninitialized' } | { reason: 'environment-unavailable' }): WebServiceStartDependencyMissing {
   switch (input.reason) {
-    case "environment-unavailable":
-      return { missingDependency: "nodejs", missingCount: 1 }
+    case 'environment-unavailable':
+      return { missingDependency: 'nodejs', missingCount: 1 }
     default:
-      return { missingDependency: "unknown", missingCount: 1 }
+      return { missingDependency: 'unknown', missingCount: 1 }
   }
 }
 
@@ -42,16 +42,16 @@ export interface StartOutcome {
  */
 export function buildStartFinishedProperties(input: { success: boolean; errorKind?: WebServiceStartErrorKind; durationMs: number; detail?: StartFailureDetail }): Record<string, unknown> {
   if (input.success) {
-    return { status: "success", duration: input.durationMs }
+    return { status: 'success', duration: input.durationMs }
   }
-  const errorKind = input.errorKind ?? "other"
+  const errorKind = input.errorKind ?? 'other'
   const properties: Record<string, unknown> = {
-    status: "failure",
+    status: 'failure',
     errorKind,
     duration: input.durationMs,
   }
   if (input.detail?.failedPhase !== undefined) properties.failedPhase = input.detail.failedPhase
-  if (errorKind === "dependencies_missing") {
+  if (errorKind === 'dependencies_missing') {
     if (input.detail?.missingDependency !== undefined) properties.missingDependency = input.detail.missingDependency
     if (input.detail?.missingCount !== undefined) properties.missingCount = input.detail.missingCount
   }
@@ -61,7 +61,7 @@ export function buildStartFinishedProperties(input: { success: boolean; errorKin
 export interface OnboardingStartDeps<TResult extends StartOutcome> {
   startWebService: (versionId: string, onProgress: (progress: unknown) => void) => Promise<TResult>
   onProgress: (progress: unknown) => void
-  track: (name: "web_service_start_requested" | "web_service_start_finished", properties: Record<string, unknown>) => void
+  track: (name: 'web_service_start_requested' | 'web_service_start_finished', properties: Record<string, unknown>) => void
   reportFirstServiceStarted: () => void
   now?: () => number
 }
@@ -73,15 +73,15 @@ export interface OnboardingStartDeps<TResult extends StartOutcome> {
  */
 export async function runOnboardingStartService<TResult extends StartOutcome>(versionId: string, deps: OnboardingStartDeps<TResult>): Promise<TResult | { success: false; error: string }> {
   const now = deps.now ?? (() => Date.now())
-  deps.track("web_service_start_requested", { trigger: "onboarding" })
+  deps.track('web_service_start_requested', { trigger: 'onboarding' })
   const startedAt = now()
   try {
     const result = await deps.startWebService(versionId, deps.onProgress)
     deps.track(
-      "web_service_start_finished",
+      'web_service_start_finished',
       buildStartFinishedProperties({
         success: result.success,
-        errorKind: "other",
+        errorKind: 'other',
         durationMs: now() - startedAt,
         detail: result.telemetry,
       }),
@@ -90,10 +90,10 @@ export async function runOnboardingStartService<TResult extends StartOutcome>(ve
     return result
   } catch (error) {
     deps.track(
-      "web_service_start_finished",
+      'web_service_start_finished',
       buildStartFinishedProperties({
         success: false,
-        errorKind: "other",
+        errorKind: 'other',
         durationMs: now() - startedAt,
       }),
     )

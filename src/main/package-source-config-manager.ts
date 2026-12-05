@@ -1,24 +1,24 @@
-import Store from "electron-store"
-import log from "electron-log"
+import Store from 'electron-store'
+import log from 'electron-log'
 import {
   OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL,
   OFFICIAL_MAINLAND_SERVER_HTTP_INDEX_URL,
   OFFICIAL_SERVER_HTTP_INDEX_URL,
   normalizeOfficialServerHttpIndexUrl,
-} from "../shared/package-source-defaults.js"
-import type { ServiceRegion } from "../types/service-region.js"
+} from '../shared/package-source-defaults.js'
+import type { ServiceRegion } from '../types/service-region.js'
 
-const DEFAULT_HTTP_INDEX_SOURCE_ID = "http-index-default"
-const INTERNATIONAL_HTTP_INDEX_SOURCE_ID = "http-index-international"
-const DEFAULT_HTTP_INDEX_NAME = "HagiCode 官方源"
-const INTERNATIONAL_HTTP_INDEX_NAME = "HagiCode Official - International"
+const DEFAULT_HTTP_INDEX_SOURCE_ID = 'http-index-default'
+const INTERNATIONAL_HTTP_INDEX_SOURCE_ID = 'http-index-international'
+const DEFAULT_HTTP_INDEX_NAME = 'HagiCode 官方源'
+const INTERNATIONAL_HTTP_INDEX_NAME = 'HagiCode Official - International'
 const OFFICIAL_HTTP_INDEX_SOURCES_VERSION = 1
 
 /**
  * Package source configuration with metadata
  */
 export interface StoredPackageSourceConfig {
-  type: "local-folder" | "http-index"
+  type: 'local-folder' | 'http-index'
   id: string
   name?: string
   createdAt: string
@@ -63,7 +63,7 @@ interface PackageSourceStoreSchema {
 /**
  * Default package source configuration store key
  */
-const PACKAGE_SOURCE_STORE_KEY = "package-sources"
+const PACKAGE_SOURCE_STORE_KEY = 'package-sources'
 
 /**
  * PackageSourceConfigManager handles persistence of package source configurations
@@ -108,7 +108,7 @@ export class PackageSourceConfigManager {
       this.reconcileStoredSources()
       return this.readSupportedSources()
     } catch (error) {
-      log.error("[PackageSourceConfigManager] Failed to get sources:", error)
+      log.error('[PackageSourceConfigManager] Failed to get sources:', error)
       return []
     }
   }
@@ -121,15 +121,15 @@ export class PackageSourceConfigManager {
       const sources = this.getAllSources()
       return sources.find((source) => source.id === id) || null
     } catch (error) {
-      log.error("[PackageSourceConfigManager] Failed to get source by ID:", error)
+      log.error('[PackageSourceConfigManager] Failed to get source by ID:', error)
       return null
     }
   }
 
-  findSourceForConfig(config: { type: "local-folder"; path: string } | { type: "http-index"; indexUrl: string }): StoredPackageSourceConfig | null {
+  findSourceForConfig(config: { type: 'local-folder'; path: string } | { type: 'http-index'; indexUrl: string }): StoredPackageSourceConfig | null {
     return (
       this.getAllSources().find(
-        (source) => source.type === config.type && (config.type === "local-folder" || normalizeOfficialServerHttpIndexUrl(source.indexUrl) === normalizeOfficialServerHttpIndexUrl(config.indexUrl)),
+        (source) => source.type === config.type && (config.type === 'local-folder' || normalizeOfficialServerHttpIndexUrl(source.indexUrl) === normalizeOfficialServerHttpIndexUrl(config.indexUrl)),
       ) ?? null
     )
   }
@@ -140,13 +140,13 @@ export class PackageSourceConfigManager {
   getActiveSource(): StoredPackageSourceConfig | null {
     try {
       this.reconcileStoredSources()
-      const activeSourceId = this.store.get("activeSourceId")
+      const activeSourceId = this.store.get('activeSourceId')
       if (!activeSourceId) {
         return this.getDefaultSource()
       }
       return this.getSourceById(activeSourceId)
     } catch (error) {
-      log.error("[PackageSourceConfigManager] Failed to get active source:", error)
+      log.error('[PackageSourceConfigManager] Failed to get active source:', error)
       return this.getDefaultSource()
     }
   }
@@ -157,7 +157,7 @@ export class PackageSourceConfigManager {
   getDefaultSource(): StoredPackageSourceConfig | null {
     try {
       this.reconcileStoredSources()
-      const defaultSourceId = this.store.get("defaultSourceId")
+      const defaultSourceId = this.store.get('defaultSourceId')
       if (defaultSourceId) {
         return this.getSourceById(defaultSourceId)
       }
@@ -165,7 +165,7 @@ export class PackageSourceConfigManager {
       const sources = this.readSupportedSources()
       return sources.length > 0 ? sources[0] : null
     } catch (error) {
-      log.error("[PackageSourceConfigManager] Failed to get default source:", error)
+      log.error('[PackageSourceConfigManager] Failed to get default source:', error)
       return null
     }
   }
@@ -177,20 +177,20 @@ export class PackageSourceConfigManager {
     try {
       const source = this.getSourceById(id)
       if (!source) {
-        log.warn("[PackageSourceConfigManager] Source not found:", id)
+        log.warn('[PackageSourceConfigManager] Source not found:', id)
         return false
       }
 
-      this.store.set("activeSourceId", id)
+      this.store.set('activeSourceId', id)
 
       const sources = this.getAllSources()
       const updatedSources = sources.map((storedSource) => (storedSource.id === id ? { ...storedSource, lastUsedAt: new Date().toISOString() } : storedSource))
-      this.store.set("sources", updatedSources)
+      this.store.set('sources', updatedSources)
 
-      log.info("[PackageSourceConfigManager] Active source set:", id)
+      log.info('[PackageSourceConfigManager] Active source set:', id)
       return true
     } catch (error) {
-      log.error("[PackageSourceConfigManager] Failed to set active source:", error)
+      log.error('[PackageSourceConfigManager] Failed to set active source:', error)
       return false
     }
   }
@@ -198,7 +198,7 @@ export class PackageSourceConfigManager {
   /**
    * Add a new package source configuration
    */
-  addSource(config: Omit<StoredPackageSourceConfig, "id" | "createdAt">): StoredPackageSourceConfig {
+  addSource(config: Omit<StoredPackageSourceConfig, 'id' | 'createdAt'>): StoredPackageSourceConfig {
     try {
       const sources = this.getAllSources()
       const normalizedConfig = this.normalizeWritableConfig(config)
@@ -209,17 +209,17 @@ export class PackageSourceConfigManager {
       }
 
       sources.push(newSource)
-      this.store.set("sources", sources)
+      this.store.set('sources', sources)
 
       if (sources.length === 1) {
-        this.store.set("defaultSourceId", newSource.id)
-        this.store.set("activeSourceId", newSource.id)
+        this.store.set('defaultSourceId', newSource.id)
+        this.store.set('activeSourceId', newSource.id)
       }
 
-      log.info("[PackageSourceConfigManager] Source added:", newSource.id)
+      log.info('[PackageSourceConfigManager] Source added:', newSource.id)
       return newSource
     } catch (error) {
-      log.error("[PackageSourceConfigManager] Failed to add source:", error)
+      log.error('[PackageSourceConfigManager] Failed to add source:', error)
       throw error
     }
   }
@@ -227,13 +227,13 @@ export class PackageSourceConfigManager {
   /**
    * Update an existing package source configuration
    */
-  updateSource(id: string, updates: Partial<Omit<StoredPackageSourceConfig, "id" | "createdAt">>): boolean {
+  updateSource(id: string, updates: Partial<Omit<StoredPackageSourceConfig, 'id' | 'createdAt'>>): boolean {
     try {
       const sources = this.getAllSources()
       const index = sources.findIndex((source) => source.id === id)
 
       if (index === -1) {
-        log.warn("[PackageSourceConfigManager] Source not found for update:", id)
+        log.warn('[PackageSourceConfigManager] Source not found for update:', id)
         return false
       }
 
@@ -246,12 +246,12 @@ export class PackageSourceConfigManager {
         ...sources[index],
         ...merged,
       }
-      this.store.set("sources", sources)
+      this.store.set('sources', sources)
 
-      log.info("[PackageSourceConfigManager] Source updated:", id)
+      log.info('[PackageSourceConfigManager] Source updated:', id)
       return true
     } catch (error) {
-      log.error("[PackageSourceConfigManager] Failed to update source:", error)
+      log.error('[PackageSourceConfigManager] Failed to update source:', error)
       return false
     }
   }
@@ -265,28 +265,28 @@ export class PackageSourceConfigManager {
       const filteredSources = sources.filter((source) => source.id !== id)
 
       if (filteredSources.length === sources.length) {
-        log.warn("[PackageSourceConfigManager] Source not found for removal:", id)
+        log.warn('[PackageSourceConfigManager] Source not found for removal:', id)
         return false
       }
 
-      this.store.set("sources", filteredSources)
+      this.store.set('sources', filteredSources)
 
-      const activeSourceId = this.store.get("activeSourceId")
+      const activeSourceId = this.store.get('activeSourceId')
       if (activeSourceId === id) {
         const newActiveSource = filteredSources.length > 0 ? filteredSources[0].id : null
-        this.store.set("activeSourceId", newActiveSource)
+        this.store.set('activeSourceId', newActiveSource)
       }
 
-      const defaultSourceId = this.store.get("defaultSourceId")
+      const defaultSourceId = this.store.get('defaultSourceId')
       if (defaultSourceId === id) {
         const newDefaultSource = filteredSources.length > 0 ? filteredSources[0].id : null
-        this.store.set("defaultSourceId", newDefaultSource)
+        this.store.set('defaultSourceId', newDefaultSource)
       }
 
-      log.info("[PackageSourceConfigManager] Source removed:", id)
+      log.info('[PackageSourceConfigManager] Source removed:', id)
       return true
     } catch (error) {
-      log.error("[PackageSourceConfigManager] Failed to remove source:", error)
+      log.error('[PackageSourceConfigManager] Failed to remove source:', error)
       return false
     }
   }
@@ -296,15 +296,15 @@ export class PackageSourceConfigManager {
   }
 
   getOrCreateOfficialSource(region: ServiceRegion): StoredPackageSourceConfig {
-    const indexUrl = region === "CN" ? OFFICIAL_MAINLAND_SERVER_HTTP_INDEX_URL : OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL
-    const existingSource = this.findSourceForConfig({ type: "http-index", indexUrl })
+    const indexUrl = region === 'CN' ? OFFICIAL_MAINLAND_SERVER_HTTP_INDEX_URL : OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL
+    const existingSource = this.findSourceForConfig({ type: 'http-index', indexUrl })
     if (existingSource) {
       return existingSource
     }
 
     return this.addSource({
-      type: "http-index",
-      name: region === "CN" ? DEFAULT_HTTP_INDEX_NAME : INTERNATIONAL_HTTP_INDEX_NAME,
+      type: 'http-index',
+      name: region === 'CN' ? DEFAULT_HTTP_INDEX_NAME : INTERNATIONAL_HTTP_INDEX_NAME,
       indexUrl,
     })
   }
@@ -314,12 +314,12 @@ export class PackageSourceConfigManager {
    */
   clearAllSources(): void {
     try {
-      this.store.set("sources", [])
-      this.store.set("activeSourceId", null)
-      this.store.set("defaultSourceId", null)
-      log.info("[PackageSourceConfigManager] All sources cleared")
+      this.store.set('sources', [])
+      this.store.set('activeSourceId', null)
+      this.store.set('defaultSourceId', null)
+      log.info('[PackageSourceConfigManager] All sources cleared')
     } catch (error) {
-      log.error("[PackageSourceConfigManager] Failed to clear sources:", error)
+      log.error('[PackageSourceConfigManager] Failed to clear sources:', error)
     }
   }
 
@@ -348,7 +348,7 @@ export class PackageSourceConfigManager {
   private initializeDefaultSource(): void {
     try {
       const sources = this.getAllSources()
-      const hasSeededOfficialSources = this.store.get("officialHttpIndexSourcesVersion", 0) >= OFFICIAL_HTTP_INDEX_SOURCES_VERSION
+      const hasSeededOfficialSources = this.store.get('officialHttpIndexSourcesVersion', 0) >= OFFICIAL_HTTP_INDEX_SOURCES_VERSION
       if (sources.length > 0 || hasSeededOfficialSources) {
         return
       }
@@ -356,19 +356,19 @@ export class PackageSourceConfigManager {
       const overrideConfig = this.loadEnvironmentOverride()
       if (overrideConfig) {
         const defaultSource = this.addSource(overrideConfig)
-        log.info("[PackageSourceConfigManager] Default source initialized from environment override:", defaultSource.id)
+        log.info('[PackageSourceConfigManager] Default source initialized from environment override:', defaultSource.id)
         return
       }
 
       const defaultSource = this.addSource(this.createDefaultHttpIndexConfig())
-      log.info("[PackageSourceConfigManager] Default source initialized:", defaultSource.id)
+      log.info('[PackageSourceConfigManager] Default source initialized:', defaultSource.id)
     } catch (error) {
-      log.error("[PackageSourceConfigManager] Failed to initialize default source:", error)
+      log.error('[PackageSourceConfigManager] Failed to initialize default source:', error)
     }
   }
 
   private seedOfficialHttpIndexSources(): void {
-    if (this.store.get("officialHttpIndexSourcesVersion", 0) >= OFFICIAL_HTTP_INDEX_SOURCES_VERSION) {
+    if (this.store.get('officialHttpIndexSourcesVersion', 0) >= OFFICIAL_HTTP_INDEX_SOURCES_VERSION) {
       return
     }
 
@@ -389,14 +389,14 @@ export class PackageSourceConfigManager {
 
     for (const officialSource of officialSources) {
       const normalizedUrl = normalizeOfficialServerHttpIndexUrl(officialSource.indexUrl)
-      if (sources.some((source) => source.type === "http-index" && normalizeOfficialServerHttpIndexUrl(source.indexUrl) === normalizedUrl)) {
+      if (sources.some((source) => source.type === 'http-index' && normalizeOfficialServerHttpIndexUrl(source.indexUrl) === normalizedUrl)) {
         continue
       }
 
       const id = sources.some((source) => source.id === officialSource.id) ? this.generateSourceIdFrom(sources) : officialSource.id
       sources.push({
         id,
-        type: "http-index",
+        type: 'http-index',
         name: officialSource.name,
         indexUrl: officialSource.indexUrl,
         createdAt: new Date().toISOString(),
@@ -405,16 +405,16 @@ export class PackageSourceConfigManager {
     }
 
     if (sourcesChanged) {
-      this.store.set("sources", sources)
+      this.store.set('sources', sources)
     }
-    this.store.set("officialHttpIndexSourcesVersion", OFFICIAL_HTTP_INDEX_SOURCES_VERSION)
+    this.store.set('officialHttpIndexSourcesVersion', OFFICIAL_HTTP_INDEX_SOURCES_VERSION)
   }
 
   /**
    * Load package source configuration from environment variable
    * Supports UPDATE_SOURCE_OVERRIDE environment variable with JSON configuration
    */
-  private loadEnvironmentOverride(): Omit<StoredPackageSourceConfig, "id" | "createdAt"> | null {
+  private loadEnvironmentOverride(): Omit<StoredPackageSourceConfig, 'id' | 'createdAt'> | null {
     const overrideEnv = process.env.UPDATE_SOURCE_OVERRIDE
     if (!overrideEnv) {
       return null
@@ -424,27 +424,27 @@ export class PackageSourceConfigManager {
       const overrideConfig = JSON.parse(overrideEnv) as RawStoredPackageSourceConfig
 
       if (!overrideConfig.type) {
-        log.warn("[PackageSourceConfigManager] Invalid override configuration: missing type field")
+        log.warn('[PackageSourceConfigManager] Invalid override configuration: missing type field')
         return null
       }
 
-      if (overrideConfig.type === "github-release") {
-        log.warn("[PackageSourceConfigManager] UPDATE_SOURCE_OVERRIDE no longer supports github-release; falling back to default http-index source")
+      if (overrideConfig.type === 'github-release') {
+        log.warn('[PackageSourceConfigManager] UPDATE_SOURCE_OVERRIDE no longer supports github-release; falling back to default http-index source')
         return this.createDefaultHttpIndexConfig()
       }
 
-      if (overrideConfig.type !== "local-folder" && overrideConfig.type !== "http-index") {
-        log.warn("[PackageSourceConfigManager] Invalid override configuration: unsupported type:", overrideConfig.type)
+      if (overrideConfig.type !== 'local-folder' && overrideConfig.type !== 'http-index') {
+        log.warn('[PackageSourceConfigManager] Invalid override configuration: unsupported type:', overrideConfig.type)
         return null
       }
 
-      if (overrideConfig.type === "local-folder") {
+      if (overrideConfig.type === 'local-folder') {
         if (!overrideConfig.path) {
-          log.warn("[PackageSourceConfigManager] Invalid override configuration: local-folder requires path")
+          log.warn('[PackageSourceConfigManager] Invalid override configuration: local-folder requires path')
           return null
         }
         return {
-          type: "local-folder",
+          type: 'local-folder',
           name: overrideConfig.name,
           defaultChannel: overrideConfig.defaultChannel,
           lastUsedAt: overrideConfig.lastUsedAt,
@@ -453,12 +453,12 @@ export class PackageSourceConfigManager {
       }
 
       if (!overrideConfig.indexUrl) {
-        log.warn("[PackageSourceConfigManager] Invalid override configuration: http-index requires indexUrl")
+        log.warn('[PackageSourceConfigManager] Invalid override configuration: http-index requires indexUrl')
         return null
       }
 
       return {
-        type: "http-index",
+        type: 'http-index',
         name: overrideConfig.name,
         defaultChannel: overrideConfig.defaultChannel,
         lastUsedAt: overrideConfig.lastUsedAt,
@@ -467,22 +467,22 @@ export class PackageSourceConfigManager {
         httpAuthToken: overrideConfig.httpAuthToken,
       }
     } catch (error) {
-      log.error("[PackageSourceConfigManager] Failed to parse UPDATE_SOURCE_OVERRIDE environment variable:", error)
+      log.error('[PackageSourceConfigManager] Failed to parse UPDATE_SOURCE_OVERRIDE environment variable:', error)
       return null
     }
   }
 
   private reconcileStoredSources(): void {
     const rawSources = this.readRawSources()
-    const previousActiveSourceId = this.store.get("activeSourceId")
-    const previousDefaultSourceId = this.store.get("defaultSourceId")
+    const previousActiveSourceId = this.store.get('activeSourceId')
+    const previousDefaultSourceId = this.store.get('defaultSourceId')
 
     let hadLegacyGithubSource = false
     let mutated = false
 
     const supportedSources = rawSources.flatMap((rawSource) => {
       const normalized = this.normalizeStoredSource(rawSource)
-      if (rawSource.type === "github-release") {
+      if (rawSource.type === 'github-release') {
         hadLegacyGithubSource = true
         mutated = true
       } else if (!normalized) {
@@ -499,7 +499,7 @@ export class PackageSourceConfigManager {
       mutated = true
     }
 
-    let fallbackHttpIndex = supportedSources.find((source) => source.type === "http-index")
+    let fallbackHttpIndex = supportedSources.find((source) => source.type === 'http-index')
     if (!fallbackHttpIndex && hadLegacyGithubSource) {
       fallbackHttpIndex = this.createDefaultHttpIndexSource()
       supportedSources.push(fallbackHttpIndex)
@@ -529,12 +529,12 @@ export class PackageSourceConfigManager {
       return
     }
 
-    this.store.set("sources", supportedSources)
-    this.store.set("defaultSourceId", nextDefaultSourceId)
-    this.store.set("activeSourceId", nextActiveSourceId)
+    this.store.set('sources', supportedSources)
+    this.store.set('defaultSourceId', nextDefaultSourceId)
+    this.store.set('activeSourceId', nextActiveSourceId)
 
     if (hadLegacyGithubSource) {
-      log.info("[PackageSourceConfigManager] Migrated legacy github-release source to supported fallback:", nextActiveSourceId)
+      log.info('[PackageSourceConfigManager] Migrated legacy github-release source to supported fallback:', nextActiveSourceId)
     }
   }
 
@@ -564,25 +564,25 @@ export class PackageSourceConfigManager {
   }
 
   private readSupportedSources(): StoredPackageSourceConfig[] {
-    const sources = this.store.get("sources", [])
+    const sources = this.store.get('sources', [])
     return Array.isArray(sources) ? sources : []
   }
 
   private readRawSources(): RawStoredPackageSourceConfig[] {
-    const sources = this.store.get("sources", []) as unknown
+    const sources = this.store.get('sources', []) as unknown
     return Array.isArray(sources) ? (sources as RawStoredPackageSourceConfig[]) : []
   }
 
   private normalizeStoredSource(rawSource: RawStoredPackageSourceConfig): StoredPackageSourceConfig | null {
-    if (rawSource.type === "local-folder") {
+    if (rawSource.type === 'local-folder') {
       if (!rawSource.path) {
-        log.warn("[PackageSourceConfigManager] Dropping invalid local-folder source without path:", rawSource.id)
+        log.warn('[PackageSourceConfigManager] Dropping invalid local-folder source without path:', rawSource.id)
         return null
       }
 
       return {
-        type: "local-folder",
-        id: rawSource.id || this.generateRecoveredSourceId("local-folder"),
+        type: 'local-folder',
+        id: rawSource.id || this.generateRecoveredSourceId('local-folder'),
         name: rawSource.name,
         createdAt: rawSource.createdAt || new Date().toISOString(),
         lastUsedAt: rawSource.lastUsedAt,
@@ -591,15 +591,15 @@ export class PackageSourceConfigManager {
       }
     }
 
-    if (rawSource.type === "http-index") {
+    if (rawSource.type === 'http-index') {
       if (!rawSource.indexUrl) {
-        log.warn("[PackageSourceConfigManager] Dropping invalid http-index source without indexUrl:", rawSource.id)
+        log.warn('[PackageSourceConfigManager] Dropping invalid http-index source without indexUrl:', rawSource.id)
         return null
       }
 
       return {
-        type: "http-index",
-        id: rawSource.id || this.generateRecoveredSourceId("http-index"),
+        type: 'http-index',
+        id: rawSource.id || this.generateRecoveredSourceId('http-index'),
         name: rawSource.name,
         createdAt: rawSource.createdAt || new Date().toISOString(),
         lastUsedAt: rawSource.lastUsedAt,
@@ -610,24 +610,24 @@ export class PackageSourceConfigManager {
       }
     }
 
-    if (rawSource.type === "github-release") {
+    if (rawSource.type === 'github-release') {
       return null
     }
 
     if (rawSource.type) {
-      log.warn("[PackageSourceConfigManager] Dropping unsupported package source type:", rawSource.type)
+      log.warn('[PackageSourceConfigManager] Dropping unsupported package source type:', rawSource.type)
     }
     return null
   }
 
-  private normalizeWritableConfig(config: Partial<Omit<StoredPackageSourceConfig, "id" | "createdAt">>): Omit<StoredPackageSourceConfig, "id" | "createdAt"> {
-    if (config.type === "local-folder") {
+  private normalizeWritableConfig(config: Partial<Omit<StoredPackageSourceConfig, 'id' | 'createdAt'>>): Omit<StoredPackageSourceConfig, 'id' | 'createdAt'> {
+    if (config.type === 'local-folder') {
       if (!config.path) {
-        throw new Error("Local folder source requires a path")
+        throw new Error('Local folder source requires a path')
       }
 
       return {
-        type: "local-folder",
+        type: 'local-folder',
         name: config.name,
         lastUsedAt: config.lastUsedAt,
         defaultChannel: config.defaultChannel,
@@ -635,13 +635,13 @@ export class PackageSourceConfigManager {
       }
     }
 
-    if (config.type === "http-index") {
+    if (config.type === 'http-index') {
       if (!config.indexUrl) {
-        throw new Error("HTTP index source requires an indexUrl")
+        throw new Error('HTTP index source requires an indexUrl')
       }
 
       return {
-        type: "http-index",
+        type: 'http-index',
         name: config.name,
         lastUsedAt: config.lastUsedAt,
         defaultChannel: config.defaultChannel,
@@ -651,12 +651,12 @@ export class PackageSourceConfigManager {
       }
     }
 
-    throw new Error(`Package source type ${(config as { type?: string }).type ?? "undefined"} is no longer supported`)
+    throw new Error(`Package source type ${(config as { type?: string }).type ?? 'undefined'} is no longer supported`)
   }
 
-  private createDefaultHttpIndexConfig(): Omit<StoredPackageSourceConfig, "id" | "createdAt"> {
+  private createDefaultHttpIndexConfig(): Omit<StoredPackageSourceConfig, 'id' | 'createdAt'> {
     return {
-      type: "http-index",
+      type: 'http-index',
       name: DEFAULT_HTTP_INDEX_NAME,
       indexUrl: OFFICIAL_SERVER_HTTP_INDEX_URL,
     }
@@ -665,14 +665,14 @@ export class PackageSourceConfigManager {
   private createDefaultHttpIndexSource(): StoredPackageSourceConfig {
     return {
       id: DEFAULT_HTTP_INDEX_SOURCE_ID,
-      type: "http-index",
+      type: 'http-index',
       name: DEFAULT_HTTP_INDEX_NAME,
       indexUrl: OFFICIAL_SERVER_HTTP_INDEX_URL,
       createdAt: new Date().toISOString(),
     }
   }
 
-  private generateRecoveredSourceId(type: StoredPackageSourceConfig["type"]): string {
+  private generateRecoveredSourceId(type: StoredPackageSourceConfig['type']): string {
     return `${type}-recovered-${Date.now()}`
   }
 
@@ -693,7 +693,7 @@ export class PackageSourceConfigManager {
       return true
     }
 
-    if (normalized.type === "local-folder") {
+    if (normalized.type === 'local-folder') {
       return rawSource.path !== normalized.path
     }
 

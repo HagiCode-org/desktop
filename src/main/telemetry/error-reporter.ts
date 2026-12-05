@@ -1,11 +1,11 @@
-import { TELEMETRY_APP_ERROR_KINDS, TELEMETRY_APP_ERROR_REASONS, TELEMETRY_GONE_ERROR_KINDS } from "../../shared/telemetry-events.js"
+import { TELEMETRY_APP_ERROR_KINDS, TELEMETRY_APP_ERROR_REASONS, TELEMETRY_GONE_ERROR_KINDS } from '../../shared/telemetry-events.js'
 
 export type AppErrorKind = (typeof TELEMETRY_APP_ERROR_KINDS)[number]
 export type AppErrorReason = (typeof TELEMETRY_APP_ERROR_REASONS)[number]
 
 export const APP_ERROR_LAUNCH_LIMIT = 5
 
-export type AppErrorTrack = (name: "app_error", properties: { kind: AppErrorKind; reason?: AppErrorReason }) => Promise<void> | void
+export type AppErrorTrack = (name: 'app_error', properties: { kind: AppErrorKind; reason?: AppErrorReason }) => Promise<void> | void
 
 export interface ErrorReporter {
   /**
@@ -23,20 +23,20 @@ export interface ErrorReporter {
  */
 export function mapElectronGoneReason(reason: string | undefined): AppErrorReason | null {
   switch (reason) {
-    case "clean-exit":
+    case 'clean-exit':
       return null
-    case "crashed":
-      return "crashed"
-    case "oom":
-    case "memory-eviction":
-      return "oom"
-    case "killed":
-    case "abnormal-exit":
-      return "killed"
-    case "launch-failed":
-      return "launch_failed"
+    case 'crashed':
+      return 'crashed'
+    case 'oom':
+    case 'memory-eviction':
+      return 'oom'
+    case 'killed':
+    case 'abnormal-exit':
+      return 'killed'
+    case 'launch-failed':
+      return 'launch_failed'
     default:
-      return "other"
+      return 'other'
   }
 }
 
@@ -54,8 +54,8 @@ export function createErrorReporter(options: { max?: number } = {}): ErrorReport
       properties.reason = reason
     }
     try {
-      const result = track("app_error", properties)
-      if (result && typeof (result as Promise<void>).catch === "function") {
+      const result = track('app_error', properties)
+      if (result && typeof (result as Promise<void>).catch === 'function') {
         ;(result as Promise<void>).catch(() => undefined)
       }
     } catch {

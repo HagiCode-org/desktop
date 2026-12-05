@@ -1,11 +1,11 @@
-import { randomUUID } from "node:crypto"
-import { getEventSpec, isCatalogEvent, type TelemetryCatalogEventName, type TelemetryPropertySpec, type TelemetrySamplingClass } from "../../shared/telemetry-events.js"
-import type { PublicTelemetryConfig, TelemetryContext, TelemetryDimensions, TelemetryFacade, TelemetryProvider, TelemetrySampling, TelemetryUser, ProviderStatus } from "./types.js"
-import { createTelemetryContext, sanitizeDimensions, sanitizeProperties } from "./privacy.js"
-import { createProvider } from "./providers.js"
+import { randomUUID } from 'node:crypto'
+import { getEventSpec, isCatalogEvent, type TelemetryCatalogEventName, type TelemetryPropertySpec, type TelemetrySamplingClass } from '../../shared/telemetry-events.js'
+import type { PublicTelemetryConfig, TelemetryContext, TelemetryDimensions, TelemetryFacade, TelemetryProvider, TelemetrySampling, TelemetryUser, ProviderStatus } from './types.js'
+import { createTelemetryContext, sanitizeDimensions, sanitizeProperties } from './privacy.js'
+import { createProvider } from './providers.js'
 
 const MAX_QUEUE = 100
-const telemetryDebugEnabled = process.env.NODE_ENV !== "production" || process.env.HAGICODE_TELEMETRY_DEBUG === "1"
+const telemetryDebugEnabled = process.env.NODE_ENV !== 'production' || process.env.HAGICODE_TELEMETRY_DEBUG === '1'
 
 export interface TelemetryManagerOptions {
   config: PublicTelemetryConfig
@@ -28,7 +28,7 @@ interface SendOptions {
 
 export class TelemetryManager implements TelemetryFacade {
   private provider: TelemetryProvider | null = null
-  private readonly queue: Array<Parameters<TelemetryProvider["send"]>[0]> = []
+  private readonly queue: Array<Parameters<TelemetryProvider['send']>[0]> = []
   private readonly context: TelemetryContext
   private readonly sampledIn: boolean
   private user: TelemetryUser | undefined
@@ -56,8 +56,8 @@ export class TelemetryManager implements TelemetryFacade {
       await this.drain()
     } catch {
       if (telemetryDebugEnabled) {
-        console.warn("[Telemetry] provider initialization failed", {
-          provider: "posthog",
+        console.warn('[Telemetry] provider initialization failed', {
+          provider: 'posthog',
         })
       }
       this.provider = null
@@ -98,12 +98,12 @@ export class TelemetryManager implements TelemetryFacade {
   async track(name: string, properties?: Record<string, unknown>): Promise<void> {
     if (!isCatalogEvent(name)) {
       if (telemetryDebugEnabled) {
-        console.info("[Telemetry] event dropped: not in catalog", { provider: "posthog", event: name })
+        console.info('[Telemetry] event dropped: not in catalog', { provider: 'posthog', event: name })
       }
       return
     }
     const spec = getEventSpec(name)
-    await this.send("event", properties, { sampling: spec.sampling, eventName: name, schema: spec.properties })
+    await this.send('event', properties, { sampling: spec.sampling, eventName: name, schema: spec.properties })
   }
 
   async identify(id: string): Promise<void> {
@@ -128,13 +128,13 @@ export class TelemetryManager implements TelemetryFacade {
     }
   }
 
-  private async send(name: Parameters<TelemetryProvider["send"]>[0]["name"], properties: Record<string, unknown> | undefined, options: SendOptions): Promise<void> {
+  private async send(name: Parameters<TelemetryProvider['send']>[0]['name'], properties: Record<string, unknown> | undefined, options: SendOptions): Promise<void> {
     const eventLabel = options.eventName ?? `desktop_${name}`
     if (this.closed) return
-    if (options.sampling === "session" && !this.sampledIn) {
+    if (options.sampling === 'session' && !this.sampledIn) {
       if (telemetryDebugEnabled) {
-        console.info("[Telemetry] event sampled out", {
-          provider: "posthog",
+        console.info('[Telemetry] event sampled out', {
+          provider: 'posthog',
           event: eventLabel,
           sampleRate: this.options.config.sampleRate,
         })
@@ -149,12 +149,12 @@ export class TelemetryManager implements TelemetryFacade {
       user: this.user,
       timestamp: Date.now(),
     }
-    if (!this.provider || this.provider.status.state !== "ready") {
+    if (!this.provider || this.provider.status.state !== 'ready') {
       if (this.queue.length >= MAX_QUEUE) this.queue.shift()
       this.queue.push(event)
       if (telemetryDebugEnabled) {
-        console.info("[Telemetry] event queued", {
-          provider: "posthog",
+        console.info('[Telemetry] event queued', {
+          provider: 'posthog',
           event: eventLabel,
           queueSize: this.queue.length,
         })
@@ -169,7 +169,7 @@ export class TelemetryManager implements TelemetryFacade {
   }
 
   private async drain(): Promise<void> {
-    while (this.queue.length && this.provider?.status.state === "ready") {
+    while (this.queue.length && this.provider?.status.state === 'ready') {
       const event = this.queue.shift()
       if (event) {
         try {

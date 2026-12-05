@@ -1,13 +1,13 @@
-export const HAGICODE_CACHE_BYPASS_PARAM = "hc_desktop_ts"
-export const ABOUT_WINDOW_PROTOCOLS = ["http:", "https:"] as const
-export const WIZARD_LAST_STEP_ABOUT_POPUP_MARKER_KEY = "wizardLastStepAboutPopup"
+export const HAGICODE_CACHE_BYPASS_PARAM = 'hc_desktop_ts'
+export const ABOUT_WINDOW_PROTOCOLS = ['http:', 'https:'] as const
+export const WIZARD_LAST_STEP_ABOUT_POPUP_MARKER_KEY = 'wizardLastStepAboutPopup'
 
 export type ManagedWindowOpenResult = {
   success: boolean
   error?: string
 }
 
-export type AboutWindowOpenStatus = "created" | "focused" | "suppressed"
+export type AboutWindowOpenStatus = 'created' | 'focused' | 'suppressed'
 
 export type AboutWindowOpenResult = {
   success: boolean
@@ -16,9 +16,9 @@ export type AboutWindowOpenResult = {
 }
 
 export interface HagicodeWindowLike {
-  once(event: "ready-to-show", listener: () => void): void
-  on?(event: "closed" | "unresponsive", listener: () => void): void
-  removeListener?(event: "closed" | "unresponsive", listener: () => void): void
+  once(event: 'ready-to-show', listener: () => void): void
+  on?(event: 'closed' | 'unresponsive', listener: () => void): void
+  removeListener?(event: 'closed' | 'unresponsive', listener: () => void): void
   maximize(): void
   show(): void
   focus(): void
@@ -127,13 +127,13 @@ async function openManagedUrlWindow({ actionName, url, logScope, createWindow, r
 
     const managedWindow = createWindow()
 
-    managedWindow.once("ready-to-show", () => {
+    managedWindow.once('ready-to-show', () => {
       managedWindow.maximize()
       managedWindow.show()
       managedWindow.focus()
     })
 
-    managedWindow.webContents.on("did-fail-load", (_event, errorCode, errorDescription) => {
+    managedWindow.webContents.on('did-fail-load', (_event, errorCode, errorDescription) => {
       console.error(`[${logScope}] Managed window failed to load for ${actionName}:`, errorCode, errorDescription)
     })
 
@@ -152,7 +152,7 @@ async function openManagedUrlWindow({ actionName, url, logScope, createWindow, r
 
 export async function openHagicodeInAppWindow({ url, logScope, createWindow, getTimestamp }: OpenHagicodeInAppWindowOptions): Promise<boolean> {
   const result = await openManagedUrlWindow({
-    actionName: "open-hagicode-in-app",
+    actionName: 'open-hagicode-in-app',
     url,
     logScope,
     createWindow,
@@ -177,7 +177,7 @@ export async function openAboutWindow({
     focusManagedWindow(existingWindow)
     return {
       success: true,
-      status: "focused",
+      status: 'focused',
     }
   }
 
@@ -188,16 +188,16 @@ export async function openAboutWindow({
   if (hasShownBefore()) {
     return {
       success: true,
-      status: "suppressed",
+      status: 'suppressed',
     }
   }
 
-  const validation = validateManagedWindowUrl("open-about-window", url, ABOUT_WINDOW_PROTOCOLS)
+  const validation = validateManagedWindowUrl('open-about-window', url, ABOUT_WINDOW_PROTOCOLS)
   if (!validation.success || !validation.loadUrl) {
     console.error(`[${logScope}] ${validation.error}`)
     return {
       success: false,
-      status: "suppressed",
+      status: 'suppressed',
       error: validation.error,
     }
   }
@@ -205,14 +205,14 @@ export async function openAboutWindow({
   try {
     const aboutWindow = createWindow()
     setExistingWindow(aboutWindow)
-    aboutWindow.on?.("closed", () => {
+    aboutWindow.on?.('closed', () => {
       setExistingWindow(null)
     })
-    aboutWindow.once("ready-to-show", () => {
+    aboutWindow.once('ready-to-show', () => {
       focusManagedWindow(aboutWindow)
       markShown(getTimestamp())
     })
-    aboutWindow.webContents.on("did-fail-load", (_event, errorCode, errorDescription) => {
+    aboutWindow.webContents.on('did-fail-load', (_event, errorCode, errorDescription) => {
       console.error(`[${logScope}] About window failed to load:`, errorCode, errorDescription)
     })
 
@@ -220,15 +220,15 @@ export async function openAboutWindow({
 
     return {
       success: true,
-      status: "created",
+      status: 'created',
     }
   } catch (error) {
     setExistingWindow(null)
-    const message = error instanceof Error ? error.message : "Failed to open About window"
+    const message = error instanceof Error ? error.message : 'Failed to open About window'
     console.error(`[${logScope}] Failed to open About window:`, error)
     return {
       success: false,
-      status: "suppressed",
+      status: 'suppressed',
       error: message,
     }
   }

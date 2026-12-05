@@ -1,6 +1,6 @@
-import assert from "node:assert/strict"
-import { describe, it } from "node:test"
-import { ABOUT_WINDOW_PROTOCOLS, buildFreshHagicodeUrl, HAGICODE_CACHE_BYPASS_PARAM, openAboutWindow, openHagicodeInAppWindow, type HagicodeWindowLike } from "../hagicode-url.js"
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { ABOUT_WINDOW_PROTOCOLS, buildFreshHagicodeUrl, HAGICODE_CACHE_BYPASS_PARAM, openAboutWindow, openHagicodeInAppWindow, type HagicodeWindowLike } from '../hagicode-url.js'
 
 function createMockWindow(
   options: {
@@ -26,20 +26,20 @@ function createMockWindow(
 
   const window: HagicodeWindowLike = {
     once(event, listener) {
-      assert.equal(event, "ready-to-show")
+      assert.equal(event, 'ready-to-show')
       readyHandlers.push(listener)
     },
     on(event, listener) {
-      if (event === "closed") {
+      if (event === 'closed') {
         closedHandlers.push(listener)
         return
       }
 
-      assert.equal(event, "unresponsive")
+      assert.equal(event, 'unresponsive')
       unresponsiveHandlers.push(listener)
     },
     removeListener(event, listener) {
-      const target = event === "closed" ? closedHandlers : unresponsiveHandlers
+      const target = event === 'closed' ? closedHandlers : unresponsiveHandlers
       const index = target.indexOf(listener)
       if (index >= 0) {
         target.splice(index, 1)
@@ -80,25 +80,25 @@ function createMockWindow(
     },
     webContents: {
       on(event, listener) {
-        if (event === "did-fail-load") {
+        if (event === 'did-fail-load') {
           failLoadHandlers.push(listener)
           return
         }
-        if (event === "did-finish-load") {
+        if (event === 'did-finish-load') {
           finishLoadHandlers.push(listener as () => void)
           return
         }
-        if (event === "console-message") {
+        if (event === 'console-message') {
           consoleMessageHandlers.push(listener as (typeof consoleMessageHandlers)[number])
           return
         }
 
-        assert.equal(event, "render-process-gone")
+        assert.equal(event, 'render-process-gone')
         renderProcessGoneHandlers.push(listener as (typeof renderProcessGoneHandlers)[number])
       },
       removeListener(event, listener) {
         const target =
-          event === "did-fail-load" ? failLoadHandlers : event === "did-finish-load" ? finishLoadHandlers : event === "console-message" ? consoleMessageHandlers : renderProcessGoneHandlers
+          event === 'did-fail-load' ? failLoadHandlers : event === 'did-finish-load' ? finishLoadHandlers : event === 'console-message' ? consoleMessageHandlers : renderProcessGoneHandlers
         const index = target.indexOf(listener as never)
         if (index >= 0) {
           target.splice(index, 1)
@@ -114,7 +114,7 @@ function createMockWindow(
           hasWorkbench: true,
           textLength: 120,
           visibleNodeCount: 3,
-          title: "Code Server",
+          title: 'Code Server',
         } as T
       },
     },
@@ -140,7 +140,7 @@ function createMockWindow(
         handler({}, errorCode, errorDescription, validatedUrl as never, isMainFrame as never)
       }
     },
-    emitConsoleMessage: (level: number, message: string, line = 1, sourceId = "workbench.js") => {
+    emitConsoleMessage: (level: number, message: string, line = 1, sourceId = 'workbench.js') => {
       for (const handler of [...consoleMessageHandlers]) {
         handler({}, level, message, line, sourceId)
       }
@@ -161,50 +161,50 @@ function createMockWindow(
   }
 }
 
-describe("hagicode URL helpers", () => {
-  it("adds a cache-bypass query parameter to a plain service URL", () => {
-    const freshUrl = buildFreshHagicodeUrl("http://127.0.0.1:36556", () => 1700000000000)
+describe('hagicode URL helpers', () => {
+  it('adds a cache-bypass query parameter to a plain service URL', () => {
+    const freshUrl = buildFreshHagicodeUrl('http://127.0.0.1:36556', () => 1700000000000)
     const parsedUrl = new URL(freshUrl)
 
-    assert.equal(parsedUrl.origin, "http://127.0.0.1:36556")
-    assert.equal(parsedUrl.pathname, "/")
-    assert.equal(parsedUrl.searchParams.get(HAGICODE_CACHE_BYPASS_PARAM), "1700000000000")
+    assert.equal(parsedUrl.origin, 'http://127.0.0.1:36556')
+    assert.equal(parsedUrl.pathname, '/')
+    assert.equal(parsedUrl.searchParams.get(HAGICODE_CACHE_BYPASS_PARAM), '1700000000000')
   })
 
-  it("preserves existing query parameters while appending the cache-bypass parameter", () => {
-    const freshUrl = buildFreshHagicodeUrl("http://127.0.0.1:36556/?view=dashboard&tab=home", () => 1700000000001)
+  it('preserves existing query parameters while appending the cache-bypass parameter', () => {
+    const freshUrl = buildFreshHagicodeUrl('http://127.0.0.1:36556/?view=dashboard&tab=home', () => 1700000000001)
     const parsedUrl = new URL(freshUrl)
 
-    assert.equal(parsedUrl.searchParams.get("view"), "dashboard")
-    assert.equal(parsedUrl.searchParams.get("tab"), "home")
-    assert.equal(parsedUrl.searchParams.get(HAGICODE_CACHE_BYPASS_PARAM), "1700000000001")
+    assert.equal(parsedUrl.searchParams.get('view'), 'dashboard')
+    assert.equal(parsedUrl.searchParams.get('tab'), 'home')
+    assert.equal(parsedUrl.searchParams.get(HAGICODE_CACHE_BYPASS_PARAM), '1700000000001')
   })
 
-  it("preserves hash fragments while appending the cache-bypass parameter", () => {
-    const freshUrl = buildFreshHagicodeUrl("http://127.0.0.1:36556/settings?view=advanced#logs", () => 1700000000002)
+  it('preserves hash fragments while appending the cache-bypass parameter', () => {
+    const freshUrl = buildFreshHagicodeUrl('http://127.0.0.1:36556/settings?view=advanced#logs', () => 1700000000002)
     const parsedUrl = new URL(freshUrl)
 
-    assert.equal(parsedUrl.pathname, "/settings")
-    assert.equal(parsedUrl.hash, "#logs")
-    assert.equal(parsedUrl.searchParams.get("view"), "advanced")
-    assert.equal(parsedUrl.searchParams.get(HAGICODE_CACHE_BYPASS_PARAM), "1700000000002")
+    assert.equal(parsedUrl.pathname, '/settings')
+    assert.equal(parsedUrl.hash, '#logs')
+    assert.equal(parsedUrl.searchParams.get('view'), 'advanced')
+    assert.equal(parsedUrl.searchParams.get(HAGICODE_CACHE_BYPASS_PARAM), '1700000000002')
   })
 
-  it("generates different cache-bypass parameter values for repeated open actions", () => {
-    const firstUrl = buildFreshHagicodeUrl("http://127.0.0.1:36556", () => 1700000000003)
-    const secondUrl = buildFreshHagicodeUrl("http://127.0.0.1:36556", () => 1700000000004)
+  it('generates different cache-bypass parameter values for repeated open actions', () => {
+    const firstUrl = buildFreshHagicodeUrl('http://127.0.0.1:36556', () => 1700000000003)
+    const secondUrl = buildFreshHagicodeUrl('http://127.0.0.1:36556', () => 1700000000004)
 
     assert.notEqual(firstUrl, secondUrl)
-    assert.equal(new URL(firstUrl).searchParams.get(HAGICODE_CACHE_BYPASS_PARAM), "1700000000003")
-    assert.equal(new URL(secondUrl).searchParams.get(HAGICODE_CACHE_BYPASS_PARAM), "1700000000004")
+    assert.equal(new URL(firstUrl).searchParams.get(HAGICODE_CACHE_BYPASS_PARAM), '1700000000003')
+    assert.equal(new URL(secondUrl).searchParams.get(HAGICODE_CACHE_BYPASS_PARAM), '1700000000004')
   })
 
-  it("does not create a BrowserWindow when the Hagicode URL is invalid", async () => {
+  it('does not create a BrowserWindow when the Hagicode URL is invalid', async () => {
     let createWindowCalls = 0
 
     const result = await openHagicodeInAppWindow({
-      url: "not-a-valid-url",
-      logScope: "Test",
+      url: 'not-a-valid-url',
+      logScope: 'Test',
       createWindow: () => {
         createWindowCalls += 1
         return createMockWindow().window
@@ -215,12 +215,12 @@ describe("hagicode URL helpers", () => {
     assert.equal(createWindowCalls, 0)
   })
 
-  it("loads the rewritten fresh URL into the Hagicode BrowserWindow", async () => {
+  it('loads the rewritten fresh URL into the Hagicode BrowserWindow', async () => {
     const mockWindow = createMockWindow()
 
     const result = await openHagicodeInAppWindow({
-      url: "http://127.0.0.1:36556/#welcome",
-      logScope: "Test",
+      url: 'http://127.0.0.1:36556/#welcome',
+      logScope: 'Test',
       createWindow: () => mockWindow.window,
       getTimestamp: () => 1700000000005,
     })
@@ -233,8 +233,8 @@ describe("hagicode URL helpers", () => {
     assert.ok(loadedUrl)
 
     const parsedUrl = new URL(loadedUrl)
-    assert.equal(parsedUrl.hash, "#welcome")
-    assert.equal(parsedUrl.searchParams.get(HAGICODE_CACHE_BYPASS_PARAM), "1700000000005")
+    assert.equal(parsedUrl.hash, '#welcome')
+    assert.equal(parsedUrl.searchParams.get(HAGICODE_CACHE_BYPASS_PARAM), '1700000000005')
 
     mockWindow.readyHandlers[0]()
     assert.deepEqual(mockWindow.getWindowLifecycleCalls(), {
@@ -245,14 +245,14 @@ describe("hagicode URL helpers", () => {
     })
   })
 
-  it("creates the About popup, persists the device marker after show, and clears the ref on close", async () => {
+  it('creates the About popup, persists the device marker after show, and clears the ref on close', async () => {
     const mockWindow = createMockWindow()
     let existingWindow: HagicodeWindowLike | null = null
     let shownAt: number | null = null
 
     const result = await openAboutWindow({
-      url: "https://hagicode.com/about/",
-      logScope: "Test",
+      url: 'https://hagicode.com/about/',
+      logScope: 'Test',
       createWindow: () => mockWindow.window,
       getExistingWindow: () => existingWindow,
       setExistingWindow: (nextWindow) => {
@@ -265,9 +265,9 @@ describe("hagicode URL helpers", () => {
       getTimestamp: () => 1700000000006,
     })
 
-    assert.deepEqual(result, { success: true, status: "created" })
-    assert.equal(mockWindow.getLoadedUrl(), "https://hagicode.com/about/")
-    assert.deepEqual(ABOUT_WINDOW_PROTOCOLS, ["http:", "https:"])
+    assert.deepEqual(result, { success: true, status: 'created' })
+    assert.equal(mockWindow.getLoadedUrl(), 'https://hagicode.com/about/')
+    assert.deepEqual(ABOUT_WINDOW_PROTOCOLS, ['http:', 'https:'])
     assert.equal(shownAt, null)
     assert.equal(existingWindow, mockWindow.window)
 
@@ -284,14 +284,14 @@ describe("hagicode URL helpers", () => {
     assert.equal(existingWindow, null)
   })
 
-  it("focuses the existing About popup instead of creating another window", async () => {
+  it('focuses the existing About popup instead of creating another window', async () => {
     const existingWindow = createMockWindow()
     existingWindow.setMinimized(true)
     let createWindowCalls = 0
 
     const result = await openAboutWindow({
-      url: "https://hagicode.com/about/",
-      logScope: "Test",
+      url: 'https://hagicode.com/about/',
+      logScope: 'Test',
       createWindow: () => {
         createWindowCalls += 1
         return createMockWindow().window
@@ -302,7 +302,7 @@ describe("hagicode URL helpers", () => {
       markShown: () => {},
     })
 
-    assert.deepEqual(result, { success: true, status: "focused" })
+    assert.deepEqual(result, { success: true, status: 'focused' })
     assert.equal(createWindowCalls, 0)
     assert.deepEqual(existingWindow.getWindowLifecycleCalls(), {
       maximizeCalls: 0,
@@ -312,12 +312,12 @@ describe("hagicode URL helpers", () => {
     })
   })
 
-  it("suppresses repeated About auto popups once the device marker exists", async () => {
+  it('suppresses repeated About auto popups once the device marker exists', async () => {
     let createWindowCalls = 0
 
     const result = await openAboutWindow({
-      url: "https://hagicode.com/about/",
-      logScope: "Test",
+      url: 'https://hagicode.com/about/',
+      logScope: 'Test',
       createWindow: () => {
         createWindowCalls += 1
         return createMockWindow().window
@@ -328,7 +328,7 @@ describe("hagicode URL helpers", () => {
       markShown: () => {},
     })
 
-    assert.deepEqual(result, { success: true, status: "suppressed" })
+    assert.deepEqual(result, { success: true, status: 'suppressed' })
     assert.equal(createWindowCalls, 0)
   })
 })

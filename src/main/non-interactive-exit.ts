@@ -1,4 +1,4 @@
-import { electron } from "../electron-api.js"
+import { electron } from '../electron-api.js'
 
 const { app } = electron
 

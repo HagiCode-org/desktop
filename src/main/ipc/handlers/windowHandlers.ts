@@ -1,12 +1,12 @@
-import { electron } from "../../../electron-api.js"
-import type { BrowserWindow } from "electron"
-import path from "node:path"
-import fs from "node:fs"
-import { fileURLToPath } from "node:url"
-import { openHagicodeInAppWindow } from "../../hagicode-url.js"
-import { registerClipboardHandlers, wireDesktopWindowClipboard } from "../../clipboard-integration.js"
-import { resolveWindowIconPath } from "../../window-icon-path.js"
-import { getDesktopVersionInfo } from "../../version-info.js"
+import { electron } from '../../../electron-api.js'
+import type { BrowserWindow } from 'electron'
+import path from 'node:path'
+import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { openHagicodeInAppWindow } from '../../hagicode-url.js'
+import { registerClipboardHandlers, wireDesktopWindowClipboard } from '../../clipboard-integration.js'
+import { resolveWindowIconPath } from '../../window-icon-path.js'
+import { getDesktopVersionInfo } from '../../version-info.js'
 
 const { app, BrowserWindow: ElectronBrowserWindow, ipcMain, nativeImage } = electron
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -15,14 +15,14 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
  * Path helper for production builds with asar packaging.
  */
 function getDistRootPath(): string {
-  return path.resolve(__dirname, "../..")
+  return path.resolve(__dirname, '../..')
 }
 
 /**
  * Get the application root path
  */
 function getAppRootPath(): string {
-  return path.resolve(__dirname, "../..", "..")
+  return path.resolve(__dirname, '../..', '..')
 }
 
 function loadWindowIcon(appRootPath: string): Electron.NativeImage | undefined {
@@ -62,16 +62,16 @@ export function registerWindowHandlers(window: BrowserWindow | null): void {
   registerClipboardHandlers()
 
   // Get version handler
-  ipcMain.handle("app-version", () => {
+  ipcMain.handle('app-version', () => {
     return app.getVersion()
   })
 
-  ipcMain.handle("version-info", () => {
+  ipcMain.handle('version-info', () => {
     return getDesktopVersionInfo()
   })
 
   // Show window handler
-  ipcMain.handle("show-window", () => {
+  ipcMain.handle('show-window', () => {
     if (mainWindow) {
       if (mainWindow.isMinimized()) {
         mainWindow.restore()
@@ -82,21 +82,21 @@ export function registerWindowHandlers(window: BrowserWindow | null): void {
   })
 
   // Hide window handler
-  ipcMain.handle("hide-window", () => {
+  ipcMain.handle('hide-window', () => {
     if (mainWindow) {
       mainWindow.hide()
     }
   })
 
   // Open Hagicode in app handler
-  ipcMain.handle("open-hagicode-in-app", async (_, url: string) => {
+  ipcMain.handle('open-hagicode-in-app', async (_, url: string) => {
     return await openHagicodeInAppWindow({
       url,
-      logScope: "WindowHandlers",
+      logScope: 'WindowHandlers',
       createWindow: () => {
         const distRoot = getDistRootPath()
         const appRoot = getAppRootPath()
-        const preloadPath = path.join(distRoot, "preload", "index.mjs")
+        const preloadPath = path.join(distRoot, 'preload', 'index.mjs')
         const icon = loadWindowIcon(appRoot)
 
         const childWindow = new ElectronBrowserWindow({
@@ -120,5 +120,5 @@ export function registerWindowHandlers(window: BrowserWindow | null): void {
     })
   })
 
-  console.log("[IPC] Window handlers registered")
+  console.log('[IPC] Window handlers registered')
 }

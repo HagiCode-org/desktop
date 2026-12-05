@@ -1,4 +1,4 @@
-export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD"
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD'
 
 export interface HttpRequestOptions {
   method?: HttpMethod
@@ -23,12 +23,12 @@ export interface HttpResponse<T> {
 }
 
 export class HttpTimeoutError extends Error {
-  readonly code = "ETIMEDOUT"
+  readonly code = 'ETIMEDOUT'
   readonly timeoutMs: number
 
   constructor(timeoutMs: number, url: string) {
     super(`Request timed out after ${timeoutMs}ms: ${url}`)
-    this.name = "HttpTimeoutError"
+    this.name = 'HttpTimeoutError'
     this.timeoutMs = timeoutMs
   }
 }
@@ -38,7 +38,7 @@ export class HttpBodyTooLargeError extends Error {
 
   constructor(maxBytes: number, url: string) {
     super(`Response body exceeds ${maxBytes} bytes: ${url}`)
-    this.name = "HttpBodyTooLargeError"
+    this.name = 'HttpBodyTooLargeError'
     this.maxBytes = maxBytes
   }
 }
@@ -50,8 +50,8 @@ export class HttpStatusError<TBody = unknown> extends Error {
   readonly body: TBody
 
   constructor(response: HttpResponse<TBody>, url: string) {
-    super(`HTTP ${response.status} ${response.statusText || ""} for ${url}`.trim())
-    this.name = "HttpStatusError"
+    super(`HTTP ${response.status} ${response.statusText || ''} for ${url}`.trim())
+    this.name = 'HttpStatusError'
     this.status = response.status
     this.statusText = response.statusText
     this.headers = response.headers
@@ -71,7 +71,7 @@ function prepareBody(options: HttpRequestOptions): BodyInit | null | undefined {
   if (options.body === null || options.body === undefined) {
     return options.body
   }
-  if (typeof options.body === "string" || options.body instanceof ArrayBuffer || options.body instanceof Blob || options.body instanceof FormData || options.body instanceof URLSearchParams) {
+  if (typeof options.body === 'string' || options.body instanceof ArrayBuffer || options.body instanceof Blob || options.body instanceof FormData || options.body instanceof URLSearchParams) {
     return options.body
   }
   return JSON.stringify(options.body)
@@ -79,18 +79,18 @@ function prepareBody(options: HttpRequestOptions): BodyInit | null | undefined {
 
 function prepareHeaders(options: HttpRequestOptions): Record<string, string> {
   const headers = { ...options.headers }
-  const hasContentType = Object.keys(headers).some((key) => key.toLowerCase() === "content-type")
+  const hasContentType = Object.keys(headers).some((key) => key.toLowerCase() === 'content-type')
   const shouldSetJsonContentType =
     options.body !== null &&
     options.body !== undefined &&
-    typeof options.body === "object" &&
+    typeof options.body === 'object' &&
     !(options.body instanceof ArrayBuffer) &&
     !(options.body instanceof Blob) &&
     !(options.body instanceof FormData) &&
     !(options.body instanceof URLSearchParams)
 
   if (shouldSetJsonContentType && !hasContentType) {
-    headers["Content-Type"] = "application/json"
+    headers['Content-Type'] = 'application/json'
   }
   return headers
 }
@@ -106,7 +106,7 @@ async function executeFetch(url: string, options: HttpRequestOptions): Promise<R
     if (options.signal.aborted) {
       abortFromCaller()
     } else {
-      options.signal.addEventListener("abort", abortFromCaller, { once: true })
+      options.signal.addEventListener('abort', abortFromCaller, { once: true })
     }
   }
 
@@ -119,11 +119,11 @@ async function executeFetch(url: string, options: HttpRequestOptions): Promise<R
 
   try {
     return await fetch(url, {
-      method: options.method ?? "GET",
+      method: options.method ?? 'GET',
       headers: prepareHeaders(options),
       body: prepareBody(options),
       signal: controller.signal,
-      redirect: options.redirect ?? "follow",
+      redirect: options.redirect ?? 'follow',
     })
   } catch (error) {
     if (timedOut) {
@@ -134,7 +134,7 @@ async function executeFetch(url: string, options: HttpRequestOptions): Promise<R
     if (timeout) {
       clearTimeout(timeout)
     }
-    options.signal?.removeEventListener("abort", abortFromCaller)
+    options.signal?.removeEventListener('abort', abortFromCaller)
   }
 }
 
@@ -142,7 +142,7 @@ async function readStatusBody(response: Response): Promise<string> {
   try {
     return await response.text()
   } catch {
-    return ""
+    return ''
   }
 }
 
@@ -170,7 +170,7 @@ export async function requestJson<T>(url: string, options: HttpRequestOptions = 
   const response = await executeFetch(url, {
     ...options,
     headers: {
-      Accept: "application/json",
+      Accept: 'application/json',
       ...options.headers,
     },
   })
@@ -181,7 +181,7 @@ export async function requestJson<T>(url: string, options: HttpRequestOptions = 
 
 export async function requestBinary(url: string, options: BinaryRequestOptions = {}): Promise<HttpResponse<Buffer>> {
   const response = await executeFetch(url, options)
-  const totalHeader = response.headers.get("content-length")
+  const totalHeader = response.headers.get('content-length')
   const total = totalHeader ? Number.parseInt(totalHeader, 10) : undefined
 
   if (!response.ok && !options.validateStatus) {

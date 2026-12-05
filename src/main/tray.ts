@@ -1,11 +1,11 @@
-import { electron } from "../electron-api.js"
-import type { Tray } from "electron"
-import fs from "node:fs"
-import path from "node:path"
-import { fileURLToPath } from "node:url"
-import { activateMainWindow } from "./main.js"
-import { resolveWindowIconPath } from "./window-icon-path.js"
-import { resolveDesktopLanguageCode } from "../shared/desktop-languages.js"
+import { electron } from '../electron-api.js'
+import type { Tray } from 'electron'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { activateMainWindow } from './main.js'
+import { resolveWindowIconPath } from './window-icon-path.js'
+import { resolveDesktopLanguageCode } from '../shared/desktop-languages.js'
 
 const { Tray: ElectronTray, Menu: ElectronMenu, nativeImage, app } = electron
 
@@ -16,7 +16,7 @@ export function setWebServiceManagerRef(_ref: unknown): void {
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 function getAppRootPath(): string {
-  return path.resolve(__dirname, "..", "..")
+  return path.resolve(__dirname, '..', '..')
 }
 
 function loadTrayIcon(): Electron.NativeImage {
@@ -29,14 +29,14 @@ function loadTrayIcon(): Electron.NativeImage {
   const icon = nativeImage.createFromPath(iconPath)
 
   if (icon.isEmpty()) {
-    console.warn("[Tray] Tray icon could not be loaded:", iconPath)
+    console.warn('[Tray] Tray icon could not be loaded:', iconPath)
   }
 
   return icon
 }
 
 let tray: Tray | null = null
-let serverStatus: "running" | "stopped" | "error" = "stopped"
+let serverStatus: 'running' | 'stopped' | 'error' = 'stopped'
 let currentServiceUrl: string | null = null
 let currentTrayLanguage: string | null = null
 
@@ -44,23 +44,23 @@ let currentTrayLanguage: string | null = null
 const getTrayLabel = (key: string): string => {
   const labels: Record<string, Record<string, string>> = {
     quit: {
-      "en-US": "Quit",
-      "zh-CN": "退出",
-      "zh-Hant": "結束",
-      "ja-JP": "終了",
-      "ko-KR": "종료",
-      "de-DE": "Beenden",
-      "fr-FR": "Quitter",
-      "es-ES": "Salir",
-      "pt-BR": "Sair",
-      "ru-RU": "Выход",
+      'en-US': 'Quit',
+      'zh-CN': '退出',
+      'zh-Hant': '結束',
+      'ja-JP': '終了',
+      'ko-KR': '종료',
+      'de-DE': 'Beenden',
+      'fr-FR': 'Quitter',
+      'es-ES': 'Salir',
+      'pt-BR': 'Sair',
+      'ru-RU': 'Выход',
     },
   }
 
-  const locale = currentTrayLanguage ?? app.getLocale?.() ?? "en"
-  const lang = resolveDesktopLanguageCode(locale, "en-US")
+  const locale = currentTrayLanguage ?? app.getLocale?.() ?? 'en'
+  const lang = resolveDesktopLanguageCode(locale, 'en-US')
 
-  return labels[key]?.[lang] || labels[key]?.["en-US"] || key
+  return labels[key]?.[lang] || labels[key]?.['en-US'] || key
 }
 
 export function setTrayLanguage(language: string): void {
@@ -75,8 +75,8 @@ export function createTray(): void {
 
   updateTrayMenu()
 
-  tray.on("click", () => {
-    activateMainWindow("tray-click")
+  tray.on('click', () => {
+    activateMainWindow('tray-click')
   })
 }
 
@@ -85,12 +85,12 @@ export function updateTrayMenu(): void {
 
   const menuTemplate: Electron.MenuItemConstructorOptions[] = [
     {
-      label: "Hagicode Desktop",
+      label: 'Hagicode Desktop',
       enabled: false,
     },
-    { type: "separator" },
+    { type: 'separator' },
     {
-      label: getTrayLabel("quit"),
+      label: getTrayLabel('quit'),
       click: () => {
         app.quit()
       },
@@ -99,21 +99,21 @@ export function updateTrayMenu(): void {
 
   const contextMenu = ElectronMenu.buildFromTemplate(menuTemplate)
   tray.setContextMenu(contextMenu)
-  tray.setToolTip("Hagicode Desktop")
+  tray.setToolTip('Hagicode Desktop')
 }
 
-export function setServerStatus(status: "running" | "stopped" | "error" | "starting" | "stopping", url?: string | null): void {
+export function setServerStatus(status: 'running' | 'stopped' | 'error' | 'starting' | 'stopping', url?: string | null): void {
   // Map starting/stopping to appropriate display status
-  const displayStatus: "running" | "stopped" | "error" =
-    status === "running"
-      ? "running"
-      : status === "stopped"
-        ? "stopped"
-        : status === "error"
-          ? "error"
-          : status === "starting"
-            ? "running" // Show as running during startup
-            : "stopped" // Show as stopped during shutdown
+  const displayStatus: 'running' | 'stopped' | 'error' =
+    status === 'running'
+      ? 'running'
+      : status === 'stopped'
+        ? 'stopped'
+        : status === 'error'
+          ? 'error'
+          : status === 'starting'
+            ? 'running' // Show as running during startup
+            : 'stopped' // Show as stopped during shutdown
 
   const previousStatus = serverStatus
   const previousUrl = currentServiceUrl

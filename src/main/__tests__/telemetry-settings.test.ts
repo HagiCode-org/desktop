@@ -1,11 +1,11 @@
-import assert from "node:assert/strict"
-import fs from "node:fs/promises"
-import path from "node:path"
-import { describe, it } from "node:test"
-import { ConfigManager as DesktopConfigManager } from "../config.js"
+import assert from 'node:assert/strict'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { describe, it } from 'node:test'
+import { ConfigManager as DesktopConfigManager } from '../config.js'
 
-const mainProcessPath = path.resolve(process.cwd(), "src/main/main.ts")
-const preloadPath = path.resolve(process.cwd(), "src/preload/index.ts")
+const mainProcessPath = path.resolve(process.cwd(), 'src/main/main.ts')
+const preloadPath = path.resolve(process.cwd(), 'src/preload/index.ts')
 
 class MockStore {
   private data: Record<string, unknown>
@@ -35,16 +35,16 @@ class MockStore {
   }
 }
 
-describe("desktop telemetry retirement", () => {
-  it("removes legacy local telemetry data without affecting supported settings", () => {
+describe('desktop telemetry retirement', () => {
+  it('removes legacy local telemetry data without affecting supported settings', () => {
     const store = new MockStore({
       telemetry: {
         enabled: false,
-        endpoint: "http://collector.internal:4317",
+        endpoint: 'http://collector.internal:4317',
       },
       remoteMode: {
         enabled: true,
-        url: "https://remote.hagicode.test",
+        url: 'https://remote.hagicode.test',
       },
       versionAutoUpdate: {
         enabled: false,
@@ -53,49 +53,49 @@ describe("desktop telemetry retirement", () => {
     })
     const manager = new DesktopConfigManager(store as never)
 
-    assert.equal(store.get("telemetry"), undefined)
-    assert.equal(store.get("remoteMode"), undefined)
+    assert.equal(store.get('telemetry'), undefined)
+    assert.equal(store.get('remoteMode'), undefined)
     assert.deepEqual(manager.getVersionAutoUpdateSettings(), {
       enabled: false,
       retainedArchiveCount: 9,
     })
-    assert.equal("telemetry" in manager.getAll(), false)
-    assert.equal("remoteMode" in manager.getAll(), false)
+    assert.equal('telemetry' in manager.getAll(), false)
+    assert.equal('remoteMode' in manager.getAll(), false)
   })
 
-  it("keeps external dependency management implicit while preserving runtime data settings", () => {
+  it('keeps external dependency management implicit while preserving runtime data settings', () => {
     const firstRunStore = new MockStore()
     const firstRunManager = new DesktopConfigManager(firstRunStore as never)
 
-    assert.equal(firstRunManager.getRuntimeDataPathPreset(), "userData-runtime-data")
-    assert.equal(firstRunStore.get("runtimeDataPath"), "userData-runtime-data")
+    assert.equal(firstRunManager.getRuntimeDataPathPreset(), 'userData-runtime-data')
+    assert.equal(firstRunStore.get('runtimeDataPath'), 'userData-runtime-data')
 
     const existingStore = new MockStore({
-      runtimeDataPath: "custom-folder",
+      runtimeDataPath: 'custom-folder',
     })
     const existingManager = new DesktopConfigManager(existingStore as never)
 
-    assert.equal(existingManager.getRuntimeDataPathPreset(), "userData-runtime-data")
+    assert.equal(existingManager.getRuntimeDataPathPreset(), 'userData-runtime-data')
     const nonWinStoreStore = new MockStore()
     const nonWinStoreManager = new DesktopConfigManager(nonWinStoreStore as never)
 
-    assert.equal(nonWinStoreManager.getRuntimeDataPathPreset(), "userData-runtime-data")
+    assert.equal(nonWinStoreManager.getRuntimeDataPathPreset(), 'userData-runtime-data')
   })
 
-  it("normalizes persisted runtime data path presets and keeps the supported values stable", () => {
+  it('normalizes persisted runtime data path presets and keeps the supported values stable', () => {
     const invalidStore = new MockStore({
-      runtimeDataPath: "custom-folder",
+      runtimeDataPath: 'custom-folder',
     })
     const invalidManager = new DesktopConfigManager(invalidStore as never)
 
-    assert.equal(invalidManager.getRuntimeDataPathPreset(), "userData-runtime-data")
-    assert.equal(invalidStore.get("runtimeDataPath"), "userData-runtime-data")
-    assert.equal(invalidManager.setRuntimeDataPathPreset("home-runtime-data"), "home-runtime-data")
-    assert.equal(invalidManager.getRuntimeDataPathPreset(), "home-runtime-data")
+    assert.equal(invalidManager.getRuntimeDataPathPreset(), 'userData-runtime-data')
+    assert.equal(invalidStore.get('runtimeDataPath'), 'userData-runtime-data')
+    assert.equal(invalidManager.setRuntimeDataPathPreset('home-runtime-data'), 'home-runtime-data')
+    assert.equal(invalidManager.getRuntimeDataPathPreset(), 'home-runtime-data')
   })
 
-  it("omits retired telemetry and remote-mode IPC handlers and preload bridge exposure from the runtime", async () => {
-    const [mainSource, preloadSource] = await Promise.all([fs.readFile(mainProcessPath, "utf8"), fs.readFile(preloadPath, "utf8")])
+  it('omits retired telemetry and remote-mode IPC handlers and preload bridge exposure from the runtime', async () => {
+    const [mainSource, preloadSource] = await Promise.all([fs.readFile(mainProcessPath, 'utf8'), fs.readFile(preloadPath, 'utf8')])
 
     assert.equal(mainSource.includes("ipcMain.handle('telemetry:get'"), false)
     assert.equal(mainSource.includes("ipcMain.handle('telemetry:set'"), false)
@@ -105,7 +105,7 @@ describe("desktop telemetry retirement", () => {
     assert.equal(mainSource.includes("ipcMain.handle('remote-mode:set'"), false)
     assert.equal(mainSource.includes("ipcMain.handle('remote-mode:get'"), false)
     assert.equal(mainSource.includes("ipcMain.handle('remote-mode:validate-url'"), false)
-    assert.equal(preloadSource.includes("remoteMode:"), false)
+    assert.equal(preloadSource.includes('remoteMode:'), false)
     assert.equal(preloadSource.includes("ipcRenderer.invoke('remote-mode:set')"), false)
     assert.equal(preloadSource.includes("ipcRenderer.invoke('remote-mode:get')"), false)
     assert.equal(preloadSource.includes("ipcRenderer.invoke('remote-mode:validate-url')"), false)

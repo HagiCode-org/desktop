@@ -1,6 +1,6 @@
-import type { PackageSource, PackageSourceConfig, PackageSourceType, LocalFolderConfig, HttpIndexConfig, PackageSourceValidationResult, DownloadProgressCallback } from "./package-source.js"
-import { LocalFolderPackageSource } from "./local-folder-source.js"
-import { HttpIndexPackageSource } from "./http-index-source.js"
+import type { PackageSource, PackageSourceConfig, PackageSourceType, LocalFolderConfig, HttpIndexConfig, PackageSourceValidationResult, DownloadProgressCallback } from './package-source.js'
+import { LocalFolderPackageSource } from './local-folder-source.js'
+import { HttpIndexPackageSource } from './http-index-source.js'
 
 /**
  * Factory function to create package source instances
@@ -9,14 +9,14 @@ import { HttpIndexPackageSource } from "./http-index-source.js"
  */
 export function createPackageSource(config: PackageSourceConfig): PackageSource {
   switch (config.type) {
-    case "local-folder":
+    case 'local-folder':
       return new LocalFolderPackageSource(config as LocalFolderConfig)
 
-    case "http-index":
+    case 'http-index':
       return new HttpIndexPackageSource(config as HttpIndexConfig)
 
     default:
-      throw new Error(`Unknown package source type: ${(config as { type?: string }).type ?? "undefined"}`)
+      throw new Error(`Unknown package source type: ${(config as { type?: string }).type ?? 'undefined'}`)
   }
 }
 

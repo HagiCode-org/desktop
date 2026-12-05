@@ -1,7 +1,7 @@
-import type { DependencyManagementService } from "./dependency-management-service.js"
-import { PathManager } from "./path-manager.js"
-import { clearVendoredRuntimeActivationProgress } from "./vendored-runtime-activation-state.js"
-import type { VendoredRuntimeActivationProgress, VendoredRuntimeId, VendoredRuntimeStatusSnapshot } from "../types/dependency-management.js"
+import type { DependencyManagementService } from './dependency-management-service.js'
+import { PathManager } from './path-manager.js'
+import { clearVendoredRuntimeActivationProgress } from './vendored-runtime-activation-state.js'
+import type { VendoredRuntimeActivationProgress, VendoredRuntimeId, VendoredRuntimeStatusSnapshot } from '../types/dependency-management.js'
 
 export interface VendoredRuntimeActivationResult {
   success: boolean
@@ -9,8 +9,8 @@ export interface VendoredRuntimeActivationResult {
   error?: string
 }
 
-function isActivationTerminal(stage: VendoredRuntimeActivationProgress["stage"]): boolean {
-  return stage === "completed" || stage === "failed"
+function isActivationTerminal(stage: VendoredRuntimeActivationProgress['stage']): boolean {
+  return stage === 'completed' || stage === 'failed'
 }
 
 export class VendoredRuntimeActivationService {

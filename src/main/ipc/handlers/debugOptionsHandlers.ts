@@ -1,7 +1,7 @@
-import { electron } from "../../../electron-api.js"
-import type { ConfigManager } from "../../config.js"
-import { createDebugOptionsSettingsSnapshot, saveDebugOptionsSettings } from "../../debug-options-settings.js"
-import { debugOptionsChannels, type DebugOptionsSettings } from "../../../types/debug-options.js"
+import { electron } from '../../../electron-api.js'
+import type { ConfigManager } from '../../config.js'
+import { createDebugOptionsSettingsSnapshot, saveDebugOptionsSettings } from '../../debug-options-settings.js'
+import { debugOptionsChannels, type DebugOptionsSettings } from '../../../types/debug-options.js'
 
 const { ipcMain } = electron
 
@@ -18,7 +18,7 @@ export function registerDebugOptionsHandlers(deps: { configManager: ConfigManage
 
   ipcMain.handle(debugOptionsChannels.get, async () => {
     if (!state.configManager) {
-      throw new Error("Debug options handlers are not initialized")
+      throw new Error('Debug options handlers are not initialized')
     }
 
     return createDebugOptionsSettingsSnapshot(state.configManager)
@@ -26,7 +26,7 @@ export function registerDebugOptionsHandlers(deps: { configManager: ConfigManage
 
   ipcMain.handle(debugOptionsChannels.set, async (_event, settings: DebugOptionsSettings) => {
     if (!state.configManager) {
-      throw new Error("Debug options handlers are not initialized")
+      throw new Error('Debug options handlers are not initialized')
     }
 
     const result = await saveDebugOptionsSettings({

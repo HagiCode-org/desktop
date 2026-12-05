@@ -1,7 +1,7 @@
-import { sponsorPlanProductConfig } from "../../types/subscription.js"
-import type { StoreLicenseProductConfig, StoreLicensePurchaseOutcome } from "../../types/store-license.js"
-import log from "electron-log"
-import { executeWindowsStorePurchaseAddon, executeWindowsStoreStatusAddon, resolveWindowsStorePurchaseAddonPath } from "./windows-store-purchase-addon.js"
+import { sponsorPlanProductConfig } from '../../types/subscription.js'
+import type { StoreLicenseProductConfig, StoreLicensePurchaseOutcome } from '../../types/store-license.js'
+import log from 'electron-log'
+import { executeWindowsStorePurchaseAddon, executeWindowsStoreStatusAddon, resolveWindowsStorePurchaseAddonPath } from './windows-store-purchase-addon.js'
 
 export interface RawStoreLicenseProduct {
   storeId: string
@@ -25,12 +25,12 @@ export interface RawStoreLicense {
 
 export interface RawStoreLicenseState {
   fetchedAt: string
-  availability: "supported" | "store-unavailable" | "error"
+  availability: 'supported' | 'store-unavailable' | 'error'
   appLicenseActive: boolean
   product: RawStoreLicenseProduct | null
   sku: RawStoreLicenseSku | null
   license: RawStoreLicense | null
-  purchaseEligibility: "licensable" | "not-licensable" | "license-action-not-applicable" | "network-error" | "server-error" | "unknown"
+  purchaseEligibility: 'licensable' | 'not-licensable' | 'license-action-not-applicable' | 'network-error' | 'server-error' | 'unknown'
   errorCode: string | null
   errorMessage: string | null
 }
@@ -102,7 +102,7 @@ const HUNDRED_NANOSECONDS_PER_MILLISECOND = 10000n
 function toIsoDate(value: unknown): string | null {
   if (!(value instanceof Date) || Number.isNaN(value.getTime())) {
     const universalTime = (value as { universalTime?: unknown } | null)?.universalTime
-    const ticks = typeof universalTime === "bigint" ? universalTime : typeof universalTime === "number" && Number.isFinite(universalTime) ? BigInt(Math.trunc(universalTime)) : null
+    const ticks = typeof universalTime === 'bigint' ? universalTime : typeof universalTime === 'number' && Number.isFinite(universalTime) ? BigInt(Math.trunc(universalTime)) : null
 
     if (ticks == null) {
       return null
@@ -118,12 +118,12 @@ function toIsoDate(value: unknown): string | null {
 }
 
 function normalizeErrorCode(value: unknown): string | null {
-  if (typeof value === "number" && Number.isFinite(value)) {
+  if (typeof value === 'number' && Number.isFinite(value)) {
     return value === 0 ? null : String(value)
   }
 
-  if (typeof value === "string" && value.trim().length > 0) {
-    if (value.trim() === "0") {
+  if (typeof value === 'string' && value.trim().length > 0) {
+    if (value.trim() === '0') {
       return null
     }
 
@@ -157,13 +157,13 @@ function toStoreSkuArray(value: DynWinRtStoreSkuCollection | DynWinRtStoreSku[] 
     return []
   }
 
-  if (typeof value.toArray === "function") {
+  if (typeof value.toArray === 'function') {
     return value.toArray()
   }
 
-  const length = typeof value.length === "number" ? value.length : 0
+  const length = typeof value.length === 'number' ? value.length : 0
   const getAt = value.getAt
-  if (typeof getAt !== "function" || length <= 0) {
+  if (typeof getAt !== 'function' || length <= 0) {
     return []
   }
 
@@ -180,8 +180,8 @@ function findMatchingStoreProduct(queryResult: DynWinRtStoreProductQueryResult |
     return null
   }
 
-  const hasKey = typeof products.hasKey === "function" ? products.hasKey.bind(products) : typeof products.has === "function" ? products.has.bind(products) : null
-  const get = typeof products.get === "function" ? products.get.bind(products) : null
+  const hasKey = typeof products.hasKey === 'function' ? products.hasKey.bind(products) : typeof products.has === 'function' ? products.has.bind(products) : null
+  const get = typeof products.get === 'function' ? products.get.bind(products) : null
 
   if (!hasKey || !get || !hasKey(storeId)) {
     return null
@@ -196,8 +196,8 @@ function normalizeStoreSku(value: DynWinRtStoreSku | null | undefined): RawStore
   }
 
   return {
-    storeId: typeof value.storeId === "string" ? value.storeId : null,
-    title: typeof value.title === "string" ? value.title : null,
+    storeId: typeof value.storeId === 'string' ? value.storeId : null,
+    title: typeof value.title === 'string' ? value.title : null,
     isSubscription: Boolean(value.isSubscription),
     isInUserCollection: Boolean(value.isInUserCollection),
     collectionEndDate: toIsoDate(value.collectionData?.endDate),
@@ -229,14 +229,14 @@ function findOwnedSku(storeProduct: DynWinRtStoreProduct | null): RawStoreLicens
 }
 
 function getStoreProductKinds(productConfig: StoreLicenseProductConfig): string[] {
-  if (productConfig.licenseKind === "subscription") {
-    return ["Subscription", "Durable"]
+  if (productConfig.licenseKind === 'subscription') {
+    return ['Subscription', 'Durable']
   }
-  if (productConfig.licenseKind === "consumable") {
+  if (productConfig.licenseKind === 'consumable') {
     // One-time tip / IAP consumables must not be queried as Durable.
-    return ["Consumable"]
+    return ['Consumable']
   }
-  return ["Durable", "Subscription"]
+  return ['Durable', 'Subscription']
 }
 
 function getQueryResultErrorCode(queryResult: DynWinRtStoreProductQueryResult | null | undefined): string | null {
@@ -253,8 +253,8 @@ function getQueryResultErrorMessage(errorCode: string | null, context: string): 
 
 function normalizeStoreProduct(product: DynWinRtStoreProduct | null, fallbackStoreId: string, fallbackTitle: string, isOwned: boolean): RawStoreLicenseProduct {
   return {
-    storeId: typeof product?.storeId === "string" ? product.storeId : fallbackStoreId,
-    title: typeof product?.title === "string" ? product.title : fallbackTitle,
+    storeId: typeof product?.storeId === 'string' ? product.storeId : fallbackStoreId,
+    title: typeof product?.title === 'string' ? product.title : fallbackTitle,
     isInUserCollection: isOwned || Boolean(product?.isInUserCollection),
   }
 }
@@ -274,14 +274,14 @@ export function buildSupportedStateFromProductQueries(options: {
 
   return {
     fetchedAt: options.fetchedAt,
-    availability: "supported",
+    availability: 'supported',
     appLicenseActive: false,
     product: normalizeStoreProduct(associatedProduct ?? collectionProduct, productConfig.storeId, productConfig.productName, isOwned),
     sku,
     license: null,
-    purchaseEligibility: isOwned ? "license-action-not-applicable" : associatedProduct ? "licensable" : "unknown",
+    purchaseEligibility: isOwned ? 'license-action-not-applicable' : associatedProduct ? 'licensable' : 'unknown',
     errorCode,
-    errorMessage: getQueryResultErrorMessage(errorCode, "Microsoft Store product query"),
+    errorMessage: getQueryResultErrorMessage(errorCode, 'Microsoft Store product query'),
   }
 }
 
@@ -290,12 +290,12 @@ function buildUnavailableState(fetchedAt: string, error: unknown): RawStoreLicen
 
   return {
     fetchedAt,
-    availability: "store-unavailable",
+    availability: 'store-unavailable',
     appLicenseActive: false,
     product: null,
     sku: null,
     license: null,
-    purchaseEligibility: "unknown",
+    purchaseEligibility: 'unknown',
     errorCode,
     errorMessage,
   }
@@ -305,14 +305,14 @@ function buildUnsupportedPurchaseResult(error: unknown): RawStorePurchaseResult 
   const { errorCode, errorMessage } = normalizeThrownError(error)
 
   return {
-    outcome: "not-supported",
+    outcome: 'not-supported',
     errorCode,
     errorMessage,
   }
 }
 
 export function readNativeWindowHandle(rawHandle: Buffer | bigint | null | undefined): bigint | null {
-  if (typeof rawHandle === "bigint") {
+  if (typeof rawHandle === 'bigint') {
     return rawHandle
   }
 
@@ -339,7 +339,7 @@ export function readNativeWindowHandle(rawHandle: Buffer | bigint | null | undef
 async function createNativeAddonBroker(windowHandle: bigint | null, productConfig: StoreLicenseProductConfig = sponsorPlanProductConfig): Promise<StoreLicensePlatformBroker> {
   const addonModulePath = resolveWindowsStorePurchaseAddonPath()
   if (!addonModulePath) {
-    throw new Error("Microsoft Store native addon is unavailable.")
+    throw new Error('Microsoft Store native addon is unavailable.')
   }
 
   return new NativeAddonStoreSubscriptionBroker(addonModulePath, windowHandle, productConfig)
@@ -362,8 +362,8 @@ class NativeAddonStoreSubscriptionBroker implements StoreLicensePlatformBroker {
     })
     const isOwned = Boolean(state.license?.isActive || state.sku?.isInUserCollection || state.product?.isInUserCollection)
 
-    if (state.availability === "supported") {
-      log.info("[MicrosoftStoreSubscriptionBroker] Store status query completed.", {
+    if (state.availability === 'supported') {
+      log.info('[MicrosoftStoreSubscriptionBroker] Store status query completed.', {
         productKey: this.productConfig.key,
         storeId: this.productConfig.storeId,
         productKinds,
@@ -376,7 +376,7 @@ class NativeAddonStoreSubscriptionBroker implements StoreLicensePlatformBroker {
         resolvedErrorCode: state.errorCode,
       })
     } else {
-      log.warn("[MicrosoftStoreSubscriptionBroker] Store status query failed.", {
+      log.warn('[MicrosoftStoreSubscriptionBroker] Store status query failed.', {
         productKey: this.productConfig.key,
         storeId: this.productConfig.storeId,
         productKinds,

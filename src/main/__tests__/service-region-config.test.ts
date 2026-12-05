@@ -1,6 +1,6 @@
-import assert from "node:assert/strict"
-import { describe, it } from "node:test"
-import { ConfigManager } from "../config.js"
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { ConfigManager } from '../config.js'
 
 class MemoryStore {
   private readonly values = new Map<string, unknown>()
@@ -18,18 +18,18 @@ class MemoryStore {
   }
 }
 
-describe("service-region configuration persistence", () => {
-  it("persists explicit choices across ConfigManager instances and validates stored values", () => {
+describe('service-region configuration persistence', () => {
+  it('persists explicit choices across ConfigManager instances and validates stored values', () => {
     const store = new MemoryStore()
     const firstLaunch = new ConfigManager(store as never)
 
     assert.equal(firstLaunch.getServiceRegionPreference(), undefined)
-    firstLaunch.setServiceRegionPreference("INTERNATIONAL")
+    firstLaunch.setServiceRegionPreference('INTERNATIONAL')
 
     const restarted = new ConfigManager(store as never)
-    assert.equal(restarted.getServiceRegionPreference(), "INTERNATIONAL")
+    assert.equal(restarted.getServiceRegionPreference(), 'INTERNATIONAL')
 
-    store.set("serviceRegionPreference", "invalid")
+    store.set('serviceRegionPreference', 'invalid')
     assert.equal(new ConfigManager(store as never).getServiceRegionPreference(), undefined)
   })
 })

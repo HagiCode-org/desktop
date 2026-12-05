@@ -1,8 +1,8 @@
-import { execFile } from "node:child_process"
-import { existsSync } from "node:fs"
-import path from "node:path"
-import { promisify } from "node:util"
-import which from "which"
+import { execFile } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import path from 'node:path'
+import { promisify } from 'node:util'
+import which from 'which'
 
 export interface ManagedCliCommandResult {
   exitCode: number
@@ -24,19 +24,19 @@ const execFileAsync = promisify(execFile)
 async function runShellCommand(command: string, args: string[]): Promise<ManagedCliCommandResult> {
   try {
     const { stdout } = await execFileAsync(command, args, {
-      encoding: "utf8",
-      shell: process.platform === "win32",
+      encoding: 'utf8',
+      shell: process.platform === 'win32',
     })
     return { exitCode: 0, stdout: String(stdout) }
   } catch (error) {
     const commandError = error as NodeJS.ErrnoException & { stdout?: string | Buffer }
-    const exitCode = typeof commandError.code === "number" ? commandError.code : 1
-    return { exitCode, stdout: String(commandError.stdout ?? "") }
+    const exitCode = typeof commandError.code === 'number' ? commandError.code : 1
+    return { exitCode, stdout: String(commandError.stdout ?? '') }
   }
 }
 
 async function resolveViaNpmGlobalBin(binName: string, platform: NodeJS.Platform, runCommand: ManagedCliCommandRunner): Promise<string | null> {
-  const result = await runCommand("npm", ["prefix", "-g"])
+  const result = await runCommand('npm', ['prefix', '-g'])
   if (result.exitCode !== 0) {
     return null
   }
@@ -49,8 +49,8 @@ async function resolveViaNpmGlobalBin(binName: string, platform: NodeJS.Platform
     return null
   }
 
-  const binDirectory = platform === "win32" ? prefix : path.join(prefix, "bin")
-  const names = platform === "win32" ? [`${binName}.cmd`, `${binName}.ps1`, binName] : [binName]
+  const binDirectory = platform === 'win32' ? prefix : path.join(prefix, 'bin')
+  const names = platform === 'win32' ? [`${binName}.cmd`, `${binName}.ps1`, binName] : [binName]
   for (const name of names) {
     const candidate = path.join(binDirectory, name)
     if (existsSync(candidate)) {

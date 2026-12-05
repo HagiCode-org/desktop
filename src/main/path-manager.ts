@@ -1,11 +1,11 @@
-import { electron } from "../electron-api.js"
-import * as path from "node:path"
-import * as fs from "node:fs/promises"
-import * as fsSync from "node:fs"
-import yaml from "js-yaml"
-import log from "electron-log"
-import { ConfigManager as DesktopConfigManager } from "./config.js"
-import { buildNodeMajorNpmGlobalPaths, type NodeMajorNpmGlobalPathOptions, type NodeMajorNpmGlobalPaths } from "./portable-toolchain-paths.js"
+import { electron } from '../electron-api.js'
+import * as path from 'node:path'
+import * as fs from 'node:fs/promises'
+import * as fsSync from 'node:fs'
+import yaml from 'js-yaml'
+import log from 'electron-log'
+import { ConfigManager as DesktopConfigManager } from './config.js'
+import { buildNodeMajorNpmGlobalPaths, type NodeMajorNpmGlobalPathOptions, type NodeMajorNpmGlobalPaths } from './portable-toolchain-paths.js'
 import {
   buildPortableRuntimeSelection,
   resolvePackagedPortableRuntimeSelection,
@@ -15,7 +15,7 @@ import {
   type PortableBundleManifestMember,
   type PortableRuntimeSelection,
   type PortableRuntimeMacosPlatform,
-} from "./portable-runtime-layout.js"
+} from './portable-runtime-layout.js'
 import {
   getDesktopRuntimeManifestPath,
   readDesktopRuntimeManifest,
@@ -24,14 +24,14 @@ import {
   resolveDesktopRuntimeDataHome,
   resolveDesktopRuntimeProgramHome,
   resolveDesktopRuntimeSharedDataPaths,
-} from "./desktop-runtime-paths.js"
-import { registerRuntimeManifestUserDataPath, registerRuntimeManifestRuntimeDataRoot, resolveRuntimeManifestDataScopePath } from "./runtime-manifest-store.js"
-import { resolveManagedServerDataHome, resolveManagedServerLogsDirectory } from "./managed-server-paths.js"
-import type { BootstrapDataDirectoryContext, DataDirectoryDiagnostic, DataDirectorySource } from "../types/bootstrap.js"
+} from './desktop-runtime-paths.js'
+import { registerRuntimeManifestUserDataPath, registerRuntimeManifestRuntimeDataRoot, resolveRuntimeManifestDataScopePath } from './runtime-manifest-store.js'
+import { resolveManagedServerDataHome, resolveManagedServerLogsDirectory } from './managed-server-paths.js'
+import type { BootstrapDataDirectoryContext, DataDirectoryDiagnostic, DataDirectorySource } from '../types/bootstrap.js'
 
 const { app } = electron
 
-export { buildNodeMajorNpmGlobalPaths, type NodeMajorNpmGlobalPathOptions, type NodeMajorNpmGlobalPaths } from "./portable-toolchain-paths.js"
+export { buildNodeMajorNpmGlobalPaths, type NodeMajorNpmGlobalPathOptions, type NodeMajorNpmGlobalPaths } from './portable-toolchain-paths.js'
 export {
   buildPortableRuntimeSelection,
   resolvePackagedPortableRuntimeSelection,
@@ -41,12 +41,12 @@ export {
   type PortableBundleManifestMember,
   type PortableRuntimeMacosPlatform,
   type PortableRuntimeSelection,
-} from "./portable-runtime-layout.js"
+} from './portable-runtime-layout.js'
 
 /**
  * Path types for different platforms
  */
-export type Platform = "linux-x64" | "linux-arm64" | "win-x64" | "osx-x64" | "osx-arm64"
+export type Platform = 'linux-x64' | 'linux-arm64' | 'win-x64' | 'osx-x64' | 'osx-arm64'
 
 /**
  * Path structure interface
@@ -87,7 +87,7 @@ export interface DataDirectoryPreparationResult {
 export interface DirectoryAccessAdapter {
   access: (targetPath: string) => Promise<void>
   mkdir: (targetPath: string, options: { recursive: true }) => Promise<void>
-  writeFile: (targetPath: string, data: string, options: { flag: "wx" }) => Promise<void>
+  writeFile: (targetPath: string, data: string, options: { flag: 'wx' }) => Promise<void>
   unlink: (targetPath: string) => Promise<void>
 }
 
@@ -99,13 +99,13 @@ export interface PortablePayloadValidationResult {
 }
 
 function getPathModuleForPlatform(platform: NodeJS.Platform): typeof path.posix {
-  return platform === "win32" ? path.win32 : path.posix
+  return platform === 'win32' ? path.win32 : path.posix
 }
 
 export function normalizeDataDirectoryPathForPlatform(dirPath: string, platform: NodeJS.Platform = process.platform): string {
   const trimmed = dirPath.trim()
   const pathModule = getPathModuleForPlatform(platform)
-  const slashNormalized = platform === "win32" ? trimmed.replace(/\//g, "\\") : trimmed.replace(/\\/g, "/")
+  const slashNormalized = platform === 'win32' ? trimmed.replace(/\//g, '\\') : trimmed.replace(/\\/g, '/')
 
   return pathModule.normalize(slashNormalized)
 }
@@ -116,21 +116,21 @@ export function isAbsoluteDataDirectoryPath(dirPath: string, platform: NodeJS.Pl
     return false
   }
 
-  return platform === "win32" ? path.win32.isAbsolute(trimmed) : path.posix.isAbsolute(trimmed)
+  return platform === 'win32' ? path.win32.isAbsolute(trimmed) : path.posix.isAbsolute(trimmed)
 }
 
 export function hasInvalidDataDirectoryCharacters(dirPath: string, platform: NodeJS.Platform = process.platform): boolean {
-  if (platform !== "win32") {
+  if (platform !== 'win32') {
     return /\0/.test(dirPath)
   }
 
-  const withoutDrive = dirPath.trim().replace(/^[A-Za-z]:/, "")
+  const withoutDrive = dirPath.trim().replace(/^[A-Za-z]:/, '')
   return /[<>:"|?*]/.test(withoutDrive)
 }
 
 function buildDataDirectoryDiagnostic(input: {
-  code: DataDirectoryDiagnostic["code"]
-  operation: DataDirectoryDiagnostic["operation"]
+  code: DataDirectoryDiagnostic['code']
+  operation: DataDirectoryDiagnostic['operation']
   summary: string
   detail?: string
   requestedPath: string | null
@@ -171,7 +171,7 @@ export async function prepareDataDirectoryAccess(
   }
   const pathModule = getPathModuleForPlatform(platform)
   const context: BootstrapDataDirectoryContext = {
-    source: options?.source ?? "default",
+    source: options?.source ?? 'default',
     requestedPath: options?.requestedPath ?? dirPath,
     normalizedPath,
     defaultPath,
@@ -184,10 +184,10 @@ export async function prepareDataDirectoryAccess(
 
   if (!isAbsoluteDataDirectoryPath(dirPath, platform)) {
     const diagnostic = buildDataDirectoryDiagnostic({
-      code: "invalid-path",
-      operation: "normalize",
-      summary: "data directory must be an absolute path",
-      detail: "Only absolute paths are supported for the Desktop data directory.",
+      code: 'invalid-path',
+      operation: 'normalize',
+      summary: 'data directory must be an absolute path',
+      detail: 'Only absolute paths are supported for the Desktop data directory.',
       requestedPath: context.requestedPath,
       normalizedPath,
     })
@@ -196,7 +196,7 @@ export async function prepareDataDirectoryAccess(
       isReady: false,
       validation: {
         isValid: false,
-        message: "Only absolute paths are supported. Please provide a full path starting with / or a drive letter (e.g., C:\\ or /).",
+        message: 'Only absolute paths are supported. Please provide a full path starting with / or a drive letter (e.g., C:\\ or /).',
         normalizedPath,
         diagnostic,
       },
@@ -207,9 +207,9 @@ export async function prepareDataDirectoryAccess(
 
   if (hasInvalidDataDirectoryCharacters(dirPath, platform)) {
     const diagnostic = buildDataDirectoryDiagnostic({
-      code: "invalid-path",
-      operation: "normalize",
-      summary: "data directory path contains unsupported characters",
+      code: 'invalid-path',
+      operation: 'normalize',
+      summary: 'data directory path contains unsupported characters',
       detail: 'Windows paths cannot contain < > : " | ? * outside the drive prefix.',
       requestedPath: context.requestedPath,
       normalizedPath,
@@ -237,9 +237,9 @@ export async function prepareDataDirectoryAccess(
       context.created = true
     } catch (error) {
       const diagnostic = buildDataDirectoryDiagnostic({
-        code: "mkdir-failed",
-        operation: "mkdir",
-        summary: "failed to create Desktop data directory",
+        code: 'mkdir-failed',
+        operation: 'mkdir',
+        summary: 'failed to create Desktop data directory',
         detail: error instanceof Error ? error.message : String(error),
         requestedPath: context.requestedPath,
         normalizedPath,
@@ -262,14 +262,14 @@ export async function prepareDataDirectoryAccess(
   const writeTestPath = pathModule.join(normalizedPath, `.hagicode-write-test-${process.pid}-${Date.now()}`)
 
   try {
-    await accessAdapter.writeFile(writeTestPath, "ok", { flag: "wx" })
+    await accessAdapter.writeFile(writeTestPath, 'ok', { flag: 'wx' })
     await accessAdapter.unlink(writeTestPath)
     context.writable = true
   } catch (error) {
     const diagnostic = buildDataDirectoryDiagnostic({
-      code: "write-test-failed",
-      operation: "write-test",
-      summary: "data directory is not writable",
+      code: 'write-test-failed',
+      operation: 'write-test',
+      summary: 'data directory is not writable',
       detail: error instanceof Error ? error.message : String(error),
       requestedPath: context.requestedPath,
       normalizedPath,
@@ -292,8 +292,8 @@ export async function prepareDataDirectoryAccess(
     isReady: true,
     validation: {
       isValid: true,
-      message: "Path is valid and writable",
-      warnings: ["Note: Full disk space check may not be available on all platforms"],
+      message: 'Path is valid and writable',
+      warnings: ['Note: Full disk space check may not be available on all platforms'],
       normalizedPath,
     },
     context,
@@ -306,31 +306,31 @@ export async function prepareDataDirectoryAccess(
  */
 export class PathManager {
   private static instance: PathManager | null = null
-  private static readonly PORTABLE_FIXED_ROOT_SEGMENTS = ["extra", "portable-fixed", "current"] as const
+  private static readonly PORTABLE_FIXED_ROOT_SEGMENTS = ['extra', 'portable-fixed', 'current'] as const
   private static readonly PORTABLE_FIXED_REQUIRED_FILES = [
-    "manifest.json",
-    path.join("lib", "PCode.Web.dll"),
-    path.join("lib", "PCode.Web.runtimeconfig.json"),
-    path.join("lib", "PCode.Web.deps.json"),
+    'manifest.json',
+    path.join('lib', 'PCode.Web.dll'),
+    path.join('lib', 'PCode.Web.runtimeconfig.json'),
+    path.join('lib', 'PCode.Web.deps.json'),
   ] as const
   private paths: AppPaths
   private userDataPath: string
   private runtimeDataScopePath: string
 
   private constructor() {
-    this.userDataPath = app.getPath("userData")
+    this.userDataPath = app.getPath('userData')
     this.runtimeDataScopePath = resolveRuntimeManifestDataScopePath(this.userDataPath)
     registerRuntimeManifestUserDataPath(this.userDataPath)
     this.paths = this.buildPaths()
     registerRuntimeManifestRuntimeDataRoot(this.paths.runtimeDataRoot)
     log.info(
-      "[PathManager] Initialized. Dev scope:",
-      process.env.HAGICODE_DESKTOP_INSTANCE_NAME === "hagicode_dev",
-      "| runtimeDataScope:",
+      '[PathManager] Initialized. Dev scope:',
+      process.env.HAGICODE_DESKTOP_INSTANCE_NAME === 'hagicode_dev',
+      '| runtimeDataScope:',
       this.runtimeDataScopePath,
-      "| runtimeDataRoot:",
+      '| runtimeDataRoot:',
       this.paths.runtimeDataRoot,
-      "| appsInstalled:",
+      '| appsInstalled:',
       this.paths.appsInstalled,
     )
   }
@@ -356,7 +356,7 @@ export class PathManager {
       overrideRoot: process.env.HAGICODE_RUNTIME_DATA_HOME,
       userDataPath: userData,
     })
-    const configDir = path.join(userData, "config")
+    const configDir = path.join(userData, 'config')
 
     return {
       // Base paths
@@ -364,13 +364,13 @@ export class PathManager {
       runtimeDataRoot,
 
       // Apps/versions paths (new structure)
-      appsInstalled: path.join(runtimeDataRoot, "apps", "installed"),
-      appsData: path.join(runtimeDataRoot, "apps", "data"),
+      appsInstalled: path.join(runtimeDataRoot, 'apps', 'installed'),
+      appsData: path.join(runtimeDataRoot, 'apps', 'data'),
 
       // Config paths
       config: configDir,
-      cache: path.join(configDir, "cache"),
-      webServiceConfig: path.join(configDir, "web-service.json"),
+      cache: path.join(configDir, 'cache'),
+      webServiceConfig: path.join(configDir, 'web-service.json'),
     }
   }
 
@@ -389,7 +389,7 @@ export class PathManager {
       this.paths.appsData = currentDataDirectory
     }
     registerRuntimeManifestRuntimeDataRoot(this.paths.runtimeDataRoot)
-    log.info("[PathManager] Refreshed runtime data paths", {
+    log.info('[PathManager] Refreshed runtime data paths', {
       runtimeDataRoot: this.paths.runtimeDataRoot,
       appsInstalled: this.paths.appsInstalled,
       appsData: this.paths.appsData,
@@ -430,7 +430,7 @@ export class PathManager {
     return resolveDesktopRuntimeSharedDataPaths(this.getRuntimeDataHome(), readDesktopRuntimeManifest())
   }
 
-  getNodeMajorNpmGlobalPaths(input: Omit<NodeMajorNpmGlobalPathOptions, "runtimeDataRoot" | "userDataPath"> = {}): NodeMajorNpmGlobalPaths {
+  getNodeMajorNpmGlobalPaths(input: Omit<NodeMajorNpmGlobalPathOptions, 'runtimeDataRoot' | 'userDataPath'> = {}): NodeMajorNpmGlobalPaths {
     return buildNodeMajorNpmGlobalPaths({
       ...input,
       runtimeDataRoot: this.paths.runtimeDataRoot,
@@ -455,7 +455,7 @@ export class PathManager {
    * @returns Path to appsettings.yml in version's config directory
    */
   getAppSettingsPath(versionId: string): string {
-    return path.join(this.paths.appsInstalled, versionId, "config", "appsettings.yml")
+    return path.join(this.paths.appsInstalled, versionId, 'config', 'appsettings.yml')
   }
 
   /**
@@ -473,15 +473,15 @@ export class PathManager {
    * @returns Path to the version's config directory
    */
   getInstalledVersionConfigDir(versionId: string): string {
-    return path.join(this.paths.appsInstalled, versionId, "config")
+    return path.join(this.paths.appsInstalled, versionId, 'config')
   }
 
   getDesktopLogsDirectory(): string {
-    return app.getPath("logs")
+    return app.getPath('logs')
   }
 
   getDesktopAppsRoot(): string {
-    return path.join(this.runtimeDataScopePath, "apps")
+    return path.join(this.runtimeDataScopePath, 'apps')
   }
 
   getManagedServerProgramHome(): string {
@@ -493,7 +493,7 @@ export class PathManager {
   }
 
   getManagedServerLogsDirectory(): string {
-    return resolveManagedServerLogsDirectory(this.paths.appsData) ?? path.join(path.dirname(this.paths.appsData), "logs")
+    return resolveManagedServerLogsDirectory(this.paths.appsData) ?? path.join(path.dirname(this.paths.appsData), 'logs')
   }
 
   getDesktopConfigDirectory(): string {
@@ -538,34 +538,34 @@ export class PathManager {
           }
         } catch {
           // No installed versions or can't read directory
-          log.warn("[PathManager] No installed versions found for YAML config read")
+          log.warn('[PathManager] No installed versions found for YAML config read')
         }
       }
 
       if (!configPath) {
-        log.info("[PathManager] No YAML config path found")
+        log.info('[PathManager] No YAML config path found')
         return null
       }
 
       // Read and parse YAML file
-      const content = await fs.readFile(configPath, "utf-8")
+      const content = await fs.readFile(configPath, 'utf-8')
       const config = yaml.load(content) as { DataDir?: string } | null
 
-      if (!config || typeof config !== "object") {
-        log.warn("[PathManager] Invalid YAML config format:", configPath)
+      if (!config || typeof config !== 'object') {
+        log.warn('[PathManager] Invalid YAML config format:', configPath)
         return null
       }
 
       const dataDir = config.DataDir
-      if (!dataDir || typeof dataDir !== "string") {
-        log.info("[PathManager] No DataDir found in YAML config:", configPath)
+      if (!dataDir || typeof dataDir !== 'string') {
+        log.info('[PathManager] No DataDir found in YAML config:', configPath)
         return null
       }
 
-      log.info("[PathManager] Read DataDir from YAML config:", configPath, "->", dataDir)
+      log.info('[PathManager] Read DataDir from YAML config:', configPath, '->', dataDir)
       return dataDir
     } catch (error) {
-      log.warn("[PathManager] Failed to read DataDir from YAML config:", error)
+      log.warn('[PathManager] Failed to read DataDir from YAML config:', error)
       return null
     }
   }
@@ -582,7 +582,7 @@ export class PathManager {
    * @returns The default absolute path to the data directory
    */
   getDefaultDataDirectory(): string {
-    return normalizeDataDirectoryPathForPlatform(path.join(this.runtimeDataScopePath, "apps", "data"), process.platform)
+    return normalizeDataDirectoryPathForPlatform(path.join(this.runtimeDataScopePath, 'apps', 'data'), process.platform)
   }
 
   applyDataDirectoryPath(resolvedPath: string): void {
@@ -605,11 +605,11 @@ export class PathManager {
   }
 
   getEmbeddedDotnetExecutableName(): string {
-    return process.platform === "win32" ? "dotnet.exe" : "dotnet"
+    return process.platform === 'win32' ? 'dotnet.exe' : 'dotnet'
   }
 
   getExpectedPackagedPinnedRuntimeRoot(platform: Platform = this.getCurrentPlatform()): string {
-    return resolveDesktopRuntimeComponentProgramRoot("dotnet", this.getRuntimeProgramHome(), platform)
+    return resolveDesktopRuntimeComponentProgramRoot('dotnet', this.getRuntimeProgramHome(), platform)
   }
 
   getExpectedPackagedEmbeddedRuntimeRoot(platform: Platform = this.getCurrentPlatform()): string {
@@ -621,7 +621,7 @@ export class PathManager {
   }
 
   getDevelopmentPinnedRuntimeRoot(platform: Platform = this.getCurrentPlatform()): string {
-    return resolveDesktopRuntimeComponentProgramRoot("dotnet", this.getRuntimeProgramHome(), platform)
+    return resolveDesktopRuntimeComponentProgramRoot('dotnet', this.getRuntimeProgramHome(), platform)
   }
 
   getDevelopmentEmbeddedRuntimeRoot(platform: Platform = this.getCurrentPlatform()): string {
@@ -629,7 +629,7 @@ export class PathManager {
   }
 
   getDevelopmentPortableRuntimeRoot(): string {
-    return path.resolve(process.cwd(), "resources", "portable-fixed", "current")
+    return path.resolve(process.cwd(), 'resources', 'portable-fixed', 'current')
   }
 
   getPinnedRuntimeRoot(platform: Platform = this.getCurrentPlatform()): string {
@@ -638,24 +638,24 @@ export class PathManager {
       if (override) {
         const resolvedOverride = path.resolve(override)
         const nestedPlatformRoot = path.join(resolvedOverride, platform)
-        const nestedPlatformCurrentRoot = path.join(nestedPlatformRoot, "current")
+        const nestedPlatformCurrentRoot = path.join(nestedPlatformRoot, 'current')
         if (fsSync.existsSync(path.join(nestedPlatformCurrentRoot, this.getEmbeddedDotnetExecutableName()))) {
           return nestedPlatformCurrentRoot
         }
         if (fsSync.existsSync(path.join(nestedPlatformRoot, this.getEmbeddedDotnetExecutableName()))) {
           return nestedPlatformRoot
         }
-        if (fsSync.existsSync(path.join(resolvedOverride, "current", this.getEmbeddedDotnetExecutableName()))) {
-          return path.join(resolvedOverride, "current")
+        if (fsSync.existsSync(path.join(resolvedOverride, 'current', this.getEmbeddedDotnetExecutableName()))) {
+          return path.join(resolvedOverride, 'current')
         }
 
         return resolvedOverride
       }
 
-      return resolveDesktopRuntimeComponentProgramRoot("dotnet", this.getRuntimeProgramHome(), platform)
+      return resolveDesktopRuntimeComponentProgramRoot('dotnet', this.getRuntimeProgramHome(), platform)
     }
 
-    return resolveDesktopRuntimeComponentProgramRoot("dotnet", this.getRuntimeProgramHome(), platform)
+    return resolveDesktopRuntimeComponentProgramRoot('dotnet', this.getRuntimeProgramHome(), platform)
   }
 
   getEmbeddedRuntimeRoot(platform: Platform = this.getCurrentPlatform()): string {
@@ -667,19 +667,19 @@ export class PathManager {
     if (override) {
       const resolvedOverride = path.resolve(override)
       const nestedPlatformRoot = path.join(resolvedOverride, platform)
-      const nestedPlatformCurrentRoot = path.join(nestedPlatformRoot, "current")
+      const nestedPlatformCurrentRoot = path.join(nestedPlatformRoot, 'current')
       if (fsSync.existsSync(path.join(nestedPlatformCurrentRoot, this.getEmbeddedDotnetExecutableName()))) {
         return nestedPlatformRoot
       }
       if (fsSync.existsSync(path.join(nestedPlatformRoot, this.getEmbeddedDotnetExecutableName()))) {
         return nestedPlatformRoot
       }
-      if (fsSync.existsSync(path.join(resolvedOverride, "current", this.getEmbeddedDotnetExecutableName()))) {
+      if (fsSync.existsSync(path.join(resolvedOverride, 'current', this.getEmbeddedDotnetExecutableName()))) {
         return resolvedOverride
       }
     }
 
-    return resolveDesktopRuntimeComponentContainerRoot("dotnet", this.getRuntimeProgramHome(), platform)
+    return resolveDesktopRuntimeComponentContainerRoot('dotnet', this.getRuntimeProgramHome(), platform)
   }
 
   getPortableRuntimeBundleRoot(): string {
@@ -699,8 +699,8 @@ export class PathManager {
     if (app.isPackaged && !process.env.HAGICODE_PORTABLE_RUNTIME_ROOT?.trim()) {
       const selection = resolvePackagedPortableRuntimeSelection(process.resourcesPath, PathManager.PORTABLE_FIXED_REQUIRED_FILES)
 
-      if (selection.selectionSource === "compatibility-flat-extra-root") {
-        log.warn("[PathManager] Falling back to compatibility Steam runtime layout under extra/current:", {
+      if (selection.selectionSource === 'compatibility-flat-extra-root') {
+        log.warn('[PathManager] Falling back to compatibility Steam runtime layout under extra/current:', {
           bundleRoot: selection.bundleRoot,
           runtimeRoot: selection.runtimeRoot,
         })
@@ -717,11 +717,11 @@ export class PathManager {
   }
 
   getPortableRuntimeConfigDir(): string {
-    return path.join(this.getPortableRuntimeRoot(), "config")
+    return path.join(this.getPortableRuntimeRoot(), 'config')
   }
 
   getPortableRuntimeLogsPath(): string {
-    return path.join(this.getPortableRuntimeRoot(), "lib", "logs")
+    return path.join(this.getPortableRuntimeRoot(), 'lib', 'logs')
   }
 
   getPortableRuntimeRequiredFiles(): string[] {
@@ -736,11 +736,11 @@ export class PathManager {
           exists: true,
           isValid: false,
           runtimeRoot,
-          missingFiles: ["<runtime root is not a directory>"],
+          missingFiles: ['<runtime root is not a directory>'],
         }
       }
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
         return {
           exists: false,
           isValid: false,
@@ -785,12 +785,12 @@ export class PathManager {
     const platform = process.platform
     const arch = process.arch
 
-    if (platform === "linux") {
-      return arch === "arm64" ? "linux-arm64" : "linux-x64"
+    if (platform === 'linux') {
+      return arch === 'arm64' ? 'linux-arm64' : 'linux-x64'
     }
-    if (platform === "win32") return "win-x64"
-    if (platform === "darwin") {
-      return arch === "arm64" ? "osx-arm64" : "osx-x64"
+    if (platform === 'win32') return 'win-x64'
+    if (platform === 'darwin') {
+      return arch === 'arm64' ? 'osx-arm64' : 'osx-x64'
     }
 
     throw new Error(`Unsupported platform: ${platform} ${arch}`)
@@ -816,7 +816,7 @@ export class PathManager {
         await fs.access(dir)
       } catch {
         await fs.mkdir(dir, { recursive: true })
-        log.info("[PathManager] Created directory:", dir)
+        log.info('[PathManager] Created directory:', dir)
       }
     }
   }
@@ -837,14 +837,14 @@ export class PathManager {
     const oldFormatMatch = filename.match(/^hagicode-(\d+\.\d+\.\d+(?:-[a-zA-Z0-9\.]+)?)-([a-zA-Z]+)-x64(-nort)?\.zip$/)
     if (oldFormatMatch) {
       const oldPlatform = oldFormatMatch[2].toLowerCase()
-      if (oldPlatform.includes("linux") || oldPlatform.includes("ubuntu")) {
-        return "linux-x64"
+      if (oldPlatform.includes('linux') || oldPlatform.includes('ubuntu')) {
+        return 'linux-x64'
       }
-      if (oldPlatform.includes("win")) {
-        return "win-x64"
+      if (oldPlatform.includes('win')) {
+        return 'win-x64'
       }
-      if (oldPlatform.includes("darwin") || oldPlatform.includes("mac") || oldPlatform.includes("osx")) {
-        return "osx-x64"
+      if (oldPlatform.includes('darwin') || oldPlatform.includes('mac') || oldPlatform.includes('osx')) {
+        return 'osx-x64'
       }
     }
 
@@ -857,7 +857,7 @@ export class PathManager {
    * @returns Path to the version's logs directory
    */
   getLogsPath(versionId: string): string {
-    return path.join(this.paths.appsInstalled, versionId, "lib", "logs")
+    return path.join(this.paths.appsInstalled, versionId, 'lib', 'logs')
   }
 
   /**
@@ -867,7 +867,7 @@ export class PathManager {
    * @deprecated Use getInstalledVersionPath instead with version ID
    */
   getExecutablePath(platform: Platform): string {
-    return path.join(this.getInstalledPath(platform), "bin")
+    return path.join(this.getInstalledPath(platform), 'bin')
   }
 
   /**
@@ -876,8 +876,8 @@ export class PathManager {
    */
   getWebServiceExecutableName(): string {
     const platform = process.platform
-    if (platform === "win32") return "Newbe.PCode.Web.Service.exe"
-    if (platform === "darwin" || platform === "linux") return "Newbe.PCode.Web.Service"
+    if (platform === 'win32') return 'Newbe.PCode.Web.Service.exe'
+    if (platform === 'darwin' || platform === 'linux') return 'Newbe.PCode.Web.Service'
     throw new Error(`Unsupported platform: ${platform}`)
   }
 }

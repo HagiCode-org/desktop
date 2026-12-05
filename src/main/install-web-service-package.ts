@@ -1,6 +1,6 @@
-import type { InstallWebServicePackageOptions, InstallWebServicePackageResult } from "../types/version-install.js"
-import type { VersionDownloadProgress } from "../types/version-download.js"
-import type { ActiveRuntimeDescriptor } from "../types/distribution-mode.js"
+import type { InstallWebServicePackageOptions, InstallWebServicePackageResult } from '../types/version-install.js'
+import type { VersionDownloadProgress } from '../types/version-download.js'
+import type { ActiveRuntimeDescriptor } from '../types/distribution-mode.js'
 
 type ProgressCallback = (progress: VersionDownloadProgress) => void
 
@@ -62,8 +62,8 @@ export async function installWebServicePackageWithAutoSwitch(
   options: InstallWebServicePackageOptions = {},
 ): Promise<InstallWebServicePackageResult> {
   const emitProgress = (progress: VersionDownloadProgress) => {
-    deps.mainWindow.webContents.send("version:install-progress", progress)
-    deps.mainWindow.webContents.send("package-install-progress", progress)
+    deps.mainWindow.webContents.send('version:install-progress', progress)
+    deps.mainWindow.webContents.send('package-install-progress', progress)
   }
   const onProgress: ProgressCallback = (progress) => {
     emitProgress(progress)
@@ -85,7 +85,7 @@ export async function installWebServicePackageWithAutoSwitch(
   await syncActiveRuntime(deps.versionManager, deps.webServiceManager)
 
   const updatedVersions = await deps.versionManager.getInstalledVersions()
-  deps.mainWindow.webContents.send("version:installedVersionsChanged", updatedVersions)
+  deps.mainWindow.webContents.send('version:installedVersionsChanged', updatedVersions)
 
   let autoSwitched = false
   let switchError: string | undefined
@@ -93,14 +93,14 @@ export async function installWebServicePackageWithAutoSwitch(
   if (options.autoSwitchWhenIdle) {
     try {
       const webServiceStatus = await deps.webServiceManager.getStatus()
-      if (webServiceStatus.status !== "running") {
+      if (webServiceStatus.status !== 'running') {
         emitProgress({
           current: 95,
           total: 100,
           percentage: 95,
-          stage: "switching",
-          mode: "http-direct",
-          message: "switching-active-version",
+          stage: 'switching',
+          mode: 'http-direct',
+          message: 'switching-active-version',
         })
 
         const switchResult = await deps.versionManager.switchVersion(versionId)
@@ -116,7 +116,7 @@ export async function installWebServicePackageWithAutoSwitch(
     }
   }
 
-  await deps.refreshVersionUpdateSnapshot?.("web-service-package-installed")
+  await deps.refreshVersionUpdateSnapshot?.('web-service-package-installed')
 
   const activeVersion = await deps.versionManager.getActiveVersion()
   return {

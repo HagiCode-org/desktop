@@ -1,4 +1,4 @@
-import type { InterfaceOpeningMethod } from "./config.js"
+import type { InterfaceOpeningMethod } from './config.js'
 
 export interface OpenPreferredInterfaceOptions {
   url: unknown
@@ -9,13 +9,13 @@ export interface OpenPreferredInterfaceOptions {
 }
 
 export function isValidServiceUrl(url: unknown): url is string {
-  if (typeof url !== "string" || url.trim().length === 0) {
+  if (typeof url !== 'string' || url.trim().length === 0) {
     return false
   }
 
   try {
     const parsedUrl = new URL(url)
-    return parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:"
+    return parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:'
   } catch {
     return false
   }
@@ -26,7 +26,7 @@ export async function openPreferredInterface({ url, method, openInApp, openInBro
     return
   }
 
-  const opener = method === "in-app" ? openInApp : openInBrowser
+  const opener = method === 'in-app' ? openInApp : openInBrowser
   try {
     const succeeded = await opener(url)
     if (!succeeded) {

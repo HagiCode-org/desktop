@@ -1,9 +1,9 @@
-import https from "https"
-import fs from "node:fs/promises"
-import path from "node:path"
-import log from "electron-log"
-import type { PresetIndex, PresetFetchResult, ProviderPreset, DEFAULT_PRESET_SOURCE, ProviderPresetMap } from "../types/preset.js"
-import { PresetCacheManager } from "./preset-cache-manager.js"
+import https from 'https'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import log from 'electron-log'
+import type { PresetIndex, PresetFetchResult, ProviderPreset, DEFAULT_PRESET_SOURCE, ProviderPresetMap } from '../types/preset.js'
+import { PresetCacheManager } from './preset-cache-manager.js'
 
 /**
  * PresetLoader handles fetching and loading preset configurations
@@ -19,7 +19,7 @@ export class PresetLoader {
     this.cacheManager = cacheManager
     this.presetBaseUrl = this.getPresetSourceUrl()
 
-    log.info("[PresetLoader] Initialized with base URL:", this.presetBaseUrl)
+    log.info('[PresetLoader] Initialized with base URL:', this.presetBaseUrl)
   }
 
   /**
@@ -30,12 +30,12 @@ export class PresetLoader {
     // Check environment variable
     const envUrl = process.env.HAGICODE_PRESETS_BASE_URL
     if (envUrl) {
-      log.info("[PresetLoader] Using preset URL from environment:", envUrl)
+      log.info('[PresetLoader] Using preset URL from environment:', envUrl)
       return envUrl
     }
 
     // Use default URL
-    return "https://docs.hagicode.com/presets/index.json"
+    return 'https://docs.hagicode.com/presets/index.json'
   }
 
   /**
@@ -47,7 +47,7 @@ export class PresetLoader {
   async fetchPreset(forceRefresh = false): Promise<PresetFetchResult> {
     // Return existing promise if fetch is in progress (deduplicate concurrent requests)
     if (this.fetchPromise && !forceRefresh) {
-      log.info("[PresetLoader] Returning in-flight fetch promise")
+      log.info('[PresetLoader] Returning in-flight fetch promise')
       return this.fetchPromise
     }
 
@@ -66,20 +66,20 @@ export class PresetLoader {
    */
   private async doFetchPreset(forceRefresh: boolean): Promise<PresetFetchResult> {
     try {
-      log.info("[PresetLoader] Fetching presets, forceRefresh:", forceRefresh)
+      log.info('[PresetLoader] Fetching presets, forceRefresh:', forceRefresh)
 
       // Step 1: Check cache if not forcing refresh
       if (!forceRefresh) {
         const cacheValidation = await this.cacheManager.isCacheValid()
 
         if (cacheValidation.isValid) {
-          log.info("[PresetLoader] Using cached presets")
+          log.info('[PresetLoader] Using cached presets')
           const cached = await this.cacheManager.getCachedPreset()
           if (cached) {
             return {
               success: true,
               data: cached.presets,
-              source: "cache",
+              source: 'cache',
             }
           }
         }
@@ -92,31 +92,31 @@ export class PresetLoader {
         // Save to cache
         await this.cacheManager.setCachedPreset(remoteData)
 
-        log.info("[PresetLoader] Preset fetched from remote and cached")
+        log.info('[PresetLoader] Preset fetched from remote and cached')
 
         return {
           success: true,
           data: remoteData,
-          source: "remote",
+          source: 'remote',
         }
       } catch (remoteError) {
-        log.warn("[PresetLoader] Remote fetch failed:", remoteError)
+        log.warn('[PresetLoader] Remote fetch failed:', remoteError)
 
         // Remote failed - return failure so UI shows only custom option
         // Do NOT fall back to bundle or hardcoded - always require remote
-        log.error("[PresetLoader] Remote fetch failed, returning empty presets")
+        log.error('[PresetLoader] Remote fetch failed, returning empty presets')
         return {
           success: false,
           error: remoteError instanceof Error ? remoteError.message : String(remoteError),
-          source: "fallback",
+          source: 'fallback',
           data: {
-            version: "1.0.0",
+            version: '1.0.0',
             lastUpdated: new Date().toISOString(),
-            _version: "1.0",
+            _version: '1.0',
             types: {
-              "claude-code": {
-                path: "claude-code",
-                description: "Claude Code AI 配置预设",
+              'claude-code': {
+                path: 'claude-code',
+                description: 'Claude Code AI 配置预设',
                 providers: {},
               },
             },
@@ -125,20 +125,20 @@ export class PresetLoader {
       }
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error)
-      log.error("[PresetLoader] Fetch failed:", errorMessage)
+      log.error('[PresetLoader] Fetch failed:', errorMessage)
 
       return {
         success: false,
         error: errorMessage,
-        source: "fallback",
+        source: 'fallback',
         data: {
-          version: "1.0.0",
+          version: '1.0.0',
           lastUpdated: new Date().toISOString(),
-          _version: "1.0",
+          _version: '1.0',
           types: {
-            "claude-code": {
-              path: "claude-code",
-              description: "Claude Code AI 配置预设",
+            'claude-code': {
+              path: 'claude-code',
+              description: 'Claude Code AI 配置预设',
               providers: {},
             },
           },
@@ -158,24 +158,24 @@ export class PresetLoader {
         hostname: url.hostname,
         port: url.port || 443,
         path: url.pathname,
-        method: "GET",
+        method: 'GET',
         headers: {
-          Accept: "application/json",
-          "User-Agent": "HagiCode-Desktop",
+          Accept: 'application/json',
+          'User-Agent': 'HagiCode-Desktop',
         },
         timeout: 10000, // 10 second timeout
       }
 
-      log.info("[PresetLoader] Fetching from remote:", this.presetBaseUrl)
+      log.info('[PresetLoader] Fetching from remote:', this.presetBaseUrl)
 
       const req = https.request(options, (res) => {
-        let data = ""
+        let data = ''
 
-        res.on("data", (chunk) => {
+        res.on('data', (chunk) => {
           data += chunk
         })
 
-        res.on("end", () => {
+        res.on('end', () => {
           try {
             if (res.statusCode !== 200) {
               throw new Error(`HTTP ${res.statusCode}: ${res.statusMessage}`)
@@ -184,21 +184,21 @@ export class PresetLoader {
             const presets = JSON.parse(data) as PresetIndex
             resolve(presets)
           } catch (parseError) {
-            log.error("[PresetLoader] Failed to parse remote data:", parseError)
-            reject(new Error("Invalid preset data format"))
+            log.error('[PresetLoader] Failed to parse remote data:', parseError)
+            reject(new Error('Invalid preset data format'))
           }
         })
       })
 
-      req.on("error", (error) => {
-        log.error("[PresetLoader] Remote request error:", error)
+      req.on('error', (error) => {
+        log.error('[PresetLoader] Remote request error:', error)
         reject(new Error(`Network error: ${error.message}`))
       })
 
-      req.on("timeout", () => {
-        log.error("[PresetLoader] Request timeout")
+      req.on('timeout', () => {
+        log.error('[PresetLoader] Request timeout')
         req.destroy()
-        reject(new Error("Request timeout"))
+        reject(new Error('Request timeout'))
       })
 
       req.end()
@@ -213,30 +213,30 @@ export class PresetLoader {
   private async fetchProviderFile(relativePath: string): Promise<ProviderPreset> {
     return new Promise((resolve, reject) => {
       const baseUrl = new URL(this.presetBaseUrl)
-      const providerUrl = new URL(relativePath, baseUrl.origin + baseUrl.pathname.replace("index.json", ""))
+      const providerUrl = new URL(relativePath, baseUrl.origin + baseUrl.pathname.replace('index.json', ''))
 
       const options = {
         hostname: providerUrl.hostname,
         port: providerUrl.port || 443,
         path: providerUrl.pathname,
-        method: "GET",
+        method: 'GET',
         headers: {
-          Accept: "application/json",
-          "User-Agent": "HagiCode-Desktop",
+          Accept: 'application/json',
+          'User-Agent': 'HagiCode-Desktop',
         },
         timeout: 10000,
       }
 
-      log.info("[PresetLoader] Fetching provider from:", providerUrl.href)
+      log.info('[PresetLoader] Fetching provider from:', providerUrl.href)
 
       const req = https.request(options, (res) => {
-        let data = ""
+        let data = ''
 
-        res.on("data", (chunk) => {
+        res.on('data', (chunk) => {
           data += chunk
         })
 
-        res.on("end", () => {
+        res.on('end', () => {
           try {
             if (res.statusCode !== 200) {
               throw new Error(`HTTP ${res.statusCode}: ${res.statusMessage}`)
@@ -245,21 +245,21 @@ export class PresetLoader {
             const providerData = JSON.parse(data) as ProviderPreset
             resolve(providerData)
           } catch (parseError) {
-            log.error("[PresetLoader] Failed to parse provider data:", parseError)
-            reject(new Error("Invalid provider data format"))
+            log.error('[PresetLoader] Failed to parse provider data:', parseError)
+            reject(new Error('Invalid provider data format'))
           }
         })
       })
 
-      req.on("error", (error) => {
-        log.error("[PresetLoader] Provider request error:", error)
+      req.on('error', (error) => {
+        log.error('[PresetLoader] Provider request error:', error)
         reject(new Error(`Network error: ${error.message}`))
       })
 
-      req.on("timeout", () => {
-        log.error("[PresetLoader] Provider request timeout")
+      req.on('timeout', () => {
+        log.error('[PresetLoader] Provider request timeout')
         req.destroy()
-        reject(new Error("Request timeout"))
+        reject(new Error('Request timeout'))
       })
 
       req.end()
@@ -272,30 +272,30 @@ export class PresetLoader {
    */
   private getHardcodedFallback(): PresetFetchResult {
     const fallback: PresetIndex = {
-      version: "1.0.0-fallback",
+      version: '1.0.0-fallback',
       lastUpdated: new Date().toISOString(),
-      _version: "1.0",
+      _version: '1.0',
       types: {
-        "claude-code": {
-          path: "claude-code",
-          description: "Fallback Claude Code presets",
+        'claude-code': {
+          path: 'claude-code',
+          description: 'Fallback Claude Code presets',
           providers: {
             anthropic: {
-              path: "claude-code/providers/anthropic.json",
-              name: "Anthropic Official",
-              description: "官方 Anthropic API",
+              path: 'claude-code/providers/anthropic.json',
+              name: 'Anthropic Official',
+              description: '官方 Anthropic API',
               recommended: false,
             },
             zai: {
-              path: "claude-code/providers/zai.json",
-              name: "智谱 AI",
-              description: "智谱 AI 提供的 Claude API 兼容服务",
+              path: 'claude-code/providers/zai.json',
+              name: '智谱 AI',
+              description: '智谱 AI 提供的 Claude API 兼容服务',
               recommended: true,
             },
             aliyun: {
-              path: "claude-code/providers/aliyun.json",
-              name: "阿里云 DashScope",
-              description: "阿里云灵积平台提供的 Claude API 兼容服务",
+              path: 'claude-code/providers/aliyun.json',
+              name: '阿里云 DashScope',
+              description: '阿里云灵积平台提供的 Claude API 兼容服务',
               recommended: true,
             },
           },
@@ -306,7 +306,7 @@ export class PresetLoader {
     return {
       success: true,
       data: fallback,
-      source: "fallback",
+      source: 'fallback',
     }
   }
 
@@ -322,15 +322,15 @@ export class PresetLoader {
       const result = await this.fetchPreset()
 
       if (!result.success || !result.data) {
-        log.warn("[PresetLoader] No preset data available")
+        log.warn('[PresetLoader] No preset data available')
         return null
       }
 
       // Find provider in claude-code type
-      const claudeCodeType = result.data.types["claude-code"]
+      const claudeCodeType = result.data.types['claude-code']
 
       if (!claudeCodeType) {
-        log.warn("[PresetLoader] No claude-code preset type found")
+        log.warn('[PresetLoader] No claude-code preset type found')
         return null
       }
 
@@ -338,7 +338,7 @@ export class PresetLoader {
       const indexProvider = claudeCodeType.providers[providerId]
 
       if (!indexProvider) {
-        log.warn("[PresetLoader] Provider not found:", providerId)
+        log.warn('[PresetLoader] Provider not found:', providerId)
         return null
       }
 
@@ -350,20 +350,20 @@ export class PresetLoader {
           providerId,
         }
       } catch (fetchError) {
-        log.warn("[PresetLoader] Failed to fetch provider file, using index data:", fetchError)
+        log.warn('[PresetLoader] Failed to fetch provider file, using index data:', fetchError)
         // Fall back to index data with minimal info (continue below)
       }
 
       // Fallback: Create minimal provider preset from index data
       const providerPreset: ProviderPreset = {
-        providerId: indexProvider.path.split("/")[0], // Extract provider ID from path
+        providerId: indexProvider.path.split('/')[0], // Extract provider ID from path
         name: indexProvider.name,
         description: indexProvider.description,
         apiUrl: {
-          codingPlanForAnthropic: "", // Will be filled by ClaudeConfigManager
+          codingPlanForAnthropic: '', // Will be filled by ClaudeConfigManager
         },
         recommended: indexProvider.recommended,
-        region: "global", // Default region
+        region: 'global', // Default region
         defaultModels: {
           haiku: undefined,
           sonnet: undefined,
@@ -373,7 +373,7 @@ export class PresetLoader {
 
       return providerPreset
     } catch (error) {
-      log.error("[PresetLoader] Failed to get provider preset:", error)
+      log.error('[PresetLoader] Failed to get provider preset:', error)
       return null
     }
   }
@@ -386,11 +386,11 @@ export class PresetLoader {
     const result = await this.fetchPreset()
 
     if (!result.success || !result.data) {
-      log.warn("[PresetLoader] No preset data available for providers list")
+      log.warn('[PresetLoader] No preset data available for providers list')
       return {}
     }
 
-    const claudeCodeType = result.data.types["claude-code"]
+    const claudeCodeType = result.data.types['claude-code']
 
     if (!claudeCodeType) {
       return {}
@@ -405,10 +405,10 @@ export class PresetLoader {
         name: indexProvider.name,
         description: indexProvider.description,
         apiUrl: {
-          codingPlanForAnthropic: "", // Will be filled by ClaudeConfigManager
+          codingPlanForAnthropic: '', // Will be filled by ClaudeConfigManager
         },
         recommended: indexProvider.recommended,
-        region: "global",
+        region: 'global',
         defaultModels: {
           haiku: undefined,
           sonnet: undefined,
@@ -435,7 +435,7 @@ export class PresetLoader {
    * @returns Preset fetch result
    */
   async refreshPreset(): Promise<PresetFetchResult> {
-    log.info("[PresetLoader] Force refreshing presets")
+    log.info('[PresetLoader] Force refreshing presets')
 
     // Fetch with force flag to bypass cache
     return this.fetchPreset(true)
@@ -454,7 +454,7 @@ export class PresetLoader {
    * @returns Success status
    */
   async clearCache(): Promise<{ success: boolean; error?: string }> {
-    log.info("[PresetLoader] Clearing preset cache")
+    log.info('[PresetLoader] Clearing preset cache')
 
     return this.cacheManager.clearCache()
   }

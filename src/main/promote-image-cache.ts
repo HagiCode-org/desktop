@@ -1,8 +1,8 @@
-import { createHash, randomUUID } from "node:crypto"
-import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises"
-import path from "node:path"
-import log from "electron-log"
-import { desktopHttpClient, type DesktopHttpClient } from "./http-client.js"
+import { createHash, randomUUID } from 'node:crypto'
+import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import log from 'electron-log'
+import { desktopHttpClient, type DesktopHttpClient } from './http-client.js'
 
 export const PROMOTE_IMAGE_MAX_BYTES = 2 * 1024 * 1024
 export const PROMOTE_IMAGE_CONCURRENCY = 2
@@ -32,7 +32,7 @@ export interface PromoteStoredImage {
 export interface PromoteImageCacheOptions {
   imageDir: string
   indexOrigin: string
-  httpClient?: Pick<DesktopHttpClient, "requestBinary">
+  httpClient?: Pick<DesktopHttpClient, 'requestBinary'>
   budgetMs: number
   maxBytes?: number
   tierTimeoutMs?: number
@@ -40,7 +40,7 @@ export interface PromoteImageCacheOptions {
 }
 
 interface ImageType {
-  ext: "png" | "jpg" | "webp" | "gif" | "avif"
+  ext: 'png' | 'jpg' | 'webp' | 'gif' | 'avif'
   contentType: string
 }
 
@@ -54,37 +54,37 @@ interface PendingImage {
   attempts: ImageAttempt[]
 }
 
-const CONTENT_TYPES: Record<ImageType["ext"], string> = {
-  png: "image/png",
-  jpg: "image/jpeg",
-  webp: "image/webp",
-  gif: "image/gif",
-  avif: "image/avif",
+const CONTENT_TYPES: Record<ImageType['ext'], string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  avif: 'image/avif',
 }
 
 function startsWithBytes(bytes: Buffer, offset: number, signature: string): boolean {
-  return bytes.length >= offset + signature.length && bytes.subarray(offset, offset + signature.length).toString("latin1") === signature
+  return bytes.length >= offset + signature.length && bytes.subarray(offset, offset + signature.length).toString('latin1') === signature
 }
 
 export function detectImageType(bytes: Buffer): ImageType | null {
-  if (startsWithBytes(bytes, 0, "\x89PNG\r\n\x1a\n")) return { ext: "png", contentType: CONTENT_TYPES.png }
+  if (startsWithBytes(bytes, 0, '\x89PNG\r\n\x1a\n')) return { ext: 'png', contentType: CONTENT_TYPES.png }
   if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
-    return { ext: "jpg", contentType: CONTENT_TYPES.jpg }
+    return { ext: 'jpg', contentType: CONTENT_TYPES.jpg }
   }
-  if (startsWithBytes(bytes, 0, "GIF87a") || startsWithBytes(bytes, 0, "GIF89a")) {
-    return { ext: "gif", contentType: CONTENT_TYPES.gif }
+  if (startsWithBytes(bytes, 0, 'GIF87a') || startsWithBytes(bytes, 0, 'GIF89a')) {
+    return { ext: 'gif', contentType: CONTENT_TYPES.gif }
   }
-  if (startsWithBytes(bytes, 0, "RIFF") && startsWithBytes(bytes, 8, "WEBP")) {
-    return { ext: "webp", contentType: CONTENT_TYPES.webp }
+  if (startsWithBytes(bytes, 0, 'RIFF') && startsWithBytes(bytes, 8, 'WEBP')) {
+    return { ext: 'webp', contentType: CONTENT_TYPES.webp }
   }
-  if (startsWithBytes(bytes, 4, "ftyp") && (startsWithBytes(bytes, 8, "avif") || startsWithBytes(bytes, 8, "avis"))) {
-    return { ext: "avif", contentType: CONTENT_TYPES.avif }
+  if (startsWithBytes(bytes, 4, 'ftyp') && (startsWithBytes(bytes, 8, 'avif') || startsWithBytes(bytes, 8, 'avis'))) {
+    return { ext: 'avif', contentType: CONTENT_TYPES.avif }
   }
   return null
 }
 
 export function isPositiveInteger(value: unknown): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value > 0
+  return typeof value === 'number' && Number.isInteger(value) && value > 0
 }
 
 export function resolveImageSource(src: string, indexOrigin: string): URL | null {
@@ -95,7 +95,7 @@ export function resolveImageSource(src: string, indexOrigin: string): URL | null
     const url = new URL(trimmed, origin)
     if (url.origin !== origin.origin) return null
     if (url.username || url.password) return null
-    if (url.protocol !== "http:" && url.protocol !== "https:") return null
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
     return url
   } catch {
     return null
@@ -103,13 +103,13 @@ export function resolveImageSource(src: string, indexOrigin: string): URL | null
 }
 
 export function imageKeyForUrl(url: URL): string {
-  return createHash("sha256").update(url.href).digest("hex").slice(0, 32)
+  return createHash('sha256').update(url.href).digest('hex').slice(0, 32)
 }
 
 export class PromoteImageCache {
   private readonly imageDir: string
   private readonly indexOrigin: string
-  private readonly httpClient: Pick<DesktopHttpClient, "requestBinary">
+  private readonly httpClient: Pick<DesktopHttpClient, 'requestBinary'>
   private readonly budgetMs: number
   private readonly maxBytes: number
   private readonly tierTimeoutMs: number
@@ -138,7 +138,7 @@ export class PromoteImageCache {
       if (!isPositiveInteger(source.width) || !isPositiveInteger(source.height)) continue
       const url = resolveImageSource(source.src, this.indexOrigin)
       if (!url) {
-        log.warn("[PromoteImageCache] Skipped image outside the Index origin")
+        log.warn('[PromoteImageCache] Skipped image outside the Index origin')
         continue
       }
       const key = imageKeyForUrl(url)
@@ -151,7 +151,7 @@ export class PromoteImageCache {
       await mkdir(this.imageDir, { recursive: true })
       stored = await this.indexStoredFiles()
     } catch (error) {
-      log.warn("[PromoteImageCache] Image folder unavailable:", error)
+      log.warn('[PromoteImageCache] Image folder unavailable:', error)
       return result
     }
 
@@ -195,7 +195,7 @@ export class PromoteImageCache {
       try {
         await unlink(path.join(this.imageDir, name))
       } catch (error) {
-        log.warn("[PromoteImageCache] Failed to delete unreferenced image:", error)
+        log.warn('[PromoteImageCache] Failed to delete unreferenced image:', error)
       }
     }
   }
@@ -239,7 +239,7 @@ export class PromoteImageCache {
     for (const tier of tiers) {
       const url = resolveImageSource(tier.src, this.indexOrigin)
       if (!url) {
-        log.warn("[PromoteImageCache] Dropped unusable image tier")
+        log.warn('[PromoteImageCache] Dropped unusable image tier')
         continue
       }
       if (seen.has(url.href)) continue
@@ -265,15 +265,15 @@ export class PromoteImageCache {
   private async downloadTier(key: string, attempt: ImageAttempt, timeoutMs: number): Promise<PromoteStoredImage | null> {
     try {
       const response = await this.httpClient.requestBinary(attempt.url.href, {
-        headers: { Accept: "image/*" },
-        redirect: "error",
+        headers: { Accept: 'image/*' },
+        redirect: 'error',
         maxBytes: this.maxBytes,
         timeoutMs,
         validateStatus: (status) => status === 200,
       })
       const type = detectImageType(response.data)
       if (!type || (attempt.type !== undefined && type.contentType !== attempt.type)) {
-        log.warn("[PromoteImageCache] Rejected image tier with unsupported or mismatched content")
+        log.warn('[PromoteImageCache] Rejected image tier with unsupported or mismatched content')
         return null
       }
 
@@ -281,7 +281,7 @@ export class PromoteImageCache {
       await this.writeAtomically(fileName, response.data)
       return { fileName, contentType: type.contentType }
     } catch (error) {
-      log.warn("[PromoteImageCache] Image download skipped:", error)
+      log.warn('[PromoteImageCache] Image download skipped:', error)
       return null
     }
   }
@@ -307,6 +307,6 @@ export class PromoteImageCache {
 }
 
 function contentTypeForFileName(fileName: string): string {
-  const ext = fileName.slice(fileName.lastIndexOf(".") + 1) as ImageType["ext"]
+  const ext = fileName.slice(fileName.lastIndexOf('.') + 1) as ImageType['ext']
   return CONTENT_TYPES[ext]
 }

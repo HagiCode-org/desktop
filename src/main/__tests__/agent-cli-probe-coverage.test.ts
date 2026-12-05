@@ -1,11 +1,11 @@
-import assert from "node:assert/strict"
-import { describe, it } from "node:test"
-import { desktopAgentCliCatalog } from "../../shared/agent-cli-catalog.js"
-import { buildManagedNpmPackageDefinitions, buildManagedPackageGlobalInstallCommand } from "../../shared/npm-managed-packages.js"
-import { readyAgentCliRequirements } from "../../shared/__tests__/agent-cli-metadata.fixture.js"
-import { catalogCliIds, documentedMethods, exclusions, installCases } from "../../../scripts/agent-cli-probe/install-cases.mjs"
-import { buildInstallPlan } from "../../../scripts/agent-cli-probe/install-cli.mjs"
-import { getManagedPackageInstallArgs } from "../../shared/npm-managed-packages.js"
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { desktopAgentCliCatalog } from '../../shared/agent-cli-catalog.js'
+import { buildManagedNpmPackageDefinitions, buildManagedPackageGlobalInstallCommand } from '../../shared/npm-managed-packages.js'
+import { readyAgentCliRequirements } from '../../shared/__tests__/agent-cli-metadata.fixture.js'
+import { catalogCliIds, documentedMethods, exclusions, installCases } from '../../../scripts/agent-cli-probe/install-cases.mjs'
+import { buildInstallPlan } from '../../../scripts/agent-cli-probe/install-cli.mjs'
+import { getManagedPackageInstallArgs } from '../../shared/npm-managed-packages.js'
 
 const managedNpmPackages = buildManagedNpmPackageDefinitions(readyAgentCliRequirements())
 
@@ -77,86 +77,86 @@ function realInput(): CoverageInput {
   return {
     catalogIds: desktopAgentCliCatalog.map((item) => item.id),
     registryCatalogIds: catalogCliIds,
-    managedAgentPackages: managedNpmPackages.filter((item) => item.category === "agent-cli" || Boolean(item.externalCli)),
+    managedAgentPackages: managedNpmPackages.filter((item) => item.category === 'agent-cli' || Boolean(item.externalCli)),
     cases: installCases,
     exclusions,
     documentedMethods,
   }
 }
 
-describe("agent CLI probe coverage guard", () => {
-  it("covers every catalog CLI, managed agent package and documented method in the real registry", () => {
+describe('agent CLI probe coverage guard', () => {
+  it('covers every catalog CLI, managed agent package and documented method in the real registry', () => {
     assert.deepEqual(findCoverageGaps(realInput()), [])
   })
 
-  it("names a catalog CLI that has neither a case nor an exclusion", () => {
+  it('names a catalog CLI that has neither a case nor an exclusion', () => {
     const input = realInput()
-    const gaps = findCoverageGaps({ ...input, catalogIds: [...input.catalogIds, "new-cli"], registryCatalogIds: [...input.registryCatalogIds, "new-cli"] })
+    const gaps = findCoverageGaps({ ...input, catalogIds: [...input.catalogIds, 'new-cli'], registryCatalogIds: [...input.registryCatalogIds, 'new-cli'] })
     assert.ok(
-      gaps.some((message) => message.includes('"new-cli"') && message.includes("neither a case nor an exclusion")),
-      gaps.join("\n"),
+      gaps.some((message) => message.includes('"new-cli"') && message.includes('neither a case nor an exclusion')),
+      gaps.join('\n'),
     )
   })
 
-  it("fails when a managed agent npm package has no case", () => {
+  it('fails when a managed agent npm package has no case', () => {
     const input = realInput()
     const gaps = findCoverageGaps({
       ...input,
-      managedAgentPackages: [...input.managedAgentPackages, { id: "fixture-agent", agentCliId: "codex", category: "agent-cli" }],
+      managedAgentPackages: [...input.managedAgentPackages, { id: 'fixture-agent', agentCliId: 'codex', category: 'agent-cli' }],
     })
     assert.ok(
       gaps.some((message) => message.includes('"fixture-agent"')),
-      gaps.join("\n"),
+      gaps.join('\n'),
     )
   })
 
-  it("fails when a documented Claude Code method is neither a case nor an exclusion", () => {
+  it('fails when a documented Claude Code method is neither a case nor an exclusion', () => {
     const input = realInput()
     const gaps = findCoverageGaps({
       ...input,
-      documentedMethods: { ...input.documentedMethods, "claude-code": [...input.documentedMethods["claude-code"], "snap"] },
+      documentedMethods: { ...input.documentedMethods, 'claude-code': [...input.documentedMethods['claude-code'], 'snap'] },
     })
     assert.ok(
-      gaps.some((message) => message.includes("claude-code/snap")),
-      gaps.join("\n"),
+      gaps.some((message) => message.includes('claude-code/snap')),
+      gaps.join('\n'),
     )
   })
 
-  it("fails when an exclusion has an empty reason", () => {
+  it('fails when an exclusion has an empty reason', () => {
     const input = realInput()
-    const gaps = findCoverageGaps({ ...input, exclusions: [...input.exclusions, { cliId: "codex", method: "x", reason: "  " }] })
+    const gaps = findCoverageGaps({ ...input, exclusions: [...input.exclusions, { cliId: 'codex', method: 'x', reason: '  ' }] })
     assert.ok(
-      gaps.some((message) => message.includes("codex/x") && message.includes("empty reason")),
-      gaps.join("\n"),
+      gaps.some((message) => message.includes('codex/x') && message.includes('empty reason')),
+      gaps.join('\n'),
     )
   })
 })
 
-describe("agent CLI probe install commands follow the product definition", () => {
-  it("derives the pi npm command from the package definition, with its pin and --ignore-scripts", () => {
-    const row = installCases.find((item) => item.id === "pi/npm")
+describe('agent CLI probe install commands follow the product definition', () => {
+  it('derives the pi npm command from the package definition, with its pin and --ignore-scripts', () => {
+    const row = installCases.find((item) => item.id === 'pi/npm')
     assert.ok(row)
     const plan = buildInstallPlan(row, {
-      platform: "linux",
+      platform: 'linux',
       managedPackages: managedNpmPackages,
       buildInstallArgs: (definition) => getManagedPackageInstallArgs(definition),
     })
     assert.match(plan.display, /@earendil-works\/pi-coding-agent@0\.78\.1/)
     assert.match(plan.display, /--ignore-scripts/)
-    const pi = managedNpmPackages.find((item) => item.id === "pi")
+    const pi = managedNpmPackages.find((item) => item.id === 'pi')
     assert.ok(pi)
-    assert.equal(buildManagedPackageGlobalInstallCommand(pi).includes("--ignore-scripts"), true)
+    assert.equal(buildManagedPackageGlobalInstallCommand(pi).includes('--ignore-scripts'), true)
   })
 
-  it("takes the Oh My Pi installer from externalCli.installers", () => {
-    const row = installCases.find((item) => item.id === "oh-my-pi/external-installer")
+  it('takes the Oh My Pi installer from externalCli.installers', () => {
+    const row = installCases.find((item) => item.id === 'oh-my-pi/external-installer')
     assert.ok(row)
     const plan = buildInstallPlan(row, {
-      platform: "win32",
+      platform: 'win32',
       managedPackages: managedNpmPackages,
       buildInstallArgs: (definition) => getManagedPackageInstallArgs(definition),
     })
-    assert.equal(plan.argv[0], "powershell.exe")
+    assert.equal(plan.argv[0], 'powershell.exe')
     assert.match(plan.display, /omp\.sh\/install\.ps1/)
   })
 })

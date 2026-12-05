@@ -1,6 +1,6 @@
-import path from "node:path"
-import fs from "node:fs/promises"
-import { constants as fsConstants } from "node:fs"
+import path from 'node:path'
+import fs from 'node:fs/promises'
+import { constants as fsConstants } from 'node:fs'
 import {
   assertOfficialMicrosoftDownloadUrl,
   detectPinnedRuntimePlatform,
@@ -9,10 +9,10 @@ import {
   readPinnedRuntimeManifest,
   resolvePinnedRuntimeTarget,
   type EmbeddedRuntimeStageMetadata,
-} from "./embedded-runtime-config.js"
-import type { Manifest } from "./manifest-reader.js"
+} from './embedded-runtime-config.js'
+import type { Manifest } from './manifest-reader.js'
 
-export const FRAMEWORK_DEPENDENT_REQUIRED_FILES = ["lib/PCode.Web.dll", "lib/PCode.Web.runtimeconfig.json", "lib/PCode.Web.deps.json"] as const
+export const FRAMEWORK_DEPENDENT_REQUIRED_FILES = ['lib/PCode.Web.dll', 'lib/PCode.Web.runtimeconfig.json', 'lib/PCode.Web.deps.json'] as const
 
 export interface ServicePayloadPaths {
   serviceDllPath: string
@@ -69,14 +69,14 @@ export interface RuntimeCompatibilityResult {
 
 export interface PinnedRuntimeValidationResult {
   valid: boolean
-  code?: "missing-runtime-metadata" | "unofficial-source" | "pinned-version-mismatch"
+  code?: 'missing-runtime-metadata' | 'unofficial-source' | 'pinned-version-mismatch'
   message?: string
   metadata?: EmbeddedRuntimeStageMetadata | null
 }
 
-export type BundledRuntimeValidationFailureCode = "missing-runtime-payload" | "unofficial-runtime-source" | "pinned-runtime-mismatch" | "runtime-incompatible"
+export type BundledRuntimeValidationFailureCode = 'missing-runtime-payload' | 'unofficial-runtime-source' | 'pinned-runtime-mismatch' | 'runtime-incompatible'
 
-export type BundledRuntimeRemediation = "none" | "reinstall-desktop" | "update-desktop"
+export type BundledRuntimeRemediation = 'none' | 'reinstall-desktop' | 'update-desktop'
 
 export interface BundledRuntimeValidationResult {
   valid: boolean
@@ -107,14 +107,14 @@ interface RuntimeConfigShape {
 
 export function getServicePayloadPaths(installPath: string): ServicePayloadPaths {
   return {
-    serviceDllPath: path.join(installPath, "lib", "PCode.Web.dll"),
-    runtimeConfigPath: path.join(installPath, "lib", "PCode.Web.runtimeconfig.json"),
-    depsJsonPath: path.join(installPath, "lib", "PCode.Web.deps.json"),
+    serviceDllPath: path.join(installPath, 'lib', 'PCode.Web.dll'),
+    runtimeConfigPath: path.join(installPath, 'lib', 'PCode.Web.runtimeconfig.json'),
+    depsJsonPath: path.join(installPath, 'lib', 'PCode.Web.deps.json'),
   }
 }
 
 export function extractManifestRuntimeMetadata(manifest: Manifest | null | undefined): ManifestRuntimeMetadata {
-  const runtime = manifest?.dependencies?.dotnet?.version && "runtime" in manifest.dependencies.dotnet.version ? manifest.dependencies.dotnet.version.runtime : undefined
+  const runtime = manifest?.dependencies?.dotnet?.version && 'runtime' in manifest.dependencies.dotnet.version ? manifest.dependencies.dotnet.version.runtime : undefined
 
   return {
     min: normalizeVersion(runtime?.min),
@@ -125,15 +125,15 @@ export function extractManifestRuntimeMetadata(manifest: Manifest | null | undef
 }
 
 export function parseAspNetCoreRuntimeConfig(content: string | RuntimeConfigShape): string {
-  const runtimeConfig = typeof content === "string" ? (JSON.parse(content) as RuntimeConfigShape) : content
+  const runtimeConfig = typeof content === 'string' ? (JSON.parse(content) as RuntimeConfigShape) : content
 
   const frameworks = [runtimeConfig.runtimeOptions?.framework, ...(runtimeConfig.runtimeOptions?.frameworks ?? [])].filter(Boolean) as RuntimeConfigFrameworkRef[]
 
-  const aspNetCore = frameworks.find((framework) => framework.name === "Microsoft.AspNetCore.App")
+  const aspNetCore = frameworks.find((framework) => framework.name === 'Microsoft.AspNetCore.App')
   const version = normalizeVersion(aspNetCore?.version)
 
   if (!version) {
-    throw new Error("PCode.Web.runtimeconfig.json does not declare Microsoft.AspNetCore.App")
+    throw new Error('PCode.Web.runtimeconfig.json does not declare Microsoft.AspNetCore.App')
   }
 
   return version
@@ -151,7 +151,7 @@ export function resolveAspNetCoreRuntimeRequirement(runtimeConfigVersion: string
   const effectiveMaximumVersion = pickLowestVersion([maximumVersion, normalizedPinnedVersion])
   const effectiveVersion = normalizedPinnedVersion
 
-  const label = requiredMajor !== undefined ? `${requiredMajor}.x` : (minimumVersion ?? recommendedVersion ?? "unknown")
+  const label = requiredMajor !== undefined ? `${requiredMajor}.x` : (minimumVersion ?? recommendedVersion ?? 'unknown')
 
   return {
     runtimeConfigVersion: normalizedRuntimeConfigVersion,
@@ -173,7 +173,7 @@ export function evaluateRuntimeCompatibility(requirement: AspNetRuntimeRequireme
   if (!normalizedEmbeddedVersion) {
     return {
       compatible: false,
-      reason: "Bundled ASP.NET Core runtime version could not be resolved.",
+      reason: 'Bundled ASP.NET Core runtime version could not be resolved.',
       embeddedVersion: embeddedVersion,
       requiredVersionLabel: requirement.effectiveLabel,
     }
@@ -227,12 +227,12 @@ export async function validateFrameworkDependentPayload(installPath: string, man
       missingFiles,
       payloadPaths,
       manifestRuntime,
-      message: `Missing framework-dependent payload files: ${missingFiles.join(", ")}`,
+      message: `Missing framework-dependent payload files: ${missingFiles.join(', ')}`,
     }
   }
 
   try {
-    const runtimeConfigContent = await fs.readFile(payloadPaths.runtimeConfigPath, "utf-8")
+    const runtimeConfigContent = await fs.readFile(payloadPaths.runtimeConfigPath, 'utf-8')
     const runtimeConfigVersion = parseAspNetCoreRuntimeConfig(runtimeConfigContent)
     const requirement = resolveAspNetCoreRuntimeRequirement(runtimeConfigVersion, manifestRuntime, resolvePinnedAspNetCoreVersion())
 
@@ -261,26 +261,26 @@ export async function validateEmbeddedRuntimeLayout(runtimeRoot: string, executa
 
   if (!(await pathExists(dotnetPath))) {
     missingComponents.push(executableName)
-  } else if (!executableName.endsWith(".exe") && !(await isExecutable(dotnetPath))) {
+  } else if (!executableName.endsWith('.exe') && !(await isExecutable(dotnetPath))) {
     missingComponents.push(`${executableName} (not executable)`)
   }
 
-  const hostFxrDir = path.join(runtimeRoot, "host", "fxr")
+  const hostFxrDir = path.join(runtimeRoot, 'host', 'fxr')
   const hostFxrVersions = await listDirectoryNames(hostFxrDir)
   if (hostFxrVersions.length === 0) {
-    missingComponents.push("host/fxr")
+    missingComponents.push('host/fxr')
   }
 
-  const sharedAspNetRoot = path.join(runtimeRoot, "shared", "Microsoft.AspNetCore.App")
+  const sharedAspNetRoot = path.join(runtimeRoot, 'shared', 'Microsoft.AspNetCore.App')
   const aspNetVersions = await listDirectoryNames(sharedAspNetRoot)
   if (aspNetVersions.length === 0) {
-    missingComponents.push("shared/Microsoft.AspNetCore.App")
+    missingComponents.push('shared/Microsoft.AspNetCore.App')
   }
 
-  const sharedNetCoreRoot = path.join(runtimeRoot, "shared", "Microsoft.NETCore.App")
+  const sharedNetCoreRoot = path.join(runtimeRoot, 'shared', 'Microsoft.NETCore.App')
   const netCoreVersions = await listDirectoryNames(sharedNetCoreRoot)
   if (netCoreVersions.length === 0) {
-    missingComponents.push("shared/Microsoft.NETCore.App")
+    missingComponents.push('shared/Microsoft.NETCore.App')
   }
 
   return {
@@ -315,27 +315,27 @@ export async function validateBundledRuntimeForPlatform(options: {
       },
       bundledRuntimeVersion: runtimeValidation.aspNetCoreVersion,
       requiredRuntimeLabel: options.requirement?.effectiveLabel,
-      code: "missing-runtime-payload",
-      remediation: "reinstall-desktop",
-      message: `Pinned runtime missing or incomplete. Expected ${options.runtimeRoot} (missing: ${runtimeValidation.missingComponents.join(", ")})`,
+      code: 'missing-runtime-payload',
+      remediation: 'reinstall-desktop',
+      message: `Pinned runtime missing or incomplete. Expected ${options.runtimeRoot} (missing: ${runtimeValidation.missingComponents.join(', ')})`,
     }
   }
 
   const pinnedRuntimeValidation = await validatePinnedEmbeddedRuntime(options.platform, runtimeValidation)
   if (!pinnedRuntimeValidation.valid) {
-    const remediation = pinnedRuntimeValidation.code === "pinned-version-mismatch" ? "update-desktop" : "reinstall-desktop"
+    const remediation = pinnedRuntimeValidation.code === 'pinned-version-mismatch' ? 'update-desktop' : 'reinstall-desktop'
     const code =
-      pinnedRuntimeValidation.code === "unofficial-source"
-        ? "unofficial-runtime-source"
-        : pinnedRuntimeValidation.code === "pinned-version-mismatch"
-          ? "pinned-runtime-mismatch"
-          : "missing-runtime-payload"
+      pinnedRuntimeValidation.code === 'unofficial-source'
+        ? 'unofficial-runtime-source'
+        : pinnedRuntimeValidation.code === 'pinned-version-mismatch'
+          ? 'pinned-runtime-mismatch'
+          : 'missing-runtime-payload'
 
     const message =
-      code === "unofficial-runtime-source"
-        ? `Pinned runtime source validation failed. ${pinnedRuntimeValidation.message ?? "Expected an official Microsoft runtime source."}`
-        : code === "pinned-runtime-mismatch"
-          ? `Pinned runtime version mismatch. ${pinnedRuntimeValidation.message ?? "Bundled runtime does not match the pinned Desktop runtime."}`
+      code === 'unofficial-runtime-source'
+        ? `Pinned runtime source validation failed. ${pinnedRuntimeValidation.message ?? 'Expected an official Microsoft runtime source.'}`
+        : code === 'pinned-runtime-mismatch'
+          ? `Pinned runtime version mismatch. ${pinnedRuntimeValidation.message ?? 'Bundled runtime does not match the pinned Desktop runtime.'}`
           : (pinnedRuntimeValidation.message ?? `Pinned runtime metadata is missing from ${options.runtimeRoot}.`)
 
     return {
@@ -366,9 +366,9 @@ export async function validateBundledRuntimeForPlatform(options: {
       bundledRuntimeVersion: runtimeValidation.aspNetCoreVersion,
       requiredRuntimeLabel: options.requirement?.effectiveLabel ?? compatibility.requiredVersionLabel,
       runtimeSource: pinnedRuntimeValidation.metadata?.downloadUrl,
-      code: "runtime-incompatible",
-      remediation: "update-desktop",
-      message: `Pinned runtime version incompatible. ${compatibility.reason ?? "Unsupported ASP.NET Core version."}`,
+      code: 'runtime-incompatible',
+      remediation: 'update-desktop',
+      message: `Pinned runtime version incompatible. ${compatibility.reason ?? 'Unsupported ASP.NET Core version.'}`,
     }
   }
 
@@ -382,7 +382,7 @@ export async function validateBundledRuntimeForPlatform(options: {
     bundledRuntimeVersion: runtimeValidation.aspNetCoreVersion,
     requiredRuntimeLabel: options.requirement?.effectiveLabel,
     runtimeSource: pinnedRuntimeValidation.metadata?.downloadUrl,
-    remediation: "none",
+    remediation: 'none',
   }
 }
 
@@ -394,7 +394,7 @@ export async function validatePinnedEmbeddedRuntime(platform: string, runtimeVal
   if (!metadata) {
     return {
       valid: false,
-      code: "missing-runtime-metadata",
+      code: 'missing-runtime-metadata',
       message: `Pinned runtime metadata is missing from ${runtimeValidation.runtimeRoot}.`,
       metadata: null,
     }
@@ -405,7 +405,7 @@ export async function validatePinnedEmbeddedRuntime(platform: string, runtimeVal
   } catch (error) {
     return {
       valid: false,
-      code: "unofficial-source",
+      code: 'unofficial-source',
       message: error instanceof Error ? error.message : String(error),
       metadata,
     }
@@ -414,7 +414,7 @@ export async function validatePinnedEmbeddedRuntime(platform: string, runtimeVal
   if (metadata.provider !== manifest.source.provider) {
     return {
       valid: false,
-      code: "unofficial-source",
+      code: 'unofficial-source',
       message: `Pinned runtime metadata provider must be ${manifest.source.provider}, but found ${metadata.provider}.`,
       metadata,
     }
@@ -423,7 +423,7 @@ export async function validatePinnedEmbeddedRuntime(platform: string, runtimeVal
   if (metadata.platform !== platform) {
     return {
       valid: false,
-      code: "pinned-version-mismatch",
+      code: 'pinned-version-mismatch',
       message: `Pinned runtime metadata targets ${metadata.platform}, but Desktop requires ${platform}.`,
       metadata,
     }
@@ -434,23 +434,23 @@ export async function validatePinnedEmbeddedRuntime(platform: string, runtimeVal
     mismatches.push(`release version expected ${manifest.releaseVersion} but found ${metadata.releaseVersion}`)
   }
   if (metadata.aspNetCoreVersion !== target.aspNetCoreVersion || runtimeValidation.aspNetCoreVersion !== target.aspNetCoreVersion) {
-    mismatches.push(`ASP.NET Core expected ${target.aspNetCoreVersion} but found ${runtimeValidation.aspNetCoreVersion || metadata.aspNetCoreVersion || "missing"}`)
+    mismatches.push(`ASP.NET Core expected ${target.aspNetCoreVersion} but found ${runtimeValidation.aspNetCoreVersion || metadata.aspNetCoreVersion || 'missing'}`)
   }
   if (metadata.netCoreVersion !== target.netCoreVersion || runtimeValidation.netCoreVersion !== target.netCoreVersion) {
-    mismatches.push(`Microsoft.NETCore.App expected ${target.netCoreVersion} but found ${runtimeValidation.netCoreVersion || metadata.netCoreVersion || "missing"}`)
+    mismatches.push(`Microsoft.NETCore.App expected ${target.netCoreVersion} but found ${runtimeValidation.netCoreVersion || metadata.netCoreVersion || 'missing'}`)
   }
   if (metadata.hostFxrVersion !== target.hostFxrVersion || runtimeValidation.hostFxrVersion !== target.hostFxrVersion) {
-    mismatches.push(`host/fxr expected ${target.hostFxrVersion} but found ${runtimeValidation.hostFxrVersion || metadata.hostFxrVersion || "missing"}`)
+    mismatches.push(`host/fxr expected ${target.hostFxrVersion} but found ${runtimeValidation.hostFxrVersion || metadata.hostFxrVersion || 'missing'}`)
   }
   if (metadata.downloadUrl !== target.downloadUrl) {
-    mismatches.push("download URL does not match the pinned Microsoft runtime manifest")
+    mismatches.push('download URL does not match the pinned Microsoft runtime manifest')
   }
 
   if (mismatches.length > 0) {
     return {
       valid: false,
-      code: "pinned-version-mismatch",
-      message: `Pinned runtime metadata mismatch: ${mismatches.join("; ")}`,
+      code: 'pinned-version-mismatch',
+      message: `Pinned runtime metadata mismatch: ${mismatches.join('; ')}`,
       metadata,
     }
   }
@@ -522,7 +522,7 @@ function extractMajorVersion(version: string | undefined): number | undefined {
     return undefined
   }
 
-  return Number.parseInt(normalized.split(".")[0], 10)
+  return Number.parseInt(normalized.split('.')[0], 10)
 }
 
 export function normalizeVersion(version: string | undefined): string | undefined {
@@ -535,8 +535,8 @@ export function normalizeVersion(version: string | undefined): string | undefine
     return undefined
   }
 
-  const main = trimmed.split("-")[0]
-  const segments = main.split(".").map((segment) => Number.parseInt(segment, 10))
+  const main = trimmed.split('-')[0]
+  const segments = main.split('.').map((segment) => Number.parseInt(segment, 10))
   if (segments.some((segment) => Number.isNaN(segment))) {
     return undefined
   }
@@ -545,15 +545,15 @@ export function normalizeVersion(version: string | undefined): string | undefine
     segments.push(0)
   }
 
-  return segments.slice(0, 3).join(".")
+  return segments.slice(0, 3).join('.')
 }
 
 export function compareVersions(left: string, right: string): number {
   const leftParts = normalizeVersion(left)
-    ?.split(".")
+    ?.split('.')
     .map((segment) => Number.parseInt(segment, 10))
   const rightParts = normalizeVersion(right)
-    ?.split(".")
+    ?.split('.')
     .map((segment) => Number.parseInt(segment, 10))
 
   if (!leftParts || !rightParts) {

@@ -1,13 +1,13 @@
-import assert from "node:assert/strict"
-import fs from "node:fs/promises"
-import path from "node:path"
-import { describe, it } from "node:test"
+import assert from 'node:assert/strict'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { describe, it } from 'node:test'
 
-const settingsPath = path.resolve(process.cwd(), "src/main/debug-options-settings.ts")
+const settingsPath = path.resolve(process.cwd(), 'src/main/debug-options-settings.ts')
 
-describe("debug options settings domain contract", () => {
-  it("includes msstore install date raw snapshot and save plumbing", async () => {
-    const source = await fs.readFile(settingsPath, "utf8")
+describe('debug options settings domain contract', () => {
+  it('includes msstore install date raw snapshot and save plumbing', async () => {
+    const source = await fs.readFile(settingsPath, 'utf8')
 
     assert.match(source, /getMsstoreRatingPromptState/)
     assert.match(source, /setMsstoreRatingPromptState/)

@@ -1,10 +1,10 @@
-import type { ConfigManager } from "./config.js"
-import type { DebugOptionsSaveResult, DebugOptionsSettings, DebugOptionsSettingsSnapshot } from "../types/debug-options.js"
+import type { ConfigManager } from './config.js'
+import type { DebugOptionsSaveResult, DebugOptionsSettings, DebugOptionsSettingsSnapshot } from '../types/debug-options.js'
 
-type DebugOptionsConfigManager = Pick<ConfigManager, "getDebugOptionsSettings" | "setDebugOptionsSettings" | "getMsstoreRatingPromptState" | "setMsstoreRatingPromptState">
+type DebugOptionsConfigManager = Pick<ConfigManager, 'getDebugOptionsSettings' | 'setDebugOptionsSettings' | 'getMsstoreRatingPromptState' | 'setMsstoreRatingPromptState'>
 
 function normalizeInstallDateRaw(value: unknown): string | undefined {
-  if (typeof value !== "string") {
+  if (typeof value !== 'string') {
     return undefined
   }
 
@@ -30,7 +30,7 @@ function areDebugOptionsEqual(left: DebugOptionsSettings, right: DebugOptionsSet
   return (
     left.useIgnoreScriptsForManagedNpm === right.useIgnoreScriptsForManagedNpm &&
     left.skipPurchaseSimulateSuccess === right.skipPurchaseSimulateSuccess &&
-    (left.msstoreInstallDateRaw ?? "") === (right.msstoreInstallDateRaw ?? "")
+    (left.msstoreInstallDateRaw ?? '') === (right.msstoreInstallDateRaw ?? '')
   )
 }
 
@@ -64,7 +64,7 @@ export async function saveDebugOptionsSettings(options: { settings: DebugOptions
     )
   ) {
     return {
-      status: "unchanged",
+      status: 'unchanged',
       previousSettings: {
         ...previousSettings,
         msstoreInstallDateRaw: previousInstallDateRaw,
@@ -89,7 +89,7 @@ export async function saveDebugOptionsSettings(options: { settings: DebugOptions
   })
 
   return {
-    status: "saved",
+    status: 'saved',
     previousSettings: {
       ...previousSettings,
       msstoreInstallDateRaw: previousInstallDateRaw,

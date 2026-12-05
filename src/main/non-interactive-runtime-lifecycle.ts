@@ -1,10 +1,10 @@
-import net from "node:net"
-import path from "node:path"
-import fs from "node:fs/promises"
-import { electron } from "../electron-api.js"
-import { PathManager } from "./path-manager.js"
-import { PCodeWebServiceManager } from "./web-service-manager.js"
-import type { ActiveRuntimeDescriptor } from "../types/distribution-mode.js"
+import net from 'node:net'
+import path from 'node:path'
+import fs from 'node:fs/promises'
+import { electron } from '../electron-api.js'
+import { PathManager } from './path-manager.js'
+import { PCodeWebServiceManager } from './web-service-manager.js'
+import type { ActiveRuntimeDescriptor } from '../types/distribution-mode.js'
 
 const { app } = electron
 const DEFAULT_VERIFICATION_TIMEOUT_MS = 30_000
@@ -35,22 +35,22 @@ export interface NonInteractiveRuntimeLifecycleReport {
   ok: boolean
   desktopLogsDirectory: string
   backend: BackendLifecycleReport
-  auxiliaryManagement: "external"
+  auxiliaryManagement: 'external'
   issues: string[]
 }
 
 function resolveVerificationTimeoutMs(): number {
-  const configured = Number.parseInt(process.env.HAGICODE_NON_INTERACTIVE_INTEGRATION_TIMEOUT_MS ?? "", 10)
+  const configured = Number.parseInt(process.env.HAGICODE_NON_INTERACTIVE_INTEGRATION_TIMEOUT_MS ?? '', 10)
   return Number.isFinite(configured) && configured > 0 ? configured : DEFAULT_VERIFICATION_TIMEOUT_MS
 }
 
 function buildEmbeddedRuntimeDescriptor(pathManager: PathManager): ActiveRuntimeDescriptor {
   return {
-    kind: "portable-fixed",
+    kind: 'portable-fixed',
     rootPath: pathManager.getEmbeddedRuntimeRoot(),
     versionId: `embedded-${app.getVersion()}-${pathManager.getCurrentPlatform()}`,
     versionLabel: app.getVersion(),
-    displayName: "embedded-runtime",
+    displayName: 'embedded-runtime',
     isReadOnly: true,
   }
 }
@@ -58,13 +58,13 @@ function buildEmbeddedRuntimeDescriptor(pathManager: PathManager): ActiveRuntime
 async function reserveEphemeralPort(): Promise<number> {
   const server = net.createServer()
   await new Promise<void>((resolve, reject) => {
-    server.once("error", reject)
-    server.listen(0, "127.0.0.1", () => resolve())
+    server.once('error', reject)
+    server.listen(0, '127.0.0.1', () => resolve())
   })
   const address = server.address()
-  if (!address || typeof address === "string") {
+  if (!address || typeof address === 'string') {
     server.close()
-    throw new Error("Unable to allocate an ephemeral loopback port for the backend lifecycle check.")
+    throw new Error('Unable to allocate an ephemeral loopback port for the backend lifecycle check.')
   }
   const { port } = address
   await new Promise<void>((resolve, reject) => {
@@ -73,7 +73,7 @@ async function reserveEphemeralPort(): Promise<number> {
   return port
 }
 
-async function waitForStatus(manager: PCodeWebServiceManager, expectedStatus: "running" | "stopped", timeoutMs: number): Promise<Awaited<ReturnType<PCodeWebServiceManager["getStatus"]>>> {
+async function waitForStatus(manager: PCodeWebServiceManager, expectedStatus: 'running' | 'stopped', timeoutMs: number): Promise<Awaited<ReturnType<PCodeWebServiceManager['getStatus']>>> {
   const deadline = Date.now() + timeoutMs
   let status = await manager.getStatus()
   while (Date.now() < deadline) {
@@ -92,9 +92,9 @@ async function hasPersistedProcessIdentity(runtimeDataRoot: string, pid: number 
   }
   let contents: string
   try {
-    contents = await fs.readFile(path.join(runtimeDataRoot, "backend-process.json"), "utf8")
+    contents = await fs.readFile(path.join(runtimeDataRoot, 'backend-process.json'), 'utf8')
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
       return false
     }
     throw error
@@ -102,21 +102,21 @@ async function hasPersistedProcessIdentity(runtimeDataRoot: string, pid: number 
   const identity: unknown = JSON.parse(contents)
   return Boolean(
     identity &&
-    typeof identity === "object" &&
-    "pid" in identity &&
+    typeof identity === 'object' &&
+    'pid' in identity &&
     identity.pid === pid &&
-    "serviceDllPath" in identity &&
-    typeof identity.serviceDllPath === "string" &&
+    'serviceDllPath' in identity &&
+    typeof identity.serviceDllPath === 'string' &&
     path.resolve(identity.serviceDllPath) === path.resolve(serviceDllPath),
   )
 }
 
 async function isPersistedProcessIdentityCleared(runtimeDataRoot: string): Promise<boolean> {
   try {
-    await fs.access(path.join(runtimeDataRoot, "backend-process.json"))
+    await fs.access(path.join(runtimeDataRoot, 'backend-process.json'))
     return false
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
       return true
     }
     throw error
@@ -126,7 +126,7 @@ async function isPersistedProcessIdentityCleared(runtimeDataRoot: string): Promi
 export async function verifyDesktopRuntimeLifecycle(): Promise<NonInteractiveRuntimeLifecycleReport> {
   const pathManager = PathManager.getInstance()
   const activeRuntime = buildEmbeddedRuntimeDescriptor(pathManager)
-  const serviceDllPath = path.join(activeRuntime.rootPath, "lib", "PCode.Web.dll")
+  const serviceDllPath = path.join(activeRuntime.rootPath, 'lib', 'PCode.Web.dll')
   const backend: BackendLifecycleReport = {
     activeRuntimeRoot: activeRuntime.rootPath,
     serviceDllPath,
@@ -136,29 +136,29 @@ export async function verifyDesktopRuntimeLifecycle(): Promise<NonInteractiveRun
     skipped: false,
     skipReason: null,
     startSuccess: false,
-    statusAfterStart: "unknown",
+    statusAfterStart: 'unknown',
     pidAfterStart: null,
     restartSuccess: false,
-    statusAfterRestart: "unknown",
+    statusAfterRestart: 'unknown',
     pidAfterRestart: null,
     stopSuccess: false,
-    statusAfterStop: "unknown",
+    statusAfterStop: 'unknown',
     pidAfterStop: null,
     processIdentityVerified: false,
   }
   try {
     await fs.access(serviceDllPath)
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
       throw error
     }
     backend.skipped = true
-    backend.skipReason = "This Desktop package does not contain a portable backend payload; the direct lifecycle will run when one is included."
+    backend.skipReason = 'This Desktop package does not contain a portable backend payload; the direct lifecycle will run when one is included.'
     return {
       ok: true,
-      desktopLogsDirectory: app.getPath("logs"),
+      desktopLogsDirectory: app.getPath('logs'),
       backend,
-      auxiliaryManagement: "external",
+      auxiliaryManagement: 'external',
       issues: [],
     }
   }
@@ -166,9 +166,9 @@ export async function verifyDesktopRuntimeLifecycle(): Promise<NonInteractiveRun
   const port = await reserveEphemeralPort()
   backend.port = port
   const manager = new PCodeWebServiceManager({
-    host: "127.0.0.1",
+    host: '127.0.0.1',
     port,
-    env: { ASPNETCORE_ENVIRONMENT: "Production" },
+    env: { ASPNETCORE_ENVIRONMENT: 'Production' },
   })
   manager.setActiveRuntime(activeRuntime)
 
@@ -178,7 +178,7 @@ export async function verifyDesktopRuntimeLifecycle(): Promise<NonInteractiveRun
   try {
     const startResult = await manager.start()
     backend.startSuccess = startResult.success
-    const startStatus = await waitForStatus(manager, "running", timeoutMs)
+    const startStatus = await waitForStatus(manager, 'running', timeoutMs)
     backend.statusAfterStart = startStatus.status
     backend.pidAfterStart = startStatus.pid
     backend.processIdentityVerified = await hasPersistedProcessIdentity(pathManager.getRuntimeDataHome(), backend.pidAfterStart, serviceDllPath)
@@ -186,10 +186,10 @@ export async function verifyDesktopRuntimeLifecycle(): Promise<NonInteractiveRun
       backend.error = startResult.parsedResult.errorMessage ?? startResult.resultSession.stderr
     }
 
-    if (backend.startSuccess && backend.statusAfterStart === "running") {
+    if (backend.startSuccess && backend.statusAfterStart === 'running') {
       const restartResult = await manager.restart()
       backend.restartSuccess = restartResult.success
-      const restartStatus = await waitForStatus(manager, "running", timeoutMs)
+      const restartStatus = await waitForStatus(manager, 'running', timeoutMs)
       backend.statusAfterRestart = restartStatus.status
       backend.pidAfterRestart = restartStatus.pid
       backend.processIdentityVerified = backend.processIdentityVerified && (await hasPersistedProcessIdentity(pathManager.getRuntimeDataHome(), backend.pidAfterRestart, serviceDllPath))
@@ -199,7 +199,7 @@ export async function verifyDesktopRuntimeLifecycle(): Promise<NonInteractiveRun
     }
 
     backend.stopSuccess = await manager.stop()
-    const stopStatus = await waitForStatus(manager, "stopped", timeoutMs)
+    const stopStatus = await waitForStatus(manager, 'stopped', timeoutMs)
     backend.statusAfterStop = stopStatus.status
     backend.pidAfterStop = stopStatus.pid
     backend.processIdentityVerified = backend.processIdentityVerified && backend.pidAfterStop === null && (await isPersistedProcessIdentityCleared(pathManager.getRuntimeDataHome()))
@@ -215,28 +215,28 @@ export async function verifyDesktopRuntimeLifecycle(): Promise<NonInteractiveRun
   }
 
   if (!backend.startSuccess) {
-    issues.push("Backend failed to start under the Desktop-owned .NET process lifecycle.")
+    issues.push('Backend failed to start under the Desktop-owned .NET process lifecycle.')
   }
-  if (backend.statusAfterStart !== "running") {
+  if (backend.statusAfterStart !== 'running') {
     issues.push(`Backend did not report running after start. Actual: ${backend.statusAfterStart}`)
   }
   if (!backend.restartSuccess) {
-    issues.push("Backend failed to restart under the Desktop-owned .NET process lifecycle.")
+    issues.push('Backend failed to restart under the Desktop-owned .NET process lifecycle.')
   }
-  if (backend.statusAfterRestart !== "running") {
+  if (backend.statusAfterRestart !== 'running') {
     issues.push(`Backend did not report running after restart. Actual: ${backend.statusAfterRestart}`)
   }
   if (!backend.stopSuccess) {
-    issues.push("Backend failed to stop under the Desktop-owned .NET process lifecycle.")
+    issues.push('Backend failed to stop under the Desktop-owned .NET process lifecycle.')
   }
-  if (backend.statusAfterStop !== "stopped") {
+  if (backend.statusAfterStop !== 'stopped') {
     issues.push(`Backend did not report stopped after stop. Actual: ${backend.statusAfterStop}`)
   }
   if (backend.pidAfterStart === null || backend.pidAfterRestart === null || backend.pidAfterStop !== null) {
-    issues.push("Backend PID tracking did not report owned process IDs while running and clear the PID after stop.")
+    issues.push('Backend PID tracking did not report owned process IDs while running and clear the PID after stop.')
   }
   if (!backend.processIdentityVerified) {
-    issues.push("Backend PID did not match its persisted runtime-scoped process identity.")
+    issues.push('Backend PID did not match its persisted runtime-scoped process identity.')
   }
   if (backend.error) {
     issues.push(`backend: ${backend.error}`)
@@ -244,9 +244,9 @@ export async function verifyDesktopRuntimeLifecycle(): Promise<NonInteractiveRun
 
   return {
     ok: issues.length === 0,
-    desktopLogsDirectory: app.getPath("logs"),
+    desktopLogsDirectory: app.getPath('logs'),
     backend,
-    auxiliaryManagement: "external",
+    auxiliaryManagement: 'external',
     issues,
   }
 }

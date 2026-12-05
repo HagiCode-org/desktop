@@ -1,7 +1,7 @@
-import { createDefaultSubscriptionSnapshot, sponsorPlanProductConfig, type SubscriptionDiagnostic, type SubscriptionPurchaseOutcome, type SubscriptionSnapshot } from "../../types/subscription.js"
-import { createDefaultTurboEngineLicenseSnapshot, turboEngineProductConfig, type TurboEngineLicenseSnapshot } from "../../types/turboengine-license.js"
-import type { StoreLicenseProductConfig, StoreLicensePurchaseOutcome, StoreLicenseSnapshot, StoreLicenseStatus } from "../../types/store-license.js"
-import type { RawStoreLicenseState, RawStorePurchaseResult } from "./subscription-broker.js"
+import { createDefaultSubscriptionSnapshot, sponsorPlanProductConfig, type SubscriptionDiagnostic, type SubscriptionPurchaseOutcome, type SubscriptionSnapshot } from '../../types/subscription.js'
+import { createDefaultTurboEngineLicenseSnapshot, turboEngineProductConfig, type TurboEngineLicenseSnapshot } from '../../types/turboengine-license.js'
+import type { StoreLicenseProductConfig, StoreLicensePurchaseOutcome, StoreLicenseSnapshot, StoreLicenseStatus } from '../../types/store-license.js'
+import type { RawStoreLicenseState, RawStorePurchaseResult } from './subscription-broker.js'
 
 function toDiagnostics(raw: RawStoreLicenseState): SubscriptionDiagnostic[] {
   if (!raw.errorCode && !raw.errorMessage) {
@@ -10,16 +10,16 @@ function toDiagnostics(raw: RawStoreLicenseState): SubscriptionDiagnostic[] {
 
   return [
     {
-      code: raw.errorCode ?? "store-query-failed",
-      message: raw.errorMessage ?? "Microsoft Store license query failed.",
+      code: raw.errorCode ?? 'store-query-failed',
+      message: raw.errorMessage ?? 'Microsoft Store license query failed.',
       recordedAt: raw.fetchedAt,
     },
   ]
 }
 
 function deriveStatus(raw: RawStoreLicenseState, productConfig: StoreLicenseProductConfig): StoreLicenseStatus {
-  if (raw.availability !== "supported") {
-    return "unknown"
+  if (raw.availability !== 'supported') {
+    return 'unknown'
   }
 
   const expirationDate = raw.license?.expirationDate ?? raw.sku?.collectionEndDate ?? null
@@ -28,26 +28,26 @@ function deriveStatus(raw: RawStoreLicenseState, productConfig: StoreLicenseProd
   const isOwned = Boolean(raw.license?.isActive || raw.sku?.isInUserCollection || raw.product?.isInUserCollection)
 
   if (isOwned && !hasExpired) {
-    return "active"
+    return 'active'
   }
 
   if (hasExpired) {
-    return "expired"
+    return 'expired'
   }
 
-  if (raw.purchaseEligibility === "licensable") {
-    return "inactive"
+  if (raw.purchaseEligibility === 'licensable') {
+    return 'inactive'
   }
 
-  if (raw.purchaseEligibility === "not-licensable" && !isOwned) {
-    return "canceled"
+  if (raw.purchaseEligibility === 'not-licensable' && !isOwned) {
+    return 'canceled'
   }
 
-  if (raw.purchaseEligibility === "license-action-not-applicable") {
-    return isOwned ? "active" : "inactive"
+  if (raw.purchaseEligibility === 'license-action-not-applicable') {
+    return isOwned ? 'active' : 'inactive'
   }
 
-  return isOwned ? "active" : "inactive"
+  return isOwned ? 'active' : 'inactive'
 }
 
 function normalizeStoreLicenseSnapshot<TSnapshot extends StoreLicenseSnapshot>(options: {
@@ -62,10 +62,10 @@ function normalizeStoreLicenseSnapshot<TSnapshot extends StoreLicenseSnapshot>(o
   return createSnapshot({
     availability: raw.availability,
     status,
-    source: raw.availability === "supported" ? "store" : "fallback",
-    isStale: raw.availability !== "supported",
+    source: raw.availability === 'supported' ? 'store' : 'fallback',
+    isStale: raw.availability !== 'supported',
     lastCheckedAt: raw.fetchedAt,
-    lastSuccessfulSyncAt: raw.availability === "supported" ? raw.fetchedAt : null,
+    lastSuccessfulSyncAt: raw.availability === 'supported' ? raw.fetchedAt : null,
     expirationDate: raw.license?.expirationDate ?? raw.sku?.collectionEndDate ?? null,
     renewalDate: raw.license?.expirationDate ?? raw.sku?.collectionEndDate ?? null,
     diagnostics,
@@ -78,14 +78,14 @@ function createGenericStaleSnapshot<TSnapshot extends StoreLicenseSnapshot>(opti
 
   return {
     ...options.previousSnapshot,
-    source: "fallback",
+    source: 'fallback',
     isStale: true,
     lastCheckedAt: checkedAt,
     diagnostics: [
-      ...options.previousSnapshot.diagnostics.filter((diagnostic) => diagnostic.code !== "store-refresh-failed"),
+      ...options.previousSnapshot.diagnostics.filter((diagnostic) => diagnostic.code !== 'store-refresh-failed'),
       {
-        code: "store-refresh-failed",
-        message: "Microsoft Store license refresh failed.",
+        code: 'store-refresh-failed',
+        message: 'Microsoft Store license refresh failed.',
         detail: message,
         recordedAt: checkedAt,
       },
@@ -103,14 +103,14 @@ function createGenericUnavailableSnapshot<TSnapshot extends StoreLicenseSnapshot
   const message = options.error instanceof Error ? options.error.message : String(options.error)
 
   return options.createSnapshot({
-    availability: "store-unavailable",
-    status: "unknown",
-    source: "fallback",
+    availability: 'store-unavailable',
+    status: 'unknown',
+    source: 'fallback',
     isStale: true,
     lastCheckedAt: checkedAt,
     diagnostics: [
       {
-        code: "store-unavailable",
+        code: 'store-unavailable',
         message: options.productConfig.unavailableMessage,
         detail: message,
         recordedAt: checkedAt,
@@ -121,22 +121,22 @@ function createGenericUnavailableSnapshot<TSnapshot extends StoreLicenseSnapshot
 
 function buildGenericPurchaseMessage(productConfig: StoreLicenseProductConfig, outcome: StoreLicensePurchaseOutcome): string {
   switch (outcome) {
-    case "succeeded":
+    case 'succeeded':
       return `Purchase completed and ${productConfig.statusLabel} was refreshed.`
-    case "already-purchased":
+    case 'already-purchased':
       return `This Microsoft Store account already owns the ${productConfig.purchaseLabel}.`
-    case "canceled":
-      return "Purchase was canceled before activation completed."
-    case "not-purchased":
-      return "Purchase did not complete."
-    case "network-error":
-      return "Microsoft Store purchase failed because of a network error."
-    case "server-error":
-      return "Microsoft Store purchase failed because of a server error."
-    case "not-supported":
-      return "Microsoft Store purchase is unavailable in this runtime."
+    case 'canceled':
+      return 'Purchase was canceled before activation completed.'
+    case 'not-purchased':
+      return 'Purchase did not complete.'
+    case 'network-error':
+      return 'Microsoft Store purchase failed because of a network error.'
+    case 'server-error':
+      return 'Microsoft Store purchase failed because of a server error.'
+    case 'not-supported':
+      return 'Microsoft Store purchase is unavailable in this runtime.'
     default:
-      return "Microsoft Store purchase failed."
+      return 'Microsoft Store purchase failed.'
   }
 }
 

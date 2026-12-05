@@ -1,4 +1,4 @@
-import { logDirectoryTargets, type LogDirectoryOpenResult, type LogDirectoryTarget, type LogDirectoryTargetStatus } from "../types/log-directory.js"
+import { logDirectoryTargets, type LogDirectoryOpenResult, type LogDirectoryTarget, type LogDirectoryTargetStatus } from '../types/log-directory.js'
 
 interface LoggerLike {
   info?: (...args: unknown[]) => void
@@ -18,10 +18,10 @@ interface ResolvedLogDirectoryTarget {
   target: LogDirectoryTarget
   path: string | null
   exists: boolean
-  error?: "logs_not_found" | "no_active_version"
+  error?: 'logs_not_found' | 'no_active_version'
 }
 
-async function pathExists(access: LogDirectoryServiceDeps["access"], targetPath: string): Promise<boolean> {
+async function pathExists(access: LogDirectoryServiceDeps['access'], targetPath: string): Promise<boolean> {
   try {
     await access(targetPath)
     return true
@@ -31,7 +31,7 @@ async function pathExists(access: LogDirectoryServiceDeps["access"], targetPath:
 }
 
 async function resolveTarget(deps: LogDirectoryServiceDeps, target: LogDirectoryTarget): Promise<ResolvedLogDirectoryTarget> {
-  if (target === "desktop") {
+  if (target === 'desktop') {
     const desktopLogsPath = deps.getDesktopLogsPath()
     const exists = await pathExists(deps.access, desktopLogsPath)
 
@@ -39,7 +39,7 @@ async function resolveTarget(deps: LogDirectoryServiceDeps, target: LogDirectory
       target,
       path: desktopLogsPath,
       exists,
-      error: exists ? undefined : "logs_not_found",
+      error: exists ? undefined : 'logs_not_found',
     }
   }
 
@@ -50,7 +50,7 @@ async function resolveTarget(deps: LogDirectoryServiceDeps, target: LogDirectory
     target,
     path: webAppLogsPath,
     exists,
-    error: exists ? undefined : "logs_not_found",
+    error: exists ? undefined : 'logs_not_found',
   }
 }
 
@@ -74,7 +74,7 @@ export function createLogDirectoryService(deps: LogDirectoryServiceDeps) {
       const resolvedTarget = await resolveTarget(deps, target)
 
       if (!resolvedTarget.path || !resolvedTarget.exists || resolvedTarget.error) {
-        logger?.warn?.("[LogDirectoryService] Target unavailable:", {
+        logger?.warn?.('[LogDirectoryService] Target unavailable:', {
           target,
           path: resolvedTarget.path,
           error: resolvedTarget.error,
@@ -82,13 +82,13 @@ export function createLogDirectoryService(deps: LogDirectoryServiceDeps) {
 
         return {
           success: false,
-          error: resolvedTarget.error ?? "logs_not_found",
+          error: resolvedTarget.error ?? 'logs_not_found',
         }
       }
 
       const openResult = await deps.openPath(resolvedTarget.path)
       if (openResult) {
-        logger?.warn?.("[LogDirectoryService] Failed to open logs folder:", {
+        logger?.warn?.('[LogDirectoryService] Failed to open logs folder:', {
           target,
           path: resolvedTarget.path,
           openResult,
@@ -96,12 +96,12 @@ export function createLogDirectoryService(deps: LogDirectoryServiceDeps) {
 
         return {
           success: false,
-          error: "open_failed",
+          error: 'open_failed',
           path: resolvedTarget.path,
         }
       }
 
-      logger?.info?.("[LogDirectoryService] Opened logs folder:", {
+      logger?.info?.('[LogDirectoryService] Opened logs folder:', {
         target,
         path: resolvedTarget.path,
       })

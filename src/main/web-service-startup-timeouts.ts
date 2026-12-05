@@ -1,4 +1,4 @@
-export const WEB_SERVICE_STARTUP_TIMEOUT_ENV_KEY = "HAGICODE_DESKTOP_STARTUP_TIMEOUT_MS"
+export const WEB_SERVICE_STARTUP_TIMEOUT_ENV_KEY = 'HAGICODE_DESKTOP_STARTUP_TIMEOUT_MS'
 
 /** Silence longer than this, with the port still closed, marks the start as slow. */
 export const DEFAULT_STARTUP_PHASE_WINDOW_MS = 30_000

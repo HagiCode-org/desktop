@@ -1,7 +1,7 @@
-import { electron } from "../electron-api.js"
-import type { BrowserWindow, WebContents } from "electron"
-import { buildClipboardContextMenuTemplate } from "./clipboard-context-menu.js"
-import { clipboardChannels } from "../types/clipboard.js"
+import { electron } from '../electron-api.js'
+import type { BrowserWindow, WebContents } from 'electron'
+import { buildClipboardContextMenuTemplate } from './clipboard-context-menu.js'
+import { clipboardChannels } from '../types/clipboard.js'
 
 const { BrowserWindow: ElectronBrowserWindow, clipboard, ipcMain, Menu: ElectronMenu } = electron
 
@@ -14,11 +14,11 @@ function attachContextMenuHandler(targetContents: WebContents): void {
   }
 
   wiredWebContentsIds.add(targetContents.id)
-  targetContents.once("destroyed", () => {
+  targetContents.once('destroyed', () => {
     wiredWebContentsIds.delete(targetContents.id)
   })
 
-  targetContents.on("context-menu", async (_event, params) => {
+  targetContents.on('context-menu', async (_event, params) => {
     const clipboardText = await clipboard.readText()
     const template = buildClipboardContextMenuTemplate(params, clipboardText.length > 0)
 
@@ -37,7 +37,7 @@ function attachContextMenuHandler(targetContents: WebContents): void {
 export function wireDesktopWindowClipboard(targetWindow: BrowserWindow): void {
   attachContextMenuHandler(targetWindow.webContents)
 
-  targetWindow.webContents.on("did-attach-webview", (_event, webContents) => {
+  targetWindow.webContents.on('did-attach-webview', (_event, webContents) => {
     attachContextMenuHandler(webContents)
   })
 }
@@ -49,7 +49,7 @@ export function registerClipboardHandlers(): void {
 
   ipcMain.handle(clipboardChannels.readText, () => clipboard.readText())
   ipcMain.handle(clipboardChannels.writeText, (_event, text: string) => {
-    clipboard.writeText(text ?? "")
+    clipboard.writeText(text ?? '')
   })
 
   clipboardHandlersRegistered = true

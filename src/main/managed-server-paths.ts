@@ -1,10 +1,10 @@
-import path from "node:path"
+import path from 'node:path'
 
-const MANAGED_SERVER_DATA_DIRECTORY_NAME = "data"
-const MANAGED_SERVER_LOGS_DIRECTORY_NAME = "logs"
+const MANAGED_SERVER_DATA_DIRECTORY_NAME = 'data'
+const MANAGED_SERVER_LOGS_DIRECTORY_NAME = 'logs'
 
 function sanitizeAbsolutePath(targetPath: string | null | undefined): string | null {
-  if (typeof targetPath !== "string") {
+  if (typeof targetPath !== 'string') {
     return null
   }
 

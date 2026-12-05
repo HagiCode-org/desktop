@@ -1,10 +1,10 @@
-import fs from "node:fs/promises"
-import path from "node:path"
-import type { LlmPromptConfig, LlmPromptRegionOverride } from "./llm-prompt-loader.js"
-import type { ActiveVersionContext, PromptResourceKey, PromptResourceResolver, PromptRuntimeContext } from "./prompt-resource-resolver.js"
-import { desktopAgentCliCatalog } from "../shared/agent-cli-catalog.js"
-import { getDocLink } from "../types/doc-links.js"
-import type { PromptGuidanceEntryPoint, PromptGuidanceFailure, PromptGuidanceResponse, PromptGuidanceSuccess, PromptGuidanceTool } from "../types/prompt-guidance.js"
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import type { LlmPromptConfig, LlmPromptRegionOverride } from './llm-prompt-loader.js'
+import type { ActiveVersionContext, PromptResourceKey, PromptResourceResolver, PromptRuntimeContext } from './prompt-resource-resolver.js'
+import { desktopAgentCliCatalog } from '../shared/agent-cli-catalog.js'
+import { getDocLink } from '../types/doc-links.js'
+import type { PromptGuidanceEntryPoint, PromptGuidanceFailure, PromptGuidanceResponse, PromptGuidanceSuccess, PromptGuidanceTool } from '../types/prompt-guidance.js'
 
 interface PromptGuidanceServiceDeps {
   promptResourceResolver?: PromptResourceResolver | null
@@ -14,7 +14,7 @@ interface PromptGuidanceServiceDeps {
 }
 
 interface ResourceGuidanceInput {
-  entryPoint: Extract<PromptGuidanceEntryPoint, "smartConfig">
+  entryPoint: Extract<PromptGuidanceEntryPoint, 'smartConfig'>
   resourceKey: PromptResourceKey
   runtime: PromptRuntimeContext
   activeVersion?: ActiveVersionContext | null
@@ -47,8 +47,8 @@ export class PromptGuidanceService {
     if (!this.deps.promptResourceResolver) {
       return this.createFailure({
         entryPoint: input.entryPoint,
-        errorCode: "RESOLVER_NOT_INITIALIZED",
-        error: "Prompt resource resolver not initialized",
+        errorCode: 'RESOLVER_NOT_INITIALIZED',
+        error: 'Prompt resource resolver not initialized',
         attemptedPaths: [],
         activeVersion: input.activeVersion?.id,
         suggestedWorkingDirectory: input.activeVersion?.installedPath,
@@ -74,7 +74,7 @@ export class PromptGuidanceService {
     }
 
     try {
-      const promptContent = await this.readFile(resolution.resolvedPath, "utf-8")
+      const promptContent = await this.readFile(resolution.resolvedPath, 'utf-8')
       return this.createSuccess({
         entryPoint: input.entryPoint,
         promptContent,
@@ -85,10 +85,10 @@ export class PromptGuidanceService {
         suggestedWorkingDirectory: input.activeVersion?.installedPath ?? path.dirname(resolution.resolvedPath),
       })
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error"
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error'
       return this.createFailure({
         entryPoint: input.entryPoint,
-        errorCode: "PROMPT_READ_FAILED",
+        errorCode: 'PROMPT_READ_FAILED',
         error: errorMessage,
         attemptedPaths: resolution.attemptedPaths,
         activeVersion: resolution.activeVersion,
@@ -100,9 +100,9 @@ export class PromptGuidanceService {
   async buildVersionGuidance(input: VersionGuidanceInput): Promise<PromptGuidanceResponse> {
     if (!this.deps.loadVersionPrompt) {
       return this.createFailure({
-        entryPoint: "versionDependencies",
-        errorCode: "MANAGER_NOT_INITIALIZED",
-        error: "Version prompt loader not initialized",
+        entryPoint: 'versionDependencies',
+        errorCode: 'MANAGER_NOT_INITIALIZED',
+        error: 'Version prompt loader not initialized',
         attemptedPaths: [],
         activeVersion: input.versionId,
       })
@@ -114,7 +114,7 @@ export class PromptGuidanceService {
       manifestPath = this.resolveManifestPath(input.versionId)
       const prompt = await this.deps.loadVersionPrompt(manifestPath, input.region)
       return this.createSuccess({
-        entryPoint: "versionDependencies",
+        entryPoint: 'versionDependencies',
         promptContent: prompt.content,
         promptPath: prompt.filePath,
         promptSource: prompt.source,
@@ -123,10 +123,10 @@ export class PromptGuidanceService {
         suggestedWorkingDirectory: path.dirname(manifestPath),
       })
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error"
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error'
       return this.createFailure({
-        entryPoint: "versionDependencies",
-        errorCode: "PROMPT_LOAD_FAILED",
+        entryPoint: 'versionDependencies',
+        errorCode: 'PROMPT_LOAD_FAILED',
         error: errorMessage,
         attemptedPaths: manifestPath ? [manifestPath] : [],
         activeVersion: input.versionId,
@@ -134,7 +134,7 @@ export class PromptGuidanceService {
     }
   }
 
-  private createSuccess(input: Omit<PromptGuidanceSuccess, "success" | "supportedTools">): PromptGuidanceSuccess {
+  private createSuccess(input: Omit<PromptGuidanceSuccess, 'success' | 'supportedTools'>): PromptGuidanceSuccess {
     return {
       success: true,
       ...input,
@@ -142,7 +142,7 @@ export class PromptGuidanceService {
     }
   }
 
-  private createFailure(input: Omit<PromptGuidanceFailure, "success" | "supportedTools">): PromptGuidanceFailure {
+  private createFailure(input: Omit<PromptGuidanceFailure, 'success' | 'supportedTools'>): PromptGuidanceFailure {
     return {
       success: false,
       ...input,

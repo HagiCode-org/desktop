@@ -1,13 +1,13 @@
-import path from "node:path"
-import fs from "node:fs/promises"
-import { electron } from "../electron-api.js"
-import log from "electron-log"
-import { manifestReader } from "./manifest-reader.js"
-import { DependencyManager, type DependencyCheckResult } from "./dependency-manager.js"
-import { StateManager, type InstalledVersionInfo, type InstalledVersionStatus, type InstalledVersionValidation } from "./state-manager.js"
-import { PathManager } from "./path-manager.js"
-import { DirectDownloadCoordinator } from "./distribution/direct-download-coordinator.js"
-import { PackageSourceConfigManager, type StoredPackageSourceConfig } from "./package-source-config-manager.js"
+import path from 'node:path'
+import fs from 'node:fs/promises'
+import { electron } from '../electron-api.js'
+import log from 'electron-log'
+import { manifestReader } from './manifest-reader.js'
+import { DependencyManager, type DependencyCheckResult } from './dependency-manager.js'
+import { StateManager, type InstalledVersionInfo, type InstalledVersionStatus, type InstalledVersionValidation } from './state-manager.js'
+import { PathManager } from './path-manager.js'
+import { DirectDownloadCoordinator } from './distribution/direct-download-coordinator.js'
+import { PackageSourceConfigManager, type StoredPackageSourceConfig } from './package-source-config-manager.js'
 import {
   createPackageSource,
   type PackageSource,
@@ -16,14 +16,14 @@ import {
   type HttpIndexConfig,
   type DownloadProgressCallback,
   type PackageSourceType,
-} from "./package-sources/index.js"
-import type { RegionDetector } from "./region-detector.js"
-import type { ServiceRegion } from "../types/service-region.js"
-import type { ServiceRegionPreferenceStore } from "./service-region-controller.js"
-import { resolveEffectiveServiceRegion } from "../shared/service-region.js"
-import { evaluateRuntimeCompatibility, validateFrameworkDependentPayload, validateEmbeddedRuntimeLayout } from "./embedded-runtime.js"
-import { evaluateDesktopCompatibility, type DesktopCompatibilityDetails } from "./desktop-compatibility.js"
-import { isWindowsStoreRuntime } from "./windows-store-runtime.js"
+} from './package-sources/index.js'
+import type { RegionDetector } from './region-detector.js'
+import type { ServiceRegion } from '../types/service-region.js'
+import type { ServiceRegionPreferenceStore } from './service-region-controller.js'
+import { resolveEffectiveServiceRegion } from '../shared/service-region.js'
+import { evaluateRuntimeCompatibility, validateFrameworkDependentPayload, validateEmbeddedRuntimeLayout } from './embedded-runtime.js'
+import { evaluateDesktopCompatibility, type DesktopCompatibilityDetails } from './desktop-compatibility.js'
+import { isWindowsStoreRuntime } from './windows-store-runtime.js'
 import {
   type ActiveRuntimeDescriptor,
   type DistributionMode,
@@ -31,9 +31,9 @@ import {
   type DistributionModeState,
   resolveDistributionModeState,
   PORTABLE_VERSION_MODE_ERROR,
-} from "../types/distribution-mode.js"
-import type { DownloadSource, VersionAssetKind, VersionDownloadProgress } from "../types/version-download.js"
-import { loadDistributionMetadata } from "./distribution/distribution-metadata-loader.js"
+} from '../types/distribution-mode.js'
+import type { DownloadSource, VersionAssetKind, VersionDownloadProgress } from '../types/version-download.js'
+import { loadDistributionMetadata } from './distribution/distribution-metadata-loader.js'
 
 const { app } = electron
 
@@ -82,7 +82,7 @@ export interface InstalledVersion {
   status: InstalledVersionStatus
   dependencies: DependencyCheckResult[]
   isActive: boolean
-  runtimeSource?: ActiveRuntimeDescriptor["kind"]
+  runtimeSource?: ActiveRuntimeDescriptor['kind']
   isReadOnly?: boolean
   validation?: InstalledVersionValidation
 }
@@ -102,7 +102,7 @@ interface PreparedVersionArchive {
   cachePath: string
   fileSize: number
   verified: boolean
-  mode: VersionDownloadProgress["mode"]
+  mode: VersionDownloadProgress['mode']
   reusedExisting: boolean
 }
 
@@ -119,16 +119,16 @@ export interface PredownloadVersionResult {
 export interface VersionSwitchResult {
   success: boolean
   error?: string
-  errorCode?: "not-installed" | "desktop-incompatible" | "portable-version-mode" | "unknown"
+  errorCode?: 'not-installed' | 'desktop-incompatible' | 'portable-version-mode' | 'unknown'
   desktopCompatibility?: DesktopCompatibilityDetails
 }
 
 export class DistributionModeError extends Error {
-  readonly code = "portable-version-mode"
+  readonly code = 'portable-version-mode'
 
   constructor(message: string = PORTABLE_VERSION_MODE_ERROR) {
     super(message)
-    this.name = "DistributionModeError"
+    this.name = 'DistributionModeError'
   }
 }
 
@@ -150,7 +150,7 @@ export class VersionManager {
     dependencyManager: DependencyManager,
     packageSourceConfigManager?: PackageSourceConfigManager,
     regionDetector?: RegionDetector,
-    serviceRegionPreferenceStore?: Pick<ServiceRegionPreferenceStore, "getServiceRegionPreference">,
+    serviceRegionPreferenceStore?: Pick<ServiceRegionPreferenceStore, 'getServiceRegionPreference'>,
   ) {
     this.dependencyManager = dependencyManager
     this.stateManager = new StateManager()
@@ -177,12 +177,12 @@ export class VersionManager {
       const activeSource = this.packageSourceConfigManager.getActiveSource()
       if (activeSource) {
         this.currentPackageSource = createPackageSource(this.storedToConfig(activeSource))
-        log.info("[VersionManager] Package source initialized:", activeSource.type, "ID:", activeSource.id)
+        log.info('[VersionManager] Package source initialized:', activeSource.type, 'ID:', activeSource.id)
       } else {
-        log.warn("[VersionManager] No active package source found")
+        log.warn('[VersionManager] No active package source found')
       }
     } catch (error) {
-      log.error("[VersionManager] Failed to initialize package source:", error)
+      log.error('[VersionManager] Failed to initialize package source:', error)
     }
   }
 
@@ -211,18 +211,18 @@ export class VersionManager {
       desktopCompatibility,
     }
 
-    let status: InstalledVersionStatus = payloadValidation.startable ? "installed-ready" : "payload-invalid"
+    let status: InstalledVersionStatus = payloadValidation.startable ? 'installed-ready' : 'payload-invalid'
 
     if (payloadValidation.startable && !desktopCompatibility.compatible) {
-      status = "desktop-incompatible"
+      status = 'desktop-incompatible'
       validation.startable = false
       validation.message = desktopCompatibility.reason
     }
 
-    if (status === "installed-ready" && bundledRuntimeVersion && payloadValidation.requirement) {
+    if (status === 'installed-ready' && bundledRuntimeVersion && payloadValidation.requirement) {
       const compatibility = evaluateRuntimeCompatibility(payloadValidation.requirement, bundledRuntimeVersion)
       if (!compatibility.compatible) {
-        status = "runtime-incompatible"
+        status = 'runtime-incompatible'
         validation.startable = false
         validation.message = compatibility.reason
       }
@@ -260,7 +260,7 @@ export class VersionManager {
       defaultApp: runtimeProcess.defaultApp,
     })
     if (isWindowsStorePackage) {
-      log.info("[VersionManager] Microsoft Store runtime detected, checking packaged portable-fixed payload.")
+      log.info('[VersionManager] Microsoft Store runtime detected, checking packaged portable-fixed payload.')
     }
 
     const metadataResult = await loadDistributionMetadata({
@@ -269,18 +269,18 @@ export class VersionManager {
     })
 
     if (metadataResult.sourcePath && metadataResult.metadata) {
-      log.info("[VersionManager] Loaded distribution metadata from resources:", {
+      log.info('[VersionManager] Loaded distribution metadata from resources:', {
         sourcePath: metadataResult.sourcePath,
         mode: metadataResult.metadata.mode,
         channel: metadataResult.metadata.channel,
       })
     } else if (metadataResult.error) {
-      log.warn("[VersionManager] Distribution metadata could not be used, falling back to runtime detection:", {
+      log.warn('[VersionManager] Distribution metadata could not be used, falling back to runtime detection:', {
         sourcePath: metadataResult.sourcePath,
         error: metadataResult.error,
       })
     } else {
-      log.info("[VersionManager] Distribution metadata not found, falling back to runtime detection.")
+      log.info('[VersionManager] Distribution metadata not found, falling back to runtime detection.')
     }
 
     const portableSelection = this.pathManager.getPortableRuntimeSelection()
@@ -295,15 +295,15 @@ export class VersionManager {
           hasBundledRuntime: false,
           isWindowsStoreRuntime: isWindowsStorePackage,
         })
-        if (portableSelection.selectionSource === "bundle-member" && portableSelection.selectedPlatform) {
-          log.warn("[VersionManager] Portable version bundle member not found, falling back to normal mode:", {
+        if (portableSelection.selectionSource === 'bundle-member' && portableSelection.selectedPlatform) {
+          log.warn('[VersionManager] Portable version bundle member not found, falling back to normal mode:', {
             bundleRoot: portableSelection.bundleRoot,
             runtimeRoot: portableRoot,
             selectedPlatform: portableSelection.selectedPlatform,
             manifestPath: portableSelection.manifestPath,
           })
         } else {
-          log.info("[VersionManager] Portable version payload not found, using normal mode:", portableRoot)
+          log.info('[VersionManager] Portable version payload not found, using normal mode:', portableRoot)
         }
         return this.getDistributionModeState()
       }
@@ -315,7 +315,7 @@ export class VersionManager {
           hasBundledRuntime: false,
           isWindowsStoreRuntime: isWindowsStorePackage,
         })
-        log.warn("[VersionManager] Portable version payload validation failed, falling back to normal mode:", {
+        log.warn('[VersionManager] Portable version payload validation failed, falling back to normal mode:', {
           bundleRoot: portableSelection.bundleRoot,
           runtimeRoot: portableRoot,
           selectedPlatform: portableSelection.selectedPlatform,
@@ -334,7 +334,7 @@ export class VersionManager {
         isWindowsStoreRuntime: isWindowsStorePackage,
         activeRuntime,
       })
-      log.info("[VersionManager] Portable version payload detected successfully:", {
+      log.info('[VersionManager] Portable version payload detected successfully:', {
         bundleRoot: portableSelection.bundleRoot,
         runtimeRoot: validation.runtimeRoot,
         selectedPlatform: portableSelection.selectedPlatform,
@@ -355,7 +355,7 @@ export class VersionManager {
         hasBundledRuntime: false,
         isWindowsStoreRuntime: isWindowsStorePackage,
       })
-      log.error("[VersionManager] Portable version detection failed, falling back to normal mode:", error)
+      log.error('[VersionManager] Portable version detection failed, falling back to normal mode:', error)
       return this.getDistributionModeState()
     }
   }
@@ -411,22 +411,22 @@ export class VersionManager {
     }
     const stats = await fs.stat(runtimeRoot)
     const currentPlatform = this.pathManager.getCurrentPlatform()
-    const versionLabel = typeof packageInfo.version === "string" ? packageInfo.version : app.getVersion()
+    const versionLabel = typeof packageInfo.version === 'string' ? packageInfo.version : app.getVersion()
     const descriptor = await this.applyRuntimeValidation(
       {
         id:
-          typeof packageInfo.name === "string" && packageInfo.name.length > 0
+          typeof packageInfo.name === 'string' && packageInfo.name.length > 0
             ? `${packageInfo.name}-${versionLabel}-${currentPlatform}-portable-fixed`
             : `portable-fixed-${versionLabel}-${currentPlatform}`,
         version: versionLabel,
-        platform: typeof packageInfo.platform === "string" && packageInfo.platform.length > 0 ? packageInfo.platform : currentPlatform,
-        packageFilename: typeof packageInfo.name === "string" && packageInfo.name.length > 0 ? `${packageInfo.name}-${versionLabel}` : `portable-fixed-${versionLabel}`,
+        platform: typeof packageInfo.platform === 'string' && packageInfo.platform.length > 0 ? packageInfo.platform : currentPlatform,
+        packageFilename: typeof packageInfo.name === 'string' && packageInfo.name.length > 0 ? `${packageInfo.name}-${versionLabel}` : `portable-fixed-${versionLabel}`,
         installedPath: runtimeRoot,
         installedAt: stats.mtime.toISOString(),
-        status: "installed-ready",
+        status: 'installed-ready',
         dependencies: [],
         isActive: true,
-        runtimeSource: "portable-fixed",
+        runtimeSource: 'portable-fixed',
         isReadOnly: true,
       },
       await this.resolveBundledRuntimeVersion(),
@@ -435,14 +435,14 @@ export class VersionManager {
     return {
       ...descriptor,
       isActive: true,
-      runtimeSource: "portable-fixed",
+      runtimeSource: 'portable-fixed',
       isReadOnly: true,
     }
   }
 
   private toRuntimeDescriptor(version: InstalledVersion): ActiveRuntimeDescriptor {
     return {
-      kind: version.runtimeSource === "portable-fixed" ? "portable-fixed" : "installed-version",
+      kind: version.runtimeSource === 'portable-fixed' ? 'portable-fixed' : 'installed-version',
       rootPath: version.installedPath,
       versionId: version.id,
       versionLabel: version.version || version.id,
@@ -461,17 +461,17 @@ export class VersionManager {
    * Convert StoredPackageSourceConfig to PackageSourceConfig
    */
   private storedToConfig(stored: StoredPackageSourceConfig): PackageSourceConfig {
-    if (stored.type === "local-folder") {
+    if (stored.type === 'local-folder') {
       return {
-        type: "local-folder",
-        path: stored.path || "",
+        type: 'local-folder',
+        path: stored.path || '',
       } as LocalFolderConfig
     }
 
-    if (stored.type === "http-index") {
+    if (stored.type === 'http-index') {
       return {
-        type: "http-index",
-        indexUrl: stored.indexUrl || "",
+        type: 'http-index',
+        indexUrl: stored.indexUrl || '',
       } as HttpIndexConfig
     }
 
@@ -479,11 +479,11 @@ export class VersionManager {
   }
 
   private ensureSupportedSourceType(type: string | undefined): asserts type is PackageSourceType {
-    if (type === "local-folder" || type === "http-index") {
+    if (type === 'local-folder' || type === 'http-index') {
       return
     }
 
-    throw new Error(`Package source type ${type ?? "undefined"} is no longer supported. Use http-index or local-folder instead.`)
+    throw new Error(`Package source type ${type ?? 'undefined'} is no longer supported. Use http-index or local-folder instead.`)
   }
 
   /**
@@ -495,7 +495,7 @@ export class VersionManager {
     }
 
     if (!this.currentPackageSource) {
-      throw new Error("No package source configured")
+      throw new Error('No package source configured')
     }
 
     return this.currentPackageSource
@@ -513,7 +513,7 @@ export class VersionManager {
       const source = this.packageSourceConfigManager.getOrCreateOfficialSource(region)
       return await this.switchSource(source.id)
     } catch (error) {
-      log.error("[VersionManager] Failed to resolve official source for service region:", {
+      log.error('[VersionManager] Failed to resolve official source for service region:', {
         region,
         error,
       })
@@ -533,41 +533,41 @@ export class VersionManager {
       let newSource: StoredPackageSourceConfig
 
       if (existingSource) {
-        const updates: Partial<Omit<StoredPackageSourceConfig, "id" | "createdAt">> = {
+        const updates: Partial<Omit<StoredPackageSourceConfig, 'id' | 'createdAt'>> = {
           type: config.type,
           name: config.name,
         }
 
-        if (config.type === "local-folder") {
+        if (config.type === 'local-folder') {
           updates.path = config.path
         } else {
           updates.indexUrl = config.indexUrl
         }
 
         if (!this.packageSourceConfigManager.updateSource(existingSource.id, updates)) {
-          return { success: false, error: "Failed to update package source" }
+          return { success: false, error: 'Failed to update package source' }
         }
         newSource = { ...existingSource, ...updates } as StoredPackageSourceConfig
-        log.info("[VersionManager] Package source updated:", newSource.type, "ID:", newSource.id)
+        log.info('[VersionManager] Package source updated:', newSource.type, 'ID:', newSource.id)
       } else {
-        const storedConfig: Omit<StoredPackageSourceConfig, "id" | "createdAt"> = {
+        const storedConfig: Omit<StoredPackageSourceConfig, 'id' | 'createdAt'> = {
           type: config.type,
           name: config.name,
-          ...(config.type === "local-folder" ? { path: config.path } : {}),
-          ...(config.type === "http-index" ? { indexUrl: config.indexUrl } : {}),
+          ...(config.type === 'local-folder' ? { path: config.path } : {}),
+          ...(config.type === 'http-index' ? { indexUrl: config.indexUrl } : {}),
         }
         newSource = this.packageSourceConfigManager.addSource(storedConfig)
-        log.info("[VersionManager] Package source created:", newSource.type, "ID:", newSource.id)
+        log.info('[VersionManager] Package source created:', newSource.type, 'ID:', newSource.id)
       }
 
       const nextPackageSource = createPackageSource(this.storedToConfig(newSource))
       if (!this.packageSourceConfigManager.setActiveSource(newSource.id)) {
-        return { success: false, error: "Failed to activate package source" }
+        return { success: false, error: 'Failed to activate package source' }
       }
       this.currentPackageSource = nextPackageSource
       return { success: true }
     } catch (error) {
-      log.error("[VersionManager] Failed to set package source:", error)
+      log.error('[VersionManager] Failed to set package source:', error)
       return {
         success: false,
         error: error instanceof Error ? error.message : String(error),
@@ -582,7 +582,7 @@ export class VersionManager {
     try {
       const source = this.packageSourceConfigManager.getSourceById(sourceId)
       if (!source) {
-        log.warn("[VersionManager] Source not found:", sourceId)
+        log.warn('[VersionManager] Source not found:', sourceId)
         return false
       }
 
@@ -591,10 +591,10 @@ export class VersionManager {
         return false
       }
       this.currentPackageSource = nextPackageSource
-      log.info("[VersionManager] Switched to package source:", sourceId)
+      log.info('[VersionManager] Switched to package source:', sourceId)
       return true
     } catch (error) {
-      log.error("[VersionManager] Failed to switch package source:", error)
+      log.error('[VersionManager] Failed to switch package source:', error)
       return false
     }
   }
@@ -631,12 +631,12 @@ export class VersionManager {
    */
   async listVersions(): Promise<Version[]> {
     if (this.isFusionMode()) {
-      log.info("[VersionManager] Portable version mode active, available source versions are hidden")
+      log.info('[VersionManager] Portable version mode active, available source versions are hidden')
       return []
     }
 
     try {
-      log.info("[VersionManager] Listing available versions...")
+      log.info('[VersionManager] Listing available versions...')
 
       const packageSource = await this.ensurePackageSource()
       const versions = (await packageSource.listAvailableVersions()).map((version) => ({
@@ -644,10 +644,10 @@ export class VersionManager {
         sourceType: version.sourceType ?? packageSource.type,
       }))
 
-      log.info("[VersionManager] Found", versions.length, "available versions")
+      log.info('[VersionManager] Found', versions.length, 'available versions')
       return versions
     } catch (error) {
-      log.error("[VersionManager] Failed to list versions:", error)
+      log.error('[VersionManager] Failed to list versions:', error)
       return []
     }
   }
@@ -665,7 +665,7 @@ export class VersionManager {
    */
   async getInstalledVersions(): Promise<InstalledVersion[]> {
     try {
-      log.info("[VersionManager] Getting installed versions...")
+      log.info('[VersionManager] Getting installed versions...')
 
       const versionsData = await this.stateManager.getInstalledVersions()
       const activeVersionData = await this.stateManager.getActiveVersion()
@@ -678,7 +678,7 @@ export class VersionManager {
         try {
           await fs.access(data.installedPath)
         } catch {
-          log.warn("[VersionManager] Installation not found:", data.id, "- removing from state")
+          log.warn('[VersionManager] Installation not found:', data.id, '- removing from state')
           await this.stateManager.removeInstalledVersion(data.id)
           continue
         }
@@ -699,10 +699,10 @@ export class VersionManager {
         return new Date(b.installedAt).getTime() - new Date(a.installedAt).getTime()
       })
 
-      log.info("[VersionManager] Found", versions.length, "installed versions")
+      log.info('[VersionManager] Found', versions.length, 'installed versions')
       return versions
     } catch (error) {
-      log.error("[VersionManager] Failed to get installed versions:", error)
+      log.error('[VersionManager] Failed to get installed versions:', error)
       return []
     }
   }
@@ -714,7 +714,7 @@ export class VersionManager {
     this.ensureMutableVersionManagementAllowed()
 
     try {
-      log.info("[VersionManager] Installing version:", versionId)
+      log.info('[VersionManager] Installing version:', versionId)
 
       const targetVersion = await this.resolveVersion(versionId)
 
@@ -723,7 +723,7 @@ export class VersionManager {
       const alreadyInstalled = installedVersions.find((v) => v.id === versionId)
 
       if (alreadyInstalled) {
-        log.info("[VersionManager] Version already installed:", versionId)
+        log.info('[VersionManager] Version already installed:', versionId)
         return {
           success: true,
           version: targetVersion,
@@ -734,7 +734,7 @@ export class VersionManager {
       // Create installation directory using version ID
       const installPath = path.join(this.pathManager.getManagedServerProgramHome(), targetVersion.id)
 
-      log.info("[VersionManager] Installing to:", installPath)
+      log.info('[VersionManager] Installing to:', installPath)
 
       // Create installation directory
       await fs.mkdir(installPath, { recursive: true })
@@ -746,23 +746,23 @@ export class VersionManager {
         current: targetVersion.size ?? 0,
         total: targetVersion.size ?? 0,
         percentage: 100,
-        stage: "extracting",
+        stage: 'extracting',
         mode: archive.mode,
         verified: archive.verified,
-        message: "extracting-package",
+        message: 'extracting-package',
       })
-      log.info("[VersionManager] Extracting package...")
-      const AdmZip = (await import("adm-zip")).default
+      log.info('[VersionManager] Extracting package...')
+      const AdmZip = (await import('adm-zip')).default
       const zip = new AdmZip(archive.cachePath)
       zip.extractAllTo(installPath, true)
 
-      log.info("[VersionManager] Package extracted to:", installPath)
+      log.info('[VersionManager] Package extracted to:', installPath)
 
       // Set executable permissions
       await this.setExecutablePermissions(installPath)
 
       // Configure data directory
-      log.info("[VersionManager] Configuring data directory...")
+      log.info('[VersionManager] Configuring data directory...')
       const dataDir = this.pathManager.getDataDirPath()
 
       // Ensure data directory exists
@@ -770,10 +770,10 @@ export class VersionManager {
         await fs.access(dataDir)
       } catch {
         await fs.mkdir(dataDir, { recursive: true })
-        log.info("[VersionManager] Created data directory:", dataDir)
+        log.info('[VersionManager] Created data directory:', dataDir)
       }
 
-      log.info("[VersionManager] Managed server data directory ready:", dataDir)
+      log.info('[VersionManager] Managed server data directory ready:', dataDir)
 
       // Store installation info
       const versionInfo = await this.applyRuntimeValidation(
@@ -784,7 +784,7 @@ export class VersionManager {
           packageFilename: targetVersion.packageFilename,
           installedPath: installPath,
           installedAt: new Date().toISOString(),
-          status: "installed-ready",
+          status: 'installed-ready',
           dependencies: [],
           isActive: false, // Will be set below if first installation
         },
@@ -795,20 +795,20 @@ export class VersionManager {
 
       // If this is the first installation, make it active
       const currentActive = await this.stateManager.getActiveVersion()
-      if (!currentActive && versionInfo.status !== "desktop-incompatible") {
+      if (!currentActive && versionInfo.status !== 'desktop-incompatible') {
         await this.stateManager.setActiveVersion(versionId)
       }
 
-      log.info("[VersionManager] Version installed successfully:", versionId, "status:", versionInfo.status)
+      log.info('[VersionManager] Version installed successfully:', versionId, 'status:', versionInfo.status)
 
       onProgress?.({
         current: targetVersion.size ?? 0,
         total: targetVersion.size ?? 0,
         percentage: 100,
-        stage: "completed",
+        stage: 'completed',
         mode: archive.mode,
         verified: archive.verified,
-        message: "installation-complete",
+        message: 'installation-complete',
       })
 
       return {
@@ -819,24 +819,24 @@ export class VersionManager {
           current: targetVersion.size ?? 0,
           total: targetVersion.size ?? 0,
           percentage: 100,
-          stage: "completed",
+          stage: 'completed',
           mode: archive.mode,
           verified: archive.verified,
-          message: "installation-complete",
+          message: 'installation-complete',
         },
       }
     } catch (error) {
-      log.error("[VersionManager] Failed to install version:", error)
+      log.error('[VersionManager] Failed to install version:', error)
       return {
         success: false,
-        version: { id: versionId, version: "", platform: "", packageFilename: versionId, sourceType: "http-index" },
+        version: { id: versionId, version: '', platform: '', packageFilename: versionId, sourceType: 'http-index' },
         error: error instanceof Error ? error.message : String(error),
         progress: {
           current: 0,
           total: 0,
           percentage: 0,
-          stage: "error",
-          mode: "http-direct",
+          stage: 'error',
+          mode: 'http-direct',
           verified: false,
           message: error instanceof Error ? error.message : String(error),
         },
@@ -860,10 +860,10 @@ export class VersionManager {
         verified: archive.verified,
       }
     } catch (error) {
-      log.error("[VersionManager] Failed to predownload version:", error)
+      log.error('[VersionManager] Failed to predownload version:', error)
       return {
         success: false,
-        version: { id: versionId, version: "", platform: "", packageFilename: versionId, sourceType: "http-index" },
+        version: { id: versionId, version: '', platform: '', packageFilename: versionId, sourceType: 'http-index' },
         error: error instanceof Error ? error.message : String(error),
       }
     }
@@ -876,19 +876,19 @@ export class VersionManager {
     this.ensureMutableVersionManagementAllowed()
 
     try {
-      log.info("[VersionManager] Uninstalling version:", versionId)
+      log.info('[VersionManager] Uninstalling version:', versionId)
 
       const installedVersions = await this.getInstalledVersions()
       const targetVersion = installedVersions.find((v) => v.id === versionId)
 
       if (!targetVersion) {
-        log.warn("[VersionManager] Version not installed:", versionId)
+        log.warn('[VersionManager] Version not installed:', versionId)
         return false
       }
 
       // Check if it's the active version
       if (targetVersion.isActive) {
-        log.warn("[VersionManager] Cannot uninstall active version:", versionId)
+        log.warn('[VersionManager] Cannot uninstall active version:', versionId)
         return false
       }
 
@@ -898,10 +898,10 @@ export class VersionManager {
       // Remove from state
       await this.stateManager.removeInstalledVersion(versionId)
 
-      log.info("[VersionManager] Version uninstalled:", versionId)
+      log.info('[VersionManager] Version uninstalled:', versionId)
       return true
     } catch (error) {
-      log.error("[VersionManager] Failed to uninstall version:", error)
+      log.error('[VersionManager] Failed to uninstall version:', error)
       return false
     }
   }
@@ -914,23 +914,23 @@ export class VersionManager {
     this.ensureMutableVersionManagementAllowed()
 
     try {
-      log.info("[VersionManager] Switching to version:", versionId)
+      log.info('[VersionManager] Switching to version:', versionId)
 
       const installedVersions = await this.getInstalledVersions()
       const targetVersion = installedVersions.find((v) => v.id === versionId)
 
       if (!targetVersion) {
-        log.warn("[VersionManager] Version not installed:", versionId)
-        return { success: false, error: "Version not installed", errorCode: "not-installed" }
+        log.warn('[VersionManager] Version not installed:', versionId)
+        return { success: false, error: 'Version not installed', errorCode: 'not-installed' }
       }
 
       const desktopCompatibility = targetVersion.validation?.desktopCompatibility
-      if (targetVersion.status === "desktop-incompatible" && desktopCompatibility) {
-        log.warn("[VersionManager] Blocked switch due to Desktop incompatibility:", versionId, desktopCompatibility)
+      if (targetVersion.status === 'desktop-incompatible' && desktopCompatibility) {
+        log.warn('[VersionManager] Blocked switch due to Desktop incompatibility:', versionId, desktopCompatibility)
         return {
           success: false,
-          error: desktopCompatibility.reason ?? "Package requires a newer Desktop version.",
-          errorCode: "desktop-incompatible",
+          error: desktopCompatibility.reason ?? 'Package requires a newer Desktop version.',
+          errorCode: 'desktop-incompatible',
           desktopCompatibility,
         }
       }
@@ -938,22 +938,22 @@ export class VersionManager {
       // Update active version (allow switching to any installed version)
       await this.stateManager.setActiveVersion(versionId)
 
-      log.info("[VersionManager] Switched to version:", versionId, "status:", targetVersion.status)
+      log.info('[VersionManager] Switched to version:', versionId, 'status:', targetVersion.status)
 
       // Notify renderer of active version change
       const activeVersion = await this.getActiveVersion()
       if ((global as any).mainWindow && !(global as any).mainWindow.isDestroyed()) {
-        ;(global as any).mainWindow.webContents.send("version:activeVersionChanged", activeVersion)
-        log.info("[VersionManager] Sent activeVersionChanged event")
+        ;(global as any).mainWindow.webContents.send('version:activeVersionChanged', activeVersion)
+        log.info('[VersionManager] Sent activeVersionChanged event')
       }
 
       return { success: true }
     } catch (error) {
-      log.error("[VersionManager] Failed to switch version:", error)
+      log.error('[VersionManager] Failed to switch version:', error)
       return {
         success: false,
         error: error instanceof Error ? error.message : String(error),
-        errorCode: error instanceof DistributionModeError ? error.code : "unknown",
+        errorCode: error instanceof DistributionModeError ? error.code : 'unknown',
       }
     }
   }
@@ -976,7 +976,7 @@ export class VersionManager {
       const installedVersions = await this.getInstalledVersions()
       return installedVersions.find((v) => v.id === activeVersionData.versionId) || null
     } catch (error) {
-      log.error("[VersionManager] Failed to get active version:", error)
+      log.error('[VersionManager] Failed to get active version:', error)
       return null
     }
   }
@@ -1000,14 +1000,14 @@ export class VersionManager {
     const cachedArchive = await this.tryUseCachedArchive(targetVersion, cachePath, onProgress)
 
     if (cachedArchive) {
-      log.info("[VersionManager] Reusing verified cached archive:", {
+      log.info('[VersionManager] Reusing verified cached archive:', {
         versionId: targetVersion.id,
         cachePath,
       })
       return cachedArchive
     }
 
-    log.info("[VersionManager] Downloading package to cache...")
+    log.info('[VersionManager] Downloading package to cache...')
     try {
       const downloadResult = await this.directDownloadCoordinator.download(targetVersion, cachePath, packageSource, onProgress)
       const fileSize = (await fs.stat(cachePath)).size
@@ -1040,11 +1040,11 @@ export class VersionManager {
         cachePath,
         fileSize,
         verified,
-        mode: "http-direct",
+        mode: 'http-direct',
         reusedExisting: true,
       }
     } catch (error) {
-      log.warn("[VersionManager] Cached archive verification failed, discarding stale archive:", {
+      log.warn('[VersionManager] Cached archive verification failed, discarding stale archive:', {
         versionId: targetVersion.id,
         cachePath,
         error: error instanceof Error ? error.message : String(error),
@@ -1062,14 +1062,14 @@ export class VersionManager {
     this.ensureMutableVersionManagementAllowed()
 
     try {
-      log.info("[VersionManager] Reinstalling version:", versionId)
+      log.info('[VersionManager] Reinstalling version:', versionId)
 
       const installedVersions = await this.getInstalledVersions()
       const targetVersion = installedVersions.find((v) => v.id === versionId)
 
       if (!targetVersion) {
-        log.warn("[VersionManager] Version not installed:", versionId)
-        return { success: false, error: "Version not installed" }
+        log.warn('[VersionManager] Version not installed:', versionId)
+        return { success: false, error: 'Version not installed' }
       }
 
       // Check if this is the active version
@@ -1079,7 +1079,7 @@ export class VersionManager {
       // If active, clear the active status first
       if (wasActive) {
         await this.stateManager.clearActiveVersion()
-        log.info("[VersionManager] Cleared active version for reinstallation")
+        log.info('[VersionManager] Cleared active version for reinstallation')
       }
 
       // Remove the installed directory
@@ -1088,7 +1088,7 @@ export class VersionManager {
       // Remove from state
       await this.stateManager.removeInstalledVersion(versionId)
 
-      log.info("[VersionManager] Version removed for reinstallation:", versionId)
+      log.info('[VersionManager] Version removed for reinstallation:', versionId)
 
       // Now reinstall using installVersion
       const result = await this.installVersion(versionId, onProgress)
@@ -1096,12 +1096,12 @@ export class VersionManager {
       if (result.success && wasActive) {
         // Set it as active again if it was active before
         await this.switchVersion(versionId)
-        log.info("[VersionManager] Re-activated version after reinstallation:", versionId)
+        log.info('[VersionManager] Re-activated version after reinstallation:', versionId)
       }
 
       return result
     } catch (error) {
-      log.error("[VersionManager] Failed to reinstall version:", error)
+      log.error('[VersionManager] Failed to reinstall version:', error)
       return { success: false, error: error instanceof Error ? error.message : String(error) }
     }
   }
@@ -1119,7 +1119,7 @@ export class VersionManager {
       await fs.access(installPath)
       return installPath
     } catch {
-      log.warn("[VersionManager] Version not installed and directory not found:", versionId)
+      log.warn('[VersionManager] Version not installed and directory not found:', versionId)
       return null
     }
   }
@@ -1129,7 +1129,7 @@ export class VersionManager {
    */
   async checkVersionDependencies(versionId: string): Promise<DependencyCheckResult[]> {
     try {
-      log.info("[VersionManager] Checking dependencies for version:", versionId)
+      log.info('[VersionManager] Checking dependencies for version:', versionId)
 
       const installPath = await this.resolveVersionInstallPath(versionId)
       if (!installPath) {
@@ -1139,7 +1139,7 @@ export class VersionManager {
       const manifest = await manifestReader.readManifest(installPath)
 
       if (!manifest) {
-        log.warn("[VersionManager] No manifest found for version:", versionId)
+        log.warn('[VersionManager] No manifest found for version:', versionId)
         return []
       }
 
@@ -1167,7 +1167,7 @@ export class VersionManager {
 
       return dependencies
     } catch (error) {
-      log.error("[VersionManager] Failed to check dependencies:", error)
+      log.error('[VersionManager] Failed to check dependencies:', error)
       return []
     }
   }
@@ -1187,7 +1187,7 @@ export class VersionManager {
   private extractVersionFromFilename(filename: string): string {
     // Match simplified format: hagicode-{version}-{platform}.zip
     const match = filename.match(/^hagicode-(\d+\.\d+\.\d+(?:-[a-zA-Z0-9\.]+)?)-(linux|windows|osx)\.zip$/)
-    return match ? match[1] : "unknown"
+    return match ? match[1] : 'unknown'
   }
 
   /**
@@ -1211,14 +1211,14 @@ export class VersionManager {
     if (match) {
       const oldPlatform = match[2].toLowerCase()
       // Map old platform names to new simplified names
-      if (oldPlatform.includes("linux") || oldPlatform.includes("ubuntu")) {
-        return "linux"
+      if (oldPlatform.includes('linux') || oldPlatform.includes('ubuntu')) {
+        return 'linux'
       }
-      if (oldPlatform.includes("win")) {
-        return "windows"
+      if (oldPlatform.includes('win')) {
+        return 'windows'
       }
-      if (oldPlatform.includes("darwin") || oldPlatform.includes("mac") || oldPlatform.includes("osx")) {
-        return "osx"
+      if (oldPlatform.includes('darwin') || oldPlatform.includes('mac') || oldPlatform.includes('osx')) {
+        return 'osx'
       }
       return oldPlatform
     }
@@ -1228,39 +1228,39 @@ export class VersionManager {
     if (match) {
       const rawPlatform = match[2].toLowerCase()
       // Map various platform names to simplified names
-      if (rawPlatform.includes("linux") || rawPlatform.includes("ubuntu")) {
-        return "linux"
+      if (rawPlatform.includes('linux') || rawPlatform.includes('ubuntu')) {
+        return 'linux'
       }
-      if (rawPlatform.includes("win")) {
-        return "windows"
+      if (rawPlatform.includes('win')) {
+        return 'windows'
       }
-      if (rawPlatform.includes("darwin") || rawPlatform.includes("mac") || rawPlatform.includes("osx")) {
-        return "osx"
+      if (rawPlatform.includes('darwin') || rawPlatform.includes('mac') || rawPlatform.includes('osx')) {
+        return 'osx'
       }
       return rawPlatform
     }
 
     // If no match, try to extract platform from filename structure
     const parts = filename
-      .replace(/^hagicode-/, "")
-      .replace(/\.zip$/, "")
-      .split("-")
+      .replace(/^hagicode-/, '')
+      .replace(/\.zip$/, '')
+      .split('-')
     if (parts.length >= 2) {
       // Last part is likely the platform
       const rawPlatform = parts[parts.length - 1].toLowerCase()
-      if (rawPlatform.includes("linux") || rawPlatform.includes("ubuntu")) {
-        return "linux"
+      if (rawPlatform.includes('linux') || rawPlatform.includes('ubuntu')) {
+        return 'linux'
       }
-      if (rawPlatform.includes("win")) {
-        return "windows"
+      if (rawPlatform.includes('win')) {
+        return 'windows'
       }
-      if (rawPlatform.includes("darwin") || rawPlatform.includes("mac") || rawPlatform.includes("osx")) {
-        return "osx"
+      if (rawPlatform.includes('darwin') || rawPlatform.includes('mac') || rawPlatform.includes('osx')) {
+        return 'osx'
       }
       return rawPlatform
     }
 
-    return "unknown"
+    return 'unknown'
   }
 
   /**
@@ -1270,15 +1270,15 @@ export class VersionManager {
     const platform = process.platform
     const arch = process.arch
 
-    if (platform === "linux") {
-      return arch === "arm64" ? "linux-arm64" : "linux-x64"
+    if (platform === 'linux') {
+      return arch === 'arm64' ? 'linux-arm64' : 'linux-x64'
     }
-    if (platform === "win32") return "win-x64"
-    if (platform === "darwin") {
-      return arch === "arm64" ? "osx-arm64" : "osx-x64"
+    if (platform === 'win32') return 'win-x64'
+    if (platform === 'darwin') {
+      return arch === 'arm64' ? 'osx-arm64' : 'osx-x64'
     }
 
-    return "unknown"
+    return 'unknown'
   }
 
   /**
@@ -1296,14 +1296,14 @@ export class VersionManager {
           await this.setExecutablePermissions(filePath)
         } else if (stat.isFile()) {
           // Make common executable names executable
-          const executableNames = ["hagicode", "hagicode.exe", "pcode", "pcode.exe", "node", "node.exe"]
-          if (executableNames.includes(file) || file.endsWith(".sh")) {
+          const executableNames = ['hagicode', 'hagicode.exe', 'pcode', 'pcode.exe', 'node', 'node.exe']
+          if (executableNames.includes(file) || file.endsWith('.sh')) {
             await fs.chmod(filePath, 0o755)
           }
         }
       }
     } catch (error) {
-      log.warn("[VersionManager] Failed to set executable permissions:", error)
+      log.warn('[VersionManager] Failed to set executable permissions:', error)
     }
   }
 }

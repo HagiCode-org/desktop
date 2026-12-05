@@ -1,19 +1,19 @@
-import log from "electron-log"
-import type { PromoteImage, PromoteItem } from "../types/promote.js"
-import { desktopHttpClient, type DesktopHttpClient } from "./http-client.js"
-import { isPositiveInteger, type PromoteImageCache, type PromoteImageSource, type PromoteImageTier } from "./promote-image-cache.js"
+import log from 'electron-log'
+import type { PromoteImage, PromoteItem } from '../types/promote.js'
+import { desktopHttpClient, type DesktopHttpClient } from './http-client.js'
+import { isPositiveInteger, type PromoteImageCache, type PromoteImageSource, type PromoteImageTier } from './promote-image-cache.js'
 
-export const PROMOTE_INDEX_ORIGIN = "https://index.hagicode.com"
-export const PROMOTE_PLATFORM = "hagicode"
-export const PROMOTE_STORE_KEY = "promoteSnapshot"
+export const PROMOTE_INDEX_ORIGIN = 'https://index.hagicode.com'
+export const PROMOTE_PLATFORM = 'hagicode'
+export const PROMOTE_STORE_KEY = 'promoteSnapshot'
 export const PROMOTE_REFRESH_INTERVAL_MS = 60 * 60 * 1000
 export const PROMOTE_DOCUMENT_TIMEOUT_MS = 15_000
 
-const CATALOG_PATH = "/index-catalog.json"
-const CANONICAL_FLAGS_PATH = "/promote.json"
-const CANONICAL_CONTENT_PATH = "/promote_content.json"
-const FLAGS_CATALOG_ID = "promotion-flags"
-const CONTENT_CATALOG_ID = "promotion-content"
+const CATALOG_PATH = '/index-catalog.json'
+const CANONICAL_FLAGS_PATH = '/promote.json'
+const CANONICAL_CONTENT_PATH = '/promote_content.json'
+const FLAGS_CATALOG_ID = 'promotion-flags'
+const CONTENT_CATALOG_ID = 'promotion-content'
 
 type JsonRecord = Record<string, unknown>
 type LocalizedText = Record<string, string>
@@ -68,7 +68,7 @@ interface PromoteContent {
   image?: ImageDescriptor
 }
 
-interface ParsedCandidate extends Omit<PromoteCandidate, "image"> {
+interface ParsedCandidate extends Omit<PromoteCandidate, 'image'> {
   imageSource?: ImageDescriptor
 }
 
@@ -80,18 +80,18 @@ export interface PromoteSnapshotStore {
 export interface PromoteManagerOptions {
   store: PromoteSnapshotStore
   imageCache: PromoteImageCache
-  httpClient?: Pick<DesktopHttpClient, "requestJson">
+  httpClient?: Pick<DesktopHttpClient, 'requestJson'>
   indexOrigin?: string
   storeKey?: string
   now?: () => number
 }
 
 function isRecord(value: unknown): value is JsonRecord {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function nonEmptyString(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0
+  return typeof value === 'string' && value.trim().length > 0
 }
 
 function optionalString(value: unknown): string | undefined {
@@ -99,7 +99,7 @@ function optionalString(value: unknown): string | undefined {
 }
 
 function isFiniteNumber(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value)
+  return typeof value === 'number' && Number.isFinite(value)
 }
 
 function parseLocalized(value: unknown): LocalizedText | undefined {
@@ -117,7 +117,7 @@ function parseImageTiers(value: unknown): PromoteImageTier[] {
   return value.flatMap((item): PromoteImageTier[] => {
     if (!isRecord(item) || !nonEmptyString(item.type) || !nonEmptyString(item.src)) return []
     const type = item.type.trim().toLowerCase()
-    return type.startsWith("image/") ? [{ src: item.src.trim(), type }] : []
+    return type.startsWith('image/') ? [{ src: item.src.trim(), type }] : []
   })
 }
 
@@ -127,19 +127,19 @@ function parseImageDescriptor(value: unknown): ImageDescriptor | undefined {
     src: value.src.trim(),
     width: value.width,
     height: value.height,
-    alt: nonEmptyString(value.alt) ? value.alt.trim() : "",
+    alt: nonEmptyString(value.alt) ? value.alt.trim() : '',
     sources: parseImageTiers(value.sources),
   }
 }
 
 function parseHagicodeFlags(payload: unknown): PromoteFlag[] {
   if (!isRecord(payload) || !Array.isArray(payload.promotes)) {
-    throw new Error("promote.json has no promotes array")
+    throw new Error('promote.json has no promotes array')
   }
   return payload.promotes.flatMap((item): PromoteFlag[] => {
-    if (!isRecord(item) || !nonEmptyString(item.id) || typeof item.on !== "boolean") return []
+    if (!isRecord(item) || !nonEmptyString(item.id) || typeof item.on !== 'boolean') return []
     const platforms = item.platforms
-    if (!Array.isArray(platforms) || !platforms.every((platform) => typeof platform === "string")) return []
+    if (!Array.isArray(platforms) || !platforms.every((platform) => typeof platform === 'string')) return []
     if (!platforms.includes(PROMOTE_PLATFORM)) return []
     return [
       {
@@ -154,7 +154,7 @@ function parseHagicodeFlags(payload: unknown): PromoteFlag[] {
 
 function parseContents(payload: unknown): Map<string, PromoteContent> {
   if (!isRecord(payload) || !Array.isArray(payload.contents)) {
-    throw new Error("promote_content.json has no contents array")
+    throw new Error('promote_content.json has no contents array')
   }
   const contents = new Map<string, PromoteContent>()
   for (const item of payload.contents) {
@@ -200,7 +200,7 @@ function isStoredImage(value: unknown): value is PromoteCandidateImage {
     nonEmptyString(value.key) &&
     isPositiveInteger(value.width) &&
     isPositiveInteger(value.height) &&
-    typeof value.alt === "string" &&
+    typeof value.alt === 'string' &&
     (value.fileName === undefined || nonEmptyString(value.fileName))
   )
 }
@@ -209,7 +209,7 @@ function isStoredCandidate(value: unknown): value is PromoteCandidate {
   return (
     isRecord(value) &&
     nonEmptyString(value.id) &&
-    typeof value.on === "boolean" &&
+    typeof value.on === 'boolean' &&
     isLocalized(value.title) &&
     isLocalized(value.description) &&
     nonEmptyString(value.link) &&
@@ -240,21 +240,21 @@ function isActive(candidate: PromoteCandidate, now: number): boolean {
 function safeHttpLink(value: string): string | null {
   try {
     const url = new URL(value)
-    return url.protocol === "http:" || url.protocol === "https:" ? value : null
+    return url.protocol === 'http:' || url.protocol === 'https:' ? value : null
   } catch {
     return null
   }
 }
 
 function localeCandidates(language: string): string[] {
-  const normalized = language.trim().replace(/_/g, "-").toLowerCase()
-  const primary = normalized.split("-")[0] ?? normalized
+  const normalized = language.trim().replace(/_/g, '-').toLowerCase()
+  const primary = normalized.split('-')[0] ?? normalized
   let family: string[] = [primary]
-  if (primary === "zh") {
-    const traditional = normalized.includes("hant") || ["zh-tw", "zh-hk", "zh-mo"].includes(normalized)
-    family = traditional ? ["zh-hant", "zh-cn", "zh"] : ["zh-cn", "zh-hant", "zh"]
+  if (primary === 'zh') {
+    const traditional = normalized.includes('hant') || ['zh-tw', 'zh-hk', 'zh-mo'].includes(normalized)
+    family = traditional ? ['zh-hant', 'zh-cn', 'zh'] : ['zh-cn', 'zh-hant', 'zh']
   }
-  return [...new Set([normalized, ...family, "en-us", "en"])]
+  return [...new Set([normalized, ...family, 'en-us', 'en'])]
 }
 
 function localized(text: LocalizedText, language: string): string | undefined {
@@ -275,7 +275,7 @@ function findCatalogPath(entries: unknown, id: string): string | undefined {
 export class PromoteManager {
   private readonly store: PromoteSnapshotStore
   private readonly imageCache: PromoteImageCache
-  private readonly httpClient: Pick<DesktopHttpClient, "requestJson">
+  private readonly httpClient: Pick<DesktopHttpClient, 'requestJson'>
   private readonly indexOrigin: string
   private readonly storeKey: string
   private readonly now: () => number
@@ -316,14 +316,14 @@ export class PromoteManager {
       if (candidate.image?.fileName) files.set(candidate.image.key, candidate.image.fileName)
     }
     const image = await this.imageCache.readImage(key, files)
-    return image ? `data:${image.contentType};base64,${image.bytes.toString("base64")}` : null
+    return image ? `data:${image.contentType};base64,${image.bytes.toString('base64')}` : null
   }
 
   private readSnapshot(): PromoteSnapshot | null {
     try {
       return parseSnapshot(this.store.get(this.storeKey))
     } catch (error) {
-      log.warn("[PromoteManager] Failed to read stored snapshot:", error)
+      log.warn('[PromoteManager] Failed to read stored snapshot:', error)
       return null
     }
   }
@@ -340,7 +340,7 @@ export class PromoteManager {
   private refresh(): Promise<void> {
     if (!this.inFlight) {
       this.inFlight = this.runRefresh()
-        .catch((error) => log.error("[PromoteManager] Refresh crashed:", error))
+        .catch((error) => log.error('[PromoteManager] Refresh crashed:', error))
         .finally(() => {
           this.inFlight = null
         })
@@ -359,9 +359,9 @@ export class PromoteManager {
 
       this.writeSnapshot({ fetchedAt: this.now(), attemptedAt, candidates })
       await this.imageCache.pruneUnreferenced(new Set(candidates.flatMap((candidate) => (candidate.image?.fileName ? [candidate.image.key] : []))))
-      log.info("[PromoteManager] Refreshed promotions:", { candidates: candidates.length })
+      log.info('[PromoteManager] Refreshed promotions:', { candidates: candidates.length })
     } catch (error) {
-      log.warn("[PromoteManager] Refresh failed, keeping stored data:", error)
+      log.warn('[PromoteManager] Refresh failed, keeping stored data:', error)
       const current = this.readSnapshot()
       this.writeSnapshot({
         fetchedAt: current?.fetchedAt ?? 0,
@@ -389,7 +389,7 @@ export class PromoteManager {
         contents: this.toIndexUrl(findCatalogPath(entries, CONTENT_CATALOG_ID)) ?? canonical.contents,
       }
     } catch (error) {
-      log.warn("[PromoteManager] Catalog discovery failed, using canonical paths:", error)
+      log.warn('[PromoteManager] Catalog discovery failed, using canonical paths:', error)
       return canonical
     }
   }

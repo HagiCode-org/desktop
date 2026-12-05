@@ -1,8 +1,8 @@
-import { EventEmitter } from "node:events"
-import fs from "node:fs/promises"
-import log from "electron-log"
-import { clean, compare, valid } from "semver"
-import { ConfigManager, type VersionAutoUpdateSettings } from "./config.js"
+import { EventEmitter } from 'node:events'
+import fs from 'node:fs/promises'
+import log from 'electron-log'
+import { clean, compare, valid } from 'semver'
+import { ConfigManager, type VersionAutoUpdateSettings } from './config.js'
 import {
   StateManager,
   createEmptyVersionUpdateSnapshot,
@@ -10,9 +10,9 @@ import {
   type VersionUpdateDisabledReason,
   type VersionUpdateSnapshot,
   type VersionUpdateVersionInfo,
-} from "./state-manager.js"
-import type { InstalledVersion, Version, VersionManager } from "./version-manager.js"
-import { filterUpdateCandidatesByChannel } from "./version-channel.js"
+} from './state-manager.js'
+import type { InstalledVersion, Version, VersionManager } from './version-manager.js'
+import { filterUpdateCandidatesByChannel } from './version-channel.js'
 
 const DEFAULT_REFRESH_INTERVAL_MS = 60 * 60 * 1000
 
@@ -20,10 +20,10 @@ type VersionUpdateManagerEventMap = {
   changed: [VersionUpdateSnapshot]
 }
 
-type VersionUpdateManagerLike = Pick<VersionManager, "getActiveVersion" | "getCurrentSourceConfig" | "getDistributionModeState" | "listVersions" | "predownloadVersion">
+type VersionUpdateManagerLike = Pick<VersionManager, 'getActiveVersion' | 'getCurrentSourceConfig' | 'getDistributionModeState' | 'listVersions' | 'predownloadVersion'>
 
-type StateManagerLike = Pick<StateManager, "getVersionUpdateSnapshot" | "setVersionUpdateSnapshot">
-type ConfigManagerLike = Pick<ConfigManager, "getVersionAutoUpdateSettings" | "setVersionAutoUpdateSettings">
+type StateManagerLike = Pick<StateManager, 'getVersionUpdateSnapshot' | 'setVersionUpdateSnapshot'>
+type ConfigManagerLike = Pick<ConfigManager, 'getVersionAutoUpdateSettings' | 'setVersionAutoUpdateSettings'>
 
 class TypedEmitter<TEvents extends Record<string, unknown[]>> extends EventEmitter {
   override on<TName extends keyof TEvents & string>(eventName: TName, listener: (...args: TEvents[TName]) => void): this {
@@ -58,14 +58,14 @@ export class VersionUpdateManager {
   }
 
   onSnapshotChanged(listener: (snapshot: VersionUpdateSnapshot) => void): () => void {
-    this.events.on("changed", listener)
-    return () => this.events.off("changed", listener)
+    this.events.on('changed', listener)
+    return () => this.events.off('changed', listener)
   }
 
   startScheduledRefresh(intervalMs: number = DEFAULT_REFRESH_INTERVAL_MS): void {
     this.stopScheduledRefresh()
     this.refreshTimer = setInterval(() => {
-      void this.refreshSnapshot("scheduled")
+      void this.refreshSnapshot('scheduled')
     }, intervalMs)
   }
 
@@ -87,7 +87,7 @@ export class VersionUpdateManager {
 
   async updateSettings(nextSettings: Partial<VersionAutoUpdateSettings>): Promise<VersionAutoUpdateSettings> {
     const saved = this.configManager.setVersionAutoUpdateSettings(nextSettings)
-    await this.refreshSnapshot("settings-updated")
+    await this.refreshSnapshot('settings-updated')
     return saved
   }
 
@@ -103,7 +103,7 @@ export class VersionUpdateManager {
     return reconciled
   }
 
-  async refreshSnapshot(reason: string = "manual"): Promise<VersionUpdateSnapshot> {
+  async refreshSnapshot(reason: string = 'manual'): Promise<VersionUpdateSnapshot> {
     if (this.refreshPromise) {
       return this.refreshPromise
     }
@@ -124,11 +124,11 @@ export class VersionUpdateManager {
     if (!settings.enabled) {
       return this.persistSnapshot({
         ...currentSnapshot,
-        status: "disabled",
+        status: 'disabled',
         currentVersion,
         latestVersion: null,
         downloadedVersionId: null,
-        disabledReason: "settings-disabled",
+        disabledReason: 'settings-disabled',
         lastCheckedAt: now,
         lastUpdatedAt: now,
         failure: null,
@@ -139,7 +139,7 @@ export class VersionUpdateManager {
     if (disabledReason) {
       return this.persistSnapshot({
         ...currentSnapshot,
-        status: "disabled",
+        status: 'disabled',
         currentVersion,
         latestVersion: null,
         downloadedVersionId: null,
@@ -154,11 +154,11 @@ export class VersionUpdateManager {
     if (!sourceConfig) {
       return this.persistSnapshot({
         ...currentSnapshot,
-        status: "disabled",
+        status: 'disabled',
         currentVersion,
         latestVersion: null,
         downloadedVersionId: null,
-        disabledReason: "no-package-source",
+        disabledReason: 'no-package-source',
         lastCheckedAt: now,
         lastUpdatedAt: now,
         failure: null,
@@ -167,7 +167,7 @@ export class VersionUpdateManager {
 
     const checkingSnapshot: VersionUpdateSnapshot = {
       ...currentSnapshot,
-      status: "checking",
+      status: 'checking',
       currentVersion,
       latestVersion: null,
       downloadedVersionId: null,
@@ -181,7 +181,7 @@ export class VersionUpdateManager {
     if (!currentVersion) {
       return this.persistSnapshot({
         ...checkingSnapshot,
-        status: "idle",
+        status: 'idle',
         lastUpdatedAt: new Date().toISOString(),
       })
     }
@@ -193,7 +193,7 @@ export class VersionUpdateManager {
       if (!latestVersion) {
         return this.persistSnapshot({
           ...checkingSnapshot,
-          status: "idle",
+          status: 'idle',
           latestVersion: null,
           downloadedVersionId: null,
           failure: null,
@@ -204,7 +204,7 @@ export class VersionUpdateManager {
       const latestVersionInfo = this.toVersionInfo(latestVersion)
       const downloadingSnapshot: VersionUpdateSnapshot = {
         ...checkingSnapshot,
-        status: "downloading",
+        status: 'downloading',
         latestVersion: latestVersionInfo,
         lastUpdatedAt: new Date().toISOString(),
       }
@@ -212,7 +212,7 @@ export class VersionUpdateManager {
 
       const result = await this.versionManager.predownloadVersion(latestVersion.id)
       if (!result.success || !result.cachePath) {
-        throw new Error(result.error || "Failed to predownload latest version")
+        throw new Error(result.error || 'Failed to predownload latest version')
       }
 
       const retainedRecord: VersionUpdateCachedArchive = {
@@ -230,7 +230,7 @@ export class VersionUpdateManager {
 
       return this.persistSnapshot({
         ...downloadingSnapshot,
-        status: "ready",
+        status: 'ready',
         latestVersion: latestVersionInfo,
         downloadedVersionId: latestVersion.id,
         cachedArchives: reconciled,
@@ -238,14 +238,14 @@ export class VersionUpdateManager {
         lastUpdatedAt: new Date().toISOString(),
       })
     } catch (error) {
-      log.warn("[VersionUpdateManager] Failed to refresh update snapshot:", {
+      log.warn('[VersionUpdateManager] Failed to refresh update snapshot:', {
         reason,
         error: error instanceof Error ? error.message : String(error),
       })
 
       return this.persistSnapshot({
         ...checkingSnapshot,
-        status: "failed",
+        status: 'failed',
         failure: {
           message: error instanceof Error ? error.message : String(error),
           at: new Date().toISOString(),
@@ -265,7 +265,7 @@ export class VersionUpdateManager {
       ...normalized,
       cachedArchives,
       downloadedVersionId,
-      status: downloadedVersionId && normalized.status === "downloading" ? "ready" : normalized.status,
+      status: downloadedVersionId && normalized.status === 'downloading' ? 'ready' : normalized.status,
     }
   }
 
@@ -297,26 +297,26 @@ export class VersionUpdateManager {
 
   private async persistSnapshot(snapshot: VersionUpdateSnapshot): Promise<VersionUpdateSnapshot> {
     await this.stateManager.setVersionUpdateSnapshot(snapshot)
-    this.events.emit("changed", snapshot)
+    this.events.emit('changed', snapshot)
     return snapshot
   }
 
-  private resolveManagedUpdatesDisabledReason(): Exclude<VersionUpdateDisabledReason, "settings-disabled" | "no-package-source" | null> | null {
+  private resolveManagedUpdatesDisabledReason(): Exclude<VersionUpdateDisabledReason, 'settings-disabled' | 'no-package-source' | null> | null {
     const distributionState = this.versionManager.getDistributionModeState()
 
     if (distributionState.steamMode) {
-      return "steam-mode"
+      return 'steam-mode'
     }
 
     if (distributionState.fusionMode) {
-      return "portable-mode"
+      return 'portable-mode'
     }
 
     return null
   }
 
   private toVersionInfo(
-    version: Pick<InstalledVersion, "id" | "version" | "packageFilename" | "platform"> | Pick<Version, "id" | "version" | "packageFilename" | "platform" | "sourceType"> | null,
+    version: Pick<InstalledVersion, 'id' | 'version' | 'packageFilename' | 'platform'> | Pick<Version, 'id' | 'version' | 'packageFilename' | 'platform' | 'sourceType'> | null,
   ): VersionUpdateVersionInfo | null {
     if (!version) {
       return null
@@ -327,7 +327,7 @@ export class VersionUpdateManager {
       version: version.version,
       packageFilename: version.packageFilename,
       platform: version.platform,
-      sourceType: "sourceType" in version ? version.sourceType : undefined,
+      sourceType: 'sourceType' in version ? version.sourceType : undefined,
     }
   }
 }

@@ -1,11 +1,11 @@
-import path from "node:path"
-import log from "electron-log"
-import { executeCli } from "./utils/cli-executor.js"
+import path from 'node:path'
+import log from 'electron-log'
+import { executeCli } from './utils/cli-executor.js'
 
-const DISABLE_VALUES = new Set(["0", "false", "no", "off"])
-const ENABLE_VALUES = new Set(["1", "true", "yes", "on"])
-const FEATURE_FLAG = "HAGICODE_WEB_SERVICE_LOAD_CONSOLE_ENV"
-const NULL_DELIMITED_ENV_COMMAND = "env -0"
+const DISABLE_VALUES = new Set(['0', 'false', 'no', 'off'])
+const ENABLE_VALUES = new Set(['1', 'true', 'yes', 'on'])
+const FEATURE_FLAG = 'HAGICODE_WEB_SERVICE_LOAD_CONSOLE_ENV'
+const NULL_DELIMITED_ENV_COMMAND = 'env -0'
 
 let cachedConsoleEnv: Promise<Record<string, string>> | null = null
 
@@ -41,13 +41,13 @@ export async function loadConsoleEnvironment(forceRefresh = false): Promise<Reco
 
 async function loadConsoleEnvironmentInternal(): Promise<Record<string, string>> {
   try {
-    if (process.platform === "win32") {
+    if (process.platform === 'win32') {
       return await loadWindowsConsoleEnvironment()
     }
 
     return await loadUnixConsoleEnvironment()
   } catch (error) {
-    log.warn("[ShellEnvLoader] Failed to load console environment, fallback to process env only:", error)
+    log.warn('[ShellEnvLoader] Failed to load console environment, fallback to process env only:', error)
     return {}
   }
 }
@@ -60,7 +60,7 @@ async function loadUnixConsoleEnvironment(): Promise<Record<string, string>> {
   const stdout = await executeCommand(shellPath, command)
   const envMap = parseNullDelimitedEnv(stdout)
 
-  log.info("[ShellEnvLoader] Loaded console env from shell:", {
+  log.info('[ShellEnvLoader] Loaded console env from shell:', {
     shellPath,
     shellName,
     envCount: Object.keys(envMap).length,
@@ -71,20 +71,20 @@ async function loadUnixConsoleEnvironment(): Promise<Record<string, string>> {
 
 async function loadWindowsConsoleEnvironment(): Promise<Record<string, string>> {
   const command =
-    '$pairs = Get-ChildItem Env: | ForEach-Object { "{0}={1}" -f $_.Name, $_.Value };' + "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8;" + "[Console]::Out.Write(($pairs -join [char]0))"
+    '$pairs = Get-ChildItem Env: | ForEach-Object { "{0}={1}" -f $_.Name, $_.Value };' + '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8;' + '[Console]::Out.Write(($pairs -join [char]0))'
 
-  const candidates = ["pwsh.exe", "powershell.exe"]
+  const candidates = ['pwsh.exe', 'powershell.exe']
   for (const executable of candidates) {
     try {
-      const stdout = await executeCommand(executable, ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", command])
+      const stdout = await executeCommand(executable, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', command])
       const envMap = parseNullDelimitedEnv(stdout)
-      log.info("[ShellEnvLoader] Loaded console env from PowerShell:", {
+      log.info('[ShellEnvLoader] Loaded console env from PowerShell:', {
         executable,
         envCount: Object.keys(envMap).length,
       })
       return envMap
     } catch (error) {
-      log.warn("[ShellEnvLoader] Failed to load env via PowerShell candidate:", { executable, error })
+      log.warn('[ShellEnvLoader] Failed to load env via PowerShell candidate:', { executable, error })
     }
   }
 
@@ -96,40 +96,40 @@ function resolveUnixShellPath(): string {
     return process.env.SHELL
   }
 
-  return process.platform === "darwin" ? "/bin/zsh" : "/bin/bash"
+  return process.platform === 'darwin' ? '/bin/zsh' : '/bin/bash'
 }
 
 export function resolveUnixEnvCommand(shellName: string): string[] {
-  if (shellName.includes("bash")) {
-    return ["--login", "--noprofile", "--norc", "-ic", buildBashEnvExportCommand()]
+  if (shellName.includes('bash')) {
+    return ['--login', '--noprofile', '--norc', '-ic', buildBashEnvExportCommand()]
   }
 
-  if (shellName.includes("zsh")) {
-    return ["-f", "-l", "-i", "-c", buildZshEnvExportCommand()]
+  if (shellName.includes('zsh')) {
+    return ['-f', '-l', '-i', '-c', buildZshEnvExportCommand()]
   }
 
-  if (shellName.includes("fish")) {
-    return ["-ic", NULL_DELIMITED_ENV_COMMAND]
+  if (shellName.includes('fish')) {
+    return ['-ic', NULL_DELIMITED_ENV_COMMAND]
   }
 
-  return ["-lc", NULL_DELIMITED_ENV_COMMAND]
+  return ['-lc', NULL_DELIMITED_ENV_COMMAND]
 }
 
 function buildBashEnvExportCommand(): string {
-  return [buildFirstAvailableSourceCommand(["$HOME/.bash_profile", "$HOME/.bash_login", "$HOME/.profile"]), buildOptionalSourceCommand("$HOME/.bashrc"), NULL_DELIMITED_ENV_COMMAND].join(" ")
+  return [buildFirstAvailableSourceCommand(['$HOME/.bash_profile', '$HOME/.bash_login', '$HOME/.profile']), buildOptionalSourceCommand('$HOME/.bashrc'), NULL_DELIMITED_ENV_COMMAND].join(' ')
 }
 
 function buildZshEnvExportCommand(): string {
-  return [buildOptionalSourceCommand("$HOME/.zprofile"), buildOptionalSourceCommand("$HOME/.zshrc"), NULL_DELIMITED_ENV_COMMAND].join(" ")
+  return [buildOptionalSourceCommand('$HOME/.zprofile'), buildOptionalSourceCommand('$HOME/.zshrc'), NULL_DELIMITED_ENV_COMMAND].join(' ')
 }
 
 function buildFirstAvailableSourceCommand(profilePaths: string[]): string {
   const conditions = profilePaths
     .map((profilePath, index) => {
-      const branchKeyword = index === 0 ? "if" : "elif"
+      const branchKeyword = index === 0 ? 'if' : 'elif'
       return `${branchKeyword} [ -f ${quoteShellPath(profilePath)} ]; then ${buildSourceCommand(profilePath)};`
     })
-    .join(" ")
+    .join(' ')
 
   return `${conditions} fi;`
 }
@@ -152,11 +152,11 @@ async function executeCommand(command: string, args: string[]): Promise<string> 
     args,
     env: process.env,
     windowsHide: true,
-    metadata: { component: "ShellEnvLoader" },
+    metadata: { component: 'ShellEnvLoader' },
   })
 
   if (!result.success && !result.stdout) {
-    throw new Error(`Command exited with code ${result.exitCode}. stderr: ${result.stderr || result.error?.message || ""}`)
+    throw new Error(`Command exited with code ${result.exitCode}. stderr: ${result.stderr || result.error?.message || ''}`)
   }
 
   return result.stdout
@@ -170,10 +170,10 @@ export function parseNullDelimitedEnv(raw: string): Record<string, string> {
     return envMap
   }
 
-  const items = raw.split("\u0000")
+  const items = raw.split('\u0000')
   for (const item of items) {
     if (!item) continue
-    const index = item.indexOf("=")
+    const index = item.indexOf('=')
     if (index <= 0) continue
 
     const key = item.slice(0, index).trim()

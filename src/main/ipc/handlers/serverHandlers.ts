@@ -1,6 +1,6 @@
-import { electron } from "../../../electron-api.js"
-import { HagicoServerClient, type ServerStatus } from "../../server.js"
-import { setServerStatus } from "../../tray.js"
+import { electron } from '../../../electron-api.js'
+import { HagicoServerClient, type ServerStatus } from '../../server.js'
+import { setServerStatus } from '../../tray.js'
 
 const { ipcMain } = electron
 
@@ -26,20 +26,20 @@ export function registerServerHandlers(client: HagicoServerClient | null, setSer
   }
 
   // Get server status handler
-  ipcMain.handle("get-server-status", async () => {
+  ipcMain.handle('get-server-status', async () => {
     if (!serverClient) {
-      return "stopped" as ServerStatus
+      return 'stopped' as ServerStatus
     }
     try {
       const info = await serverClient.getStatus()
       return info.status
     } catch {
-      return "error" as ServerStatus
+      return 'error' as ServerStatus
     }
   })
 
   // Start server handler
-  ipcMain.handle("start-server", async () => {
+  ipcMain.handle('start-server', async () => {
     if (!serverClient) {
       return false
     }
@@ -47,9 +47,9 @@ export function registerServerHandlers(client: HagicoServerClient | null, setSer
       const result = await serverClient.startServer()
       if (result) {
         if (serverStatusSetter) {
-          serverStatusSetter("running")
+          serverStatusSetter('running')
         } else {
-          setServerStatus("running")
+          setServerStatus('running')
         }
       }
       return result
@@ -59,7 +59,7 @@ export function registerServerHandlers(client: HagicoServerClient | null, setSer
   })
 
   // Stop server handler
-  ipcMain.handle("stop-server", async () => {
+  ipcMain.handle('stop-server', async () => {
     if (!serverClient) {
       return false
     }
@@ -67,9 +67,9 @@ export function registerServerHandlers(client: HagicoServerClient | null, setSer
       const result = await serverClient.stopServer()
       if (result) {
         if (serverStatusSetter) {
-          serverStatusSetter("stopped")
+          serverStatusSetter('stopped')
         } else {
-          setServerStatus("stopped")
+          setServerStatus('stopped')
         }
       }
       return result
@@ -78,5 +78,5 @@ export function registerServerHandlers(client: HagicoServerClient | null, setSer
     }
   })
 
-  console.log("[IPC] Server handlers registered")
+  console.log('[IPC] Server handlers registered')
 }

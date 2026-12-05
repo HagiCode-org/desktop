@@ -1,23 +1,23 @@
-import fs from "node:fs/promises"
-import path from "node:path"
+import fs from 'node:fs/promises'
+import path from 'node:path'
 
-export const HAGICODE_ENV_FILE_NAME = "hagicode.env"
+export const HAGICODE_ENV_FILE_NAME = 'hagicode.env'
 export const HAGICODE_ENV_KEY_PATTERN = /^HAGICODE_[A-Z0-9_]+$/
 
 const HAGICODE_RUNTIME_ARG_MAPPINGS = [
   {
-    prefix: "--hagicode-user-data-dir=",
-    envKey: "HAGICODE_DESKTOP_USER_DATA_DIR",
+    prefix: '--hagicode-user-data-dir=',
+    envKey: 'HAGICODE_DESKTOP_USER_DATA_DIR',
   },
   {
-    prefix: "--hagicode-non-interactive-log-path=",
-    envKey: "HAGICODE_NON_INTERACTIVE_LOG_PATH",
+    prefix: '--hagicode-non-interactive-log-path=',
+    envKey: 'HAGICODE_NON_INTERACTIVE_LOG_PATH',
   },
 ] as const
 
 export interface HagicodeEnvDiagnostic {
   lineNumber: number
-  reason: "invalid-line" | "invalid-key" | "unterminated-quote"
+  reason: 'invalid-line' | 'invalid-key' | 'unterminated-quote'
   input: string
   key?: string
 }
@@ -51,7 +51,7 @@ export interface AppliedHagicodeEnvResult {
 }
 
 function addCandidate(candidates: string[], candidatePath: string | null | undefined): void {
-  const normalized = String(candidatePath ?? "").trim()
+  const normalized = String(candidatePath ?? '').trim()
   if (!normalized) {
     return
   }
@@ -74,7 +74,7 @@ function resolveEntryScriptAppRoot(argv: string[]): string | null {
   const parentName = path.basename(parentDir).toLowerCase()
   const entryDirName = path.basename(entryDir).toLowerCase()
 
-  if (entryDirName === "main" && (parentName === "src" || parentName === "dist")) {
+  if (entryDirName === 'main' && (parentName === 'src' || parentName === 'dist')) {
     return path.dirname(parentDir)
   }
 
@@ -88,10 +88,10 @@ export function resolveHagicodeEnvCandidateRoots(options: HagicodeEnvCandidateOp
   addCandidate(candidates, options.execPath ? path.dirname(options.execPath) : null)
 
   if (options.resourcesPath) {
-    if ((options.platform ?? process.platform) === "darwin") {
-      addCandidate(candidates, path.resolve(options.resourcesPath, "..", "MacOS"))
+    if ((options.platform ?? process.platform) === 'darwin') {
+      addCandidate(candidates, path.resolve(options.resourcesPath, '..', 'MacOS'))
     } else {
-      addCandidate(candidates, path.resolve(options.resourcesPath, ".."))
+      addCandidate(candidates, path.resolve(options.resourcesPath, '..'))
     }
   }
 
@@ -104,7 +104,7 @@ export function resolveHagicodeEnvCandidateRoots(options: HagicodeEnvCandidateOp
 function stripWrappingQuotes(rawValue: string): { ok: true; value: string } | { ok: false } {
   const trimmed = rawValue.trim()
   if (!trimmed) {
-    return { ok: true, value: "" }
+    return { ok: true, value: '' }
   }
 
   const quote = trimmed[0]
@@ -140,17 +140,17 @@ export function parseHagicodeEnv(raw: string): ParsedHagicodeEnv {
     const originalLine = lines[index]
     const trimmed = originalLine.trim()
 
-    if (!trimmed || trimmed.startsWith("#")) {
+    if (!trimmed || trimmed.startsWith('#')) {
       continue
     }
 
-    const exportPrefix = trimmed.startsWith("export ") ? "export " : ""
+    const exportPrefix = trimmed.startsWith('export ') ? 'export ' : ''
     const assignment = exportPrefix ? trimmed.slice(exportPrefix.length).trim() : trimmed
-    const separatorIndex = assignment.indexOf("=")
+    const separatorIndex = assignment.indexOf('=')
     if (separatorIndex <= 0) {
       diagnostics.push({
         lineNumber,
-        reason: "invalid-line",
+        reason: 'invalid-line',
         input: originalLine,
       })
       continue
@@ -160,7 +160,7 @@ export function parseHagicodeEnv(raw: string): ParsedHagicodeEnv {
     if (!HAGICODE_ENV_KEY_PATTERN.test(key)) {
       diagnostics.push({
         lineNumber,
-        reason: "invalid-key",
+        reason: 'invalid-key',
         input: originalLine,
         key,
       })
@@ -172,7 +172,7 @@ export function parseHagicodeEnv(raw: string): ParsedHagicodeEnv {
     if (!unquoted.ok) {
       diagnostics.push({
         lineNumber,
-        reason: "unterminated-quote",
+        reason: 'unterminated-quote',
         input: originalLine,
         key,
       })
@@ -197,8 +197,8 @@ function findRuntimeArgValue(argv: string[], prefix: string): string | null {
 export function collectBootstrapRuntimeEnvOverrides(argv: string[] = process.argv): Record<string, string> {
   const overrides: Record<string, string> = {}
 
-  if (argv.includes("--hagicode-non-interactive-integration")) {
-    overrides.HAGICODE_NON_INTERACTIVE_INTEGRATION = "1"
+  if (argv.includes('--hagicode-non-interactive-integration')) {
+    overrides.HAGICODE_NON_INTERACTIVE_INTEGRATION = '1'
   }
 
   for (const mapping of HAGICODE_RUNTIME_ARG_MAPPINGS) {
@@ -211,17 +211,17 @@ export function collectBootstrapRuntimeEnvOverrides(argv: string[] = process.arg
   return overrides
 }
 
-async function findExistingEnvFilePath(candidateRoots: string[], readFile: ApplyHagicodeEnvOptions["readFile"]): Promise<{ envFilePath: string | null; fileContent: string | null }> {
+async function findExistingEnvFilePath(candidateRoots: string[], readFile: ApplyHagicodeEnvOptions['readFile']): Promise<{ envFilePath: string | null; fileContent: string | null }> {
   for (const candidateRoot of candidateRoots) {
     const candidatePath = path.join(candidateRoot, HAGICODE_ENV_FILE_NAME)
     try {
-      const fileContent = await (readFile ?? fs.readFile)(candidatePath, "utf8")
+      const fileContent = await (readFile ?? fs.readFile)(candidatePath, 'utf8')
       return {
         envFilePath: candidatePath,
         fileContent,
       }
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
         continue
       }
 
@@ -277,7 +277,7 @@ export function formatHagicodeEnvDiagnostics(result: AppliedHagicodeEnvResult): 
   }
 
   for (const diagnostic of result.diagnostics) {
-    const keySuffix = diagnostic.key ? ` (${diagnostic.key})` : ""
+    const keySuffix = diagnostic.key ? ` (${diagnostic.key})` : ''
     messages.push(`[Bootstrap][hagicode.env] Ignored line ${diagnostic.lineNumber}${keySuffix}: ${diagnostic.reason}.`)
   }
 

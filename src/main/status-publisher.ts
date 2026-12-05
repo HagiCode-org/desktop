@@ -1,5 +1,5 @@
-import type { ProcessInfo } from "./web-service-manager.js"
-import { isShallowEqualRecord } from "../shared/shallow-equal.js"
+import type { ProcessInfo } from './web-service-manager.js'
+import { isShallowEqualRecord } from '../shared/shallow-equal.js'
 
 export interface WebServiceStatusSinks {
   /** Sends the payload to the renderer over IPC. */

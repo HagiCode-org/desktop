@@ -1,40 +1,40 @@
-import { electron } from "../electron-api.js"
-import type { BrowserWindow } from "electron"
-import path from "node:path"
-import { fileURLToPath } from "node:url"
-import fsSync from "node:fs"
-import fs from "node:fs/promises"
-import Store from "electron-store"
-import log from "electron-log"
-import { createTray, destroyTray, setServerStatus, setServiceUrl, updateTrayMenu, setWebServiceManagerRef, setTrayLanguage } from "./tray.js"
-import { HagicoServerClient, type ServerStatus } from "./server.js"
-import { ConfigManager } from "./config.js"
-import { PCodeWebServiceManager, StartupPhase, type ProcessInfo, type WebServiceConfig } from "./web-service-manager.js"
-import { createWebServiceStatusPublisher, startWebServiceStatusPoller } from "./status-publisher.js"
-import { DependencyManager, type DependencyCheckResult, DependencyType } from "./dependency-manager.js"
-import { MenuManager } from "./menu-manager.js"
-import { RegionDetector } from "./region-detector.js"
-import { SystemDiagnosticManager } from "./system-diagnostic-manager.js"
-import DependencyManagementService from "./dependency-management-service.js"
-import { PromptResourceResolver } from "./prompt-resource-resolver.js"
-import { DistributionModeError, VersionManager, type InstalledVersion } from "./version-manager.js"
-import { VersionUpdateManager } from "./version-update-manager.js"
-import { PackageSourceConfigManager } from "./package-source-config-manager.js"
-import { ServiceRegionController } from "./service-region-controller.js"
-import type { ServiceRegionState } from "../types/service-region.js"
-import { OnboardingManager } from "./onboarding-manager.js"
-import { manifestReader } from "./manifest-reader.js"
-import { buildStartupFailurePayload } from "./startup-failure-payload.js"
-import { applyElectronSandboxOverride, buildElectronSandboxOverrideLogContext, ELECTRON_SANDBOX_OVERRIDE_ENV_KEY } from "./electron-sandbox-override.js"
-import { applySteamLinuxStartupCompatibility, buildSteamLinuxStartupCompatibilityLogContext, relaunchSteamLinuxOnHostIfNeeded } from "./steam-linux-startup-compatibility.js"
-import { PromoteImageCache } from "./promote-image-cache.js"
-import { PROMOTE_DOCUMENT_TIMEOUT_MS, PROMOTE_INDEX_ORIGIN, PromoteManager } from "./promote-manager.js"
-import { openAboutWindow, openHagicodeInAppWindow, WIZARD_LAST_STEP_ABOUT_POPUP_MARKER_KEY } from "./hagicode-url.js"
-import { isValidServiceUrl, openPreferredInterface } from "./interface-opening-preference.js"
-import { installWebServicePackageWithAutoSwitch } from "./install-web-service-package.js"
-import { registerClipboardHandlers, wireDesktopWindowClipboard } from "./clipboard-integration.js"
-import { exitNonInteractiveProcess } from "./non-interactive-exit.js"
-import { extractNonInteractiveUserArgs, parseNonInteractiveCommand, runNonInteractiveCommand } from "./non-interactive-mode.js"
+import { electron } from '../electron-api.js'
+import type { BrowserWindow } from 'electron'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import fsSync from 'node:fs'
+import fs from 'node:fs/promises'
+import Store from 'electron-store'
+import log from 'electron-log'
+import { createTray, destroyTray, setServerStatus, setServiceUrl, updateTrayMenu, setWebServiceManagerRef, setTrayLanguage } from './tray.js'
+import { HagicoServerClient, type ServerStatus } from './server.js'
+import { ConfigManager } from './config.js'
+import { PCodeWebServiceManager, StartupPhase, type ProcessInfo, type WebServiceConfig } from './web-service-manager.js'
+import { createWebServiceStatusPublisher, startWebServiceStatusPoller } from './status-publisher.js'
+import { DependencyManager, type DependencyCheckResult, DependencyType } from './dependency-manager.js'
+import { MenuManager } from './menu-manager.js'
+import { RegionDetector } from './region-detector.js'
+import { SystemDiagnosticManager } from './system-diagnostic-manager.js'
+import DependencyManagementService from './dependency-management-service.js'
+import { PromptResourceResolver } from './prompt-resource-resolver.js'
+import { DistributionModeError, VersionManager, type InstalledVersion } from './version-manager.js'
+import { VersionUpdateManager } from './version-update-manager.js'
+import { PackageSourceConfigManager } from './package-source-config-manager.js'
+import { ServiceRegionController } from './service-region-controller.js'
+import type { ServiceRegionState } from '../types/service-region.js'
+import { OnboardingManager } from './onboarding-manager.js'
+import { manifestReader } from './manifest-reader.js'
+import { buildStartupFailurePayload } from './startup-failure-payload.js'
+import { applyElectronSandboxOverride, buildElectronSandboxOverrideLogContext, ELECTRON_SANDBOX_OVERRIDE_ENV_KEY } from './electron-sandbox-override.js'
+import { applySteamLinuxStartupCompatibility, buildSteamLinuxStartupCompatibilityLogContext, relaunchSteamLinuxOnHostIfNeeded } from './steam-linux-startup-compatibility.js'
+import { PromoteImageCache } from './promote-image-cache.js'
+import { PROMOTE_DOCUMENT_TIMEOUT_MS, PROMOTE_INDEX_ORIGIN, PromoteManager } from './promote-manager.js'
+import { openAboutWindow, openHagicodeInAppWindow, WIZARD_LAST_STEP_ABOUT_POPUP_MARKER_KEY } from './hagicode-url.js'
+import { isValidServiceUrl, openPreferredInterface } from './interface-opening-preference.js'
+import { installWebServicePackageWithAutoSwitch } from './install-web-service-package.js'
+import { registerClipboardHandlers, wireDesktopWindowClipboard } from './clipboard-integration.js'
+import { exitNonInteractiveProcess } from './non-interactive-exit.js'
+import { extractNonInteractiveUserArgs, parseNonInteractiveCommand, runNonInteractiveCommand } from './non-interactive-mode.js'
 import {
   initializePresetServices,
   getPresetLoader,
@@ -44,7 +44,7 @@ import {
   presetGetProviderHandler,
   presetGetAllProvidersHandler,
   presetGetCacheStatsHandler,
-} from "../ipc/handlers/preset-handlers.js"
+} from '../ipc/handlers/preset-handlers.js'
 import {
   registerWindowHandlers,
   registerServerHandlers,
@@ -67,18 +67,18 @@ import {
   registerMsstoreDonationItemHandlers,
   disposeMsstoreDonationItemHandlers,
   registerViewHandlers,
-} from "./ipc/handlers/index.js"
-import { PathManager } from "./path-manager.js"
-import { DEFAULT_WEB_SERVICE_HOST, DEFAULT_WEB_SERVICE_PORT } from "../types/web-service-network.js"
-import type { DistributionMode, DistributionModeState } from "../types/distribution-mode.js"
-import { createEmptyVersionUpdateSnapshot } from "./state-manager.js"
-import type { InstallWebServicePackageOptions } from "../types/version-install.js"
-import type { DesktopBootstrapSnapshot } from "../types/bootstrap.js"
-import { resolveWindowIconPath } from "./window-icon-path.js"
-import { getDesktopVersionInfo } from "./version-info.js"
-import { evaluateDependencyReadiness } from "../shared/npm-managed-packages.js"
-import NotificationService from "./notifications/notificationService.js"
-import type { NotificationParams } from "../shared/api.js"
+} from './ipc/handlers/index.js'
+import { PathManager } from './path-manager.js'
+import { DEFAULT_WEB_SERVICE_HOST, DEFAULT_WEB_SERVICE_PORT } from '../types/web-service-network.js'
+import type { DistributionMode, DistributionModeState } from '../types/distribution-mode.js'
+import { createEmptyVersionUpdateSnapshot } from './state-manager.js'
+import type { InstallWebServicePackageOptions } from '../types/version-install.js'
+import type { DesktopBootstrapSnapshot } from '../types/bootstrap.js'
+import { resolveWindowIconPath } from './window-icon-path.js'
+import { getDesktopVersionInfo } from './version-info.js'
+import { evaluateDependencyReadiness } from '../shared/npm-managed-packages.js'
+import NotificationService from './notifications/notificationService.js'
+import type { NotificationParams } from '../shared/api.js'
 import {
   EntitlementEvaluator,
   MicrosoftStoreSubscriptionBroker,
@@ -86,35 +86,35 @@ import {
   SubscriptionService,
   TurboEngineEntitlementEvaluator,
   TurboEngineLicenseService,
-} from "./subscription/index.js"
-import { resolveTurboEngineDlcProgramOption, turboEngineProductConfig } from "../types/turboengine-license.js"
-import { sponsorPlanProductConfig } from "../types/subscription.js"
-import { readPublicTelemetryConfig } from "./telemetry/config.js"
-import { resolveInstallIdDetailed } from "./telemetry/identity.js"
-import { TelemetryManager } from "./telemetry/telemetry-manager.js"
-import { createRunState, type RunState, type RunStateStore } from "./telemetry/run-state.js"
-import { createErrorReporter, mapElectronGoneReason } from "./telemetry/error-reporter.js"
-import { createExitSequence } from "./telemetry/exit-sequence.js"
-import { startHeartbeat, type HeartbeatHandle } from "./telemetry/heartbeat.js"
-import { withMainViewDuration } from "./telemetry/main-view-timing.js"
-import { classifyMissingStartDependencies, runOnboardingStartService, type WebServiceStartDependencyMissing } from "./telemetry/start-funnel.js"
-import type { TelemetryDimensions } from "./telemetry/types.js"
-import type { DesktopLanguageCode } from "../shared/desktop-languages.js"
-import { resolveEffectiveServiceRegion } from "../shared/service-region.js"
-import { executeWindowsStorePurchaseAddon, resolveWindowsStorePurchaseAddonPath } from "./subscription/windows-store-purchase-addon.js"
-import { MSSTORE_DONATION_TIP_PRODUCT_IDS, type MsstoreDonationTipProductId } from "../types/msstore-donation-item.js"
+} from './subscription/index.js'
+import { resolveTurboEngineDlcProgramOption, turboEngineProductConfig } from '../types/turboengine-license.js'
+import { sponsorPlanProductConfig } from '../types/subscription.js'
+import { readPublicTelemetryConfig } from './telemetry/config.js'
+import { resolveInstallIdDetailed } from './telemetry/identity.js'
+import { TelemetryManager } from './telemetry/telemetry-manager.js'
+import { createRunState, type RunState, type RunStateStore } from './telemetry/run-state.js'
+import { createErrorReporter, mapElectronGoneReason } from './telemetry/error-reporter.js'
+import { createExitSequence } from './telemetry/exit-sequence.js'
+import { startHeartbeat, type HeartbeatHandle } from './telemetry/heartbeat.js'
+import { withMainViewDuration } from './telemetry/main-view-timing.js'
+import { classifyMissingStartDependencies, runOnboardingStartService, type WebServiceStartDependencyMissing } from './telemetry/start-funnel.js'
+import type { TelemetryDimensions } from './telemetry/types.js'
+import type { DesktopLanguageCode } from '../shared/desktop-languages.js'
+import { resolveEffectiveServiceRegion } from '../shared/service-region.js'
+import { executeWindowsStorePurchaseAddon, resolveWindowsStorePurchaseAddonPath } from './subscription/windows-store-purchase-addon.js'
+import { MSSTORE_DONATION_TIP_PRODUCT_IDS, type MsstoreDonationTipProductId } from '../types/msstore-donation-item.js'
 
 const { app, BrowserWindow: ElectronBrowserWindow, ipcMain, nativeImage, screen, shell } = electron
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const DEV_RENDERER_HOST = "127.0.0.1"
+const DEV_RENDERER_HOST = '127.0.0.1'
 const DEV_RENDERER_PORT = 36598
 const DEV_RENDERER_URL = `http://${DEV_RENDERER_HOST}:${DEV_RENDERER_PORT}`
 const MANAGED_SERVICE_STATUS_POLL_INTERVAL_MS = 5000
 const SUBSCRIPTION_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000
 const TURBOENGINE_LICENSE_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000
-const SUBSCRIPTION_FEATURE_ARG = "--desktop-subscription-enabled=1"
-const TURBOENGINE_LICENSE_FEATURE_ARG = "--desktop-turboengine-license-enabled=1"
-const SUBSCRIPTION_PURCHASE_SMOKE_TEST_ARG = "--desktop-subscription-purchase-smoke-test=1"
+const SUBSCRIPTION_FEATURE_ARG = '--desktop-subscription-enabled=1'
+const TURBOENGINE_LICENSE_FEATURE_ARG = '--desktop-turboengine-license-enabled=1'
+const SUBSCRIPTION_PURCHASE_SMOKE_TEST_ARG = '--desktop-subscription-purchase-smoke-test=1'
 
 function findRuntimeArgValue(prefix: string): string | null {
   const match = process.argv.find((arg) => arg.startsWith(prefix))
@@ -122,8 +122,8 @@ function findRuntimeArgValue(prefix: string): string | null {
   return value ? value : null
 }
 
-const nonInteractiveIntegrationMode = process.env.HAGICODE_NON_INTERACTIVE_INTEGRATION === "1" || process.argv.includes("--hagicode-non-interactive-integration")
-const nonInteractiveDiagnosticLogPath = findRuntimeArgValue("--hagicode-non-interactive-log-path=") ?? process.env.HAGICODE_NON_INTERACTIVE_LOG_PATH?.trim() ?? null
+const nonInteractiveIntegrationMode = process.env.HAGICODE_NON_INTERACTIVE_INTEGRATION === '1' || process.argv.includes('--hagicode-non-interactive-integration')
+const nonInteractiveDiagnosticLogPath = findRuntimeArgValue('--hagicode-non-interactive-log-path=') ?? process.env.HAGICODE_NON_INTERACTIVE_LOG_PATH?.trim() ?? null
 
 function writeNonInteractiveDiagnostic(message: string, payload?: unknown): void {
   if (!nonInteractiveDiagnosticLogPath) {
@@ -132,8 +132,8 @@ function writeNonInteractiveDiagnostic(message: string, payload?: unknown): void
 
   try {
     fsSync.mkdirSync(path.dirname(nonInteractiveDiagnosticLogPath), { recursive: true })
-    const suffix = payload === undefined ? "" : ` ${JSON.stringify(payload)}`
-    fsSync.appendFileSync(nonInteractiveDiagnosticLogPath, `${new Date().toISOString()} ${message}${suffix}\n`, "utf8")
+    const suffix = payload === undefined ? '' : ` ${JSON.stringify(payload)}`
+    fsSync.appendFileSync(nonInteractiveDiagnosticLogPath, `${new Date().toISOString()} ${message}${suffix}\n`, 'utf8')
   } catch {
     // Best-effort diagnostics only.
   }
@@ -141,7 +141,7 @@ function writeNonInteractiveDiagnostic(message: string, payload?: unknown): void
 
 const nonInteractiveUserArgs = extractNonInteractiveUserArgs(process.argv)
 const nonInteractiveParseResult = parseNonInteractiveCommand(process.argv)
-const nonInteractiveUserDataDir = findRuntimeArgValue("--hagicode-user-data-dir=") ?? process.env.HAGICODE_DESKTOP_USER_DATA_DIR?.trim() ?? null
+const nonInteractiveUserDataDir = findRuntimeArgValue('--hagicode-user-data-dir=') ?? process.env.HAGICODE_DESKTOP_USER_DATA_DIR?.trim() ?? null
 
 if (nonInteractiveIntegrationMode) {
   const diagnostic = nonInteractiveParseResult.handled
@@ -159,13 +159,13 @@ if (nonInteractiveIntegrationMode) {
         handled: false,
         reason: nonInteractiveParseResult.reason,
       }
-  console.log("[App] Non-interactive integration argv diagnostic", JSON.stringify(diagnostic))
-  writeNonInteractiveDiagnostic("[App] Non-interactive integration argv diagnostic", diagnostic)
+  console.log('[App] Non-interactive integration argv diagnostic', JSON.stringify(diagnostic))
+  writeNonInteractiveDiagnostic('[App] Non-interactive integration argv diagnostic', diagnostic)
 }
 
 if (nonInteractiveParseResult.handled && nonInteractiveUserDataDir) {
-  app.setPath("userData", path.resolve(nonInteractiveUserDataDir))
-  app.setAppLogsPath(path.resolve(nonInteractiveUserDataDir, "logs"))
+  app.setPath('userData', path.resolve(nonInteractiveUserDataDir))
+  app.setAppLogsPath(path.resolve(nonInteractiveUserDataDir, 'logs'))
 }
 
 const steamLinuxHostRelaunchResult = relaunchSteamLinuxOnHostIfNeeded({
@@ -177,11 +177,11 @@ const steamLinuxHostRelaunchResult = relaunchSteamLinuxOnHostIfNeeded({
 
 if (steamLinuxHostRelaunchResult.handled) {
   const exitCode = steamLinuxHostRelaunchResult.status ?? 0
-  console.info("[StartupCompatibility] Steam Linux host relaunch completed", steamLinuxHostRelaunchResult)
+  console.info('[StartupCompatibility] Steam Linux host relaunch completed', steamLinuxHostRelaunchResult)
   app.exit(exitCode)
   process.exit(exitCode)
 } else if (steamLinuxHostRelaunchResult.attempted) {
-  console.warn("[StartupCompatibility] Steam Linux host relaunch failed; continuing in current runtime", steamLinuxHostRelaunchResult)
+  console.warn('[StartupCompatibility] Steam Linux host relaunch failed; continuing in current runtime', steamLinuxHostRelaunchResult)
 }
 
 const electronSandboxOverrideDecision = applyElectronSandboxOverride(app, {
@@ -194,52 +194,52 @@ const steamLinuxStartupCompatibilityDecision = applySteamLinuxStartupCompatibili
 if (electronSandboxOverrideDecision.enabled) {
   log.warn(`[ElectronSandboxOverride] ${ELECTRON_SANDBOX_OVERRIDE_ENV_KEY} disabled Electron sandboxing`, buildElectronSandboxOverrideLogContext(electronSandboxOverrideDecision))
 } else {
-  log.info("[ElectronSandboxOverride] Electron sandbox override skipped", buildElectronSandboxOverrideLogContext(electronSandboxOverrideDecision))
+  log.info('[ElectronSandboxOverride] Electron sandbox override skipped', buildElectronSandboxOverrideLogContext(electronSandboxOverrideDecision))
 }
 
 if (steamLinuxStartupCompatibilityDecision.compatibilityEnabled) {
-  log.warn("[StartupCompatibility] Steam Linux compatibility mode enabled", buildSteamLinuxStartupCompatibilityLogContext(steamLinuxStartupCompatibilityDecision))
+  log.warn('[StartupCompatibility] Steam Linux compatibility mode enabled', buildSteamLinuxStartupCompatibilityLogContext(steamLinuxStartupCompatibilityDecision))
 } else {
-  log.info("[StartupCompatibility] Steam Linux compatibility mode skipped", buildSteamLinuxStartupCompatibilityLogContext(steamLinuxStartupCompatibilityDecision))
+  log.info('[StartupCompatibility] Steam Linux compatibility mode skipped', buildSteamLinuxStartupCompatibilityLogContext(steamLinuxStartupCompatibilityDecision))
 }
 
 // Buffers up to five reports raised before telemetry exists; attached in whenReady.
 const appErrorReporter = createErrorReporter()
 
-process.on("uncaughtException", (error: Error) => {
-  log.error("[App] Uncaught exception during startup/runtime:", {
+process.on('uncaughtException', (error: Error) => {
+  log.error('[App] Uncaught exception during startup/runtime:', {
     error,
     electronSandboxOverride: buildElectronSandboxOverrideLogContext(electronSandboxOverrideDecision),
     steamLinuxStartupCompatibility: buildSteamLinuxStartupCompatibilityLogContext(steamLinuxStartupCompatibilityDecision),
   })
   try {
-    appErrorReporter.report("main_uncaught")
+    appErrorReporter.report('main_uncaught')
   } catch {
     /* a reporter fault must not raise a second uncaught exception */
   }
 })
 
-process.on("unhandledRejection", (reason: unknown) => {
-  log.error("[App] Unhandled rejection during startup/runtime:", {
+process.on('unhandledRejection', (reason: unknown) => {
+  log.error('[App] Unhandled rejection during startup/runtime:', {
     reason,
     electronSandboxOverride: buildElectronSandboxOverrideLogContext(electronSandboxOverrideDecision),
   })
   try {
-    appErrorReporter.report("main_rejection")
+    appErrorReporter.report('main_rejection')
   } catch {
     /* a reporter fault must not raise a second uncaught exception */
   }
 })
 
 // Electron gone events report only the closed reason; the process type and name are never sent.
-app.on("render-process-gone", (_event, _webContents, details) => {
+app.on('render-process-gone', (_event, _webContents, details) => {
   const reason = mapElectronGoneReason(details?.reason)
-  if (reason) appErrorReporter.report("renderer_gone", reason)
+  if (reason) appErrorReporter.report('renderer_gone', reason)
 })
 
-app.on("child-process-gone", (_event, details) => {
+app.on('child-process-gone', (_event, details) => {
   const reason = mapElectronGoneReason(details?.reason)
-  if (reason) appErrorReporter.report("child_gone", reason)
+  if (reason) appErrorReporter.report('child_gone', reason)
 })
 
 /**
@@ -252,13 +252,13 @@ app.on("child-process-gone", (_event, details) => {
 const gotSingleInstanceLock = nonInteractiveParseResult.handled ? true : app.requestSingleInstanceLock()
 
 if (nonInteractiveParseResult.handled) {
-  log.info("[App] Non-interactive command detected before single-instance and UI startup")
-  writeNonInteractiveDiagnostic("[App] Non-interactive command detected before single-instance and UI startup")
+  log.info('[App] Non-interactive command detected before single-instance and UI startup')
+  writeNonInteractiveDiagnostic('[App] Non-interactive command detected before single-instance and UI startup')
 } else if (!gotSingleInstanceLock) {
-  log.info("[App] Single instance lock failed - another instance is already running")
+  log.info('[App] Single instance lock failed - another instance is already running')
   app.quit()
 } else {
-  log.info("[App] Single instance lock acquired successfully")
+  log.info('[App] Single instance lock acquired successfully')
 }
 
 /**
@@ -274,7 +274,7 @@ function getDistRootPath(): string {
   // In production, we need to go up from 'dist/main' to 'dist'
   // __dirname will be 'app.asar/dist/main' in asar or 'dist/main' in dev
   // Going up two levels gets us to 'dist' or 'app.asar/dist'
-  return path.resolve(__dirname, "..")
+  return path.resolve(__dirname, '..')
 }
 
 /**
@@ -287,7 +287,7 @@ function getAppRootPath(): string {
   // __dirname is either 'dist/main' (dev) or 'app.asar/dist/main' (prod)
   // Going up three levels from 'dist/main' gets us to project root
   // Going up three levels from 'app.asar/dist/main' gets us to app.asar root
-  return path.resolve(__dirname, "..", "..")
+  return path.resolve(__dirname, '..', '..')
 }
 
 function loadWindowIcon(appRootPath: string): { icon: Electron.NativeImage | undefined; iconPath: string } {
@@ -299,7 +299,7 @@ function loadWindowIcon(appRootPath: string): { icon: Electron.NativeImage | und
   const icon = nativeImage.createFromPath(iconPath)
 
   if (icon.isEmpty()) {
-    console.warn("[Hagicode] Window icon could not be loaded:", iconPath)
+    console.warn('[Hagicode] Window icon could not be loaded:', iconPath)
     return { icon: undefined, iconPath }
   }
 
@@ -372,19 +372,19 @@ async function startTelemetryLifecycle(installIdCreated: boolean): Promise<void>
   const launch = runState.beginLaunch({ installIdCreated })
   telemetryLifecycle = { runState }
   const sampling = manager.getSampling()
-  await manager.track("app_started", {
-    source: "main_process",
-    kind: "startup",
+  await manager.track('app_started', {
+    source: 'main_process',
+    kind: 'startup',
     previousExit: launch.previousExit,
     sampled: sampling.sampled,
     sampleRate: sampling.sampleRate,
     ...(launch.daysSinceFirstLaunch !== undefined ? { daysSinceFirstLaunch: launch.daysSinceFirstLaunch } : {}),
   })
   const upgrade = runState.detectUpgrade(app.getVersion())
-  if (upgrade) await manager.track("app_upgraded", { previousVersion: upgrade.previousVersion })
+  if (upgrade) await manager.track('app_upgraded', { previousVersion: upgrade.previousVersion })
   telemetryHeartbeat = startHeartbeat({
     track: (duration) => {
-      void telemetryManager?.track("app_heartbeat", { duration })
+      void telemetryManager?.track('app_heartbeat', { duration })
     },
   })
 }
@@ -392,10 +392,10 @@ async function startTelemetryLifecycle(installIdCreated: boolean): Promise<void>
 /** Sends `first_service_started` once per installation, from the main process success sites. */
 function reportFirstServiceStarted(): void {
   const payload = telemetryLifecycle?.runState.recordFirstServiceStarted()
-  if (payload) void telemetryManager?.track("first_service_started", payload)
+  if (payload) void telemetryManager?.track('first_service_started', payload)
 }
 let subscriptionPurchaseSmokeTestStarted = false
-let lastAppliedTurboEngineDlcProgramOptionSignature = "null|"
+let lastAppliedTurboEngineDlcProgramOptionSignature = 'null|'
 const notificationService = new NotificationService({
   getMainWindow: () => mainWindow,
   activateMainWindow,
@@ -406,7 +406,7 @@ const notificationService = new NotificationService({
 
 export function activateMainWindow(reason: string): void {
   if (!mainWindow || mainWindow.isDestroyed()) {
-    log.warn("[WindowActivation] Main window is unavailable", { reason })
+    log.warn('[WindowActivation] Main window is unavailable', { reason })
     return
   }
 
@@ -420,7 +420,7 @@ export function activateMainWindow(reason: string): void {
     mainWindow.moveTop()
     mainWindow.focus()
 
-    log.info("[WindowActivation] Main window activation requested", {
+    log.info('[WindowActivation] Main window activation requested', {
       reason,
       visible: mainWindow.isVisible(),
       minimized: mainWindow.isMinimized(),
@@ -428,17 +428,17 @@ export function activateMainWindow(reason: string): void {
       bounds: mainWindow.getBounds(),
     })
   } catch (error) {
-    log.error("[WindowActivation] Failed to activate main window", { reason, error })
+    log.error('[WindowActivation] Failed to activate main window', { reason, error })
   }
 }
 
 function buildBootstrapSnapshot(input: {
-  status: DesktopBootstrapSnapshot["status"]
-  stage: DesktopBootstrapSnapshot["stage"]
+  status: DesktopBootstrapSnapshot['status']
+  stage: DesktopBootstrapSnapshot['stage']
   summary: string
   details?: string
-  dataDirectory: DesktopBootstrapSnapshot["dataDirectory"]
-  diagnostics?: DesktopBootstrapSnapshot["diagnostics"]
+  dataDirectory: DesktopBootstrapSnapshot['dataDirectory']
+  diagnostics?: DesktopBootstrapSnapshot['diagnostics']
 }): DesktopBootstrapSnapshot {
   return {
     status: input.status,
@@ -457,8 +457,8 @@ function buildBootstrapSnapshot(input: {
 
 function createBootstrapErrorSnapshot(summary: string, details?: string): DesktopBootstrapSnapshot {
   return buildBootstrapSnapshot({
-    status: "error",
-    stage: "data-directory-ready",
+    status: 'error',
+    stage: 'data-directory-ready',
     summary,
     details,
     dataDirectory: null,
@@ -476,21 +476,21 @@ async function resolveBootstrapSnapshot(forceRefresh: boolean = false): Promise<
 
   bootstrapSnapshotPromise = (async () => {
     if (!pathManager || !configManager) {
-      return createBootstrapErrorSnapshot("bootstrap dependencies are not initialized", "PathManager or ConfigManager is unavailable during Desktop startup.")
+      return createBootstrapErrorSnapshot('bootstrap dependencies are not initialized', 'PathManager or ConfigManager is unavailable during Desktop startup.')
     }
 
     const defaultPath = pathManager.getDefaultDataDirectory()
     const preparation = await pathManager.prepareDataDirectoryForBootstrap(defaultPath, {
-      source: "default",
+      source: 'default',
       requestedPath: defaultPath,
       defaultPath,
     })
 
     if (!preparation.isReady) {
       return buildBootstrapSnapshot({
-        status: "error",
-        stage: "data-directory-ready",
-        summary: "data directory initialization failed",
+        status: 'error',
+        stage: 'data-directory-ready',
+        summary: 'data directory initialization failed',
         details: preparation.validation.message,
         dataDirectory: preparation.context,
         diagnostics: preparation.diagnostic ? [preparation.diagnostic] : [],
@@ -501,22 +501,22 @@ async function resolveBootstrapSnapshot(forceRefresh: boolean = false): Promise<
       pathManager.applyDataDirectoryPath(preparation.context.normalizedPath)
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error)
-      log.error("[Bootstrap] Failed to apply prepared data directory", {
+      log.error('[Bootstrap] Failed to apply prepared data directory', {
         path: preparation.context.normalizedPath,
         error,
       })
 
       return buildBootstrapSnapshot({
-        status: "error",
-        stage: "data-directory-ready",
-        summary: "failed to apply resolved data directory",
+        status: 'error',
+        stage: 'data-directory-ready',
+        summary: 'failed to apply resolved data directory',
         details: detail,
         dataDirectory: preparation.context,
         diagnostics: [
           {
-            code: "apply-failed",
-            operation: "apply",
-            summary: "failed to apply resolved data directory",
+            code: 'apply-failed',
+            operation: 'apply',
+            summary: 'failed to apply resolved data directory',
             detail,
             requestedPath: preparation.context.requestedPath,
             normalizedPath: preparation.context.normalizedPath,
@@ -528,9 +528,9 @@ async function resolveBootstrapSnapshot(forceRefresh: boolean = false): Promise<
     }
 
     return buildBootstrapSnapshot({
-      status: "ready",
-      stage: "data-directory-ready",
-      summary: "bootstrap ready",
+      status: 'ready',
+      stage: 'data-directory-ready',
+      summary: 'bootstrap ready',
       details: `Desktop data directory ready at ${preparation.context.normalizedPath}.`,
       dataDirectory: preparation.context,
       diagnostics: preparation.diagnostic ? [preparation.diagnostic] : [],
@@ -546,13 +546,13 @@ async function resolveBootstrapSnapshot(forceRefresh: boolean = false): Promise<
 }
 
 function getDistributionMode(): DistributionMode {
-  return versionManager?.getDistributionMode() ?? "normal"
+  return versionManager?.getDistributionMode() ?? 'normal'
 }
 
 function getDistributionModeState(): DistributionModeState {
   return (
     versionManager?.getDistributionModeState() ?? {
-      mode: "normal",
+      mode: 'normal',
       fusionMode: false,
       steamMode: false,
       winStoreMode: false,
@@ -586,7 +586,7 @@ async function applyActiveRuntimeToWebServiceManager(): Promise<InstalledVersion
   if (manifest) {
     webServiceManager.setEntryPoint(manifestReader.parseEntryPoint(manifest))
   } else {
-    log.warn("[Main] No manifest found for active runtime:", runtimeDescriptor.rootPath)
+    log.warn('[Main] No manifest found for active runtime:', runtimeDescriptor.rootPath)
     webServiceManager.setEntryPoint(null)
   }
 
@@ -594,7 +594,7 @@ async function applyActiveRuntimeToWebServiceManager(): Promise<InstalledVersion
 }
 
 function buildDependencyReadinessFailureMessage(): string {
-  return "Desktop managed dependencies are not ready. Open Dependency Management and repair the managed environment before starting the service."
+  return 'Desktop managed dependencies are not ready. Open Dependency Management and repair the managed environment before starting the service.'
 }
 
 /**
@@ -609,8 +609,8 @@ async function validateRequiredManagedDependenciesForWebServiceStart(): Promise<
   if (!dependencyManagementService) {
     return {
       ok: false,
-      details: "Desktop managed dependency service is not initialized yet. Restart Desktop and try again.",
-      missing: classifyMissingStartDependencies({ reason: "service-uninitialized" }),
+      details: 'Desktop managed dependency service is not initialized yet. Restart Desktop and try again.',
+      missing: classifyMissingStartDependencies({ reason: 'service-uninitialized' }),
     }
   }
 
@@ -620,7 +620,7 @@ async function validateRequiredManagedDependenciesForWebServiceStart(): Promise<
       ok: false,
       details: snapshot.environment.error ?? buildDependencyReadinessFailureMessage(),
       // The readiness environment is the Node/npm toolchain (nodeRuntimeRoot, nodeVersion).
-      missing: classifyMissingStartDependencies({ reason: "environment-unavailable" }),
+      missing: classifyMissingStartDependencies({ reason: 'environment-unavailable' }),
     }
   }
 
@@ -633,7 +633,7 @@ function emitWebServiceStartupPhase(phase: StartupPhase, message?: string): void
     return
   }
 
-  mainWindow?.webContents.send("web-service-startup-phase", {
+  mainWindow?.webContents.send('web-service-startup-phase', {
     phase,
     message,
     timestamp: Date.now(),
@@ -641,23 +641,23 @@ function emitWebServiceStartupPhase(phase: StartupPhase, message?: string): void
 }
 
 function createWindow(): void {
-  console.log("[Hagicode] Creating window...")
+  console.log('[Hagicode] Creating window...')
 
   // Determine the correct preload path using getDistRootPath helper
   const distRoot = getDistRootPath()
   const appRoot = getAppRootPath()
-  const preloadPath = path.join(distRoot, "preload", "index.mjs")
+  const preloadPath = path.join(distRoot, 'preload', 'index.mjs')
   const { icon, iconPath } = loadWindowIcon(appRoot)
   const bootstrapSnapshotArg = bootstrapSnapshotCache ? `--desktop-bootstrap-snapshot=${encodeURIComponent(JSON.stringify(bootstrapSnapshotCache))}` : null
   const additionalArguments = [bootstrapSnapshotArg, subscriptionFeatureEnabled ? SUBSCRIPTION_FEATURE_ARG : null, turboEngineLicenseFeatureEnabled ? TURBOENGINE_LICENSE_FEATURE_ARG : null].filter(
     (value): value is string => Boolean(value),
   )
 
-  console.log("[Hagicode] Using preload path:", preloadPath)
-  console.log("[Hagicode] Dist root path:", distRoot)
-  console.log("[Hagicode] App root path:", appRoot)
-  console.log("[Hagicode] Icon path:", iconPath)
-  console.log("[Hagicode] __dirname:", __dirname)
+  console.log('[Hagicode] Using preload path:', preloadPath)
+  console.log('[Hagicode] Dist root path:', distRoot)
+  console.log('[Hagicode] App root path:', appRoot)
+  console.log('[Hagicode] Icon path:', iconPath)
+  console.log('[Hagicode] __dirname:', __dirname)
 
   // Create the window at the work-area size so the renderer lays out at its final width from the
   // first frame (the sidebar auto-collapses below 1024px, so an 800x600 default would flash a
@@ -689,52 +689,52 @@ function createWindow(): void {
   ;(global as any).mainWindow = mainWindow
 
   // Log for debugging
-  console.log("[Hagicode] Window created")
+  console.log('[Hagicode] Window created')
 
-  if (process.env.NODE_ENV === "development") {
+  if (process.env.NODE_ENV === 'development') {
     console.log(`[Hagicode] Loading dev server at ${DEV_RENDERER_URL}`)
     mainWindow.loadURL(DEV_RENDERER_URL)
     mainWindow.webContents.openDevTools()
   } else {
     // In production, load from the correct renderer path
     // The renderer is at dist/renderer/index.html
-    const htmlPath = path.join(distRoot, "renderer", "index.html")
-    console.log("[Hagicode] Loading production build from:", htmlPath)
-    console.log("[Hagicode] Resolved absolute path:", path.resolve(htmlPath))
+    const htmlPath = path.join(distRoot, 'renderer', 'index.html')
+    console.log('[Hagicode] Loading production build from:', htmlPath)
+    console.log('[Hagicode] Resolved absolute path:', path.resolve(htmlPath))
 
     // Verify file exists for debugging
     fs.access(htmlPath)
-      .then(() => console.log("[Hagicode] HTML file verified to exist"))
-      .catch((err) => console.error("[Hagicode] HTML file not found:", err))
+      .then(() => console.log('[Hagicode] HTML file verified to exist'))
+      .catch((err) => console.error('[Hagicode] HTML file not found:', err))
 
     mainWindow.loadFile(htmlPath)
   }
 
-  mainWindow.once("ready-to-show", () => {
-    console.log("[Hagicode] Window ready to show")
+  mainWindow.once('ready-to-show', () => {
+    console.log('[Hagicode] Window ready to show')
     // Maximize before the first show so the user never sees an intermediate windowed state.
     mainWindow?.maximize()
-    activateMainWindow("ready-to-show")
+    activateMainWindow('ready-to-show')
   })
 
-  mainWindow.webContents.on("did-finish-load", () => {
-    console.log("[Hagicode] Page loaded successfully")
+  mainWindow.webContents.on('did-finish-load', () => {
+    console.log('[Hagicode] Page loaded successfully')
   })
 
-  mainWindow.webContents.on("did-fail-load", (event, errorCode, errorDescription) => {
-    console.error("[Hagicode] Failed to load:", errorCode, errorDescription)
+  mainWindow.webContents.on('did-fail-load', (event, errorCode, errorDescription) => {
+    console.error('[Hagicode] Failed to load:', errorCode, errorDescription)
   })
 
-  mainWindow.on("close", (event) => {
+  mainWindow.on('close', (event) => {
     // Close to tray instead of quitting
-    if (process.platform !== "darwin") {
+    if (process.platform !== 'darwin') {
       event.preventDefault()
       mainWindow?.hide()
     }
   })
 
-  mainWindow.on("closed", () => {
-    console.log("[Hagicode] Window closed")
+  mainWindow.on('closed', () => {
+    console.log('[Hagicode] Window closed')
     mainWindow = null
   })
 }
@@ -755,7 +755,7 @@ function initializeSubscriptionService(): void {
     subscriptionService,
     getWindows: () => ElectronBrowserWindow.getAllWindows(),
   })
-  log.info("[App] Subscription service and IPC handlers registered for Microsoft Store runtime")
+  log.info('[App] Subscription service and IPC handlers registered for Microsoft Store runtime')
 }
 
 function initializeTurboEngineLicenseService(): void {
@@ -776,9 +776,9 @@ function initializeTurboEngineLicenseService(): void {
     getWindows: () => ElectronBrowserWindow.getAllWindows(),
   })
   turboEngineLicenseService.onDidChange(() => {
-    scheduleTurboEngineBackendSync("license-changed")
+    scheduleTurboEngineBackendSync('license-changed')
   })
-  log.info("[App] TurboEngine license service and IPC handlers registered for Microsoft Store runtime")
+  log.info('[App] TurboEngine license service and IPC handlers registered for Microsoft Store runtime')
 }
 
 function createMsstoreDonationProductConfig(productId: MsstoreDonationTipProductId) {
@@ -787,11 +787,11 @@ function createMsstoreDonationProductConfig(productId: MsstoreDonationTipProduct
     key: `msstore-donation-item:${productId}`,
     storeId: productId,
     productId,
-    productName: "MS Store Donation Item",
-    purchaseLabel: "MS Store donation item",
-    statusLabel: "MS Store donation item status",
+    productName: 'MS Store Donation Item',
+    purchaseLabel: 'MS Store donation item',
+    statusLabel: 'MS Store donation item status',
     // Tips are Store consumable add-ons, not Durable/Subscription.
-    licenseKind: "consumable" as const,
+    licenseKind: 'consumable' as const,
     entitlementNames: [] as typeof sponsorPlanProductConfig.entitlementNames,
   }
 }
@@ -807,13 +807,13 @@ function createMsstoreDonationPurchaseService(productId: MsstoreDonationTipProdu
   })
 }
 
-async function purchaseMsstoreDonationItemByProductId(productId: MsstoreDonationTipProductId): Promise<{ outcome: Awaited<ReturnType<SubscriptionService["purchase"]>>["outcome"] }> {
+async function purchaseMsstoreDonationItemByProductId(productId: MsstoreDonationTipProductId): Promise<{ outcome: Awaited<ReturnType<SubscriptionService['purchase']>>['outcome'] }> {
   // Direct Store requestPurchase for consumable tips — avoid SubscriptionService productKey/logging
   // and Durable ownership semantics that stick already-purchased until consumable fulfillment.
   const modulePath = resolveWindowsStorePurchaseAddonPath()
   if (!modulePath) {
     return {
-      outcome: "not-supported",
+      outcome: 'not-supported',
     }
   }
 
@@ -823,7 +823,7 @@ async function purchaseMsstoreDonationItemByProductId(productId: MsstoreDonation
     ownerWindowHandle: readNativeWindowHandle(mainWindow?.getNativeWindowHandle() ?? null),
   })
 
-  log.info("[MsstoreDonationItem] Store purchase completed.", {
+  log.info('[MsstoreDonationItem] Store purchase completed.', {
     productId,
     outcome: result.outcome,
     errorCode: result.errorCode,
@@ -844,17 +844,17 @@ function initializeMsstoreDonationItemService(): void {
   registerMsstoreDonationItemHandlers({
     configManager,
     purchaseDonation: (productId) => purchaseMsstoreDonationItemByProductId(productId),
-    canDismiss: () => subscriptionService?.getCurrentSnapshot().status === "active",
+    canDismiss: () => subscriptionService?.getCurrentSnapshot().status === 'active',
     getWindows: () => ElectronBrowserWindow.getAllWindows(),
   })
-  log.info("[App] MS Store donation item service and IPC handlers registered for Microsoft Store runtime", {
+  log.info('[App] MS Store donation item service and IPC handlers registered for Microsoft Store runtime', {
     tipProductIds: MSSTORE_DONATION_TIP_PRODUCT_IDS,
   })
 }
 
 function getTurboEngineDlcProgramOptionSignature(): string {
   const option = resolveTurboEngineDlcProgramOption(turboEngineLicenseService?.getCurrentSnapshot() ?? null)
-  return `${option.enabled === null ? "null" : String(option.enabled)}|${option.source ?? ""}`
+  return `${option.enabled === null ? 'null' : String(option.enabled)}|${option.source ?? ''}`
 }
 
 function scheduleTurboEngineBackendSync(reason: string): void {
@@ -864,7 +864,7 @@ function scheduleTurboEngineBackendSync(reason: string): void {
 
   turboEngineBackendSyncInFlight = syncTurboEngineBackendState(reason)
     .catch((error) => {
-      log.warn("[App] TurboEngine backend env sync failed.", {
+      log.warn('[App] TurboEngine backend env sync failed.', {
         reason,
         error: error instanceof Error ? { name: error.name, message: error.message } : String(error),
       })
@@ -886,8 +886,8 @@ async function syncTurboEngineBackendState(reason: string): Promise<void> {
   }
 
   const status = await webServiceManager.getStatus()
-  if (status.status === "starting") {
-    log.info("[App] TurboEngine backend env sync deferred until managed backend leaves starting state.", {
+  if (status.status === 'starting') {
+    log.info('[App] TurboEngine backend env sync deferred until managed backend leaves starting state.', {
       reason,
       status: status.status,
       turboEngineDlcProgramOptionSignature: nextSignature,
@@ -898,9 +898,9 @@ async function syncTurboEngineBackendState(reason: string): Promise<void> {
     return
   }
 
-  if (status.status !== "running") {
+  if (status.status !== 'running') {
     lastAppliedTurboEngineDlcProgramOptionSignature = nextSignature
-    log.info("[App] TurboEngine backend env sync skipped because managed backend is not running.", {
+    log.info('[App] TurboEngine backend env sync skipped because managed backend is not running.', {
       reason,
       status: status.status,
       turboEngineDlcProgramOptionSignature: nextSignature,
@@ -908,7 +908,7 @@ async function syncTurboEngineBackendState(reason: string): Promise<void> {
     return
   }
 
-  log.info("[App] Restarting managed backend to apply updated TurboEngine DLC env state.", {
+  log.info('[App] Restarting managed backend to apply updated TurboEngine DLC env state.', {
     reason,
     turboEngineDlcProgramOptionSignature: nextSignature,
   })
@@ -916,14 +916,14 @@ async function syncTurboEngineBackendState(reason: string): Promise<void> {
   const restartResult = await webServiceManager.restart()
   if (restartResult.success) {
     lastAppliedTurboEngineDlcProgramOptionSignature = nextSignature
-    log.info("[App] Managed backend restarted after TurboEngine DLC env state changed.", {
+    log.info('[App] Managed backend restarted after TurboEngine DLC env state changed.', {
       reason,
       turboEngineDlcProgramOptionSignature: nextSignature,
     })
     return
   }
 
-  log.warn("[App] Managed backend restart failed after TurboEngine DLC env state changed.", {
+  log.warn('[App] Managed backend restart failed after TurboEngine DLC env state changed.', {
     reason,
     turboEngineDlcProgramOptionSignature: nextSignature,
     errorMessage: restartResult.parsedResult.errorMessage ?? restartResult.resultSession.errorMessage ?? null,
@@ -933,7 +933,7 @@ async function syncTurboEngineBackendState(reason: string): Promise<void> {
 function triggerStartupStoreLicenseRefresh(): void {
   if (subscriptionFeatureEnabled && subscriptionService) {
     void subscriptionService.refreshOnStartup().catch((error) => {
-      log.warn("[App] Subscription startup refresh failed.", {
+      log.warn('[App] Subscription startup refresh failed.', {
         error: error instanceof Error ? { name: error.name, message: error.message } : String(error),
       })
     })
@@ -941,7 +941,7 @@ function triggerStartupStoreLicenseRefresh(): void {
 
   if (turboEngineLicenseFeatureEnabled && turboEngineLicenseService) {
     void turboEngineLicenseService.verifyOnStartup().catch((error) => {
-      log.warn("[App] TurboEngine startup refresh failed.", {
+      log.warn('[App] TurboEngine startup refresh failed.', {
         error: error instanceof Error ? { name: error.name, message: error.message } : String(error),
       })
     })
@@ -959,11 +959,11 @@ function scheduleSubscriptionPurchaseSmokeTest(): void {
       return
     }
 
-    log.info("[SubscriptionSmokeTest] Starting packaged purchase smoke test.")
+    log.info('[SubscriptionSmokeTest] Starting packaged purchase smoke test.')
     void subscriptionService
       .purchase()
       .then((result) => {
-        log.info("[SubscriptionSmokeTest] Packaged purchase smoke test completed.", {
+        log.info('[SubscriptionSmokeTest] Packaged purchase smoke test completed.', {
           outcome: result.outcome,
           message: result.message,
           snapshotAvailability: result.snapshot.availability,
@@ -972,7 +972,7 @@ function scheduleSubscriptionPurchaseSmokeTest(): void {
         })
       })
       .catch((error) => {
-        log.error("[SubscriptionSmokeTest] Packaged purchase smoke test failed.", error)
+        log.error('[SubscriptionSmokeTest] Packaged purchase smoke test failed.', error)
       })
   }, 1500)
 }
@@ -980,7 +980,7 @@ function scheduleSubscriptionPurchaseSmokeTest(): void {
 function createManagedChildWindow(): BrowserWindow {
   const distRoot = getDistRootPath()
   const appRoot = getAppRootPath()
-  const preloadPath = path.join(distRoot, "preload", "index.mjs")
+  const preloadPath = path.join(distRoot, 'preload', 'index.mjs')
   const { icon } = loadWindowIcon(appRoot)
 
   const childWindow = new ElectronBrowserWindow({
@@ -1005,7 +1005,7 @@ function createManagedChildWindow(): BrowserWindow {
 function createAboutPopupWindow(): BrowserWindow {
   const distRoot = getDistRootPath()
   const appRoot = getAppRootPath()
-  const preloadPath = path.join(distRoot, "preload", "index.mjs")
+  const preloadPath = path.join(distRoot, 'preload', 'index.mjs')
   const { icon } = loadWindowIcon(appRoot)
 
   const childWindow = new ElectronBrowserWindow({
@@ -1018,7 +1018,7 @@ function createAboutPopupWindow(): BrowserWindow {
     parent: mainWindow ?? undefined,
     modal: false,
     icon,
-    title: "HagiCode About",
+    title: 'HagiCode About',
     webPreferences: {
       preload: preloadPath,
       contextIsolation: true,
@@ -1051,62 +1051,62 @@ function markAboutPopupShown(shownAt: number): void {
 }
 
 // IPC handlers
-ipcMain.handle("app-version", () => {
+ipcMain.handle('app-version', () => {
   return app.getVersion()
 })
 
-ipcMain.handle("version-info", () => {
+ipcMain.handle('version-info', () => {
   return getDesktopVersionInfo()
 })
 
-ipcMain.handle("get-distribution-mode", () => {
+ipcMain.handle('get-distribution-mode', () => {
   return getDistributionMode()
 })
 
-ipcMain.handle("get-distribution-mode-state", () => {
+ipcMain.handle('get-distribution-mode-state', () => {
   return getDistributionModeState()
 })
 
-ipcMain.handle("get-msstore-rating-prompt-state", () => {
+ipcMain.handle('get-msstore-rating-prompt-state', () => {
   if (!configManager) {
     return {}
   }
   return configManager.getMsstoreRatingPromptState()
 })
 
-ipcMain.handle("cloud-telemetry:status", () => telemetryManager?.getStatus() ?? null)
+ipcMain.handle('cloud-telemetry:status', () => telemetryManager?.getStatus() ?? null)
 // The renderer sends no arguments: the error object, message and stack never cross the bridge.
-ipcMain.handle("cloud-telemetry:error", () => {
-  appErrorReporter.report("renderer_uncaught")
+ipcMain.handle('cloud-telemetry:error', () => {
+  appErrorReporter.report('renderer_uncaught')
 })
-ipcMain.handle("cloud-telemetry:event", async (_event, name: string, properties?: Record<string, unknown>) => {
-  const enriched = name === "main_view_entered" ? withMainViewDuration(properties) : properties
+ipcMain.handle('cloud-telemetry:event', async (_event, name: string, properties?: Record<string, unknown>) => {
+  const enriched = name === 'main_view_entered' ? withMainViewDuration(properties) : properties
   await telemetryManager?.track(name, enriched)
 })
-ipcMain.handle("cloud-telemetry:identify", async (_event, id: string) => {
+ipcMain.handle('cloud-telemetry:identify', async (_event, id: string) => {
   await telemetryManager?.identify(id)
 })
 
-ipcMain.handle("show-window", () => {
-  activateMainWindow("ipc-show-window")
+ipcMain.handle('show-window', () => {
+  activateMainWindow('ipc-show-window')
 })
 
-ipcMain.handle("open-hagicode-in-app", async (_, url: string) => {
+ipcMain.handle('open-hagicode-in-app', async (_, url: string) => {
   return await openHagicodeInAppWindow({
     url,
-    logScope: "Main",
+    logScope: 'Main',
     createWindow: createManagedChildWindow,
   })
 })
 
-ipcMain.handle("record-interface-opening-method", (_, method: unknown) => {
+ipcMain.handle('record-interface-opening-method', (_, method: unknown) => {
   configManager?.setInterfaceOpeningMethod(method)
 })
 
-ipcMain.handle("open-about-window", async (_, url: string) => {
+ipcMain.handle('open-about-window', async (_, url: string) => {
   return await openAboutWindow({
     url,
-    logScope: "Main",
+    logScope: 'Main',
     createWindow: createAboutPopupWindow,
     getExistingWindow: () => aboutWindow,
     setExistingWindow: (nextWindow) => {
@@ -1117,38 +1117,38 @@ ipcMain.handle("open-about-window", async (_, url: string) => {
   })
 })
 
-ipcMain.handle("hide-window", () => {
+ipcMain.handle('hide-window', () => {
   if (mainWindow) {
     mainWindow.hide()
   }
 })
 
-ipcMain.handle("hagihub:send-notification", async (_, params: NotificationParams) => {
+ipcMain.handle('hagihub:send-notification', async (_, params: NotificationParams) => {
   return await notificationService.send(params)
 })
 
 registerClipboardHandlers()
 
-ipcMain.handle("get-server-status", async () => {
+ipcMain.handle('get-server-status', async () => {
   if (!serverClient) {
-    return "stopped" as ServerStatus
+    return 'stopped' as ServerStatus
   }
   try {
     const info = await serverClient.getStatus()
     return info.status
   } catch {
-    return "error" as ServerStatus
+    return 'error' as ServerStatus
   }
 })
 
-ipcMain.handle("start-server", async () => {
+ipcMain.handle('start-server', async () => {
   if (!serverClient) {
     return false
   }
   try {
     const result = await serverClient.startServer()
     if (result) {
-      setServerStatus("running")
+      setServerStatus('running')
     }
     return result
   } catch {
@@ -1156,14 +1156,14 @@ ipcMain.handle("start-server", async () => {
   }
 })
 
-ipcMain.handle("stop-server", async () => {
+ipcMain.handle('stop-server', async () => {
   if (!serverClient) {
     return false
   }
   try {
     const result = await serverClient.stopServer()
     if (result) {
-      setServerStatus("stopped")
+      setServerStatus('stopped')
     }
     return result
   } catch {
@@ -1171,11 +1171,11 @@ ipcMain.handle("stop-server", async () => {
   }
 })
 
-ipcMain.handle("get-config", () => {
+ipcMain.handle('get-config', () => {
   return configManager?.getAll() || null
 })
 
-ipcMain.handle("set-config", (_, config) => {
+ipcMain.handle('set-config', (_, config) => {
   if (configManager) {
     const serverConfig = config.server
     if (serverConfig) {
@@ -1189,10 +1189,10 @@ ipcMain.handle("set-config", (_, config) => {
 })
 
 // Web Service Management IPC Handlers
-ipcMain.handle("get-web-service-status", async () => {
+ipcMain.handle('get-web-service-status', async () => {
   if (!webServiceManager) {
     return {
-      status: "stopped",
+      status: 'stopped',
       uptime: 0,
       startTime: null,
       pid: null,
@@ -1206,9 +1206,9 @@ ipcMain.handle("get-web-service-status", async () => {
   try {
     return await webServiceManager.getStatus()
   } catch (error) {
-    console.error("Failed to get web service status:", error)
+    console.error('Failed to get web service status:', error)
     return {
-      status: "error",
+      status: 'error',
       uptime: 0,
       startTime: null,
       pid: null,
@@ -1221,46 +1221,46 @@ ipcMain.handle("get-web-service-status", async () => {
   }
 })
 
-ipcMain.handle("start-web-service", async (_, force?: boolean) => {
+ipcMain.handle('start-web-service', async (_, force?: boolean) => {
   if (!webServiceManager) {
     return {
       success: false,
-      error: { type: "manager-not-initialized", details: "Web service manager not initialized" },
+      error: { type: 'manager-not-initialized', details: 'Web service manager not initialized' },
     }
   }
 
   if (!versionManager) {
     return {
       success: false,
-      error: { type: "version-manager-not-initialized", details: "Version manager not initialized" },
+      error: { type: 'version-manager-not-initialized', details: 'Version manager not initialized' },
     }
   }
 
   try {
-    emitWebServiceStartupPhase(StartupPhase.CheckingVersion, "Checking active version and startup metadata...")
+    emitWebServiceStartupPhase(StartupPhase.CheckingVersion, 'Checking active version and startup metadata...')
     const activeVersion = await applyActiveRuntimeToWebServiceManager()
 
     if (!activeVersion) {
-      log.warn("[Main] No active version found, cannot start web service")
-      emitWebServiceStartupPhase(StartupPhase.Error, "No active version found")
+      log.warn('[Main] No active version found, cannot start web service')
+      emitWebServiceStartupPhase(StartupPhase.Error, 'No active version found')
       return {
         success: false,
-        error: { type: "no-active-version", details: "No active version found. Please install and activate a version first." },
+        error: { type: 'no-active-version', details: 'No active version found. Please install and activate a version first.' },
         telemetry: { failedPhase: StartupPhase.CheckingVersion },
       }
     }
 
-    emitWebServiceStartupPhase(StartupPhase.CheckingDependencies, "Checking required managed dependencies...")
+    emitWebServiceStartupPhase(StartupPhase.CheckingDependencies, 'Checking required managed dependencies...')
     const dependencyValidation = await validateRequiredManagedDependenciesForWebServiceStart()
     if (!dependencyValidation.ok) {
-      log.warn("[Main] Required managed dependencies are not ready for web service start", {
+      log.warn('[Main] Required managed dependencies are not ready for web service start', {
         details: dependencyValidation.details,
       })
       emitWebServiceStartupPhase(StartupPhase.Error, dependencyValidation.details ?? buildDependencyReadinessFailureMessage())
       return {
         success: false,
         error: {
-          type: "dependency-requirements-not-met",
+          type: 'dependency-requirements-not-met',
           details: dependencyValidation.details ?? buildDependencyReadinessFailureMessage(),
         },
         telemetry: {
@@ -1270,7 +1270,7 @@ ipcMain.handle("start-web-service", async (_, force?: boolean) => {
       }
     }
 
-    log.info("[Main] Starting web service with version:", activeVersion.id, "at path:", activeVersion.installedPath)
+    log.info('[Main] Starting web service with version:', activeVersion.id, 'at path:', activeVersion.installedPath)
 
     const result = await webServiceManager.start()
 
@@ -1282,7 +1282,7 @@ ipcMain.handle("start-web-service", async (_, force?: boolean) => {
       return {
         success: false,
         error: {
-          type: "startup-failed",
+          type: 'startup-failed',
           details: startupFailure.summary,
         },
         startupFailure,
@@ -1298,7 +1298,7 @@ ipcMain.handle("start-web-service", async (_, force?: boolean) => {
       openInApp: (url) =>
         openHagicodeInAppWindow({
           url,
-          logScope: "Main",
+          logScope: 'Main',
           createWindow: createManagedChildWindow,
         }),
       openInBrowser: async (url) => (await openExternalUrl(url)).success,
@@ -1307,18 +1307,18 @@ ipcMain.handle("start-web-service", async (_, force?: boolean) => {
 
     return { success: true }
   } catch (error) {
-    log.error("Failed to start web service:", error)
+    log.error('Failed to start web service:', error)
     return {
       success: false,
       error: {
-        type: "unknown",
+        type: 'unknown',
         details: error instanceof Error ? error.message : String(error),
       },
     }
   }
 })
 
-ipcMain.handle("stop-web-service", async () => {
+ipcMain.handle('stop-web-service', async () => {
   if (!webServiceManager) {
     return false
   }
@@ -1329,12 +1329,12 @@ ipcMain.handle("stop-web-service", async () => {
 
     return result
   } catch (error) {
-    console.error("Failed to stop web service:", error)
+    console.error('Failed to stop web service:', error)
     return false
   }
 })
 
-ipcMain.handle("restart-web-service", async () => {
+ipcMain.handle('restart-web-service', async () => {
   if (!webServiceManager) {
     return false
   }
@@ -1345,24 +1345,24 @@ ipcMain.handle("restart-web-service", async () => {
 
     return result
   } catch (error) {
-    console.error("Failed to restart web service:", error)
+    console.error('Failed to restart web service:', error)
     return false
   }
 })
 
-ipcMain.handle("get-web-service-version", async () => {
+ipcMain.handle('get-web-service-version', async () => {
   if (!webServiceManager) {
-    return "unknown"
+    return 'unknown'
   }
   try {
     return await webServiceManager.getVersion()
   } catch (error) {
-    console.error("Failed to get web service version:", error)
-    return "unknown"
+    console.error('Failed to get web service version:', error)
+    return 'unknown'
   }
 })
 
-ipcMain.handle("get-web-service-url", async () => {
+ipcMain.handle('get-web-service-url', async () => {
   if (!webServiceManager) {
     return null
   }
@@ -1370,19 +1370,19 @@ ipcMain.handle("get-web-service-url", async () => {
     const status = await webServiceManager.getStatus()
     return status.url
   } catch (error) {
-    console.error("Failed to get web service URL:", error)
+    console.error('Failed to get web service URL:', error)
     return null
   }
 })
 
 // Web Service Port Status Check
-ipcMain.handle("check-web-service-port", async () => {
+ipcMain.handle('check-web-service-port', async () => {
   if (!webServiceManager) {
     return {
       host: DEFAULT_WEB_SERVICE_HOST,
       port: 5000,
       available: false,
-      error: "Web service manager not initialized",
+      error: 'Web service manager not initialized',
     }
   }
   try {
@@ -1395,7 +1395,7 @@ ipcMain.handle("check-web-service-port", async () => {
       error: null,
     }
   } catch (error) {
-    console.error("Failed to check port:", error)
+    console.error('Failed to check port:', error)
     return {
       host: DEFAULT_WEB_SERVICE_HOST,
       port: 5000,
@@ -1406,19 +1406,19 @@ ipcMain.handle("check-web-service-port", async () => {
 })
 
 // Web Service Config Update
-ipcMain.handle("set-web-service-config", async (_, config: Partial<WebServiceConfig>) => {
+ipcMain.handle('set-web-service-config', async (_, config: Partial<WebServiceConfig>) => {
   if (!webServiceManager) {
-    return { success: false, error: "Web service manager not initialized", errorCode: "unknown" }
+    return { success: false, error: 'Web service manager not initialized', errorCode: 'unknown' }
   }
   try {
     await webServiceManager.updateConfig(config)
     const status = await webServiceManager.getStatus()
-    mainWindow?.webContents.send("web-service-status-changed", status)
+    mainWindow?.webContents.send('web-service-status-changed', status)
     return { success: true, error: null }
   } catch (error) {
-    console.error("Failed to update web service config:", error)
+    console.error('Failed to update web service config:', error)
     const message = error instanceof Error ? error.message : String(error)
-    const errorCode = message.includes("listen host") ? "invalid-listen-host" : message.includes("Port must be between") ? "invalid-port" : "unknown"
+    const errorCode = message.includes('listen host') ? 'invalid-listen-host' : message.includes('Port must be between') ? 'invalid-port' : 'unknown'
     return {
       success: false,
       error: message,
@@ -1428,56 +1428,56 @@ ipcMain.handle("set-web-service-config", async (_, config: Partial<WebServiceCon
 })
 
 // Dependency Management IPC Handlers
-ipcMain.handle("check-dependencies", async () => {
+ipcMain.handle('check-dependencies', async () => {
   if (!dependencyManager) {
     return []
   }
   try {
     return await dependencyManager.checkAllDependencies()
   } catch (error) {
-    console.error("Failed to check dependencies:", error)
+    console.error('Failed to check dependencies:', error)
     return []
   }
 })
 
 // Manifest-based Dependency Installation IPC Handlers
-ipcMain.handle("version:list", async () => {
+ipcMain.handle('version:list', async () => {
   if (!versionManager) {
     return []
   }
   try {
     return await versionManager.listVersions()
   } catch (error) {
-    console.error("Failed to list versions:", error)
+    console.error('Failed to list versions:', error)
     return []
   }
 })
 
-ipcMain.handle("version:getInstalled", async () => {
+ipcMain.handle('version:getInstalled', async () => {
   if (!versionManager) {
     return []
   }
   try {
     return await versionManager.getInstalledVersions()
   } catch (error) {
-    console.error("Failed to get installed versions:", error)
+    console.error('Failed to get installed versions:', error)
     return []
   }
 })
 
-ipcMain.handle("version:getActive", async () => {
+ipcMain.handle('version:getActive', async () => {
   if (!versionManager) {
     return null
   }
   try {
     return await versionManager.getActiveVersion()
   } catch (error) {
-    console.error("Failed to get active version:", error)
+    console.error('Failed to get active version:', error)
     return null
   }
 })
 
-ipcMain.handle("version:getUpdateSnapshot", async () => {
+ipcMain.handle('version:getUpdateSnapshot', async () => {
   if (!versionUpdateManager) {
     return createEmptyVersionUpdateSnapshot()
   }
@@ -1485,37 +1485,37 @@ ipcMain.handle("version:getUpdateSnapshot", async () => {
   try {
     return await versionUpdateManager.getSnapshot()
   } catch (error) {
-    console.error("Failed to get version update snapshot:", error)
+    console.error('Failed to get version update snapshot:', error)
     return createEmptyVersionUpdateSnapshot()
   }
 })
 
-ipcMain.handle("version:getAutoUpdateSettings", async () => {
+ipcMain.handle('version:getAutoUpdateSettings', async () => {
   try {
     return versionUpdateManager?.getSettings() ?? configManager.getVersionAutoUpdateSettings()
   } catch (error) {
-    console.error("Failed to get version auto-update settings:", error)
+    console.error('Failed to get version auto-update settings:', error)
     return configManager.getVersionAutoUpdateSettings()
   }
 })
 
-ipcMain.handle("version:setAutoUpdateSettings", async (_, settings) => {
+ipcMain.handle('version:setAutoUpdateSettings', async (_, settings) => {
   try {
     return await (versionUpdateManager?.updateSettings(settings) ?? Promise.resolve(configManager.setVersionAutoUpdateSettings(settings)))
   } catch (error) {
-    console.error("Failed to set version auto-update settings:", error)
+    console.error('Failed to set version auto-update settings:', error)
     throw error
   }
 })
 
-ipcMain.handle("version:install", async (_, versionId: string) => {
+ipcMain.handle('version:install', async (_, versionId: string) => {
   if (!versionManager || !mainWindow || !webServiceManager) {
-    return { success: false, error: "Version manager not initialized" }
+    return { success: false, error: 'Version manager not initialized' }
   }
   try {
     const result = await versionManager.installVersion(versionId, (progress) => {
-      mainWindow?.webContents.send("version:install-progress", progress)
-      mainWindow?.webContents.send("package-install-progress", progress)
+      mainWindow?.webContents.send('version:install-progress', progress)
+      mainWindow?.webContents.send('package-install-progress', progress)
     })
 
     if (result.success) {
@@ -1524,21 +1524,21 @@ ipcMain.handle("version:install", async (_, versionId: string) => {
 
     // Notify renderer of installed versions change
     const installedVersions = await versionManager.getInstalledVersions()
-    mainWindow?.webContents.send("version:installedVersionsChanged", installedVersions)
-    await versionUpdateManager?.refreshSnapshot("version-installed")
+    mainWindow?.webContents.send('version:installedVersionsChanged', installedVersions)
+    await versionUpdateManager?.refreshSnapshot('version-installed')
 
     return result
   } catch (error) {
-    console.error("Failed to install version:", error)
+    console.error('Failed to install version:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
-      errorCode: error instanceof DistributionModeError ? error.code : "unknown",
+      errorCode: error instanceof DistributionModeError ? error.code : 'unknown',
     }
   }
 })
 
-ipcMain.handle("version:uninstall", async (_, versionId: string) => {
+ipcMain.handle('version:uninstall', async (_, versionId: string) => {
   if (!versionManager || !mainWindow || !webServiceManager) {
     return false
   }
@@ -1560,17 +1560,17 @@ ipcMain.handle("version:uninstall", async (_, versionId: string) => {
 
     // Notify renderer of installed versions change
     const installedVersions = await versionManager.getInstalledVersions()
-    mainWindow?.webContents.send("version:installedVersionsChanged", installedVersions)
-    await versionUpdateManager?.refreshSnapshot("version-uninstalled")
+    mainWindow?.webContents.send('version:installedVersionsChanged', installedVersions)
+    await versionUpdateManager?.refreshSnapshot('version-uninstalled')
 
     return result
   } catch (error) {
-    console.error("Failed to uninstall version:", error)
+    console.error('Failed to uninstall version:', error)
     throw error
   }
 })
 
-ipcMain.handle("version:reinstall", async (_, versionId: string) => {
+ipcMain.handle('version:reinstall', async (_, versionId: string) => {
   if (!versionManager || !mainWindow || !webServiceManager) {
     return false
   }
@@ -1583,32 +1583,32 @@ ipcMain.handle("version:reinstall", async (_, versionId: string) => {
 
     // Notify renderer of installed versions change
     const installedVersions = await versionManager.getInstalledVersions()
-    mainWindow?.webContents.send("version:installedVersionsChanged", installedVersions)
+    mainWindow?.webContents.send('version:installedVersionsChanged', installedVersions)
 
     // Notify active version change if it was the active version
     const activeVersion = await versionManager.getActiveVersion()
-    mainWindow?.webContents.send("version:activeVersionChanged", activeVersion)
-    await versionUpdateManager?.refreshSnapshot("version-reinstalled")
+    mainWindow?.webContents.send('version:activeVersionChanged', activeVersion)
+    await versionUpdateManager?.refreshSnapshot('version-reinstalled')
 
     return result.success
   } catch (error) {
-    console.error("Failed to reinstall version:", error)
+    console.error('Failed to reinstall version:', error)
     throw error
   }
 })
 
-ipcMain.handle("version:switch", async (_, versionId: string) => {
+ipcMain.handle('version:switch', async (_, versionId: string) => {
   if (!versionManager || !mainWindow || !webServiceManager) {
     return {
       success: false,
-      error: "Version manager not initialized",
-      errorCode: "unknown",
+      error: 'Version manager not initialized',
+      errorCode: 'unknown',
     }
   }
   try {
     const statusBeforeSwitch = await webServiceManager.getStatus()
-    if (statusBeforeSwitch.status === "running" || statusBeforeSwitch.status === "starting") {
-      log.info("[Main] Stopping running web service before switching active version:", {
+    if (statusBeforeSwitch.status === 'running' || statusBeforeSwitch.status === 'starting') {
+      log.info('[Main] Stopping running web service before switching active version:', {
         versionId,
         currentUrl: statusBeforeSwitch.url,
       })
@@ -1619,8 +1619,8 @@ ipcMain.handle("version:switch", async (_, versionId: string) => {
       if (!stopped) {
         return {
           success: false,
-          error: "Failed to stop running web service before switching version",
-          errorCode: "stop-running-service-failed",
+          error: 'Failed to stop running web service before switching version',
+          errorCode: 'stop-running-service-failed',
         }
       }
     }
@@ -1632,26 +1632,26 @@ ipcMain.handle("version:switch", async (_, versionId: string) => {
 
       // Notify renderer of active version change
       const activeVersion = await versionManager.getActiveVersion()
-      mainWindow?.webContents.send("version:activeVersionChanged", activeVersion)
-      await versionUpdateManager?.refreshSnapshot("version-switched")
+      mainWindow?.webContents.send('version:activeVersionChanged', activeVersion)
+      await versionUpdateManager?.refreshSnapshot('version-switched')
     }
 
     return result
   } catch (error) {
-    console.error("Failed to switch version:", error)
+    console.error('Failed to switch version:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
-      errorCode: error instanceof DistributionModeError ? error.code : "unknown",
+      errorCode: error instanceof DistributionModeError ? error.code : 'unknown',
     }
   }
 })
 
-ipcMain.handle("version:openLogs", async (_, versionId: string) => {
+ipcMain.handle('version:openLogs', async (_, versionId: string) => {
   if (!versionManager) {
     return {
       success: false,
-      error: "Version manager not initialized",
+      error: 'Version manager not initialized',
     }
   }
 
@@ -1663,20 +1663,20 @@ ipcMain.handle("version:openLogs", async (_, versionId: string) => {
     try {
       await fs.access(logsPath)
     } catch {
-      log.warn("[Main] Logs directory not found:", logsPath)
+      log.warn('[Main] Logs directory not found:', logsPath)
       return {
         success: false,
-        error: "logs_not_found",
+        error: 'logs_not_found',
       }
     }
 
     // Open the folder in system file manager
     await shell.openPath(logsPath)
-    log.info("[Main] Opened logs folder:", logsPath)
+    log.info('[Main] Opened logs folder:', logsPath)
 
     return { success: true }
   } catch (error) {
-    log.error("[Main] Failed to open logs folder:", error)
+    log.error('[Main] Failed to open logs folder:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
@@ -1685,11 +1685,11 @@ ipcMain.handle("version:openLogs", async (_, versionId: string) => {
 })
 
 // Channel Selection IPC Handler
-ipcMain.handle("version:setChannel", async (_, channel: string) => {
+ipcMain.handle('version:setChannel', async (_, channel: string) => {
   if (!versionManager) {
     return {
       success: false,
-      error: "Version manager not initialized",
+      error: 'Version manager not initialized',
     }
   }
   try {
@@ -1698,7 +1698,7 @@ ipcMain.handle("version:setChannel", async (_, channel: string) => {
     if (!currentConfig) {
       return {
         success: false,
-        error: "No active package source",
+        error: 'No active package source',
       }
     }
 
@@ -1708,10 +1708,10 @@ ipcMain.handle("version:setChannel", async (_, channel: string) => {
       defaultChannel: channel,
     })
 
-    log.info("[Main] Channel preference saved:", channel)
+    log.info('[Main] Channel preference saved:', channel)
     return { success: true }
   } catch (error) {
-    log.error("[Main] Failed to set channel preference:", error)
+    log.error('[Main] Failed to set channel preference:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
@@ -1720,7 +1720,7 @@ ipcMain.handle("version:setChannel", async (_, channel: string) => {
 })
 
 // Package Management IPC Handlers (for web service packages)
-ipcMain.handle("install-web-service-package", async (_, version: string, options?: InstallWebServicePackageOptions) => {
+ipcMain.handle('install-web-service-package', async (_, version: string, options?: InstallWebServicePackageOptions) => {
   if (!versionManager || !mainWindow || !webServiceManager) {
     return {
       success: false,
@@ -1733,7 +1733,7 @@ ipcMain.handle("install-web-service-package", async (_, version: string, options
       throw new DistributionModeError()
     }
 
-    console.log("[Main] Installing/reinstalling web service package:", version)
+    console.log('[Main] Installing/reinstalling web service package:', version)
     // Homepage auto-switch is opt-in per entry point so version-management installs
     // keep their existing install-only behavior unless the renderer requests it.
     return await installWebServicePackageWithAutoSwitch(
@@ -1747,17 +1747,17 @@ ipcMain.handle("install-web-service-package", async (_, version: string, options
       options,
     )
   } catch (error) {
-    console.error("Failed to install/reinstall web service package:", error)
+    console.error('Failed to install/reinstall web service package:', error)
     throw error
   }
 })
 
-ipcMain.handle("check-package-installation", async () => {
+ipcMain.handle('check-package-installation', async () => {
   if (!versionManager) {
     return {
-      version: "none",
-      platform: "unknown",
-      installedPath: "",
+      version: 'none',
+      platform: 'unknown',
+      installedPath: '',
       isInstalled: false,
     }
   }
@@ -1765,9 +1765,9 @@ ipcMain.handle("check-package-installation", async () => {
     const activeVersion = await versionManager.getActiveVersion()
     if (!activeVersion) {
       return {
-        version: "none",
-        platform: "unknown",
-        installedPath: "",
+        version: 'none',
+        platform: 'unknown',
+        installedPath: '',
         isInstalled: false,
       }
     }
@@ -1779,17 +1779,17 @@ ipcMain.handle("check-package-installation", async () => {
       isInstalled: true,
     }
   } catch (error) {
-    console.error("Failed to check package installation:", error)
+    console.error('Failed to check package installation:', error)
     return {
-      version: "none",
-      platform: "unknown",
-      installedPath: "",
+      version: 'none',
+      platform: 'unknown',
+      installedPath: '',
       isInstalled: false,
     }
   }
 })
 
-ipcMain.handle("get-available-versions", async () => {
+ipcMain.handle('get-available-versions', async () => {
   if (!versionManager) {
     return []
   }
@@ -1797,37 +1797,37 @@ ipcMain.handle("get-available-versions", async () => {
     const versions = await versionManager.listVersions()
     return versions.map((v) => v.id)
   } catch (error) {
-    console.error("Failed to get available versions:", error)
+    console.error('Failed to get available versions:', error)
     return []
   }
 })
 
-ipcMain.handle("get-platform", async () => {
+ipcMain.handle('get-platform', async () => {
   // Return the platform identifier used by VersionManager
   const platform = process.platform
   switch (platform) {
-    case "linux":
-      return "linux"
-    case "darwin":
-      return "osx"
-    case "win32":
-      return "windows"
+    case 'linux':
+      return 'linux'
+    case 'darwin':
+      return 'osx'
+    case 'win32':
+      return 'windows'
     default:
       return platform
   }
 })
 
 // Manifest-based Dependency Installation IPC Handlers
-ipcMain.handle("dependency:install-from-manifest", async (_, versionId: string) => {
+ipcMain.handle('dependency:install-from-manifest', async (_, versionId: string) => {
   if (!versionManager || !dependencyManager) {
     return {
       success: false,
-      error: "Version manager or dependency manager not initialized",
+      error: 'Version manager or dependency manager not initialized',
     }
   }
 
   try {
-    log.info("[Main] Building manual dependency handoff for version:", versionId)
+    log.info('[Main] Building manual dependency handoff for version:', versionId)
 
     // Get the installed version
     const installedVersions = await versionManager.getInstalledVersions()
@@ -1836,18 +1836,18 @@ ipcMain.handle("dependency:install-from-manifest", async (_, versionId: string) 
     if (!targetVersion) {
       return {
         success: false,
-        error: "Version not installed",
+        error: 'Version not installed',
       }
     }
 
     // Read manifest
-    const { manifestReader } = await import("./manifest-reader.js")
+    const { manifestReader } = await import('./manifest-reader.js')
     const manifest = await manifestReader.readManifest(targetVersion.installedPath)
 
     if (!manifest) {
       return {
         success: false,
-        error: "Manifest not found",
+        error: 'Manifest not found',
       }
     }
 
@@ -1864,10 +1864,10 @@ ipcMain.handle("dependency:install-from-manifest", async (_, versionId: string) 
       return !checkedDep || !checkedDep.installed || checkedDep.versionMismatch
     })
 
-    log.info("[Main] Total dependencies:", allDependencies.length, "Missing:", missingDependencies.length)
+    log.info('[Main] Total dependencies:', allDependencies.length, 'Missing:', missingDependencies.length)
 
     if (missingDependencies.length === 0) {
-      log.info("[Main] All dependencies are already installed")
+      log.info('[Main] All dependencies are already installed')
       return {
         success: true,
         result: {
@@ -1878,15 +1878,15 @@ ipcMain.handle("dependency:install-from-manifest", async (_, versionId: string) 
     }
 
     const updatedDependencies = await versionManager.checkVersionDependencies(versionId)
-    mainWindow?.webContents.send("dependency-status-changed", updatedDependencies)
+    mainWindow?.webContents.send('dependency-status-changed', updatedDependencies)
     const manualAction = dependencyManager.buildManualActionPlan(checkedDependencies)
     const error = manualAction?.message ?? dependencyManager.getManualDependencyHandoffMessage()
 
-    log.info("[Main] Dependency installation request deferred to manual handoff")
+    log.info('[Main] Dependency installation request deferred to manual handoff')
 
     return {
       success: false,
-      status: "manual-action-required",
+      status: 'manual-action-required',
       error,
       manualAction,
       result: {
@@ -1898,7 +1898,7 @@ ipcMain.handle("dependency:install-from-manifest", async (_, versionId: string) 
       },
     }
   } catch (error) {
-    log.error("[Main] Failed to install dependencies from manifest:", error)
+    log.error('[Main] Failed to install dependencies from manifest:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
@@ -1906,16 +1906,16 @@ ipcMain.handle("dependency:install-from-manifest", async (_, versionId: string) 
   }
 })
 
-ipcMain.handle("dependency:install-single", async (_, dependencyKey: string, versionId: string) => {
+ipcMain.handle('dependency:install-single', async (_, dependencyKey: string, versionId: string) => {
   if (!versionManager || !dependencyManager) {
     return {
       success: false,
-      error: "Version manager or dependency manager not initialized",
+      error: 'Version manager or dependency manager not initialized',
     }
   }
 
   try {
-    log.info("[Main] Building manual dependency handoff for single dependency:", dependencyKey, "for version:", versionId)
+    log.info('[Main] Building manual dependency handoff for single dependency:', dependencyKey, 'for version:', versionId)
 
     // Get the installed version
     const installedVersions = await versionManager.getInstalledVersions()
@@ -1924,18 +1924,18 @@ ipcMain.handle("dependency:install-single", async (_, dependencyKey: string, ver
     if (!targetVersion) {
       return {
         success: false,
-        error: "Version not installed",
+        error: 'Version not installed',
       }
     }
 
     // Read manifest
-    const { manifestReader } = await import("./manifest-reader.js")
+    const { manifestReader } = await import('./manifest-reader.js')
     const manifest = await manifestReader.readManifest(targetVersion.installedPath)
 
     if (!manifest) {
       return {
         success: false,
-        error: "Manifest not found",
+        error: 'Manifest not found',
       }
     }
 
@@ -1951,8 +1951,8 @@ ipcMain.handle("dependency:install-single", async (_, dependencyKey: string, ver
     }
 
     dependencyManager.setManifest(manifest)
-    mainWindow?.webContents.send("dependency:command-progress", {
-      type: "command-info",
+    mainWindow?.webContents.send('dependency:command-progress', {
+      type: 'command-info',
       checkCommand: targetDep.checkCommand,
       installCommand: targetDep.installCommand,
     })
@@ -1960,20 +1960,20 @@ ipcMain.handle("dependency:install-single", async (_, dependencyKey: string, ver
     const checkedDependencies = await dependencyManager.checkFromManifest([targetDep], null)
     const checkedDependency = checkedDependencies[0]
     const updatedDependencies = await versionManager.checkVersionDependencies(versionId)
-    mainWindow?.webContents.send("dependency-status-changed", updatedDependencies)
+    mainWindow?.webContents.send('dependency-status-changed', updatedDependencies)
     const error = checkedDependency?.description ?? dependencyManager.getManualDependencyHandoffMessage()
 
-    log.info("[Main] Single dependency installation request deferred to manual handoff")
+    log.info('[Main] Single dependency installation request deferred to manual handoff')
 
     return {
       success: false,
-      status: "manual-action-required",
+      status: 'manual-action-required',
       error,
       manualAction: checkedDependency?.manualAction,
       checkCommand: targetDep.checkCommand,
     }
   } catch (error) {
-    log.error("[Main] Failed to install single dependency:", error)
+    log.error('[Main] Failed to install single dependency:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
@@ -1981,7 +1981,7 @@ ipcMain.handle("dependency:install-single", async (_, dependencyKey: string, ver
   }
 })
 
-ipcMain.handle("dependency:get-missing", async (_, versionId: string) => {
+ipcMain.handle('dependency:get-missing', async (_, versionId: string) => {
   if (!versionManager) {
     return []
   }
@@ -1990,13 +1990,13 @@ ipcMain.handle("dependency:get-missing", async (_, versionId: string) => {
     const dependencies = await versionManager.checkVersionDependencies(versionId)
     return dependencies.filter((dep) => !dep.installed || dep.versionMismatch)
   } catch (error) {
-    log.error("[Main] Failed to get missing dependencies:", error)
+    log.error('[Main] Failed to get missing dependencies:', error)
     return []
   }
 })
 
 // Get all dependencies (including installed ones) for onboarding display
-ipcMain.handle("dependency:get-all", async (_, versionId: string) => {
+ipcMain.handle('dependency:get-all', async (_, versionId: string) => {
   if (!versionManager) {
     return []
   }
@@ -2004,13 +2004,13 @@ ipcMain.handle("dependency:get-all", async (_, versionId: string) => {
   try {
     return await versionManager.checkVersionDependencies(versionId)
   } catch (error) {
-    log.error("[Main] Failed to get all dependencies:", error)
+    log.error('[Main] Failed to get all dependencies:', error)
     return []
   }
 })
 
 // Get dependency list from manifest without checking installation status (fast)
-ipcMain.handle("dependency:get-list", async (_, versionId: string) => {
+ipcMain.handle('dependency:get-list', async (_, versionId: string) => {
   if (!versionManager || !dependencyManager) {
     return []
   }
@@ -2023,29 +2023,29 @@ ipcMain.handle("dependency:get-list", async (_, versionId: string) => {
 
     return await dependencyManager.getDependencyListFromManifest(installPath)
   } catch (error) {
-    log.error("[Main] Failed to get dependency list:", error)
+    log.error('[Main] Failed to get dependency list:', error)
     return []
   }
 })
 
 // Execute install commands with progress
-ipcMain.handle("dependency:execute-commands", async (_, commands: string[], workingDirectory?: string) => {
+ipcMain.handle('dependency:execute-commands', async (_, commands: string[], workingDirectory?: string) => {
   if (!dependencyManager) {
     return {
       success: false,
-      error: "Dependency manager not initialized",
+      error: 'Dependency manager not initialized',
     }
   }
 
   try {
-    log.info("[Main] Dependency command execution request deferred to manual handoff:", commands.length, "commands")
+    log.info('[Main] Dependency command execution request deferred to manual handoff:', commands.length, 'commands')
     return {
       success: false,
-      status: "manual-action-required",
+      status: 'manual-action-required',
       error: dependencyManager.getManualDependencyHandoffMessage(),
     }
   } catch (error) {
-    log.error("[Main] Failed to execute install commands:", error)
+    log.error('[Main] Failed to execute install commands:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
@@ -2054,31 +2054,31 @@ ipcMain.handle("dependency:execute-commands", async (_, commands: string[], work
 })
 
 // View Management IPC Handlers
-ipcMain.handle("switch-view", async (_, view: "system" | "web" | "version" | "diagnostic" | "dependency-management" | "settings" | "subscription" | "turboengine") => {
-  console.log("[Main] Switch view requested:", view)
+ipcMain.handle('switch-view', async (_, view: 'system' | 'web' | 'version' | 'diagnostic' | 'dependency-management' | 'settings' | 'subscription' | 'turboengine') => {
+  console.log('[Main] Switch view requested:', view)
 
-  if (view === "version" && isFusionDistributionMode()) {
+  if (view === 'version' && isFusionDistributionMode()) {
     return {
       success: false,
-      reason: "portable-version-mode",
+      reason: 'portable-version-mode',
     }
   }
 
-  if (view === "web") {
+  if (view === 'web') {
     // Check if web service is running
     if (!webServiceManager) {
       return {
         success: false,
-        reason: "web-service-not-initialized",
+        reason: 'web-service-not-initialized',
       }
     }
 
     try {
       const status = await webServiceManager.getStatus()
-      if (status.status !== "running") {
+      if (status.status !== 'running') {
         return {
           success: false,
-          reason: "web-service-not-running",
+          reason: 'web-service-not-running',
           canStart: true,
         }
       }
@@ -2089,10 +2089,10 @@ ipcMain.handle("switch-view", async (_, view: "system" | "web" | "version" | "di
         url: status.url,
       }
     } catch (error) {
-      console.error("[Main] Failed to check web service status:", error)
+      console.error('[Main] Failed to check web service status:', error)
       return {
         success: false,
-        reason: "web-service-check-failed",
+        reason: 'web-service-check-failed',
       }
     }
   }
@@ -2103,14 +2103,14 @@ ipcMain.handle("switch-view", async (_, view: "system" | "web" | "version" | "di
   }
 })
 
-ipcMain.handle("get-current-view", async () => {
+ipcMain.handle('get-current-view', async () => {
   // This could be persisted in electron-store in the future
   // For now, return the default
-  return "system"
+  return 'system'
 })
 
 // Language change handler
-ipcMain.handle("language-changed", async (_, language: string) => {
+ipcMain.handle('language-changed', async (_, language: string) => {
   try {
     configManager?.setCurrentLanguage(language)
 
@@ -2122,7 +2122,7 @@ ipcMain.handle("language-changed", async (_, language: string) => {
 
     return { success: true }
   } catch (error) {
-    log.error("[Main] Failed to handle language change:", error)
+    log.error('[Main] Failed to handle language change:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
@@ -2131,7 +2131,7 @@ ipcMain.handle("language-changed", async (_, language: string) => {
 })
 
 // Region Detection IPC Handlers
-ipcMain.handle("region:get-status", async () => {
+ipcMain.handle('region:get-status', async () => {
   if (!regionDetector) {
     return {
       region: null,
@@ -2145,7 +2145,7 @@ ipcMain.handle("region:get-status", async () => {
       detectedAt: status.detectedAt?.toISOString() || null,
     }
   } catch (error) {
-    console.error("[Main] Failed to get region status:", error)
+    console.error('[Main] Failed to get region status:', error)
     return {
       region: null,
       detectedAt: null,
@@ -2153,7 +2153,7 @@ ipcMain.handle("region:get-status", async () => {
   }
 })
 
-ipcMain.handle("region:redetect", async () => {
+ipcMain.handle('region:redetect', async () => {
   if (!regionDetector) {
     return {
       region: null,
@@ -2168,7 +2168,7 @@ ipcMain.handle("region:redetect", async () => {
       detectedAt: detection.detectedAt.toISOString(),
     }
   } catch (error) {
-    console.error("[Main] Failed to re-detect region:", error)
+    console.error('[Main] Failed to re-detect region:', error)
     return {
       region: null,
       detectedAt: null,
@@ -2176,55 +2176,55 @@ ipcMain.handle("region:redetect", async () => {
   }
 })
 
-ipcMain.handle("service-region:get", async (): Promise<ServiceRegionState> => {
+ipcMain.handle('service-region:get', async (): Promise<ServiceRegionState> => {
   if (!serviceRegionController) {
-    throw new Error("Service-region controller not initialized")
+    throw new Error('Service-region controller not initialized')
   }
   return serviceRegionController.getState()
 })
 
-ipcMain.handle("service-region:set", async (_, value: unknown) => {
+ipcMain.handle('service-region:set', async (_, value: unknown) => {
   if (!serviceRegionController) {
-    return { success: false, error: "Service-region controller not initialized" }
+    return { success: false, error: 'Service-region controller not initialized' }
   }
   if (versionManager?.getDistributionModeState().steamMode) {
     return {
       success: false,
       state: serviceRegionController.getState(),
-      error: "Service-region changes are unavailable in Steam mode",
+      error: 'Service-region changes are unavailable in Steam mode',
     }
   }
   const result = await serviceRegionController.setRegion(value)
   if (result.success && result.state) {
-    mainWindow?.webContents.send("service-region:changed", result.state)
-    mainWindow?.webContents.send("package-source:configChanged", versionManager?.getCurrentSourceConfig() ?? null)
-    mainWindow?.webContents.send("version:list:changed")
+    mainWindow?.webContents.send('service-region:changed', result.state)
+    mainWindow?.webContents.send('package-source:configChanged', versionManager?.getCurrentSourceConfig() ?? null)
+    mainWindow?.webContents.send('version:list:changed')
   }
   return result
 })
 
-ipcMain.handle("service-region:reset-preference", async () => {
+ipcMain.handle('service-region:reset-preference', async () => {
   if (!serviceRegionController) {
-    return { success: false, error: "Service-region controller not initialized" }
+    return { success: false, error: 'Service-region controller not initialized' }
   }
   if (versionManager?.getDistributionModeState().steamMode) {
     return {
       success: false,
       state: serviceRegionController.getState(),
-      error: "Service-region changes are unavailable in Steam mode",
+      error: 'Service-region changes are unavailable in Steam mode',
     }
   }
   const result = await serviceRegionController.resetPreference()
   if (result.success && result.state) {
-    mainWindow?.webContents.send("service-region:changed", result.state)
+    mainWindow?.webContents.send('service-region:changed', result.state)
   }
   return result
 })
 
 // Web service status change handler for menu updates
-ipcMain.on("web-service-status-for-menu", async (_event, status: ProcessInfo) => {
+ipcMain.on('web-service-status-for-menu', async (_event, status: ProcessInfo) => {
   if (menuManager) {
-    menuManager.updateWebServiceStatus(status.status === "running")
+    menuManager.updateWebServiceStatus(status.status === 'running')
   }
 })
 
@@ -2236,14 +2236,14 @@ async function openExternalUrl(url: string): Promise<{ success: boolean; error?:
     } catch {
       return {
         success: false,
-        error: "Invalid URL format",
+        error: 'Invalid URL format',
       }
     }
 
-    if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+    if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
       return {
         success: false,
-        error: "Invalid URL protocol",
+        error: 'Invalid URL protocol',
       }
     }
 
@@ -2253,7 +2253,7 @@ async function openExternalUrl(url: string): Promise<{ success: boolean; error?:
       success: true,
     }
   } catch (error) {
-    console.error("Failed to open external URL:", error)
+    console.error('Failed to open external URL:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
@@ -2262,56 +2262,56 @@ async function openExternalUrl(url: string): Promise<{ success: boolean; error?:
 }
 
 // Open external link handler
-ipcMain.handle("open-external", async (_event, url: string) => {
+ipcMain.handle('open-external', async (_event, url: string) => {
   return await openExternalUrl(url)
 })
 
 // Onboarding IPC Handlers
-ipcMain.handle("onboarding:check-trigger", async () => {
+ipcMain.handle('onboarding:check-trigger', async () => {
   if (!onboardingManager) {
     return {
       shouldShow: false,
-      mode: "none",
-      reason: "not-initialized",
+      mode: 'none',
+      reason: 'not-initialized',
       runtimeProvisioned: false,
-      metadataSource: "unavailable",
+      metadataSource: 'unavailable',
     }
   }
   try {
     return await onboardingManager.checkTriggerCondition()
   } catch (error) {
-    console.error("Failed to check onboarding trigger:", error)
+    console.error('Failed to check onboarding trigger:', error)
     return {
       shouldShow: false,
-      mode: "none",
-      reason: "error",
+      mode: 'none',
+      reason: 'error',
       runtimeProvisioned: false,
-      metadataSource: "unavailable",
+      metadataSource: 'unavailable',
     }
   }
 })
 
-ipcMain.handle("onboarding:get-state", async () => {
+ipcMain.handle('onboarding:get-state', async () => {
   if (!onboardingManager) {
     return null
   }
   try {
     return onboardingManager.getStoredState()
   } catch (error) {
-    console.error("Failed to get onboarding state:", error)
+    console.error('Failed to get onboarding state:', error)
     return null
   }
 })
 
-ipcMain.handle("onboarding:skip", async () => {
+ipcMain.handle('onboarding:skip', async () => {
   if (!onboardingManager) {
-    return { success: false, error: "Onboarding manager not initialized" }
+    return { success: false, error: 'Onboarding manager not initialized' }
   }
   try {
     await onboardingManager.skipOnboarding()
     return { success: true }
   } catch (error) {
-    console.error("Failed to skip onboarding:", error)
+    console.error('Failed to skip onboarding:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
@@ -2319,13 +2319,13 @@ ipcMain.handle("onboarding:skip", async () => {
   }
 })
 
-ipcMain.handle("onboarding:get-legal-documents", async (_, locale: string, refresh = false) => {
+ipcMain.handle('onboarding:get-legal-documents', async (_, locale: string, refresh = false) => {
   if (!onboardingManager) {
     return {
       schemaVersion: null,
       publishedAt: null,
       resolvedLocale: locale,
-      source: "unavailable",
+      source: 'unavailable',
       cachedAt: null,
       lastSuccessfulFetchAt: null,
       documents: [],
@@ -2334,12 +2334,12 @@ ipcMain.handle("onboarding:get-legal-documents", async (_, locale: string, refre
   try {
     return await onboardingManager.getResolvedLegalDocuments(locale, refresh)
   } catch (error) {
-    console.error("Failed to get legal documents:", error)
+    console.error('Failed to get legal documents:', error)
     return {
       schemaVersion: null,
       publishedAt: null,
       resolvedLocale: locale,
-      source: "unavailable",
+      source: 'unavailable',
       cachedAt: null,
       lastSuccessfulFetchAt: null,
       documents: [],
@@ -2347,14 +2347,14 @@ ipcMain.handle("onboarding:get-legal-documents", async (_, locale: string, refre
   }
 })
 
-ipcMain.handle("onboarding:open-legal-document", async (_, documentType: string, locale: string) => {
+ipcMain.handle('onboarding:open-legal-document', async (_, documentType: string, locale: string) => {
   if (!onboardingManager) {
-    return { success: false, error: "Onboarding manager not initialized" }
+    return { success: false, error: 'Onboarding manager not initialized' }
   }
   try {
-    return await onboardingManager.openLegalDocument(documentType as "eula" | "privacy-policy", locale)
+    return await onboardingManager.openLegalDocument(documentType as 'eula' | 'privacy-policy', locale)
   } catch (error) {
-    console.error("Failed to open legal document:", error)
+    console.error('Failed to open legal document:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
@@ -2362,14 +2362,14 @@ ipcMain.handle("onboarding:open-legal-document", async (_, documentType: string,
   }
 })
 
-ipcMain.handle("onboarding:accept-legal-documents", async (_, payload) => {
+ipcMain.handle('onboarding:accept-legal-documents', async (_, payload) => {
   if (!onboardingManager) {
-    return { success: false, error: "Onboarding manager not initialized" }
+    return { success: false, error: 'Onboarding manager not initialized' }
   }
   try {
     return await onboardingManager.acceptLegalDocuments(payload)
   } catch (error) {
-    console.error("Failed to accept legal documents:", error)
+    console.error('Failed to accept legal documents:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
@@ -2377,14 +2377,14 @@ ipcMain.handle("onboarding:accept-legal-documents", async (_, payload) => {
   }
 })
 
-ipcMain.handle("onboarding:decline-legal-documents", async () => {
+ipcMain.handle('onboarding:decline-legal-documents', async () => {
   if (!onboardingManager) {
-    return { success: false, error: "Onboarding manager not initialized" }
+    return { success: false, error: 'Onboarding manager not initialized' }
   }
   try {
     return await onboardingManager.declineLegalDocuments()
   } catch (error) {
-    console.error("Failed to decline legal documents:", error)
+    console.error('Failed to decline legal documents:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
@@ -2392,17 +2392,17 @@ ipcMain.handle("onboarding:decline-legal-documents", async () => {
   }
 })
 
-ipcMain.handle("onboarding:download-package", async () => {
+ipcMain.handle('onboarding:download-package', async () => {
   if (!onboardingManager) {
-    return { success: false, error: "Onboarding manager not initialized" }
+    return { success: false, error: 'Onboarding manager not initialized' }
   }
   try {
     const result = await onboardingManager.downloadLatestPackage((progress) => {
-      mainWindow?.webContents.send("onboarding:download-progress", progress)
+      mainWindow?.webContents.send('onboarding:download-progress', progress)
     })
     return result
   } catch (error) {
-    console.error("Failed to download package:", error)
+    console.error('Failed to download package:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
@@ -2410,17 +2410,17 @@ ipcMain.handle("onboarding:download-package", async () => {
   }
 })
 
-ipcMain.handle("onboarding:install-dependencies", async (_, versionId: string) => {
+ipcMain.handle('onboarding:install-dependencies', async (_, versionId: string) => {
   if (!onboardingManager) {
-    return { success: false, error: "Onboarding manager not initialized" }
+    return { success: false, error: 'Onboarding manager not initialized' }
   }
   try {
     const result = await onboardingManager.installDependencies(versionId, (status) => {
-      mainWindow?.webContents.send("onboarding:dependency-progress", status)
+      mainWindow?.webContents.send('onboarding:dependency-progress', status)
     })
     return result
   } catch (error) {
-    console.error("Failed to install dependencies:", error)
+    console.error('Failed to install dependencies:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
@@ -2428,17 +2428,17 @@ ipcMain.handle("onboarding:install-dependencies", async (_, versionId: string) =
   }
 })
 
-ipcMain.handle("onboarding:check-dependencies", async (_, versionId: string) => {
+ipcMain.handle('onboarding:check-dependencies', async (_, versionId: string) => {
   if (!onboardingManager) {
-    return { success: false, error: "Onboarding manager not initialized" }
+    return { success: false, error: 'Onboarding manager not initialized' }
   }
   try {
     const result = await onboardingManager.checkDependenciesStatus(versionId, (status) => {
-      mainWindow?.webContents.send("onboarding:dependency-progress", status)
+      mainWindow?.webContents.send('onboarding:dependency-progress', status)
     })
     return result
   } catch (error) {
-    console.error("Failed to check dependencies:", error)
+    console.error('Failed to check dependencies:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
@@ -2448,22 +2448,22 @@ ipcMain.handle("onboarding:check-dependencies", async (_, versionId: string) => 
 
 // Live onboarding start handler. `src/main/ipc/handlers/onboardingHandlers.ts` is not registered
 // (registerOnboardingHandlers is never called), so this is the only onboarding start path.
-ipcMain.handle("onboarding:start-service", async (_, versionId: string) => {
+ipcMain.handle('onboarding:start-service', async (_, versionId: string) => {
   if (!onboardingManager) {
-    return { success: false, error: "Onboarding manager not initialized" }
+    return { success: false, error: 'Onboarding manager not initialized' }
   }
   const manager = onboardingManager
   return await runOnboardingStartService(versionId, {
     startWebService: (id, onProgress) => manager.startWebService(id, onProgress),
     onProgress: (progress) => {
-      mainWindow?.webContents.send("onboarding:service-progress", progress)
+      mainWindow?.webContents.send('onboarding:service-progress', progress)
     },
     track: (name, properties) => {
       void telemetryManager?.track(name, properties)
     },
     reportFirstServiceStarted,
   }).catch((error: unknown) => {
-    console.error("Failed to start service:", error)
+    console.error('Failed to start service:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
@@ -2471,14 +2471,14 @@ ipcMain.handle("onboarding:start-service", async (_, versionId: string) => {
   })
 })
 
-ipcMain.handle("onboarding:recover-service-startup", async (_, versionId: string) => {
+ipcMain.handle('onboarding:recover-service-startup', async (_, versionId: string) => {
   if (!onboardingManager) {
-    return { success: false, error: "Onboarding manager not initialized" }
+    return { success: false, error: 'Onboarding manager not initialized' }
   }
   try {
     return await onboardingManager.recoverFromStartupFailure(versionId)
   } catch (error) {
-    console.error("Failed to recover from onboarding startup failure:", error)
+    console.error('Failed to recover from onboarding startup failure:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
@@ -2486,15 +2486,15 @@ ipcMain.handle("onboarding:recover-service-startup", async (_, versionId: string
   }
 })
 
-ipcMain.handle("onboarding:complete", async (_, versionId: string) => {
+ipcMain.handle('onboarding:complete', async (_, versionId: string) => {
   if (!onboardingManager) {
-    return { success: false, error: "Onboarding manager not initialized" }
+    return { success: false, error: 'Onboarding manager not initialized' }
   }
   try {
     await onboardingManager.completeOnboarding(versionId)
     return { success: true }
   } catch (error) {
-    console.error("Failed to complete onboarding:", error)
+    console.error('Failed to complete onboarding:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
@@ -2502,19 +2502,19 @@ ipcMain.handle("onboarding:complete", async (_, versionId: string) => {
   }
 })
 
-ipcMain.handle("onboarding:reset", async () => {
+ipcMain.handle('onboarding:reset', async () => {
   if (!onboardingManager) {
-    return { success: false, error: "Onboarding manager not initialized" }
+    return { success: false, error: 'Onboarding manager not initialized' }
   }
   try {
     await onboardingManager.resetOnboarding()
-    mainWindow?.webContents.send("onboarding:show", {
+    mainWindow?.webContents.send('onboarding:show', {
       mode: onboardingManager.getResetOnboardingMode(),
       runtimeProvisioned: onboardingManager.isRuntimeProvisioned(),
     })
     return { success: true }
   } catch (error) {
-    console.error("Failed to reset onboarding:", error)
+    console.error('Failed to reset onboarding:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),
@@ -2523,21 +2523,21 @@ ipcMain.handle("onboarding:reset", async () => {
 })
 
 // Preset Management IPC Handlers
-ipcMain.handle("preset:fetch", presetFetchHandler)
-ipcMain.handle("preset:refresh", presetRefreshHandler)
-ipcMain.handle("preset:clear-cache", presetClearCacheHandler)
-ipcMain.handle("preset:get-provider", presetGetProviderHandler)
-ipcMain.handle("preset:get-all-providers", presetGetAllProvidersHandler)
-ipcMain.handle("preset:get-cache-stats", presetGetCacheStatsHandler)
+ipcMain.handle('preset:fetch', presetFetchHandler)
+ipcMain.handle('preset:refresh', presetRefreshHandler)
+ipcMain.handle('preset:clear-cache', presetClearCacheHandler)
+ipcMain.handle('preset:get-provider', presetGetProviderHandler)
+ipcMain.handle('preset:get-all-providers', presetGetAllProvidersHandler)
+ipcMain.handle('preset:get-cache-stats', presetGetCacheStatsHandler)
 
 // Sends status to the renderer and refreshes the tray, menu and URL, only when the payload changes
 // or a lifecycle action forces it.
 const webServiceStatusPublisher = createWebServiceStatusPublisher({
   sendToRenderer: (info) => {
-    mainWindow?.webContents.send("web-service-status-changed", info)
+    mainWindow?.webContents.send('web-service-status-changed', info)
   },
   applyToShell: (info) => {
-    menuManager?.updateWebServiceStatus(info.status === "running")
+    menuManager?.updateWebServiceStatus(info.status === 'running')
     setServerStatus(info.status, info.url)
     setServiceUrl(info.url)
   },
@@ -2550,13 +2550,13 @@ function startWebServiceStatusPolling(): void {
     canPoll: () => Boolean(webServiceManager && mainWindow),
     readStatus: async () => {
       if (!webServiceManager) {
-        throw new Error("Web service manager not initialized")
+        throw new Error('Web service manager not initialized')
       }
       return await webServiceManager.getStatus()
     },
     publisher: webServiceStatusPublisher,
     onError: (error) => {
-      console.error("Failed to poll web service status:", error)
+      console.error('Failed to poll web service status:', error)
     },
   })
 }
@@ -2568,41 +2568,41 @@ function startWebServiceStatusPolling(): void {
  * primary instance. We focus the existing main window instead of creating a new one.
  */
 if (!nonInteractiveParseResult.handled) {
-  app.on("second-instance", (_event, _commandLine, _workingDirectory) => {
-    log.info("[App] Second instance launch detected, focusing existing window")
+  app.on('second-instance', (_event, _commandLine, _workingDirectory) => {
+    log.info('[App] Second instance launch detected, focusing existing window')
 
     // Restore and focus the main window
     if (mainWindow) {
-      activateMainWindow("second-instance")
+      activateMainWindow('second-instance')
     } else {
-      log.warn("[App] No main window found to focus")
+      log.warn('[App] No main window found to focus')
     }
   })
 }
 
 app.whenReady().then(async () => {
   if (nonInteractiveParseResult.handled) {
-    writeNonInteractiveDiagnostic("[App] app.whenReady reached for non-interactive command")
+    writeNonInteractiveDiagnostic('[App] app.whenReady reached for non-interactive command')
     const result = await runNonInteractiveCommand(nonInteractiveParseResult)
-    writeNonInteractiveDiagnostic("[App] Non-interactive command completed", result)
+    writeNonInteractiveDiagnostic('[App] Non-interactive command completed', result)
     exitNonInteractiveProcess(result.exitCode)
     return
   }
 
   configManager = new ConfigManager()
-  ;(configManager.getStore() as unknown as Store<Record<string, unknown>>).delete("debugMode")
+  ;(configManager.getStore() as unknown as Store<Record<string, unknown>>).delete('debugMode')
   configManager.ensureMsstoreRatingPromptInstallDate()
   const serverConfig = configManager.getServerConfig()
   serverClient = new HagicoServerClient(serverConfig)
 
   // Initialize PathManager
   pathManager = PathManager.getInstance()
-  log.info("[App] Embedded runtime resolution:", {
+  log.info('[App] Embedded runtime resolution:', {
     packaged: app.isPackaged,
     runtimeRoot: pathManager.getEmbeddedRuntimeRoot(),
     overrideRoot: process.env.HAGICODE_EMBEDDED_DOTNET_ROOT?.trim() || null,
   })
-  log.info("[App] Desktop system-managed vault roots:", {
+  log.info('[App] Desktop system-managed vault roots:', {
     logs: pathManager.getDesktopLogsDirectory(),
     apps: pathManager.getDesktopAppsRoot(),
     config: pathManager.getDesktopConfigDirectory(),
@@ -2610,7 +2610,7 @@ app.whenReady().then(async () => {
 
   const initialBootstrapSnapshot = await resolveBootstrapSnapshot(true)
   const resolvedDataRootPath = initialBootstrapSnapshot.dataDirectory?.normalizedPath ?? pathManager.getDefaultDataDirectory()
-  log.info("[Bootstrap] Initial Desktop bootstrap snapshot resolved:", initialBootstrapSnapshot)
+  log.info('[Bootstrap] Initial Desktop bootstrap snapshot resolved:', initialBootstrapSnapshot)
 
   // Initialize Region Detector
   regionDetector = new RegionDetector(configManager.getStore() as unknown as Store<Record<string, unknown>>)
@@ -2650,18 +2650,18 @@ app.whenReady().then(async () => {
   setWebServiceManagerRef(webServiceManager)
 
   // Log startup configuration
-  log.info("=== Application Starting ===")
+  log.info('=== Application Starting ===')
   log.info(`[Config] Server host: ${serverConfig.host}`)
   log.info(`[Config] Server port: ${serverConfig.port}`)
   log.info(`[Config] Web service host: ${DEFAULT_WEB_SERVICE_HOST}`)
   log.info(`[Config] Web service port: ${DEFAULT_WEB_SERVICE_PORT}`)
-  log.info(`[Config] Data directory path: ${resolvedDataRootPath || "Not set (will use default)"}`)
-  log.info(`[Config] Shutdown directory: ${configManager.getShutdownDirectory() || "Not set"}`)
-  log.info(`[Config] Recording directory: ${configManager.getRecordingDirectory() || "Not set"}`)
-  log.info(`[Config] Logs directory: ${configManager.getLogsDirectory() || "Not set"}`)
-  log.info(`[Config] Current language: ${configManager.getCurrentLanguage() || "Not set"}`)
-  log.info("[ElectronSandboxOverride] Active startup context:", buildElectronSandboxOverrideLogContext(electronSandboxOverrideDecision))
-  log.info("======================================")
+  log.info(`[Config] Data directory path: ${resolvedDataRootPath || 'Not set (will use default)'}`)
+  log.info(`[Config] Shutdown directory: ${configManager.getShutdownDirectory() || 'Not set'}`)
+  log.info(`[Config] Recording directory: ${configManager.getRecordingDirectory() || 'Not set'}`)
+  log.info(`[Config] Logs directory: ${configManager.getLogsDirectory() || 'Not set'}`)
+  log.info(`[Config] Current language: ${configManager.getCurrentLanguage() || 'Not set'}`)
+  log.info('[ElectronSandboxOverride] Active startup context:', buildElectronSandboxOverrideLogContext(electronSandboxOverrideDecision))
+  log.info('======================================')
 
   // Set webServiceManager reference for tray
   setWebServiceManagerRef(webServiceManager)
@@ -2675,14 +2675,14 @@ app.whenReady().then(async () => {
   // Initialize Version Manager with package source config manager
   versionManager = new VersionManager(dependencyManager, packageSourceConfigManager, regionDetector ?? undefined, configManager)
   serviceRegionController = new ServiceRegionController(configManager, versionManager)
-  log.info("[App] Effective service region initialized:", serviceRegionController.getState())
+  log.info('[App] Effective service region initialized:', serviceRegionController.getState())
   const distributionModeState = await versionManager.initializeDistributionMode()
   subscriptionFeatureEnabled = distributionModeState.winStoreMode
   turboEngineLicenseFeatureEnabled = distributionModeState.winStoreMode
   msstoreDonationItemFeatureEnabled = distributionModeState.winStoreMode
   webServiceManager.setDistributionMode(distributionModeState.mode)
   webServiceManager.setActiveRuntime(distributionModeState.activeRuntime)
-  log.info("[App] Distribution mode initialized:", {
+  log.info('[App] Distribution mode initialized:', {
     distributionMode: distributionModeState.mode,
     subscriptionFeatureEnabled,
     turboEngineLicenseFeatureEnabled,
@@ -2698,39 +2698,39 @@ app.whenReady().then(async () => {
     configManager,
   })
   versionUpdateManager.onSnapshotChanged((snapshot) => {
-    mainWindow?.webContents.send("version:update-state-changed", snapshot)
+    mainWindow?.webContents.send('version:update-state-changed', snapshot)
   })
-  log.info("[App] Version Update Manager initialized")
+  log.info('[App] Version Update Manager initialized')
 
   registerPackageSourceHandlers({
     versionManager,
     mainWindow,
     configManager,
   })
-  log.info("[App] Package source IPC handlers registered")
+  log.info('[App] Package source IPC handlers registered')
 
   registerLogDirectoryHandlers({
     versionManager,
   })
-  log.info("[App] Log directory IPC handlers registered")
+  log.info('[App] Log directory IPC handlers registered')
 
   // Initialize Onboarding Manager
   if (dependencyManager && versionManager && webServiceManager) {
     onboardingManager = new OnboardingManager(versionManager, dependencyManager, webServiceManager, configManager.getStore() as unknown as Store<Record<string, unknown>>)
-    log.info("[App] Onboarding Manager initialized")
+    log.info('[App] Onboarding Manager initialized')
   }
 
   // Initialize Preset Services first (before ClaudeConfigManager)
   initializePresetServices()
-  log.info("[App] Preset services initialized")
+  log.info('[App] Preset services initialized')
 
   // Initialize Claude Config Manager with PresetLoader
   const presetLoader = getPresetLoader()
-  log.info("[App] Claude Config Manager initialized")
+  log.info('[App] Claude Config Manager initialized')
 
   // Shared prompt resolver for retained prompt-guidance entry points
   promptResourceResolver = new PromptResourceResolver()
-  log.info("[App] Prompt Resource Resolver initialized")
+  log.info('[App] Prompt Resource Resolver initialized')
 
   // Register LLM IPC Handlers
   if (regionDetector) {
@@ -2739,18 +2739,18 @@ app.whenReady().then(async () => {
       promptResourceResolver,
       regionDetector,
     })
-    log.info("[App] LLM IPC handlers registered")
+    log.info('[App] LLM IPC handlers registered')
   }
 
   // Initialize System Diagnostic Manager
   systemDiagnosticManager = new SystemDiagnosticManager()
-  log.info("[App] System Diagnostic Manager initialized")
+  log.info('[App] System Diagnostic Manager initialized')
 
   if (systemDiagnosticManager) {
     registerSystemDiagnosticHandlers({
       systemDiagnosticManager,
     })
-    log.info("[App] System Diagnostic IPC handlers registered")
+    log.info('[App] System Diagnostic IPC handlers registered')
   }
 
   dependencyManagementService = new DependencyManagementService({
@@ -2759,17 +2759,17 @@ app.whenReady().then(async () => {
   webServiceManager?.setDependencyManagementService(dependencyManagementService)
   // An unexpected backend exit restarts the service without a user action: trigger `auto`.
   webServiceManager?.setAutomaticStartListener(() => {
-    void telemetryManager?.track("web_service_start_requested", { trigger: "auto" })
+    void telemetryManager?.track('web_service_start_requested', { trigger: 'auto' })
   })
   registerDependencyManagementHandlers({
     dependencyManagementService,
     mainWindow,
   })
-  log.info("[App] dependency management IPC handlers registered")
+  log.info('[App] dependency management IPC handlers registered')
   registerDebugOptionsHandlers({
     configManager,
   })
-  log.info("[App] debug options IPC handlers registered")
+  log.info('[App] debug options IPC handlers registered')
   registerRuntimeDataPathHandlers({
     configManager,
     pathManager,
@@ -2779,44 +2779,44 @@ app.whenReady().then(async () => {
     setServiceUrl,
     // A data-path change that restarts a running service is a user-requested restart.
     onServiceRestartRequested: () => {
-      void telemetryManager?.track("web_service_start_requested", { trigger: "restart" })
+      void telemetryManager?.track('web_service_start_requested', { trigger: 'restart' })
     },
   })
-  log.info("[App] runtime data path IPC handlers registered")
-  ipcMain.handle("bootstrap:get-snapshot", async () => resolveBootstrapSnapshot(false))
-  ipcMain.handle("bootstrap:refresh", async () => {
+  log.info('[App] runtime data path IPC handlers registered')
+  ipcMain.handle('bootstrap:get-snapshot', async () => resolveBootstrapSnapshot(false))
+  ipcMain.handle('bootstrap:refresh', async () => {
     bootstrapSnapshotCache = null
     return resolveBootstrapSnapshot(true)
   })
 
-  const initialLanguage = configManager.getCurrentLanguage() || "zh-CN"
+  const initialLanguage = configManager.getCurrentLanguage() || 'zh-CN'
   setTrayLanguage(initialLanguage)
 
   const promoteManager = new PromoteManager({
     store: configManager.getStore() as unknown as Store,
     imageCache: new PromoteImageCache({
-      imageDir: path.join(app.getPath("userData"), "promote-cache", "images"),
+      imageDir: path.join(app.getPath('userData'), 'promote-cache', 'images'),
       indexOrigin: PROMOTE_INDEX_ORIGIN,
       budgetMs: PROMOTE_DOCUMENT_TIMEOUT_MS,
     }),
   })
   registerPromoteHandlers(promoteManager)
-  log.info("[App] Promote manager initialized")
+  log.info('[App] Promote manager initialized')
 
   // Set active version before initial status hydration so recovery can use it.
   try {
     const activeVersion = await applyActiveRuntimeToWebServiceManager()
     if (activeVersion) {
-      log.info("Active runtime set in web service manager:", {
+      log.info('Active runtime set in web service manager:', {
         versionId: activeVersion.id,
-        runtimeSource: activeVersion.runtimeSource ?? "installed-version",
+        runtimeSource: activeVersion.runtimeSource ?? 'installed-version',
         installedPath: activeVersion.installedPath,
       })
     } else {
-      log.info("No active runtime found, web service manager cleared")
+      log.info('No active runtime found, web service manager cleared')
     }
   } catch (error) {
-    log.error("Failed to set active runtime in web service manager:", error)
+    log.error('Failed to set active runtime in web service manager:', error)
   }
 
   createWindow()
@@ -2825,20 +2825,20 @@ app.whenReady().then(async () => {
   initializeMsstoreDonationItemService()
   triggerStartupStoreLicenseRefresh()
   createTray()
-  setServerStatus("stopped")
-  await versionUpdateManager.refreshSnapshot("startup")
+  setServerStatus('stopped')
+  await versionUpdateManager.refreshSnapshot('startup')
   versionUpdateManager.startScheduledRefresh()
 
   if (subscriptionFeatureEnabled && subscriptionService) {
     subscriptionSyncInterval = setInterval(() => {
-      void subscriptionService?.refresh("scheduled")
+      void subscriptionService?.refresh('scheduled')
     }, SUBSCRIPTION_SYNC_INTERVAL_MS)
     scheduleSubscriptionPurchaseSmokeTest()
   }
 
   if (turboEngineLicenseFeatureEnabled && turboEngineLicenseService) {
     turboEngineLicenseSyncInterval = setInterval(() => {
-      void turboEngineLicenseService?.refresh("scheduled")
+      void turboEngineLicenseService?.refresh('scheduled')
     }, TURBOENGINE_LICENSE_SYNC_INTERVAL_MS)
   }
 
@@ -2847,7 +2847,7 @@ app.whenReady().then(async () => {
     const initialStatus = await webServiceManager.getStatus()
     webServiceStatusPublisher.publish(initialStatus)
   } catch (error) {
-    console.error("Failed to get initial web service status:", error)
+    console.error('Failed to get initial web service status:', error)
   }
 
   startWebServiceStatusPolling()
@@ -2856,28 +2856,28 @@ app.whenReady().then(async () => {
   if (mainWindow) {
     menuManager = new MenuManager(mainWindow)
     const initialWebServiceStatus = await webServiceManager.getStatus()
-    menuManager.createMenu(initialLanguage, initialWebServiceStatus.status === "running")
+    menuManager.createMenu(initialLanguage, initialWebServiceStatus.status === 'running')
   }
 
   // Check port availability and send to renderer
   try {
     const currentWebServiceStatus = await webServiceManager.getStatus()
     const portAvailable = await webServiceManager.checkPortAvailable(currentWebServiceStatus.port)
-    mainWindow?.on("ready-to-show", () => {
-      mainWindow?.webContents.send("web-service-port-status", {
+    mainWindow?.on('ready-to-show', () => {
+      mainWindow?.webContents.send('web-service-port-status', {
         host: currentWebServiceStatus.host,
         port: currentWebServiceStatus.port,
         available: portAvailable,
       })
     })
   } catch (error) {
-    console.error("[App] Failed to check port availability:", error)
+    console.error('[App] Failed to check port availability:', error)
   }
 })
 
-app.on("window-all-closed", () => {
+app.on('window-all-closed', () => {
   // Don't quit on window close, keep running in tray
-  if (process.platform === "darwin") {
+  if (process.platform === 'darwin') {
     // On macOS, keep app running but can quit
     app.quit()
   }
@@ -2898,8 +2898,8 @@ const exitSequence = createExitSequence({
     telemetryHeartbeat = null
   },
   trackExited: async () => {
-    await telemetryManager?.track("app_exited", {
-      status: "normal",
+    await telemetryManager?.track('app_exited', {
+      status: 'normal',
       duration: Date.now() - telemetrySessionStartedAt,
     })
   },
@@ -2910,7 +2910,7 @@ const exitSequence = createExitSequence({
     telemetryLifecycle?.runState.clearRunMarker()
   },
   cleanup: async () => {
-    console.log("[App] Cleaning up before quit...")
+    console.log('[App] Cleaning up before quit...')
     if (stopWebServiceStatusPollingLoop) {
       stopWebServiceStatusPollingLoop()
       stopWebServiceStatusPollingLoop = null
@@ -2943,13 +2943,13 @@ const exitSequence = createExitSequence({
   log: (message, error) => console.error(message, error),
 })
 
-app.on("before-quit", (event) => {
+app.on('before-quit', (event) => {
   // Prevent default to allow async cleanup; repeated quit triggers join the same run.
   event.preventDefault()
   void exitSequence.run()
 })
 
-app.on("activate", () => {
+app.on('activate', () => {
   if (ElectronBrowserWindow.getAllWindows().length === 0) {
     createWindow()
   }

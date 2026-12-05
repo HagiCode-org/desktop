@@ -1,6 +1,6 @@
-import fs from "node:fs/promises"
-import path from "node:path"
-import log from "electron-log"
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import log from 'electron-log'
 
 /**
  * EntryPoint scripts for dependency and service operations
@@ -111,7 +111,7 @@ export interface NpmConfig {
     china: string
     global: string
   }
-  region?: "china" | "global"
+  region?: 'china' | 'global'
 }
 
 /**
@@ -178,17 +178,17 @@ export interface DependencyVersionWithRuntime extends DependencyVersion {
 /**
  * Dependency type names from manifest
  */
-export type DependencyTypeName = "npm" | "system-runtime" | "system-requirement"
+export type DependencyTypeName = 'npm' | 'system-runtime' | 'system-requirement'
 
 /**
  * Region type for install commands
  */
-export type Region = "china" | "global"
+export type Region = 'china' | 'global'
 
 /**
  * Platform type for install commands
  */
-export type Platform = "windows" | "macos" | "linux"
+export type Platform = 'windows' | 'macos' | 'linux'
 
 /**
  * Regional install command (simple structure)
@@ -241,7 +241,7 @@ export interface ParsedDependency {
  */
 export interface ParsedInstallCommand {
   command: string | null // Executable command, null means not auto-installable
-  type: "auto" | "manual" | "not-available"
+  type: 'auto' | 'manual' | 'not-available'
   hint?: string // Manual install hint
 }
 
@@ -270,16 +270,16 @@ export class ManifestReader {
    * @returns Parsed Manifest object or null if not found
    */
   async readManifest(installPath: string): Promise<Manifest | null> {
-    const manifestPath = path.join(installPath, "manifest.json")
+    const manifestPath = path.join(installPath, 'manifest.json')
 
     try {
-      log.debug("[ManifestReader] Reading manifest:", manifestPath)
+      log.debug('[ManifestReader] Reading manifest:', manifestPath)
 
       // Check if file exists
       await fs.access(manifestPath)
 
       // Read file content
-      const content = await fs.readFile(manifestPath, "utf-8")
+      const content = await fs.readFile(manifestPath, 'utf-8')
 
       // Parse JSON
       const manifest: Manifest = JSON.parse(content)
@@ -299,17 +299,17 @@ export class ManifestReader {
       }
 
       // Validate manifest version
-      if (manifest.manifestVersion !== "1.0") {
-        log.warn("[ManifestReader] Unsupported manifest version:", manifest.manifestVersion)
+      if (manifest.manifestVersion !== '1.0') {
+        log.warn('[ManifestReader] Unsupported manifest version:', manifest.manifestVersion)
       }
 
-      log.debug("[ManifestReader] Manifest loaded successfully:", manifest.package.name, manifest.package.version)
+      log.debug('[ManifestReader] Manifest loaded successfully:', manifest.package.name, manifest.package.version)
       return manifest
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-        log.warn("[ManifestReader] manifest.json not found at:", manifestPath)
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        log.warn('[ManifestReader] manifest.json not found at:', manifestPath)
       } else {
-        log.error("[ManifestReader] Failed to read manifest:", error)
+        log.error('[ManifestReader] Failed to read manifest:', error)
       }
       return null
     }
@@ -325,7 +325,7 @@ export class ManifestReader {
 
     for (const [key, dep] of Object.entries(manifest.dependencies)) {
       // Skip system requirements as they're not checkable/installable dependencies
-      if (dep.type === "system-requirement") {
+      if (dep.type === 'system-requirement') {
         continue
       }
 
@@ -337,7 +337,7 @@ export class ManifestReader {
       }
 
       // Check for runtime-specific version constraints
-      if ("runtime" in dep.version) {
+      if ('runtime' in dep.version) {
         versionConstraints.runtime = {
           min: dep.version.runtime?.min,
           max: dep.version.runtime?.max,
@@ -357,7 +357,7 @@ export class ManifestReader {
       })
     }
 
-    log.info("[ManifestReader] Parsed", dependencies.length, "dependencies")
+    log.info('[ManifestReader] Parsed', dependencies.length, 'dependencies')
     return dependencies
   }
 
@@ -369,7 +369,7 @@ export class ManifestReader {
   private formatDependencyName(key: string): string {
     // Capitalize first letter and handle camelCase
     return key
-      .replace(/([A-Z])/g, " $1")
+      .replace(/([A-Z])/g, ' $1')
       .replace(/^./, (str) => str.toUpperCase())
       .trim()
   }
@@ -381,7 +381,7 @@ export class ManifestReader {
    */
   readPackageMetadata(manifest: Manifest | null): PackageMetadata | null {
     if (!manifest?.packageMetadata) {
-      log.warn("[ManifestReader] No package metadata found in manifest, using fallback")
+      log.warn('[ManifestReader] No package metadata found in manifest, using fallback')
       return null
     }
 
@@ -396,14 +396,14 @@ export class ManifestReader {
   readNpmConfig(manifest: Manifest | null): NpmConfig {
     const defaultConfig: NpmConfig = {
       mirrors: {
-        china: "https://registry.npmmirror.com",
-        global: "https://registry.npmjs.org",
+        china: 'https://registry.npmmirror.com',
+        global: 'https://registry.npmjs.org',
       },
-      region: "global",
+      region: 'global',
     }
 
     if (!manifest?.npmConfig) {
-      log.warn("[ManifestReader] No NPM config found in manifest, using defaults")
+      log.warn('[ManifestReader] No NPM config found in manifest, using defaults')
       return defaultConfig
     }
 
@@ -440,13 +440,13 @@ export class ManifestReader {
     const packageMetadata = this.readPackageMetadata(manifest)
 
     if (!packageMetadata?.npm) {
-      log.warn("[ManifestReader] No NPM package metadata found in manifest")
+      log.warn('[ManifestReader] No NPM package metadata found in manifest')
       return null
     }
 
     const npmInfo = packageMetadata.npm[key]
     if (!npmInfo) {
-      log.warn("[ManifestReader] No NPM package info found for key:", key)
+      log.warn('[ManifestReader] No NPM package info found for key:', key)
       return null
     }
 
@@ -475,7 +475,7 @@ export class ManifestReader {
    */
   parseEntryPoint(manifest: Manifest | null): EntryPoint | null {
     if (!manifest?.entryPoint) {
-      log.warn("[ManifestReader] No entryPoint found in manifest")
+      log.warn('[ManifestReader] No entryPoint found in manifest')
       return null
     }
 

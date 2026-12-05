@@ -1,6 +1,6 @@
-import { desktopHttpClient } from "./http-client.js"
+import { desktopHttpClient } from './http-client.js'
 
-export type ServerStatus = "running" | "stopped" | "error"
+export type ServerStatus = 'running' | 'stopped' | 'error'
 
 export interface ServerConfig {
   host: string
@@ -31,17 +31,17 @@ export class HagicoServerClient {
 
   async getStatus(): Promise<ServerInfo> {
     try {
-      const response = await this.get<ServerStatusResponse>("/api/status")
+      const response = await this.get<ServerStatusResponse>('/api/status')
       return {
-        status: response.running ? "running" : "stopped",
-        version: response.version || "unknown",
+        status: response.running ? 'running' : 'stopped',
+        version: response.version || 'unknown',
         uptime: response.uptime || 0,
         startTime: response.startTime,
       }
     } catch (error) {
       return {
-        status: "error",
-        version: "unknown",
+        status: 'error',
+        version: 'unknown',
         uptime: 0,
       }
     }
@@ -49,30 +49,30 @@ export class HagicoServerClient {
 
   async startServer(): Promise<boolean> {
     try {
-      await this.post("/api/server/start")
+      await this.post('/api/server/start')
       return true
     } catch (error) {
-      console.error("Failed to start server:", error)
+      console.error('Failed to start server:', error)
       return false
     }
   }
 
   async stopServer(): Promise<boolean> {
     try {
-      await this.post("/api/server/stop")
+      await this.post('/api/server/stop')
       return true
     } catch (error) {
-      console.error("Failed to stop server:", error)
+      console.error('Failed to stop server:', error)
       return false
     }
   }
 
   async restartServer(): Promise<boolean> {
     try {
-      await this.post("/api/server/restart")
+      await this.post('/api/server/restart')
       return true
     } catch (error) {
-      console.error("Failed to restart server:", error)
+      console.error('Failed to restart server:', error)
       return false
     }
   }
@@ -83,7 +83,7 @@ export class HagicoServerClient {
 
   async testConnection(): Promise<boolean> {
     try {
-      await this.get("/api/health")
+      await this.get('/api/health')
       return true
     } catch {
       return false
@@ -95,7 +95,7 @@ export class HagicoServerClient {
   }
 
   private buildHeaders(): Record<string, string> {
-    return this.config.apiKey ? { "X-API-Key": this.config.apiKey } : {}
+    return this.config.apiKey ? { 'X-API-Key': this.config.apiKey } : {}
   }
 
   private async get<T>(path: string): Promise<T> {
@@ -108,7 +108,7 @@ export class HagicoServerClient {
 
   private async post(path: string): Promise<void> {
     await desktopHttpClient.requestText(this.buildUrl(path), {
-      method: "POST",
+      method: 'POST',
       timeoutMs: 5000,
       headers: this.buildHeaders(),
     })

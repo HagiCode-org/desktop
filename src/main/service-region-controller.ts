@@ -1,5 +1,5 @@
-import type { ServiceRegion, ServiceRegionState, SetServiceRegionResult } from "../types/service-region.js"
-import { isServiceRegion, resolveEffectiveServiceRegion, serviceRegionForOfficialIndexUrl } from "../shared/service-region.js"
+import type { ServiceRegion, ServiceRegionState, SetServiceRegionResult } from '../types/service-region.js'
+import { isServiceRegion, resolveEffectiveServiceRegion, serviceRegionForOfficialIndexUrl } from '../shared/service-region.js'
 
 export interface ServiceRegionPreferenceStore {
   getServiceRegionPreference(): ServiceRegion | undefined
@@ -8,7 +8,7 @@ export interface ServiceRegionPreferenceStore {
 }
 
 export interface ServiceRegionSourceManager {
-  getCurrentSourceConfig(): { id: string; type: "http-index" | "local-folder"; indexUrl?: string } | null
+  getCurrentSourceConfig(): { id: string; type: 'http-index' | 'local-folder'; indexUrl?: string } | null
   switchSource(sourceId: string): Promise<boolean>
   switchToServiceRegion(region: ServiceRegion): Promise<boolean>
 }
@@ -34,7 +34,7 @@ export class ServiceRegionController {
 
   async setRegion(value: unknown): Promise<SetServiceRegionResult> {
     if (!isServiceRegion(value)) {
-      return { success: false, error: "Invalid service region" }
+      return { success: false, error: 'Invalid service region' }
     }
 
     const resultPromise = this.transition.then(() => this.applyRegion(value))
@@ -74,7 +74,7 @@ export class ServiceRegionController {
         return {
           success: false,
           state: this.getState(),
-          error: "Failed to switch to the selected official package source",
+          error: 'Failed to switch to the selected official package source',
         }
       }
 
@@ -99,7 +99,7 @@ export class ServiceRegionController {
       if (previousSource) {
         try {
           if (!(await this.versionManager.switchSource(previousSource.id))) {
-            rollbackErrors.push("package source rollback failed")
+            rollbackErrors.push('package source rollback failed')
             sourceRollbackFailed = true
           }
         } catch (rollbackError) {
@@ -110,7 +110,7 @@ export class ServiceRegionController {
 
       if (sourceRollbackFailed || !previousSource) {
         const activeSource = this.versionManager.getCurrentSourceConfig()
-        const activeOfficialRegion = activeSource?.type === "http-index" ? serviceRegionForOfficialIndexUrl(activeSource.indexUrl) : undefined
+        const activeOfficialRegion = activeSource?.type === 'http-index' ? serviceRegionForOfficialIndexUrl(activeSource.indexUrl) : undefined
         if (activeOfficialRegion) {
           try {
             this.preferenceStore.setServiceRegionPreference(activeOfficialRegion)
@@ -120,7 +120,7 @@ export class ServiceRegionController {
         }
       }
 
-      const rollbackMessage = rollbackErrors.length > 0 ? `; ${rollbackErrors.join("; ")}` : ""
+      const rollbackMessage = rollbackErrors.length > 0 ? `; ${rollbackErrors.join('; ')}` : ''
       return {
         success: false,
         state: this.getState(),

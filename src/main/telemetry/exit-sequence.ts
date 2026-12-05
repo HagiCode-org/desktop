@@ -40,35 +40,35 @@ export function createExitSequence(deps: ExitSequenceDeps): { run: () => Promise
         try {
           deps.stopHeartbeat?.()
         } catch (error) {
-          log("[Telemetry] heartbeat stop failed", error)
+          log('[Telemetry] heartbeat stop failed', error)
         }
         if (lifecycle) {
           try {
             await deps.trackExited()
           } catch (error) {
-            log("[Telemetry] app_exited failed", error)
+            log('[Telemetry] app_exited failed', error)
           }
           try {
             await deps.flush(flushTimeoutMs)
           } catch (error) {
-            log("[Telemetry] exit flush failed", error)
+            log('[Telemetry] exit flush failed', error)
           }
           try {
             deps.clearRunMarker()
           } catch (error) {
-            log("[Telemetry] run marker clear failed", error)
+            log('[Telemetry] run marker clear failed', error)
           }
         }
         try {
           await deps.cleanup()
         } catch (error) {
-          log("[App] Error during cleanup", error)
+          log('[App] Error during cleanup', error)
         }
       } finally {
         try {
           await deps.close()
         } catch (error) {
-          log("[Telemetry] close failed", error)
+          log('[Telemetry] close failed', error)
         }
         deps.exit(0)
       }

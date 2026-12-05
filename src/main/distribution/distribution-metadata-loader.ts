@@ -1,9 +1,9 @@
-import fs from "node:fs/promises"
-import path from "node:path"
-import { fileURLToPath } from "node:url"
-import type { DistributionChannel, DistributionMetadata, DistributionMetadataMode } from "../../types/distribution-mode.js"
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import type { DistributionChannel, DistributionMetadata, DistributionMetadataMode } from '../../types/distribution-mode.js'
 
-export const DISTRIBUTION_METADATA_FILE = "distribution-metadata.json"
+export const DISTRIBUTION_METADATA_FILE = 'distribution-metadata.json'
 
 export interface LoadDistributionMetadataOptions {
   cwd?: string
@@ -20,15 +20,15 @@ export interface DistributionMetadataLoadResult {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function normalizeMode(value: unknown): DistributionMetadataMode {
-  return value === "fusion" ? "fusion" : "normal"
+  return value === 'fusion' ? 'fusion' : 'normal'
 }
 
 function normalizeChannel(value: unknown): DistributionChannel {
-  return value === "steam" || value === "win-store" ? value : "none"
+  return value === 'steam' || value === 'win-store' ? value : 'none'
 }
 
 export function normalizeDistributionMetadata(value: unknown): DistributionMetadata | null {
@@ -36,9 +36,9 @@ export function normalizeDistributionMetadata(value: unknown): DistributionMetad
     return null
   }
 
-  const schemaVersion = typeof value.schemaVersion === "number" && Number.isInteger(value.schemaVersion) ? value.schemaVersion : 1
+  const schemaVersion = typeof value.schemaVersion === 'number' && Number.isInteger(value.schemaVersion) ? value.schemaVersion : 1
   const channel = normalizeChannel(value.channel)
-  const mode = channel !== "none" ? "fusion" : normalizeMode(value.mode)
+  const mode = channel !== 'none' ? 'fusion' : normalizeMode(value.mode)
   const extensions = isRecord(value.extensions) ? value.extensions : {}
 
   return {
@@ -50,7 +50,7 @@ export function normalizeDistributionMetadata(value: unknown): DistributionMetad
 }
 
 export function resolveDistributionMetadataCandidates(options: LoadDistributionMetadataOptions = {}): string[] {
-  const execPath = String(options.execPath ?? "").trim()
+  const execPath = String(options.execPath ?? '').trim()
   const moduleDirectory = options.moduleDirectory ?? path.dirname(fileURLToPath(import.meta.url))
   const cwd = options.cwd ?? process.cwd()
   const candidates = new Set<string>()
@@ -60,11 +60,11 @@ export function resolveDistributionMetadataCandidates(options: LoadDistributionM
   }
 
   if (execPath) {
-    candidates.add(path.resolve(path.dirname(execPath), "resources", DISTRIBUTION_METADATA_FILE))
+    candidates.add(path.resolve(path.dirname(execPath), 'resources', DISTRIBUTION_METADATA_FILE))
   }
 
-  candidates.add(path.resolve(cwd, "resources", DISTRIBUTION_METADATA_FILE))
-  candidates.add(path.resolve(moduleDirectory, "../../../resources", DISTRIBUTION_METADATA_FILE))
+  candidates.add(path.resolve(cwd, 'resources', DISTRIBUTION_METADATA_FILE))
+  candidates.add(path.resolve(moduleDirectory, '../../../resources', DISTRIBUTION_METADATA_FILE))
 
   return [...candidates]
 }
@@ -74,7 +74,7 @@ export async function loadDistributionMetadata(options: LoadDistributionMetadata
 
   for (const candidate of resolveDistributionMetadataCandidates(options)) {
     try {
-      const content = await readFile(candidate, "utf8")
+      const content = await readFile(candidate, 'utf8')
       const parsed = JSON.parse(content) as unknown
       const metadata = normalizeDistributionMetadata(parsed)
       if (!metadata) {
@@ -92,7 +92,7 @@ export async function loadDistributionMetadata(options: LoadDistributionMetadata
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
-      if ((error as NodeJS.ErrnoException | undefined)?.code === "ENOENT") {
+      if ((error as NodeJS.ErrnoException | undefined)?.code === 'ENOENT') {
         continue
       }
 

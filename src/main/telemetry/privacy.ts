@@ -1,11 +1,11 @@
-import { SEMVER_MAX_LENGTH, SEMVER_PATTERN, TELEMETRY_DISTRIBUTION_MODES, TELEMETRY_SERVICE_REGIONS, type TelemetryPropertySpec } from "../../shared/telemetry-events.js"
-import { SUPPORTED_DESKTOP_LANGUAGE_CODES } from "../../shared/desktop-languages.js"
-import type { TelemetryContext, TelemetryDimensions } from "./types.js"
+import { SEMVER_MAX_LENGTH, SEMVER_PATTERN, TELEMETRY_DISTRIBUTION_MODES, TELEMETRY_SERVICE_REGIONS, type TelemetryPropertySpec } from '../../shared/telemetry-events.js'
+import { SUPPORTED_DESKTOP_LANGUAGE_CODES } from '../../shared/desktop-languages.js'
+import type { TelemetryContext, TelemetryDimensions } from './types.js'
 
-const ALLOWED_KEYS = new Set(["appVersion", "platform", "arch", "sessionId", "duration", "status", "kind", "source", "count", "name"])
+const ALLOWED_KEYS = new Set(['appVersion', 'platform', 'arch', 'sessionId', 'duration', 'status', 'kind', 'source', 'count', 'name'])
 export const SENSITIVE_KEY_PATTERN = /prompt|password|secret|token|credential|authorization|api[-_]?key|payload/i
 
-export function createTelemetryContext(base: Omit<TelemetryContext, "sessionId">, sessionId: string): TelemetryContext {
+export function createTelemetryContext(base: Omit<TelemetryContext, 'sessionId'>, sessionId: string): TelemetryContext {
   return { ...base, sessionId }
 }
 
@@ -33,7 +33,7 @@ export function sanitizeProperties(properties: Record<string, unknown> | undefin
       continue
     }
     if (!ALLOWED_KEYS.has(key)) continue
-    if (value === null || typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+    if (value === null || typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
       output[key] = value
     }
   }
@@ -45,25 +45,25 @@ export function sanitizeProperties(properties: Record<string, unknown> | undefin
 function applyOnlyWhen(output: Record<string, string | number | boolean | null>, schema: Readonly<Record<string, TelemetryPropertySpec>>): void {
   for (const key of Object.keys(output)) {
     const spec = schema[key]
-    if (!spec || spec.type !== "enum" || !spec.onlyWhen) continue
+    if (!spec || spec.type !== 'enum' || !spec.onlyWhen) continue
     const sibling = output[spec.onlyWhen.property]
-    if (typeof sibling !== "string" || !spec.onlyWhen.values.includes(sibling)) delete output[key]
+    if (typeof sibling !== 'string' || !spec.onlyWhen.values.includes(sibling)) delete output[key]
   }
 }
 
 function matchesPropertySpec(spec: TelemetryPropertySpec, value: unknown): value is string | number | boolean {
   switch (spec.type) {
-    case "enum":
-      return typeof value === "string" && spec.values.includes(value)
-    case "number":
-      return typeof value === "number" && Number.isFinite(value) && value >= spec.min && value <= spec.max
-    case "boolean":
-      return typeof value === "boolean"
-    case "semver":
-      return typeof value === "string" && value.length <= SEMVER_MAX_LENGTH && SEMVER_PATTERN.test(value)
+    case 'enum':
+      return typeof value === 'string' && spec.values.includes(value)
+    case 'number':
+      return typeof value === 'number' && Number.isFinite(value) && value >= spec.min && value <= spec.max
+    case 'boolean':
+      return typeof value === 'boolean'
+    case 'semver':
+      return typeof value === 'string' && value.length <= SEMVER_MAX_LENGTH && SEMVER_PATTERN.test(value)
   }
 }
 
 function includes<T extends string>(values: readonly T[], value: unknown): value is T {
-  return typeof value === "string" && (values as readonly string[]).includes(value)
+  return typeof value === 'string' && (values as readonly string[]).includes(value)
 }

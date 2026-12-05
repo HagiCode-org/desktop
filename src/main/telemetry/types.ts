@@ -1,10 +1,10 @@
-import type { TelemetryCatalogEventName } from "../../shared/telemetry-events.js"
-import type { DesktopLanguageCode } from "../../shared/desktop-languages.js"
-import type { DistributionMode } from "../../types/distribution-mode.js"
-import type { ServiceRegion } from "../../types/service-region.js"
+import type { TelemetryCatalogEventName } from '../../shared/telemetry-events.js'
+import type { DesktopLanguageCode } from '../../shared/desktop-languages.js'
+import type { DistributionMode } from '../../types/distribution-mode.js'
+import type { ServiceRegion } from '../../types/service-region.js'
 
 /** Every event leaving telemetry is a catalogued event; there is no untyped channel. */
-export type TelemetryEventName = "event"
+export type TelemetryEventName = 'event'
 
 /** Coarse, enumerated dimensions attached to every event at send time. */
 export interface TelemetryDimensions {
@@ -49,11 +49,11 @@ export interface PublicTelemetryConfig {
     uiHost: string
     projectId: string
     defaults: string
-    personProfiles: "identified_only" | "always"
+    personProfiles: 'identified_only' | 'always'
   }
 }
 
-export type ProviderState = "idle" | "initializing" | "ready" | "failed" | "stopped"
+export type ProviderState = 'idle' | 'initializing' | 'ready' | 'failed' | 'stopped'
 
 export interface ProviderStatus {
   state: ProviderState

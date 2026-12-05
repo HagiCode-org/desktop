@@ -1,8 +1,8 @@
-import type { BrowserWindow } from "electron"
-import { electron } from "../../../electron-api.js"
-import { subscriptionChannels } from "../../../types/subscription.js"
-import type { RawStorePurchaseResult } from "../../subscription/subscription-broker.js"
-import type { SubscriptionService } from "../../subscription/subscription-service.js"
+import type { BrowserWindow } from 'electron'
+import { electron } from '../../../electron-api.js'
+import { subscriptionChannels } from '../../../types/subscription.js'
+import type { RawStorePurchaseResult } from '../../subscription/subscription-broker.js'
+import type { SubscriptionService } from '../../subscription/subscription-service.js'
 
 const { ipcMain } = electron
 
@@ -18,7 +18,7 @@ const state: SubscriptionHandlerState = {
   getWindows: () => [],
 }
 
-function broadcastSnapshotChanged(snapshot: Awaited<ReturnType<SubscriptionService["getSnapshot"]>>): void {
+function broadcastSnapshotChanged(snapshot: Awaited<ReturnType<SubscriptionService['getSnapshot']>>): void {
   for (const window of state.getWindows()) {
     if (window.isDestroyed()) {
       continue
@@ -38,7 +38,7 @@ export function registerSubscriptionHandlers(deps: { subscriptionService: Subscr
 
   ipcMain.handle(subscriptionChannels.getSnapshot, async (_event, options) => {
     if (!state.subscriptionService) {
-      throw new Error("Subscription handlers are not initialized")
+      throw new Error('Subscription handlers are not initialized')
     }
 
     return state.subscriptionService.getSnapshot(options)
@@ -46,7 +46,7 @@ export function registerSubscriptionHandlers(deps: { subscriptionService: Subscr
 
   ipcMain.handle(subscriptionChannels.verifyStartup, async () => {
     if (!state.subscriptionService) {
-      throw new Error("Subscription handlers are not initialized")
+      throw new Error('Subscription handlers are not initialized')
     }
 
     return state.subscriptionService.verifyOnStartup()
@@ -54,15 +54,15 @@ export function registerSubscriptionHandlers(deps: { subscriptionService: Subscr
 
   ipcMain.handle(subscriptionChannels.refresh, async () => {
     if (!state.subscriptionService) {
-      throw new Error("Subscription handlers are not initialized")
+      throw new Error('Subscription handlers are not initialized')
     }
 
-    return state.subscriptionService.refresh("manual")
+    return state.subscriptionService.refresh('manual')
   })
 
   ipcMain.handle(subscriptionChannels.purchase, async (_event, purchaseResult?: RawStorePurchaseResult) => {
     if (!state.subscriptionService) {
-      throw new Error("Subscription handlers are not initialized")
+      throw new Error('Subscription handlers are not initialized')
     }
 
     return purchaseResult ? state.subscriptionService.completePurchase(purchaseResult) : state.subscriptionService.purchase()

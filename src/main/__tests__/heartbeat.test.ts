@@ -1,7 +1,7 @@
-import assert from "node:assert/strict"
-import { describe, it } from "node:test"
-import { HEARTBEAT_INTERVAL_MS, HEARTBEAT_MAX_DURATION_MS, startHeartbeat, type HeartbeatHandle } from "../telemetry/heartbeat.js"
-import { withMainViewDuration } from "../telemetry/main-view-timing.js"
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { HEARTBEAT_INTERVAL_MS, HEARTBEAT_MAX_DURATION_MS, startHeartbeat, type HeartbeatHandle } from '../telemetry/heartbeat.js'
+import { withMainViewDuration } from '../telemetry/main-view-timing.js'
 
 interface FakeInterval {
   callback: () => void
@@ -35,8 +35,8 @@ function fakeTimers() {
   }
 }
 
-describe("heartbeat", () => {
-  it("schedules the first heartbeat after one full six-hour interval, unref-ed", () => {
+describe('heartbeat', () => {
+  it('schedules the first heartbeat after one full six-hour interval, unref-ed', () => {
     const fake = fakeTimers()
     const handle = startHeartbeat({ track: () => {}, timers: fake.timers, uptimeMs: () => 0 })
     try {
@@ -48,7 +48,7 @@ describe("heartbeat", () => {
     }
   })
 
-  it("sends a heartbeat with the process uptime on each interval", () => {
+  it('sends a heartbeat with the process uptime on each interval', () => {
     const fake = fakeTimers()
     const durations: number[] = []
     let uptime = 6 * 3600 * 1000
@@ -64,7 +64,7 @@ describe("heartbeat", () => {
     }
   })
 
-  it("stop clears the timer, so no heartbeat follows the quit sequence", () => {
+  it('stop clears the timer, so no heartbeat follows the quit sequence', () => {
     const fake = fakeTimers()
     const durations: number[] = []
     const handle = startHeartbeat({ track: (duration) => durations.push(duration), timers: fake.timers, uptimeMs: () => 1 })
@@ -76,7 +76,7 @@ describe("heartbeat", () => {
     next.stop()
   })
 
-  it("creates at most one timer per process while one is running", () => {
+  it('creates at most one timer per process while one is running', () => {
     const fake = fakeTimers()
     const first: HeartbeatHandle = startHeartbeat({ track: () => {}, timers: fake.timers, uptimeMs: () => 1 })
     try {
@@ -88,7 +88,7 @@ describe("heartbeat", () => {
     }
   })
 
-  it("keeps duration non-negative and within the catalog bound, and drops non-finite values", () => {
+  it('keeps duration non-negative and within the catalog bound, and drops non-finite values', () => {
     const fake = fakeTimers()
     const durations: number[] = []
     let uptime = -5
@@ -106,41 +106,41 @@ describe("heartbeat", () => {
   })
 })
 
-describe("main_view_entered duration enrichment", () => {
-  it("adds the main-process duration when the renderer sent none", () => {
+describe('main_view_entered duration enrichment', () => {
+  it('adds the main-process duration when the renderer sent none', () => {
     assert.deepEqual(
-      withMainViewDuration({ source: "renderer", kind: "main_view" }, () => 2500.4),
+      withMainViewDuration({ source: 'renderer', kind: 'main_view' }, () => 2500.4),
       {
-        source: "renderer",
-        kind: "main_view",
+        source: 'renderer',
+        kind: 'main_view',
         duration: 2500,
       },
     )
   })
 
-  it("keeps a duration the renderer already sent", () => {
-    const properties = { source: "renderer", kind: "main_view", duration: 900 }
+  it('keeps a duration the renderer already sent', () => {
+    const properties = { source: 'renderer', kind: 'main_view', duration: 900 }
     assert.equal(
       withMainViewDuration(properties, () => 2500),
       properties,
     )
   })
 
-  it("sends nothing extra when the process start time is unavailable", () => {
-    const properties = { source: "renderer", kind: "main_view" }
+  it('sends nothing extra when the process start time is unavailable', () => {
+    const properties = { source: 'renderer', kind: 'main_view' }
     assert.equal(
       withMainViewDuration(properties, () => Number.NaN),
       properties,
     )
     assert.equal(
       withMainViewDuration(properties, () => {
-        throw new Error("no uptime")
+        throw new Error('no uptime')
       }),
       properties,
     )
   })
 
-  it("leaves an old record without duration valid", () => {
+  it('leaves an old record without duration valid', () => {
     assert.equal(
       withMainViewDuration(undefined, () => Number.NaN),
       undefined,

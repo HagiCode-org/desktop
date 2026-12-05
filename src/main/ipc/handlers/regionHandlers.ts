@@ -1,5 +1,5 @@
-import { electron } from "../../../electron-api.js"
-import { RegionDetector } from "../../region-detector.js"
+import { electron } from '../../../electron-api.js'
+import { RegionDetector } from '../../region-detector.js'
 
 const { ipcMain } = electron
 
@@ -20,7 +20,7 @@ export function registerRegionHandlers(detector: RegionDetector | null): void {
   regionDetector = detector
 
   // Region get status handler
-  ipcMain.handle("region:get-status", async () => {
+  ipcMain.handle('region:get-status', async () => {
     if (!regionDetector) {
       return {
         region: null,
@@ -34,7 +34,7 @@ export function registerRegionHandlers(detector: RegionDetector | null): void {
         detectedAt: status.detectedAt?.toISOString() || null,
       }
     } catch (error) {
-      console.error("[RegionHandlers] Failed to get region status:", error)
+      console.error('[RegionHandlers] Failed to get region status:', error)
       return {
         region: null,
         detectedAt: null,
@@ -43,7 +43,7 @@ export function registerRegionHandlers(detector: RegionDetector | null): void {
   })
 
   // Region redetect handler
-  ipcMain.handle("region:redetect", async () => {
+  ipcMain.handle('region:redetect', async () => {
     if (!regionDetector) {
       return {
         region: null,
@@ -58,7 +58,7 @@ export function registerRegionHandlers(detector: RegionDetector | null): void {
         detectedAt: detection.detectedAt.toISOString(),
       }
     } catch (error) {
-      console.error("[RegionHandlers] Failed to re-detect region:", error)
+      console.error('[RegionHandlers] Failed to re-detect region:', error)
       return {
         region: null,
         detectedAt: null,
@@ -66,5 +66,5 @@ export function registerRegionHandlers(detector: RegionDetector | null): void {
     }
   })
 
-  console.log("[IPC] Region handlers registered")
+  console.log('[IPC] Region handlers registered')
 }

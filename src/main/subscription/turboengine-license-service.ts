@@ -1,9 +1,9 @@
-import type { TurboEngineEntitlementName, TurboEngineLicensePurchaseResult, TurboEngineLicenseSnapshot } from "../../types/turboengine-license.js"
-import { createDefaultTurboEngineLicenseSnapshot, turboEngineProductConfig } from "../../types/turboengine-license.js"
-import type { RawStorePurchaseResult, SubscriptionPlatformBroker } from "./subscription-broker.js"
-import { buildTurboEnginePurchaseMessage, createTurboEngineStaleSnapshot, createTurboEngineUnavailableSnapshot, normalizeTurboEngineLicenseSnapshot } from "./normalize.js"
-import { StoreLicenseService, type StoreLicenseRefreshReason, type StoreLicenseRetryPolicy } from "./store-license-service.js"
-import type { TurboEngineEntitlementEvaluator } from "./turboengine-entitlement-evaluator.js"
+import type { TurboEngineEntitlementName, TurboEngineLicensePurchaseResult, TurboEngineLicenseSnapshot } from '../../types/turboengine-license.js'
+import { createDefaultTurboEngineLicenseSnapshot, turboEngineProductConfig } from '../../types/turboengine-license.js'
+import type { RawStorePurchaseResult, SubscriptionPlatformBroker } from './subscription-broker.js'
+import { buildTurboEnginePurchaseMessage, createTurboEngineStaleSnapshot, createTurboEngineUnavailableSnapshot, normalizeTurboEngineLicenseSnapshot } from './normalize.js'
+import { StoreLicenseService, type StoreLicenseRefreshReason, type StoreLicenseRetryPolicy } from './store-license-service.js'
+import type { TurboEngineEntitlementEvaluator } from './turboengine-entitlement-evaluator.js'
 
 export type TurboEngineLicenseRefreshReason = StoreLicenseRefreshReason
 

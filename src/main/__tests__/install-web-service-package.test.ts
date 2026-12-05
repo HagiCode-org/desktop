@@ -1,9 +1,9 @@
-import assert from "node:assert/strict"
-import { describe, it } from "node:test"
-import { installWebServicePackageWithAutoSwitch } from "../install-web-service-package.js"
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { installWebServicePackageWithAutoSwitch } from '../install-web-service-package.js'
 
 interface HarnessOptions {
-  serviceStatus?: "running" | "stopped"
+  serviceStatus?: 'running' | 'stopped'
   initialActiveVersionId?: string | null
   switchResult?: { success: boolean; error?: string }
 }
@@ -13,9 +13,9 @@ function createHarness(options: HarnessOptions = {}) {
   const runtimeUpdates: unknown[] = []
   const snapshotReasons: string[] = []
   const switchCalls: string[] = []
-  const versionId = "2.0.0"
+  const versionId = '2.0.0'
   let installed = false
-  let activeVersionId = options.initialActiveVersionId ?? "1.0.0"
+  let activeVersionId = options.initialActiveVersionId ?? '1.0.0'
 
   const mainWindow = {
     webContents: {
@@ -28,7 +28,7 @@ function createHarness(options: HarnessOptions = {}) {
   const deps = {
     versionManager: {
       getInstalledVersions: async () => {
-        const versions = [{ id: "1.0.0" }]
+        const versions = [{ id: '1.0.0' }]
         if (installed) {
           versions.unshift({ id: versionId })
         }
@@ -47,7 +47,7 @@ function createHarness(options: HarnessOptions = {}) {
         const switchResult = options.switchResult ?? { success: true }
         if (switchResult.success) {
           activeVersionId = nextVersionId
-          mainWindow.webContents.send("version:activeVersionChanged", { id: nextVersionId })
+          mainWindow.webContents.send('version:activeVersionChanged', { id: nextVersionId })
         }
         return switchResult
       },
@@ -55,7 +55,7 @@ function createHarness(options: HarnessOptions = {}) {
       getActiveRuntimeDescriptor: async () =>
         activeVersionId
           ? {
-              kind: "installed-version" as const,
+              kind: 'installed-version' as const,
               rootPath: `/fake/${activeVersionId}`,
               versionId: activeVersionId,
               versionLabel: activeVersionId,
@@ -65,7 +65,7 @@ function createHarness(options: HarnessOptions = {}) {
           : null,
     },
     webServiceManager: {
-      getStatus: async () => ({ status: options.serviceStatus ?? "stopped" }),
+      getStatus: async () => ({ status: options.serviceStatus ?? 'stopped' }),
       setActiveRuntime: (runtime: unknown) => {
         runtimeUpdates.push(runtime)
       },
@@ -86,9 +86,9 @@ function createHarness(options: HarnessOptions = {}) {
   }
 }
 
-describe("install web service package orchestration", () => {
-  it("auto-switches the installed version when the service is idle", async () => {
-    const harness = createHarness({ serviceStatus: "stopped" })
+describe('install web service package orchestration', () => {
+  it('auto-switches the installed version when the service is idle', async () => {
+    const harness = createHarness({ serviceStatus: 'stopped' })
 
     const result = await installWebServicePackageWithAutoSwitch(harness.deps, harness.versionId, { autoSwitchWhenIdle: true })
 
@@ -98,37 +98,37 @@ describe("install web service package orchestration", () => {
       activeVersionId: harness.versionId,
     })
     assert.equal(harness.runtimeUpdates.length, 2)
-    assert.deepEqual(harness.snapshotReasons, ["web-service-package-installed"])
+    assert.deepEqual(harness.snapshotReasons, ['web-service-package-installed'])
 
-    const installedIndex = harness.sentEvents.findIndex((event) => event.channel === "version:installedVersionsChanged")
-    const activeIndex = harness.sentEvents.findIndex((event) => event.channel === "version:activeVersionChanged")
+    const installedIndex = harness.sentEvents.findIndex((event) => event.channel === 'version:installedVersionsChanged')
+    const activeIndex = harness.sentEvents.findIndex((event) => event.channel === 'version:activeVersionChanged')
     assert.ok(installedIndex >= 0)
     assert.ok(activeIndex > installedIndex)
   })
 
-  it("skips the automatic switch when the service is still running", async () => {
-    const harness = createHarness({ serviceStatus: "running" })
+  it('skips the automatic switch when the service is still running', async () => {
+    const harness = createHarness({ serviceStatus: 'running' })
 
     const result = await installWebServicePackageWithAutoSwitch(harness.deps, harness.versionId, { autoSwitchWhenIdle: true })
 
     assert.deepEqual(result, {
       success: true,
       autoSwitched: false,
-      activeVersionId: "1.0.0",
+      activeVersionId: '1.0.0',
     })
     assert.deepEqual(harness.switchCalls, [])
     assert.equal(
-      harness.sentEvents.some((event) => event.channel === "version:activeVersionChanged"),
+      harness.sentEvents.some((event) => event.channel === 'version:activeVersionChanged'),
       false,
     )
   })
 
-  it("keeps the previous active version when automatic switch protections block the change", async () => {
+  it('keeps the previous active version when automatic switch protections block the change', async () => {
     const harness = createHarness({
-      serviceStatus: "stopped",
+      serviceStatus: 'stopped',
       switchResult: {
         success: false,
-        error: "Package requires a newer Desktop version.",
+        error: 'Package requires a newer Desktop version.',
       },
     })
 
@@ -137,8 +137,8 @@ describe("install web service package orchestration", () => {
     assert.deepEqual(result, {
       success: true,
       autoSwitched: false,
-      activeVersionId: "1.0.0",
-      switchError: "Package requires a newer Desktop version.",
+      activeVersionId: '1.0.0',
+      switchError: 'Package requires a newer Desktop version.',
     })
     assert.deepEqual(harness.switchCalls, [harness.versionId])
   })

@@ -1,7 +1,7 @@
-import { electron } from "../../../electron-api.js"
-import type { BrowserWindow } from "electron"
-import { PCodeWebServiceManager } from "../../web-service-manager.js"
-import { MenuManager } from "../../menu-manager.js"
+import { electron } from '../../../electron-api.js'
+import type { BrowserWindow } from 'electron'
+import { PCodeWebServiceManager } from '../../web-service-manager.js'
+import { MenuManager } from '../../menu-manager.js'
 
 const { ipcMain } = electron
 
@@ -32,23 +32,23 @@ export function registerViewHandlers(deps: { webServiceManager: PCodeWebServiceM
   state.menuManager = deps.menuManager
 
   // Switch view handler
-  ipcMain.handle("switch-view", async (_, view: "system" | "web" | "version" | "diagnostic" | "dependency-management" | "settings" | "subscription" | "turboengine") => {
-    console.log("[ViewHandlers] Switch view requested:", view)
+  ipcMain.handle('switch-view', async (_, view: 'system' | 'web' | 'version' | 'diagnostic' | 'dependency-management' | 'settings' | 'subscription' | 'turboengine') => {
+    console.log('[ViewHandlers] Switch view requested:', view)
 
-    if (view === "web") {
+    if (view === 'web') {
       if (!state.webServiceManager) {
         return {
           success: false,
-          reason: "web-service-not-initialized",
+          reason: 'web-service-not-initialized',
         }
       }
 
       try {
         const status = await state.webServiceManager.getStatus()
-        if (status.status !== "running") {
+        if (status.status !== 'running') {
           return {
             success: false,
-            reason: "web-service-not-running",
+            reason: 'web-service-not-running',
             canStart: true,
           }
         }
@@ -60,7 +60,7 @@ export function registerViewHandlers(deps: { webServiceManager: PCodeWebServiceM
       } catch (error) {
         return {
           success: false,
-          reason: "error",
+          reason: 'error',
           error: error instanceof Error ? error.message : String(error),
         }
       }
@@ -70,20 +70,20 @@ export function registerViewHandlers(deps: { webServiceManager: PCodeWebServiceM
   })
 
   // Get current view handler
-  ipcMain.handle("get-current-view", async () => {
+  ipcMain.handle('get-current-view', async () => {
     // This would need to be tracked by the renderer or stored
-    return "system"
+    return 'system'
   })
 
   // Language changed handler
-  ipcMain.handle("language-changed", async (_, language: string) => {
+  ipcMain.handle('language-changed', async (_, language: string) => {
     try {
       if (state.menuManager) {
         state.menuManager.updateMenuLanguage(language)
       }
       return { success: true }
     } catch (error) {
-      console.error("[ViewHandlers] Failed to handle language change:", error)
+      console.error('[ViewHandlers] Failed to handle language change:', error)
       return {
         success: false,
         error: error instanceof Error ? error.message : String(error),
@@ -91,5 +91,5 @@ export function registerViewHandlers(deps: { webServiceManager: PCodeWebServiceM
     }
   })
 
-  console.log("[IPC] View handlers registered")
+  console.log('[IPC] View handlers registered')
 }

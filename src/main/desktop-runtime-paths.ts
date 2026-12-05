@@ -1,9 +1,9 @@
-import path from "node:path"
-import { resolveDesktopCanonicalRuntimeDataRoot } from "./runtime-data-root.js"
-import type { RuntimeDataPathPreset } from "../types/runtime-data-path.js"
-import { getRuntimeManifestPath, readRuntimeManifestSection, resolveRuntimeManifestCandidates, type ResolveRuntimeManifestPathOptions } from "./runtime-manifest-store.js"
+import path from 'node:path'
+import { resolveDesktopCanonicalRuntimeDataRoot } from './runtime-data-root.js'
+import type { RuntimeDataPathPreset } from '../types/runtime-data-path.js'
+import { getRuntimeManifestPath, readRuntimeManifestSection, resolveRuntimeManifestCandidates, type ResolveRuntimeManifestPathOptions } from './runtime-manifest-store.js'
 
-export type DesktopRuntimeComponentId = "dotnet"
+export type DesktopRuntimeComponentId = 'dotnet'
 export type DesktopRuntimeServiceId = never
 
 export interface DesktopRuntimeOptionalPolicyRule {
@@ -116,7 +116,7 @@ export function getDesktopRuntimeManifestPath(options?: ResolveRuntimeManifestPa
 }
 
 export function readDesktopRuntimeManifest(options: ResolveRuntimeManifestPathOptions = {}): DesktopRuntimeManifest {
-  return readRuntimeManifestSection<DesktopRuntimeManifest>("desktopRuntime", options)
+  return readRuntimeManifestSection<DesktopRuntimeManifest>('desktopRuntime', options)
 }
 
 export function resolveDesktopRuntimeProgramHome(options: ResolveDesktopRuntimeProgramHomeOptions = {}): string {
@@ -163,11 +163,11 @@ export function resolveDesktopRuntimeComponentContainerRoot(
     throw new Error(`Desktop runtime component is not configured: ${componentId}`)
   }
 
-  return getPathModuleForRoot(programHome).join(programHome, component.relativePath.split("{platform}").join(platform))
+  return getPathModuleForRoot(programHome).join(programHome, component.relativePath.split('{platform}').join(platform))
 }
 
 function resolveDesktopRuntimeComponentRuntimeSuffix(_componentId: DesktopRuntimeComponentId): string[] {
-  return ["current"]
+  return ['current']
 }
 
 export function resolveDesktopRuntimeSharedDataPaths(

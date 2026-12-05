@@ -1,17 +1,17 @@
-import { electron } from "../electron-api.js"
-import type { BrowserWindow } from "electron"
-import Store from "electron-store"
-import log from "electron-log"
-import { VersionManager } from "./version-manager.js"
-import { DependencyManager } from "./dependency-manager.js"
-import { buildOnboardingStartupFailureResult, recoverOnboardingStartupFailure } from "./onboarding-startup-recovery.js"
-import { PCodeWebServiceManager } from "./web-service-manager.js"
-import { manifestReader } from "./manifest-reader.js"
-import { loadConsoleEnvironment } from "./shell-env-loader.js"
-import { desktopHttpClient } from "./http-client.js"
-import { executeCli } from "./utils/cli-executor.js"
-import { pickInstallCandidate } from "./version-channel.js"
-import { resolveDesktopLanguageCode } from "../shared/desktop-languages.js"
+import { electron } from '../electron-api.js'
+import type { BrowserWindow } from 'electron'
+import Store from 'electron-store'
+import log from 'electron-log'
+import { VersionManager } from './version-manager.js'
+import { DependencyManager } from './dependency-manager.js'
+import { buildOnboardingStartupFailureResult, recoverOnboardingStartupFailure } from './onboarding-startup-recovery.js'
+import { PCodeWebServiceManager } from './web-service-manager.js'
+import { manifestReader } from './manifest-reader.js'
+import { loadConsoleEnvironment } from './shell-env-loader.js'
+import { desktopHttpClient } from './http-client.js'
+import { executeCli } from './utils/cli-executor.js'
+import { pickInstallCandidate } from './version-channel.js'
+import { resolveDesktopLanguageCode } from '../shared/desktop-languages.js'
 import type {
   AcceptLegalDocumentsPayload,
   StoredOnboardingState,
@@ -31,7 +31,7 @@ import type {
   ResolvedLegalDocument,
   ResolvedLegalDocumentsPayload,
   LegalDocumentType,
-} from "../types/onboarding.js"
+} from '../types/onboarding.js'
 
 const { app, shell } = electron
 
@@ -55,11 +55,11 @@ interface ResolvedLegalMetadataSnapshot {
  * Coordinates between VersionManager, DependencyManager, and WebServiceManager
  */
 export class OnboardingManager {
-  private static readonly PORTABLE_VERSION_ONBOARDING_ERROR = "Portable version mode skips onboarding because the packaged runtime is already provisioned."
-  private static readonly STORE_KEY = "onboarding"
-  private static readonly LEGAL_CONSENT_STORE_KEY = "legalConsent"
-  private static readonly LEGAL_METADATA_CACHE_STORE_KEY = "legalMetadataCache"
-  private static readonly DEFAULT_LEGAL_METADATA_URL = "https://index.hagicode.com/legal-documents.json"
+  private static readonly PORTABLE_VERSION_ONBOARDING_ERROR = 'Portable version mode skips onboarding because the packaged runtime is already provisioned.'
+  private static readonly STORE_KEY = 'onboarding'
+  private static readonly LEGAL_CONSENT_STORE_KEY = 'legalConsent'
+  private static readonly LEGAL_METADATA_CACHE_STORE_KEY = 'legalMetadataCache'
+  private static readonly DEFAULT_LEGAL_METADATA_URL = 'https://index.hagicode.com/legal-documents.json'
 
   private versionManager: VersionManager
   private dependencyManager: DependencyManager
@@ -112,9 +112,9 @@ export class OnboardingManager {
    */
   async checkTriggerCondition(): Promise<OnboardingTriggerResult> {
     try {
-      log.info("[OnboardingManager] Checking trigger condition...")
+      log.info('[OnboardingManager] Checking trigger condition...')
       const storedState = this.getStoredState()
-      log.info("[OnboardingManager] Stored onboarding state:", storedState)
+      log.info('[OnboardingManager] Stored onboarding state:', storedState)
 
       const installedVersions = await this.versionManager.getInstalledVersions()
       const runtimeProvisioned = this.versionManager.isFusionMode() || installedVersions.length > 0
@@ -122,7 +122,7 @@ export class OnboardingManager {
       if (storedState.isCompleted && storedState.version) {
         const versionStillExists = installedVersions.some((version) => version.id === storedState.version)
         if (!versionStillExists && !runtimeProvisioned) {
-          log.info("[OnboardingManager] Completed version no longer exists, resetting onboarding state")
+          log.info('[OnboardingManager] Completed version no longer exists, resetting onboarding state')
           await this.resetOnboarding()
         }
       }
@@ -132,11 +132,11 @@ export class OnboardingManager {
       const legalAccepted = this.hasAcceptedCurrentLegalDocuments(legalConsent, legalMetadata.payload)
 
       if (!legalAccepted) {
-        const mode = this.versionManager.isFusionMode() ? "full" : runtimeProvisioned ? "legal-only" : "full"
+        const mode = this.versionManager.isFusionMode() ? 'full' : runtimeProvisioned ? 'legal-only' : 'full'
         return {
           shouldShow: true,
           mode,
-          reason: legalMetadata.payload ? "legal-consent-required" : "legal-metadata-unavailable",
+          reason: legalMetadata.payload ? 'legal-consent-required' : 'legal-metadata-unavailable',
           runtimeProvisioned,
           metadataSource: legalMetadata.source,
         }
@@ -145,8 +145,8 @@ export class OnboardingManager {
       if (runtimeProvisioned && storedState.isCompleted) {
         return {
           shouldShow: false,
-          mode: "none",
-          reason: this.versionManager.isFusionMode() ? "portable-version-provisioned" : "runtime-already-provisioned",
+          mode: 'none',
+          reason: this.versionManager.isFusionMode() ? 'portable-version-provisioned' : 'runtime-already-provisioned',
           runtimeProvisioned,
           metadataSource: legalMetadata.source,
         }
@@ -155,8 +155,8 @@ export class OnboardingManager {
       if (storedState.isSkipped) {
         return {
           shouldShow: false,
-          mode: "none",
-          reason: "skipped",
+          mode: 'none',
+          reason: 'skipped',
           runtimeProvisioned,
           metadataSource: legalMetadata.source,
         }
@@ -164,19 +164,19 @@ export class OnboardingManager {
 
       return {
         shouldShow: true,
-        mode: "full",
-        reason: "runtime-onboarding-required",
+        mode: 'full',
+        reason: 'runtime-onboarding-required',
         runtimeProvisioned,
         metadataSource: legalMetadata.source,
       }
     } catch (error) {
-      log.error("[OnboardingManager] Failed to check trigger condition:", error)
+      log.error('[OnboardingManager] Failed to check trigger condition:', error)
       return {
         shouldShow: false,
-        mode: "none",
-        reason: "error",
+        mode: 'none',
+        reason: 'error',
         runtimeProvisioned: false,
-        metadataSource: "unavailable",
+        metadataSource: 'unavailable',
       }
     }
   }
@@ -199,7 +199,7 @@ export class OnboardingManager {
     const current = this.getStoredState()
     const updated = { ...current, ...state }
     this.store.set(OnboardingManager.STORE_KEY, updated)
-    log.info("[OnboardingManager] Stored state updated:", updated)
+    log.info('[OnboardingManager] Stored state updated:', updated)
   }
 
   getLegalConsentState(): LegalConsentState | null {
@@ -208,7 +208,7 @@ export class OnboardingManager {
 
   private setLegalConsentState(state: LegalConsentState): void {
     this.store.set(OnboardingManager.LEGAL_CONSENT_STORE_KEY, state)
-    log.info("[OnboardingManager] Legal consent updated:", state)
+    log.info('[OnboardingManager] Legal consent updated:', state)
   }
 
   private getLegalMetadataCache(): LegalMetadataCacheState | null {
@@ -253,7 +253,7 @@ export class OnboardingManager {
       await this.openExternal(target.browserOpenUrl)
       return { success: true }
     } catch (error) {
-      log.error("[OnboardingManager] Failed to open legal document:", error)
+      log.error('[OnboardingManager] Failed to open legal document:', error)
       return {
         success: false,
         error: error instanceof Error ? error.message : String(error),
@@ -265,13 +265,13 @@ export class OnboardingManager {
     try {
       const metadata = await this.getResolvedLegalDocuments(payload.locale)
       if (metadata.documents.length === 0) {
-        return { success: false, error: "Legal document metadata is unavailable" }
+        return { success: false, error: 'Legal document metadata is unavailable' }
       }
 
       const acceptedRevisions = new Map(payload.documents.map((document) => [document.documentType, document.revision]))
       const currentRevisions = new Map(metadata.documents.map((document) => [document.documentType, document.revision]))
 
-      for (const requiredType of ["eula", "privacy-policy"] as const) {
+      for (const requiredType of ['eula', 'privacy-policy'] as const) {
         if (acceptedRevisions.get(requiredType) !== currentRevisions.get(requiredType)) {
           return {
             success: false,
@@ -281,8 +281,8 @@ export class OnboardingManager {
       }
 
       this.setLegalConsentState({
-        eulaRevision: currentRevisions.get("eula") ?? "",
-        privacyPolicyRevision: currentRevisions.get("privacy-policy") ?? "",
+        eulaRevision: currentRevisions.get('eula') ?? '',
+        privacyPolicyRevision: currentRevisions.get('privacy-policy') ?? '',
         acceptedAt: this.now().toISOString(),
         locale: OnboardingManager.normalizeLocale(payload.locale),
         acceptedFrom: payload.mode,
@@ -290,7 +290,7 @@ export class OnboardingManager {
 
       return { success: true }
     } catch (error) {
-      log.error("[OnboardingManager] Failed to accept legal documents:", error)
+      log.error('[OnboardingManager] Failed to accept legal documents:', error)
       return {
         success: false,
         error: error instanceof Error ? error.message : String(error),
@@ -303,7 +303,7 @@ export class OnboardingManager {
       this.exitApplication()
       return { success: true }
     } catch (error) {
-      log.error("[OnboardingManager] Failed to decline legal documents:", error)
+      log.error('[OnboardingManager] Failed to decline legal documents:', error)
       return {
         success: false,
         error: error instanceof Error ? error.message : String(error),
@@ -315,7 +315,7 @@ export class OnboardingManager {
    * Skip the onboarding process
    */
   async skipOnboarding(): Promise<void> {
-    log.info("[OnboardingManager] Skipping onboarding")
+    log.info('[OnboardingManager] Skipping onboarding')
     this.setStoredState({
       isSkipped: true,
       isCompleted: false,
@@ -327,18 +327,18 @@ export class OnboardingManager {
    */
   async downloadLatestPackage(onProgress?: (progress: DownloadProgress) => void): Promise<{ success: boolean; version?: string; error?: string }> {
     if (this.versionManager.isFusionMode()) {
-      log.info("[OnboardingManager] Skipping package download in portable version mode")
+      log.info('[OnboardingManager] Skipping package download in portable version mode')
       return { success: false, error: OnboardingManager.PORTABLE_VERSION_ONBOARDING_ERROR }
     }
 
     // Idempotency check: if already downloading, ignore duplicate request
     if (this.isDownloading) {
-      log.info("[OnboardingManager] Download already in progress, ignoring duplicate request")
-      return { success: false, error: "Download already in progress" }
+      log.info('[OnboardingManager] Download already in progress, ignoring duplicate request')
+      return { success: false, error: 'Download already in progress' }
     }
 
     try {
-      log.info("[OnboardingManager] Downloading latest package...")
+      log.info('[OnboardingManager] Downloading latest package...')
       this.isDownloading = true
 
       // Get available versions
@@ -346,13 +346,13 @@ export class OnboardingManager {
 
       if (versions.length === 0) {
         this.isDownloading = false
-        return { success: false, error: "No versions available" }
+        return { success: false, error: 'No versions available' }
       }
 
       // Prefer the newest stable release; prereleases are only picked when no stable release exists
       // or the user explicitly follows another channel.
       const latestVersion = pickInstallCandidate(versions, this.versionManager.getCurrentSourceConfig()?.defaultChannel) ?? versions[0]
-      log.info("[OnboardingManager] Latest version:", latestVersion.id)
+      log.info('[OnboardingManager] Latest version:', latestVersion.id)
 
       // Track download progress for speed calculation
       let lastUpdateTime = Date.now()
@@ -404,7 +404,7 @@ export class OnboardingManager {
       })
 
       if (result.success) {
-        log.info("[OnboardingManager] Package downloaded successfully:", latestVersion.id)
+        log.info('[OnboardingManager] Package downloaded successfully:', latestVersion.id)
 
         // Send final progress update
         if (onProgress) {
@@ -421,12 +421,12 @@ export class OnboardingManager {
         this.isDownloading = false
         return { success: true, version: latestVersion.id }
       } else {
-        log.error("[OnboardingManager] Failed to download package:", result.error)
+        log.error('[OnboardingManager] Failed to download package:', result.error)
         this.isDownloading = false
         return { success: false, error: result.error }
       }
     } catch (error) {
-      log.error("[OnboardingManager] Error downloading package:", error)
+      log.error('[OnboardingManager] Error downloading package:', error)
       this.isDownloading = false
       return {
         success: false,
@@ -440,8 +440,8 @@ export class OnboardingManager {
       return false
     }
 
-    const eula = publishedMetadata.documents.find((document) => document.documentType === "eula")
-    const privacyPolicy = publishedMetadata.documents.find((document) => document.documentType === "privacy-policy")
+    const eula = publishedMetadata.documents.find((document) => document.documentType === 'eula')
+    const privacyPolicy = publishedMetadata.documents.find((document) => document.documentType === 'privacy-policy')
 
     if (!eula || !privacyPolicy) {
       return false
@@ -452,7 +452,7 @@ export class OnboardingManager {
 
   private resolveLegalDocument(document: PublishedLegalDocument, locale: string): ResolvedLegalDocument {
     const normalizedLocale = OnboardingManager.normalizeLocale(locale)
-    const localeEntry = document.locales[normalizedLocale] ?? document.locales["zh-CN"] ?? document.locales["en-US"] ?? Object.values(document.locales)[0]
+    const localeEntry = document.locales[normalizedLocale] ?? document.locales['zh-CN'] ?? document.locales['en-US'] ?? Object.values(document.locales)[0]
 
     return {
       documentType: document.documentType,
@@ -474,19 +474,19 @@ export class OnboardingManager {
       const cacheState = this.setLegalMetadataCache(payload)
       const snapshot: ResolvedLegalMetadataSnapshot = {
         payload,
-        source: "remote",
+        source: 'remote',
         cachedAt: cacheState.cachedAt,
         lastSuccessfulFetchAt: cacheState.lastSuccessfulFetchAt,
       }
       this.lastResolvedLegalMetadata = snapshot
       return snapshot
     } catch (error) {
-      log.warn("[OnboardingManager] Failed to fetch legal metadata, trying cache:", error)
+      log.warn('[OnboardingManager] Failed to fetch legal metadata, trying cache:', error)
       const cacheState = this.getLegalMetadataCache()
       if (cacheState?.payload) {
         const snapshot: ResolvedLegalMetadataSnapshot = {
           payload: cacheState.payload,
-          source: "cache",
+          source: 'cache',
           cachedAt: cacheState.cachedAt,
           lastSuccessfulFetchAt: cacheState.lastSuccessfulFetchAt,
         }
@@ -496,7 +496,7 @@ export class OnboardingManager {
 
       const snapshot: ResolvedLegalMetadataSnapshot = {
         payload: null,
-        source: "unavailable",
+        source: 'unavailable',
         cachedAt: null,
         lastSuccessfulFetchAt: null,
       }
@@ -526,12 +526,12 @@ export class OnboardingManager {
   async installDependencies(versionId: string, onProgress?: (status: DependencyItem[]) => void): Promise<OnboardingDependencyInstallResult> {
     // Idempotency check: if already installing, ignore duplicate request
     if (this.isInstallingDependencies) {
-      log.info("[OnboardingManager] Dependency installation already in progress, ignoring duplicate request")
-      return { success: false, error: "Dependency installation already in progress" }
+      log.info('[OnboardingManager] Dependency installation already in progress, ignoring duplicate request')
+      return { success: false, error: 'Dependency installation already in progress' }
     }
 
     try {
-      log.info("[OnboardingManager] Preparing dependency handoff for version:", versionId)
+      log.info('[OnboardingManager] Preparing dependency handoff for version:', versionId)
       this.isInstallingDependencies = true
 
       // Get the installed version
@@ -539,14 +539,14 @@ export class OnboardingManager {
       const version = installedVersions.find((v) => v.id === versionId)
 
       if (!version) {
-        return { success: false, error: "Version not found" }
+        return { success: false, error: 'Version not found' }
       }
 
       // Read manifest to get dependencies
       const manifest = await manifestReader.readManifest(version.installedPath)
 
       if (!manifest) {
-        return { success: false, error: "No manifest found" }
+        return { success: false, error: 'No manifest found' }
       }
 
       const dependencies = manifestReader.parseDependencies(manifest)
@@ -560,7 +560,7 @@ export class OnboardingManager {
       const dependencyItems: DependencyItem[] = initialStatus.map((dep) => ({
         name: dep.name,
         type: dep.type,
-        status: dep.installed ? ("installed" as const) : dep.status === "manual-install-required" ? ("manual-action-required" as const) : ("pending" as const),
+        status: dep.installed ? ('installed' as const) : dep.status === 'manual-install-required' ? ('manual-action-required' as const) : ('pending' as const),
         progress: dep.installed ? 100 : 0,
         version: dep.version,
         requiredVersion: dep.requiredVersion,
@@ -582,29 +582,29 @@ export class OnboardingManager {
         return !checkResult || !checkResult.installed || checkResult.versionMismatch
       })
 
-      log.info("[OnboardingManager] Missing dependencies:", missingDeps.length)
+      log.info('[OnboardingManager] Missing dependencies:', missingDeps.length)
 
       if (missingDeps.length === 0) {
-        log.info("[OnboardingManager] Dependencies already satisfied; no onboarding handoff required")
+        log.info('[OnboardingManager] Dependencies already satisfied; no onboarding handoff required')
         this.isInstallingDependencies = false
         return { success: true }
       }
 
       const manualAction = this.dependencyManager.buildManualActionPlan(initialStatus) ?? {
-        status: "manual-action-required" as const,
-        message: "Onboarding no longer executes dependency installers automatically. Review the dependency status, complete the required manual steps, and refresh when finished.",
+        status: 'manual-action-required' as const,
+        message: 'Onboarding no longer executes dependency installers automatically. Review the dependency status, complete the required manual steps, and refresh when finished.',
         packages: [],
       }
 
-      log.info("[OnboardingManager] Dependency installation deferred to manual handoff")
+      log.info('[OnboardingManager] Dependency installation deferred to manual handoff')
       this.isInstallingDependencies = false
       return {
         success: false,
-        status: "manual-action-required",
+        status: 'manual-action-required',
         manualAction,
       }
     } catch (error) {
-      log.error("[OnboardingManager] Error installing dependencies:", error)
+      log.error('[OnboardingManager] Error installing dependencies:', error)
       this.isInstallingDependencies = false
       return {
         success: false,
@@ -618,7 +618,7 @@ export class OnboardingManager {
    */
   async checkDependenciesStatus(versionId: string, onProgress?: (status: DependencyItem[]) => void): Promise<{ success: boolean; error?: string }> {
     try {
-      log.info("[OnboardingManager] Checking dependencies status for version:", versionId)
+      log.info('[OnboardingManager] Checking dependencies status for version:', versionId)
 
       // Wait for version to be available in installed list (handle race condition)
       let installedVersions = await this.versionManager.getInstalledVersions()
@@ -627,7 +627,7 @@ export class OnboardingManager {
       const maxRetries = 10
 
       while (!version && retries < maxRetries) {
-        log.info("[OnboardingManager] Version not found in installed list, retrying...", `${retries + 1}/${maxRetries}`)
+        log.info('[OnboardingManager] Version not found in installed list, retrying...', `${retries + 1}/${maxRetries}`)
         await new Promise((resolve) => setTimeout(resolve, 500)) // Wait 500ms
         installedVersions = await this.versionManager.getInstalledVersions()
         version = installedVersions.find((v) => v.id === versionId)
@@ -635,21 +635,21 @@ export class OnboardingManager {
       }
 
       if (!version) {
-        log.error("[OnboardingManager] Version not found after retries:", versionId)
+        log.error('[OnboardingManager] Version not found after retries:', versionId)
         log.error(
-          "[OnboardingManager] Installed versions:",
+          '[OnboardingManager] Installed versions:',
           installedVersions.map((v) => v.id),
         )
-        return { success: false, error: "Version not found" }
+        return { success: false, error: 'Version not found' }
       }
 
-      log.info("[OnboardingManager] Found version:", version.id)
+      log.info('[OnboardingManager] Found version:', version.id)
 
       // Read manifest to get dependencies
       const manifest = await manifestReader.readManifest(version.installedPath)
 
       if (!manifest) {
-        return { success: false, error: "No manifest found" }
+        return { success: false, error: 'No manifest found' }
       }
 
       const dependencies = manifestReader.parseDependencies(manifest)
@@ -663,7 +663,7 @@ export class OnboardingManager {
       const dependencyItems: DependencyItem[] = status.map((dep) => ({
         name: dep.name,
         type: dep.type,
-        status: dep.installed ? ("installed" as const) : dep.status === "manual-install-required" ? ("manual-action-required" as const) : ("pending" as const),
+        status: dep.installed ? ('installed' as const) : dep.status === 'manual-install-required' ? ('manual-action-required' as const) : ('pending' as const),
         progress: dep.installed ? 100 : 0,
         version: dep.version,
         requiredVersion: dep.requiredVersion,
@@ -680,10 +680,10 @@ export class OnboardingManager {
         onProgress(dependencyItems)
       }
 
-      log.info("[OnboardingManager] Dependencies status checked:", dependencyItems.length)
+      log.info('[OnboardingManager] Dependencies status checked:', dependencyItems.length)
       return { success: true }
     } catch (error) {
-      log.error("[OnboardingManager] Error checking dependencies status:", error)
+      log.error('[OnboardingManager] Error checking dependencies status:', error)
       return {
         success: false,
         error: error instanceof Error ? error.message : String(error),
@@ -698,7 +698,7 @@ export class OnboardingManager {
    */
   async startWebService(versionId: string, onProgress?: (progress: ServiceLaunchProgress) => void): Promise<OnboardingStartServiceResult> {
     if (this.versionManager.isFusionMode()) {
-      log.info("[OnboardingManager] Onboarding service start skipped in portable version mode")
+      log.info('[OnboardingManager] Onboarding service start skipped in portable version mode')
       return {
         success: false,
         error: OnboardingManager.PORTABLE_VERSION_ONBOARDING_ERROR,
@@ -707,12 +707,12 @@ export class OnboardingManager {
 
     // Idempotency check: if already starting, ignore duplicate request
     if (this.isStartingService) {
-      log.info("[OnboardingManager] Service start already in progress, ignoring duplicate request")
-      return { success: false, error: "Service start already in progress" }
+      log.info('[OnboardingManager] Service start already in progress, ignoring duplicate request')
+      return { success: false, error: 'Service start already in progress' }
     }
 
     try {
-      log.info("[OnboardingManager] Starting web service for version:", versionId)
+      log.info('[OnboardingManager] Starting web service for version:', versionId)
       this.isStartingService = true
 
       // Get the installed version
@@ -720,15 +720,15 @@ export class OnboardingManager {
       const version = installedVersions.find((v) => v.id === versionId)
 
       if (!version) {
-        return { success: false, error: "Version not found" }
+        return { success: false, error: 'Version not found' }
       }
 
       // Send initial progress
       if (onProgress) {
         onProgress({
-          phase: "starting",
+          phase: 'starting',
           progress: 0,
-          message: "Initializing service...",
+          message: 'Initializing service...',
         })
       }
 
@@ -742,7 +742,7 @@ export class OnboardingManager {
         const entryPoint = manifestReader.parseEntryPoint(manifest)
         this.webServiceManager.setEntryPoint(entryPoint)
       } else {
-        log.warn("[OnboardingManager] No manifest found, startup metadata may be limited")
+        log.warn('[OnboardingManager] No manifest found, startup metadata may be limited')
         this.webServiceManager.setEntryPoint(null)
       }
 
@@ -754,26 +754,26 @@ export class OnboardingManager {
         // Send success progress
         if (onProgress) {
           onProgress({
-            phase: "running",
+            phase: 'running',
             progress: 100,
-            message: "Service started successfully",
+            message: 'Service started successfully',
             port: startResult.port ?? status.port ?? undefined,
             url: startResult.url ?? status.url ?? undefined,
           })
         }
 
-        log.info("[OnboardingManager] Web service started successfully")
+        log.info('[OnboardingManager] Web service started successfully')
         this.isStartingService = false
         return { success: true }
       } else {
         const failureResult = buildOnboardingStartupFailureResult(startResult, status.port)
-        const error = failureResult.error || "Failed to start service"
-        log.error("[OnboardingManager] Failed to start web service:", error)
+        const error = failureResult.error || 'Failed to start service'
+        log.error('[OnboardingManager] Failed to start web service:', error)
         this.isStartingService = false
         return failureResult
       }
     } catch (error) {
-      log.error("[OnboardingManager] Error starting web service:", error)
+      log.error('[OnboardingManager] Error starting web service:', error)
       this.isStartingService = false
       return {
         success: false,
@@ -788,7 +788,7 @@ export class OnboardingManager {
    */
   async recoverFromStartupFailure(versionId: string): Promise<OnboardingRecoveryResult> {
     try {
-      log.info("[OnboardingManager] Recovering from startup failure for version:", versionId)
+      log.info('[OnboardingManager] Recovering from startup failure for version:', versionId)
       const result = await recoverOnboardingStartupFailure({
         versionId,
         reinstallVersion: (targetVersionId) => this.versionManager.reinstallVersion(targetVersionId),
@@ -798,11 +798,11 @@ export class OnboardingManager {
         sendProgressEvent: (channel, data) => this.sendProgressEvent(channel, data),
       })
       if (result.success) {
-        log.info("[OnboardingManager] Startup recovery completed")
+        log.info('[OnboardingManager] Startup recovery completed')
       }
       return result
     } catch (error) {
-      log.error("[OnboardingManager] Failed to recover from startup failure:", error)
+      log.error('[OnboardingManager] Failed to recover from startup failure:', error)
       return {
         success: false,
         error: error instanceof Error ? error.message : String(error),
@@ -814,7 +814,7 @@ export class OnboardingManager {
    * Complete the onboarding process
    */
   async completeOnboarding(versionId: string): Promise<void> {
-    log.info("[OnboardingManager] Completing onboarding for version:", versionId)
+    log.info('[OnboardingManager] Completing onboarding for version:', versionId)
 
     if (!this.versionManager.isFusionMode()) {
       // Switch to the newly installed version as active when version management is mutable.
@@ -831,21 +831,21 @@ export class OnboardingManager {
 
     // Notify renderer of active version change
     const activeVersion = await this.versionManager.getActiveVersion()
-    this.sendProgressEvent("version:activeVersionChanged", activeVersion)
+    this.sendProgressEvent('version:activeVersionChanged', activeVersion)
 
-    log.info("[OnboardingManager] Onboarding completed")
+    log.info('[OnboardingManager] Onboarding completed')
   }
 
   /**
    * Reset onboarding state (for testing or manual re-enable)
    */
   async resetOnboarding(): Promise<void> {
-    log.info("[OnboardingManager] Resetting onboarding state")
+    log.info('[OnboardingManager] Resetting onboarding state')
     this.store.delete(OnboardingManager.STORE_KEY)
   }
 
-  getResetOnboardingMode(): Exclude<OnboardingMode, "none"> {
-    return "full"
+  getResetOnboardingMode(): Exclude<OnboardingMode, 'none'> {
+    return 'full'
   }
 
   isRuntimeProvisioned(): boolean {
@@ -877,12 +877,12 @@ export class OnboardingManager {
   }
 
   private static buildSpawnInvocation(command: string, args: string[], platform: NodeJS.Platform = process.platform): { command: string; args: string[]; shell?: boolean } {
-    if (platform !== "win32") {
+    if (platform !== 'win32') {
       return { command, args }
     }
 
     const lowerCommand = command.toLowerCase()
-    const needsCmdShim = lowerCommand.endsWith(".cmd") || lowerCommand.endsWith(".bat")
+    const needsCmdShim = lowerCommand.endsWith('.cmd') || lowerCommand.endsWith('.bat')
     if (!needsCmdShim) {
       return { command, args }
     }
@@ -902,13 +902,13 @@ export class OnboardingManager {
       env,
       shell: spawnInvocation.shell,
       windowsHide: true,
-      metadata: { component: "OnboardingManager" },
+      metadata: { component: 'OnboardingManager' },
     })
 
     return {
       exitCode: result.exitCode ?? 1,
       stdout: result.stdout,
-      stderr: result.error?.kind === "spawn" ? `${result.stderr}\n${result.error.message}` : result.stderr,
+      stderr: result.error?.kind === 'spawn' ? `${result.stderr}\n${result.error.message}` : result.stderr,
     }
   }
 }

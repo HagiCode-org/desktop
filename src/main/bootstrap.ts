@@ -1,9 +1,9 @@
-import { electron } from "../electron-api.js"
-import fsSync from "node:fs"
-import path from "node:path"
-import { extractNonInteractiveUserArgs, nonInteractiveExitCodes, parseNonInteractiveCommand, runNonInteractiveCommand } from "./non-interactive-mode.js"
-import { exitNonInteractiveProcess } from "./non-interactive-exit.js"
-import { applyHagicodeEnvFile, collectBootstrapRuntimeEnvOverrides, formatHagicodeEnvDiagnostics } from "./startup/hagicode-env.js"
+import { electron } from '../electron-api.js'
+import fsSync from 'node:fs'
+import path from 'node:path'
+import { extractNonInteractiveUserArgs, nonInteractiveExitCodes, parseNonInteractiveCommand, runNonInteractiveCommand } from './non-interactive-mode.js'
+import { exitNonInteractiveProcess } from './non-interactive-exit.js'
+import { applyHagicodeEnvFile, collectBootstrapRuntimeEnvOverrides, formatHagicodeEnvDiagnostics } from './startup/hagicode-env.js'
 
 const { app } = electron
 
@@ -27,9 +27,9 @@ for (const message of formatHagicodeEnvDiagnostics(hagicodeEnvResult)) {
   console.warn(message)
 }
 
-const nonInteractiveIntegrationMode = process.env.HAGICODE_NON_INTERACTIVE_INTEGRATION === "1" || process.argv.includes("--hagicode-non-interactive-integration")
-const nonInteractiveDiagnosticLogPath = findRuntimeArgValue("--hagicode-non-interactive-log-path=") ?? process.env.HAGICODE_NON_INTERACTIVE_LOG_PATH?.trim() ?? null
-const nonInteractiveUserDataDir = findRuntimeArgValue("--hagicode-user-data-dir=") ?? process.env.HAGICODE_DESKTOP_USER_DATA_DIR?.trim() ?? null
+const nonInteractiveIntegrationMode = process.env.HAGICODE_NON_INTERACTIVE_INTEGRATION === '1' || process.argv.includes('--hagicode-non-interactive-integration')
+const nonInteractiveDiagnosticLogPath = findRuntimeArgValue('--hagicode-non-interactive-log-path=') ?? process.env.HAGICODE_NON_INTERACTIVE_LOG_PATH?.trim() ?? null
+const nonInteractiveUserDataDir = findRuntimeArgValue('--hagicode-user-data-dir=') ?? process.env.HAGICODE_DESKTOP_USER_DATA_DIR?.trim() ?? null
 const nonInteractiveUserArgs = extractNonInteractiveUserArgs(process.argv)
 const nonInteractiveParseResult = parseNonInteractiveCommand(process.argv)
 
@@ -40,8 +40,8 @@ function writeNonInteractiveDiagnostic(message: string, payload?: unknown): void
 
   try {
     fsSync.mkdirSync(path.dirname(nonInteractiveDiagnosticLogPath), { recursive: true })
-    const suffix = payload === undefined ? "" : ` ${JSON.stringify(payload)}`
-    fsSync.appendFileSync(nonInteractiveDiagnosticLogPath, `${new Date().toISOString()} ${message}${suffix}\n`, "utf8")
+    const suffix = payload === undefined ? '' : ` ${JSON.stringify(payload)}`
+    fsSync.appendFileSync(nonInteractiveDiagnosticLogPath, `${new Date().toISOString()} ${message}${suffix}\n`, 'utf8')
   } catch {
     // Best-effort diagnostics only.
   }
@@ -68,30 +68,30 @@ function writeBootstrapDiagnostic(): void {
         reason: nonInteractiveParseResult.reason,
       }
 
-  console.log("[Bootstrap] Non-interactive integration argv diagnostic", JSON.stringify(diagnostic))
-  writeNonInteractiveDiagnostic("[Bootstrap] Non-interactive integration argv diagnostic", diagnostic)
+  console.log('[Bootstrap] Non-interactive integration argv diagnostic', JSON.stringify(diagnostic))
+  writeNonInteractiveDiagnostic('[Bootstrap] Non-interactive integration argv diagnostic', diagnostic)
 }
 
 async function runNonInteractiveBootstrap(): Promise<void> {
   writeBootstrapDiagnostic()
 
   if (nonInteractiveUserDataDir) {
-    app.setPath("userData", path.resolve(nonInteractiveUserDataDir))
-    app.setAppLogsPath(path.resolve(nonInteractiveUserDataDir, "logs"))
+    app.setPath('userData', path.resolve(nonInteractiveUserDataDir))
+    app.setAppLogsPath(path.resolve(nonInteractiveUserDataDir, 'logs'))
   }
 
   app
     .whenReady()
     .then(async () => {
-      writeNonInteractiveDiagnostic("[Bootstrap] app.whenReady reached for non-interactive command")
+      writeNonInteractiveDiagnostic('[Bootstrap] app.whenReady reached for non-interactive command')
       const result = await runNonInteractiveCommand(nonInteractiveParseResult)
-      writeNonInteractiveDiagnostic("[Bootstrap] Non-interactive command completed", result)
+      writeNonInteractiveDiagnostic('[Bootstrap] Non-interactive command completed', result)
       exitNonInteractiveProcess(result.exitCode)
     })
     .catch((error: unknown) => {
       const message = error instanceof Error ? error.stack || error.message : String(error)
-      writeNonInteractiveDiagnostic("[Bootstrap] Non-interactive command failed before dispatch", { error: message })
-      console.error("[Bootstrap] Non-interactive command failed before dispatch")
+      writeNonInteractiveDiagnostic('[Bootstrap] Non-interactive command failed before dispatch', { error: message })
+      console.error('[Bootstrap] Non-interactive command failed before dispatch')
       console.error(message)
       exitNonInteractiveProcess(nonInteractiveExitCodes.internal)
     })
@@ -100,13 +100,13 @@ async function runNonInteractiveBootstrap(): Promise<void> {
 async function runGuiBootstrap(): Promise<void> {
   if (nonInteractiveIntegrationMode) {
     writeBootstrapDiagnostic()
-    writeNonInteractiveDiagnostic("[Bootstrap] Integration mode did not include a supported command; refusing GUI startup.")
-    console.error("Non-interactive integration mode did not include a supported command.")
+    writeNonInteractiveDiagnostic('[Bootstrap] Integration mode did not include a supported command; refusing GUI startup.')
+    console.error('Non-interactive integration mode did not include a supported command.')
     exitNonInteractiveProcess(nonInteractiveExitCodes.usage)
     return
   }
 
-  await import("./main.js")
+  await import('./main.js')
 }
 
 if (nonInteractiveParseResult.handled) {

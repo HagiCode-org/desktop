@@ -1,15 +1,15 @@
-import { electron } from "../../../electron-api.js"
-import type { BrowserWindow } from "electron"
-import { setServerStatus, setServiceUrl } from "../../tray.js"
-import type { ConfigManager } from "../../config.js"
-import type { PathManager } from "../../path-manager.js"
-import type { PCodeWebServiceManager } from "../../web-service-manager.js"
-import { createRuntimeDataPathSettingsSnapshot, saveRuntimeDataPathPreset } from "../../runtime-data-path-settings.js"
-import { runtimeDataPathChannels, type RuntimeDataPathPreset } from "../../../types/runtime-data-path.js"
-import { isWindowsStoreRuntime } from "../../windows-store-runtime.js"
+import { electron } from '../../../electron-api.js'
+import type { BrowserWindow } from 'electron'
+import { setServerStatus, setServiceUrl } from '../../tray.js'
+import type { ConfigManager } from '../../config.js'
+import type { PathManager } from '../../path-manager.js'
+import type { PCodeWebServiceManager } from '../../web-service-manager.js'
+import { createRuntimeDataPathSettingsSnapshot, saveRuntimeDataPathPreset } from '../../runtime-data-path-settings.js'
+import { runtimeDataPathChannels, type RuntimeDataPathPreset } from '../../../types/runtime-data-path.js'
+import { isWindowsStoreRuntime } from '../../windows-store-runtime.js'
 
 const { ipcMain, app } = electron
-type WebServiceStatus = "running" | "stopped" | "error" | "starting" | "stopping"
+type WebServiceStatus = 'running' | 'stopped' | 'error' | 'starting' | 'stopping'
 
 function detectWindowsStore(): boolean {
   return isWindowsStoreRuntime({
@@ -57,7 +57,7 @@ export function registerRuntimeDataPathHandlers(deps: {
 
   ipcMain.handle(runtimeDataPathChannels.get, async () => {
     if (!state.configManager || !state.pathManager) {
-      throw new Error("Runtime data path handlers are not initialized")
+      throw new Error('Runtime data path handlers are not initialized')
     }
 
     return createRuntimeDataPathSettingsSnapshot(state.configManager, state.pathManager, {
@@ -67,7 +67,7 @@ export function registerRuntimeDataPathHandlers(deps: {
 
   ipcMain.handle(runtimeDataPathChannels.set, async (_event, preset: RuntimeDataPathPreset) => {
     if (!state.configManager || !state.pathManager) {
-      throw new Error("Runtime data path handlers are not initialized")
+      throw new Error('Runtime data path handlers are not initialized')
     }
 
     const result = await saveRuntimeDataPathPreset({
@@ -88,7 +88,7 @@ export function registerRuntimeDataPathHandlers(deps: {
 
     if (state.webServiceManager && result.restartAttempted) {
       const status = await state.webServiceManager.getStatus()
-      state.mainWindow?.webContents.send("web-service-status-changed", status)
+      state.mainWindow?.webContents.send('web-service-status-changed', status)
       if (state.setServerStatusFn) {
         state.setServerStatusFn(status.status, status.url)
       } else {

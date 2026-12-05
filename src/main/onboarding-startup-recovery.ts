@@ -1,6 +1,6 @@
-import { buildStartupFailurePayload } from "./startup-failure-payload.js"
-import type { StartResult } from "./manifest-reader.js"
-import type { OnboardingRecoveryResult, OnboardingStartServiceResult } from "../types/onboarding.js"
+import { buildStartupFailurePayload } from './startup-failure-payload.js'
+import type { StartResult } from './manifest-reader.js'
+import type { OnboardingRecoveryResult, OnboardingStartServiceResult } from '../types/onboarding.js'
 
 interface StartupRecoveryDeps<TInstalledVersion = unknown, TActiveVersion = unknown> {
   versionId: string
@@ -16,7 +16,7 @@ export function buildOnboardingStartupFailureResult(startResult: StartResult, fa
 
   return {
     success: false,
-    error: startupFailure.summary || "Failed to start service",
+    error: startupFailure.summary || 'Failed to start service',
     startupFailure,
     ...(startResult.failedPhase !== undefined ? { telemetry: { failedPhase: startResult.failedPhase } } : {}),
   }
@@ -29,18 +29,18 @@ export async function recoverOnboardingStartupFailure<TInstalledVersion = unknow
   if (!reinstallResult.success) {
     return {
       success: false,
-      error: reinstallResult.error || "Failed to reinstall version",
+      error: reinstallResult.error || 'Failed to reinstall version',
     }
   }
 
   const installedVersions = await deps.getInstalledVersions()
-  deps.sendProgressEvent("version:installedVersionsChanged", installedVersions)
+  deps.sendProgressEvent('version:installedVersionsChanged', installedVersions)
 
   const activeVersion = await deps.getActiveVersion()
-  deps.sendProgressEvent("version:activeVersionChanged", activeVersion)
+  deps.sendProgressEvent('version:activeVersionChanged', activeVersion)
 
   await deps.resetOnboarding()
-  deps.sendProgressEvent("onboarding:show", { mode: "full" })
+  deps.sendProgressEvent('onboarding:show', { mode: 'full' })
 
   return { success: true }
 }

@@ -1,10 +1,10 @@
-import { DEFAULT_DESKTOP_LANGUAGE, normalizeDesktopLanguageCode } from "../shared/desktop-languages.js"
-import { resolveManagedServerDataHome } from "./managed-server-paths.js"
+import { DEFAULT_DESKTOP_LANGUAGE, normalizeDesktopLanguageCode } from '../shared/desktop-languages.js'
+import { resolveManagedServerDataHome } from './managed-server-paths.js'
 
-export type EnvSnapshotLogLevel = "off" | "summary" | "detailed"
+export type EnvSnapshotLogLevel = 'off' | 'summary' | 'detailed'
 
-export type ManagedEnvSource = "runtime" | "yaml" | "existing-env" | "default"
-export type SteamManagedEnvSource = "distribution-mode" | "hagicode-env" | "disabled-non-steam" | "invalid-hagicode-env"
+export type ManagedEnvSource = 'runtime' | 'yaml' | 'existing-env' | 'default'
+export type SteamManagedEnvSource = 'distribution-mode' | 'hagicode-env' | 'disabled-non-steam' | 'invalid-hagicode-env'
 
 export interface ManagedEnvVarDefinition {
   key: string
@@ -51,81 +51,81 @@ const MAX_ENV_VALUE_LENGTH = 32767
 
 export const MANAGED_ENV_VAR_DEFINITIONS: ReadonlyArray<ManagedEnvVarDefinition> = [
   {
-    key: "ASPNETCORE_URLS",
-    sourceConfig: "webService.host + webService.port",
+    key: 'ASPNETCORE_URLS',
+    sourceConfig: 'webService.host + webService.port',
     required: true,
     sensitive: false,
   },
   {
-    key: "Urls",
-    sourceConfig: "webService.host + webService.port",
+    key: 'Urls',
+    sourceConfig: 'webService.host + webService.port',
     required: true,
     sensitive: false,
   },
   {
-    key: "ServerData__Home",
-    sourceConfig: "derived from Desktop managed data root",
+    key: 'ServerData__Home',
+    sourceConfig: 'derived from Desktop managed data root',
     required: true,
     sensitive: false,
   },
   {
-    key: "ConnectionStrings__Default",
-    sourceConfig: "ConnectionStrings.Default (SQLite data file override)",
+    key: 'ConnectionStrings__Default',
+    sourceConfig: 'ConnectionStrings.Default (SQLite data file override)',
     required: false,
     sensitive: true,
-    yamlPath: "ConnectionStrings.Default",
+    yamlPath: 'ConnectionStrings.Default',
   },
   {
-    key: "AI__Providers__DefaultProvider",
-    sourceConfig: "desktop default provider",
+    key: 'AI__Providers__DefaultProvider',
+    sourceConfig: 'desktop default provider',
     required: true,
     sensitive: false,
-    defaultValue: "ClaudeCodeCli",
+    defaultValue: 'ClaudeCodeCli',
   },
   {
-    key: "HAGICODE_LOG_FORMAT",
-    sourceConfig: "HAGICODE_LOG_FORMAT",
+    key: 'HAGICODE_LOG_FORMAT',
+    sourceConfig: 'HAGICODE_LOG_FORMAT',
     required: true,
     sensitive: false,
-    defaultValue: "plain",
+    defaultValue: 'plain',
   },
   {
-    key: "HAGICODE_LANGUAGE",
-    sourceConfig: "desktop language preference",
-    required: true,
-    sensitive: false,
-  },
-  {
-    key: "HAGICODE_STEAM_INTEGRATION_ENABLED",
-    sourceConfig: "desktop Steam-mode detection",
+    key: 'HAGICODE_LANGUAGE',
+    sourceConfig: 'desktop language preference',
     required: true,
     sensitive: false,
   },
   {
-    key: "HAGICODE_STEAM_ACHIEVEMENT_SYNC_ENABLED",
-    sourceConfig: "Steam Mod hagicode.env achievement sync option",
+    key: 'HAGICODE_STEAM_INTEGRATION_ENABLED',
+    sourceConfig: 'desktop Steam-mode detection',
     required: true,
     sensitive: false,
   },
   {
-    key: "DlcProgramOptions__TurboEngine__Enabled",
-    sourceConfig: "desktop TurboEngine license snapshot",
+    key: 'HAGICODE_STEAM_ACHIEVEMENT_SYNC_ENABLED',
+    sourceConfig: 'Steam Mod hagicode.env achievement sync option',
+    required: true,
+    sensitive: false,
+  },
+  {
+    key: 'DlcProgramOptions__TurboEngine__Enabled',
+    sourceConfig: 'desktop TurboEngine license snapshot',
     required: false,
     sensitive: false,
   },
   {
-    key: "DlcProgramOptions__TurboEngine__Source",
-    sourceConfig: "desktop TurboEngine license snapshot source",
+    key: 'DlcProgramOptions__TurboEngine__Source',
+    sourceConfig: 'desktop TurboEngine license snapshot source',
     required: false,
     sensitive: false,
   },
 ] as const
 
 export function resolveEnvSnapshotLogLevel(value?: string | null): EnvSnapshotLogLevel {
-  const normalized = (value ?? "").trim().toLowerCase()
-  if (normalized === "off") return "off"
-  if (normalized === "detailed") return "detailed"
-  return "summary"
+  const normalized = (value ?? '').trim().toLowerCase()
+  if (normalized === 'off') return 'off'
+  if (normalized === 'detailed') return 'detailed'
+  return 'summary'
 }
 
 export function buildManagedServiceEnv(input: BuildManagedEnvInput): BuildManagedEnvResult {
@@ -146,7 +146,7 @@ export function buildManagedServiceEnv(input: BuildManagedEnvInput): BuildManage
       warnings.push(resolved.warning)
     }
 
-    if (resolved.value === undefined || resolved.value === null || resolved.value === "") {
+    if (resolved.value === undefined || resolved.value === null || resolved.value === '') {
       if (definition.required) {
         errors.push(`Missing required env value: ${definition.key}`)
       }
@@ -165,7 +165,7 @@ export function buildManagedServiceEnv(input: BuildManagedEnvInput): BuildManage
       source: resolved.source,
       sourceConfig: resolveSnapshotSourceConfig(definition, input),
       sensitive: definition.sensitive || isSensitiveEnvKey(definition.key),
-      defaultApplied: resolved.source === "default",
+      defaultApplied: resolved.source === 'default',
     })
   }
 
@@ -190,8 +190,8 @@ export function buildManagedServiceEnv(input: BuildManagedEnvInput): BuildManage
     snapshot.push({
       key,
       value,
-      source: "runtime",
-      sourceConfig: "desktop system-managed vault descriptors",
+      source: 'runtime',
+      sourceConfig: 'desktop system-managed vault descriptors',
       sensitive: false,
       defaultApplied: false,
     })
@@ -201,28 +201,28 @@ export function buildManagedServiceEnv(input: BuildManagedEnvInput): BuildManage
 }
 
 function resolveSnapshotSourceConfig(definition: ManagedEnvVarDefinition, input: BuildManagedEnvInput): string {
-  if (definition.key === "HAGICODE_STEAM_INTEGRATION_ENABLED") {
-    return input.steamIntegrationSource === "distribution-mode" ? "desktop Steam-mode detection (distributionMode=steam)" : "desktop Steam-mode detection (non-Steam launch)"
+  if (definition.key === 'HAGICODE_STEAM_INTEGRATION_ENABLED') {
+    return input.steamIntegrationSource === 'distribution-mode' ? 'desktop Steam-mode detection (distributionMode=steam)' : 'desktop Steam-mode detection (non-Steam launch)'
   }
 
-  if (definition.key === "HAGICODE_STEAM_ACHIEVEMENT_SYNC_ENABLED") {
-    return input.steamAchievementSyncSource === "hagicode-env"
-      ? "Steam Mod hagicode.env HAGICODE_STEAM_ACHIEVEMENT_SYNC_ENABLED"
-      : input.steamAchievementSyncSource === "invalid-hagicode-env"
-        ? "invalid Steam Mod hagicode.env HAGICODE_STEAM_ACHIEVEMENT_SYNC_ENABLED (normalized false)"
-        : "desktop Steam-mode detection (non-Steam launch)"
+  if (definition.key === 'HAGICODE_STEAM_ACHIEVEMENT_SYNC_ENABLED') {
+    return input.steamAchievementSyncSource === 'hagicode-env'
+      ? 'Steam Mod hagicode.env HAGICODE_STEAM_ACHIEVEMENT_SYNC_ENABLED'
+      : input.steamAchievementSyncSource === 'invalid-hagicode-env'
+        ? 'invalid Steam Mod hagicode.env HAGICODE_STEAM_ACHIEVEMENT_SYNC_ENABLED (normalized false)'
+        : 'desktop Steam-mode detection (non-Steam launch)'
   }
 
-  if (definition.key === "HAGICODE_LANGUAGE") {
+  if (definition.key === 'HAGICODE_LANGUAGE') {
     return describeManagedDesktopLanguageSourceConfig(input.currentDesktopLanguage)
   }
 
-  if (definition.key === "DlcProgramOptions__TurboEngine__Enabled") {
-    return "desktop TurboEngine Microsoft Store license status"
+  if (definition.key === 'DlcProgramOptions__TurboEngine__Enabled') {
+    return 'desktop TurboEngine Microsoft Store license status'
   }
 
-  if (definition.key === "DlcProgramOptions__TurboEngine__Source") {
-    return "desktop TurboEngine Microsoft Store license source"
+  if (definition.key === 'DlcProgramOptions__TurboEngine__Source') {
+    return 'desktop TurboEngine Microsoft Store license source'
   }
 
   return definition.sourceConfig
@@ -233,74 +233,74 @@ function resolveValue(
   input: BuildManagedEnvInput,
   existingEnv: Record<string, string | undefined>,
 ): { value?: string; source: ManagedEnvSource; warning?: string } {
-  if (definition.key === "ASPNETCORE_URLS" || definition.key === "Urls") {
+  if (definition.key === 'ASPNETCORE_URLS' || definition.key === 'Urls') {
     return {
       value: `http://${input.host}:${input.port}`,
-      source: "runtime",
+      source: 'runtime',
     }
   }
 
-  if (definition.key === "ServerData__Home") {
+  if (definition.key === 'ServerData__Home') {
     const runtimeServerDataHome = resolveManagedServerDataHome(input.dataDir)
     if (runtimeServerDataHome) {
-      return { value: runtimeServerDataHome, source: "runtime" }
+      return { value: runtimeServerDataHome, source: 'runtime' }
     }
   }
 
-  if (definition.key === "HAGICODE_STEAM_INTEGRATION_ENABLED") {
+  if (definition.key === 'HAGICODE_STEAM_INTEGRATION_ENABLED') {
     return {
       value: boolEnvValue(input.steamIntegrationEnabled),
-      source: "runtime",
+      source: 'runtime',
     }
   }
 
-  if (definition.key === "HAGICODE_STEAM_ACHIEVEMENT_SYNC_ENABLED") {
+  if (definition.key === 'HAGICODE_STEAM_ACHIEVEMENT_SYNC_ENABLED') {
     return {
       value: boolEnvValue(input.steamAchievementSyncEnabled),
-      source: "runtime",
+      source: 'runtime',
     }
   }
 
-  if (definition.key === "HAGICODE_LANGUAGE") {
+  if (definition.key === 'HAGICODE_LANGUAGE') {
     return resolveManagedDesktopLanguageEnv(input, existingEnv)
   }
 
-  if (definition.key === "DlcProgramOptions__TurboEngine__Enabled") {
+  if (definition.key === 'DlcProgramOptions__TurboEngine__Enabled') {
     return resolveManagedTurboEngineDlcEnabledEnv(input, existingEnv)
   }
 
-  if (definition.key === "DlcProgramOptions__TurboEngine__Source") {
+  if (definition.key === 'DlcProgramOptions__TurboEngine__Source') {
     return resolveManagedTurboEngineDlcSourceEnv(input, existingEnv)
   }
 
   const existingValue = sanitizeString(existingEnv[definition.key])
   if (existingValue) {
-    return normalizeResolvedValue(definition, existingValue, "existing-env")
+    return normalizeResolvedValue(definition, existingValue, 'existing-env')
   }
 
   const yamlValue = definition.yamlPath ? sanitizeString(getNestedValue(input.yamlConfig, definition.yamlPath)) : undefined
   if (yamlValue) {
-    return normalizeResolvedValue(definition, yamlValue, "yaml")
+    return normalizeResolvedValue(definition, yamlValue, 'yaml')
   }
 
   if (definition.defaultValue !== undefined) {
-    return normalizeResolvedValue(definition, definition.defaultValue, "default")
+    return normalizeResolvedValue(definition, definition.defaultValue, 'default')
   }
 
-  return { source: "default" }
+  return { source: 'default' }
 }
 
 function boolEnvValue(value: boolean | undefined): string {
-  return value === true ? "true" : "false"
+  return value === true ? 'true' : 'false'
 }
 
 function optionalBoolEnvValue(value: boolean | null | undefined): string | undefined {
   if (value === true) {
-    return "true"
+    return 'true'
   }
 
   if (value === false) {
-    return "false"
+    return 'false'
   }
 
   return undefined
@@ -313,7 +313,7 @@ function resolveManagedDesktopLanguageEnv(input: BuildManagedEnvInput, existingE
   if (rawDesktopLanguage.length > MAX_ENV_VALUE_LENGTH) {
     return {
       value: rawDesktopLanguage,
-      source: "runtime",
+      source: 'runtime',
       warning: inheritedLanguage ? `Ignored inherited HAGICODE_LANGUAGE='${inheritedLanguage}' because Desktop manages this value from the current language preference.` : undefined,
     }
   }
@@ -323,7 +323,7 @@ function resolveManagedDesktopLanguageEnv(input: BuildManagedEnvInput, existingE
 
   return {
     value,
-    source: "runtime",
+    source: 'runtime',
     warning,
   }
 }
@@ -333,7 +333,7 @@ function resolveManagedTurboEngineDlcEnabledEnv(input: BuildManagedEnvInput, exi
 
   return {
     value: optionalBoolEnvValue(input.turboEngineDlcEnabled),
-    source: "runtime",
+    source: 'runtime',
     warning: inheritedValue
       ? `Ignored inherited DlcProgramOptions__TurboEngine__Enabled='${inheritedValue}' because Desktop manages this value from the current TurboEngine license state.`
       : undefined,
@@ -345,14 +345,14 @@ function resolveManagedTurboEngineDlcSourceEnv(input: BuildManagedEnvInput, exis
 
   return {
     value: sanitizeString(input.turboEngineDlcSource),
-    source: "runtime",
+    source: 'runtime',
     warning: inheritedValue ? `Ignored inherited DlcProgramOptions__TurboEngine__Source='${inheritedValue}' because Desktop manages this value from the current TurboEngine license state.` : undefined,
   }
 }
 
-function normalizeDesktopLanguageForBackend(language: string | null | undefined): "zh-CN" | "en-US" {
+function normalizeDesktopLanguageForBackend(language: string | null | undefined): 'zh-CN' | 'en-US' {
   const normalizedDesktopLanguage = normalizeDesktopLanguageCode(language) ?? DEFAULT_DESKTOP_LANGUAGE
-  return normalizedDesktopLanguage === "zh-CN" || normalizedDesktopLanguage === "zh-Hant" ? "zh-CN" : "en-US"
+  return normalizedDesktopLanguage === 'zh-CN' || normalizedDesktopLanguage === 'zh-Hant' ? 'zh-CN' : 'en-US'
 }
 
 function describeManagedDesktopLanguageSourceConfig(language: string | null | undefined): string {
@@ -364,15 +364,15 @@ function describeManagedDesktopLanguageSourceConfig(language: string | null | un
     return `desktop language preference (defaulted to ${backendLanguage})`
   }
 
-  if (normalizedDesktopLanguage === "zh-CN" || normalizedDesktopLanguage === "zh-Hant") {
-    return normalizedDesktopLanguage === "zh-CN" ? "desktop language preference (zh-CN)" : `desktop language preference (${normalizedDesktopLanguage} -> zh-CN)`
+  if (normalizedDesktopLanguage === 'zh-CN' || normalizedDesktopLanguage === 'zh-Hant') {
+    return normalizedDesktopLanguage === 'zh-CN' ? 'desktop language preference (zh-CN)' : `desktop language preference (${normalizedDesktopLanguage} -> zh-CN)`
   }
 
-  return normalizedDesktopLanguage === "en-US" ? "desktop language preference (en-US)" : `desktop language preference (${normalizedDesktopLanguage} -> en-US)`
+  return normalizedDesktopLanguage === 'en-US' ? 'desktop language preference (en-US)' : `desktop language preference (${normalizedDesktopLanguage} -> en-US)`
 }
 
 function normalizeResolvedValue(definition: ManagedEnvVarDefinition, value: string, source: ManagedEnvSource): { value?: string; source: ManagedEnvSource; warning?: string } {
-  if (definition.key !== "ConnectionStrings__Default") {
+  if (definition.key !== 'ConnectionStrings__Default') {
     return { value, source }
   }
 
@@ -388,7 +388,7 @@ function normalizeResolvedValue(definition: ManagedEnvVarDefinition, value: stri
 }
 
 function sanitizeString(value: unknown): string | undefined {
-  if (typeof value !== "string") {
+  if (typeof value !== 'string') {
     return undefined
   }
 
@@ -401,10 +401,10 @@ function getNestedValue(source: Record<string, unknown> | null | undefined, path
     return undefined
   }
 
-  const segments = path.split(".")
+  const segments = path.split('.')
   let current: unknown = source
   for (const segment of segments) {
-    if (typeof current !== "object" || current === null || !(segment in current)) {
+    if (typeof current !== 'object' || current === null || !(segment in current)) {
       return undefined
     }
     current = (current as Record<string, unknown>)[segment]
@@ -430,7 +430,7 @@ function normalizeSqliteConnectionString(value: string): string | undefined {
     return trimmed
   }
 
-  if (!trimmed.includes("=") && looksLikeFilesystemPath(trimmed)) {
+  if (!trimmed.includes('=') && looksLikeFilesystemPath(trimmed)) {
     return trimmed
   }
 
@@ -439,14 +439,14 @@ function normalizeSqliteConnectionString(value: string): string | undefined {
 
 function looksLikeFilesystemPath(value: string): boolean {
   return (
-    value.startsWith("./") ||
-    value.startsWith("../") ||
-    value.startsWith("/") ||
-    value.startsWith("~") ||
+    value.startsWith('./') ||
+    value.startsWith('../') ||
+    value.startsWith('/') ||
+    value.startsWith('~') ||
     /^[A-Za-z]:[\\/]/.test(value) ||
     /[\\/]/.test(value) ||
     /\.(db|sqlite|sqlite3)$/i.test(value) ||
-    value === ":memory:"
+    value === ':memory:'
   )
 }
 
@@ -463,7 +463,7 @@ export function maskEnvValue(key: string, value: string): string {
     return maskConnectionString(value)
   }
 
-  return "***"
+  return '***'
 }
 
 export function sortSnapshotEntries(entries: ReadonlyArray<ManagedEnvSnapshotEntry>): ManagedEnvSnapshotEntry[] {
@@ -474,7 +474,7 @@ export function buildSnapshotLogLines(entries: ReadonlyArray<ManagedEnvSnapshotE
   const sorted = sortSnapshotEntries(entries)
   return sorted.map((entry) => {
     const maskedValue = entry.sensitive ? maskEnvValue(entry.key, entry.value) : entry.value
-    if (level === "detailed") {
+    if (level === 'detailed') {
       return `[WebService][Env][${entry.source}] ${entry.key}=${maskedValue} (source=${entry.sourceConfig}, default=${entry.defaultApplied})`
     }
     return `[WebService][Env][${entry.source}] ${entry.key}=${maskedValue}`
@@ -483,10 +483,10 @@ export function buildSnapshotLogLines(entries: ReadonlyArray<ManagedEnvSnapshotE
 
 function maskConnectionString(value: string): string {
   const masked = value
-    .replace(/(password|pwd)\s*=\s*[^;]*/gi, "$1=***")
-    .replace(/(user\s*id|uid|username)\s*=\s*[^;]*/gi, "$1=***")
-    .replace(/(token|secret)\s*=\s*[^;]*/gi, "$1=***")
-    .replace(/\/\/([^:@/]+):([^@/]+)@/g, "//***:***@")
+    .replace(/(password|pwd)\s*=\s*[^;]*/gi, '$1=***')
+    .replace(/(user\s*id|uid|username)\s*=\s*[^;]*/gi, '$1=***')
+    .replace(/(token|secret)\s*=\s*[^;]*/gi, '$1=***')
+    .replace(/\/\/([^:@/]+):([^@/]+)@/g, '//***:***@')
 
   if (masked.length <= 180) {
     return masked

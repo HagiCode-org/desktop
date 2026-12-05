@@ -1,12 +1,12 @@
-import fs from "node:fs"
-import path from "node:path"
-import { fileURLToPath } from "node:url"
-import { dump, load } from "js-yaml"
-import { resolveDesktopCanonicalRuntimeDataRoot } from "./runtime-data-root.js"
-import { DEFAULT_RUNTIME_DATA_PATH_PRESET } from "./config.js"
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { dump, load } from 'js-yaml'
+import { resolveDesktopCanonicalRuntimeDataRoot } from './runtime-data-root.js'
+import { DEFAULT_RUNTIME_DATA_PATH_PRESET } from './config.js'
 
-export const RUNTIME_MANIFEST_FILE = "manifest.yml"
-const DESKTOP_DEV_INSTANCE_NAME = "hagicode_dev"
+export const RUNTIME_MANIFEST_FILE = 'manifest.yml'
+const DESKTOP_DEV_INSTANCE_NAME = 'hagicode_dev'
 
 export interface RuntimeManifestStore {
   runtime?: unknown
@@ -44,7 +44,7 @@ export function registerRuntimeManifestRuntimeDataRoot(runtimeDataRoot: string):
 
 export function resolveRuntimeManifestDataScopePath(userDataPath: string, env: NodeJS.ProcessEnv = process.env): string {
   const normalizedPath = path.resolve(userDataPath)
-  return env.HAGICODE_DESKTOP_INSTANCE_NAME?.trim() === DESKTOP_DEV_INSTANCE_NAME && path.basename(normalizedPath) !== "dev" ? path.join(normalizedPath, "dev") : normalizedPath
+  return env.HAGICODE_DESKTOP_INSTANCE_NAME?.trim() === DESKTOP_DEV_INSTANCE_NAME && path.basename(normalizedPath) !== 'dev' ? path.join(normalizedPath, 'dev') : normalizedPath
 }
 
 export function getUserDataRuntimeManifestPath(userDataPath: string, env: NodeJS.ProcessEnv = process.env): string {
@@ -52,7 +52,7 @@ export function getUserDataRuntimeManifestPath(userDataPath: string, env: NodeJS
 }
 
 export function resolveBundledRuntimeManifestCandidates(moduleDirectory: string = path.dirname(fileURLToPath(import.meta.url)), cwd: string = process.cwd()): string[] {
-  return [path.resolve(cwd, "resources", RUNTIME_MANIFEST_FILE), path.resolve(moduleDirectory, "../../resources", RUNTIME_MANIFEST_FILE)]
+  return [path.resolve(cwd, 'resources', RUNTIME_MANIFEST_FILE), path.resolve(moduleDirectory, '../../resources', RUNTIME_MANIFEST_FILE)]
 }
 
 export function resolveRuntimeManifestCandidates(
@@ -64,7 +64,7 @@ export function resolveRuntimeManifestCandidates(
   } = {},
 ): string[] {
   const candidates: string[] = []
-  const userDataPath = Object.prototype.hasOwnProperty.call(options, "userDataPath") ? options.userDataPath : registeredUserDataPath
+  const userDataPath = Object.prototype.hasOwnProperty.call(options, 'userDataPath') ? options.userDataPath : registeredUserDataPath
   if (userDataPath?.trim()) {
     candidates.push(getUserDataRuntimeManifestPath(userDataPath, options.env))
   }
@@ -78,7 +78,7 @@ function getBundledRuntimeManifestPath(options: ResolveRuntimeManifestPathOption
   const candidates = resolveBundledRuntimeManifestCandidates(options.moduleDirectory, options.cwd)
   const match = candidates.find((candidate) => existsSync(candidate))
   if (!match) {
-    throw new Error(`Runtime manifest was not found. Checked: ${candidates.join(", ")}`)
+    throw new Error(`Runtime manifest was not found. Checked: ${candidates.join(', ')}`)
   }
 
   return match
@@ -91,7 +91,7 @@ function ensureUserDataRuntimeManifest(userDataPath: string, options: ResolveRun
   const mkdirSync = options.mkdirSync ?? fs.mkdirSync
   const readFileSync = options.readFileSync ?? fs.readFileSync
   const writeFileSync = options.writeFileSync ?? fs.writeFileSync
-  const sourceContent = readFileSync(sourcePath, "utf8")
+  const sourceContent = readFileSync(sourcePath, 'utf8')
   const materializedContent = materializeRuntimeManifestContent(
     sourceContent,
     resolveRuntimeManifestDataScopePath(userDataPath, options.env),
@@ -103,11 +103,11 @@ function ensureUserDataRuntimeManifest(userDataPath: string, options: ResolveRun
         userDataPath,
       }),
   )
-  const currentContent = existsSync(targetPath) ? readFileSync(targetPath, "utf8") : null
+  const currentContent = existsSync(targetPath) ? readFileSync(targetPath, 'utf8') : null
 
   if (currentContent !== materializedContent) {
     mkdirSync(path.dirname(targetPath), { recursive: true })
-    writeFileSync(targetPath, materializedContent, "utf8")
+    writeFileSync(targetPath, materializedContent, 'utf8')
   }
 
   return targetPath
@@ -118,7 +118,7 @@ export function getRuntimeManifestPath(options: ResolveRuntimeManifestPathOption
     return path.resolve(options.manifestPath)
   }
 
-  const userDataPath = Object.prototype.hasOwnProperty.call(options, "userDataPath") ? options.userDataPath : registeredUserDataPath
+  const userDataPath = Object.prototype.hasOwnProperty.call(options, 'userDataPath') ? options.userDataPath : registeredUserDataPath
   if (userDataPath?.trim()) {
     return ensureUserDataRuntimeManifest(userDataPath, options)
   }
@@ -128,9 +128,9 @@ export function getRuntimeManifestPath(options: ResolveRuntimeManifestPathOption
 
 export function readRuntimeManifestStore(options: ResolveRuntimeManifestPathOptions = {}): RuntimeManifestStore {
   const manifestPath = getRuntimeManifestPath(options)
-  const content = (options.readFileSync ?? fs.readFileSync)(manifestPath, "utf8")
+  const content = (options.readFileSync ?? fs.readFileSync)(manifestPath, 'utf8')
   const parsed = load(content)
-  if (!parsed || Array.isArray(parsed) || typeof parsed !== "object") {
+  if (!parsed || Array.isArray(parsed) || typeof parsed !== 'object') {
     throw new Error(`Runtime manifest ${manifestPath} must be a YAML object.`)
   }
 
@@ -144,7 +144,7 @@ export function readRuntimeManifestRoot(options: ResolveRuntimeManifestPathOptio
 export function readRuntimeManifestSection<T>(sectionName: keyof RuntimeManifestStore, options: ResolveRuntimeManifestPathOptions = {}): T {
   const manifest = readRuntimeManifestStore(options)
   const section = resolveRuntimeManifestSection(manifest, String(sectionName))
-  if (!section || Array.isArray(section) || typeof section !== "object") {
+  if (!section || Array.isArray(section) || typeof section !== 'object') {
     throw new Error(`Runtime manifest section "${String(sectionName)}" is missing or invalid.`)
   }
 
@@ -153,11 +153,11 @@ export function readRuntimeManifestSection<T>(sectionName: keyof RuntimeManifest
 
 function resolveRuntimeManifestSection(manifest: RuntimeManifestStore, sectionName: string): unknown {
   const directSection = manifest[sectionName]
-  if (directSection && !Array.isArray(directSection) && typeof directSection === "object") {
+  if (directSection && !Array.isArray(directSection) && typeof directSection === 'object') {
     return directSection
   }
 
-  if (sectionName === "desktopRuntime") {
+  if (sectionName === 'desktopRuntime') {
     return synthesizeDesktopRuntimeSection(manifest)
   }
 
@@ -175,27 +175,27 @@ function synthesizeDesktopRuntimeSection(manifest: RuntimeManifestStore): Record
   const desktopExtensions = asRecord(manifest.desktopExtensions)
   const distribution = asRecord(desktopExtensions?.distribution)
   const programHomes = asRecord(distribution?.programHomes)
-  const dotnetRuntime = normalizeRelativePath(readString(paths?.dotnetRuntime)) ?? "components/dotnet/runtime"
-  const runtimeDataRelativePath = normalizeRelativePath(readString(distribution?.runtimeDataRelativePath)) ?? "runtimeData"
+  const dotnetRuntime = normalizeRelativePath(readString(paths?.dotnetRuntime)) ?? 'components/dotnet/runtime'
+  const runtimeDataRelativePath = normalizeRelativePath(readString(distribution?.runtimeDataRelativePath)) ?? 'runtimeData'
 
   return {
     schemaVersion: 1,
-    runtimeVersion: readString(runtime?.version) ?? "0.1.0",
+    runtimeVersion: readString(runtime?.version) ?? '0.1.0',
     programHomes: {
-      development: readString(programHomes?.development) ?? "resources",
-      packaged: readString(programHomes?.packaged) ?? "extra/runtime",
+      development: readString(programHomes?.development) ?? 'resources',
+      packaged: readString(programHomes?.packaged) ?? 'extra/runtime',
     },
     env: {
-      programHome: "HAGICODE_RUNTIME_HOME",
-      dataHome: "HAGICODE_RUNTIME_DATA_HOME",
+      programHome: 'HAGICODE_RUNTIME_HOME',
+      dataHome: 'HAGICODE_RUNTIME_DATA_HOME',
     },
     dataHome: {
       defaultRelativePath: runtimeDataRelativePath,
       shared: {
-        config: normalizeRelativePath(readString(paths?.config)) ?? "config",
-        logs: normalizeRelativePath(readString(paths?.logs)) ?? "logs",
-        data: normalizeRelativePath(readString(paths?.data)) ?? "data",
-        state: normalizeRelativePath(readString(paths?.stateFile)) ?? "state.json",
+        config: normalizeRelativePath(readString(paths?.config)) ?? 'config',
+        logs: normalizeRelativePath(readString(paths?.logs)) ?? 'logs',
+        data: normalizeRelativePath(readString(paths?.data)) ?? 'data',
+        state: normalizeRelativePath(readString(paths?.stateFile)) ?? 'state.json',
       },
     },
     components: {
@@ -211,40 +211,40 @@ function synthesizeDesktopRuntimeSection(manifest: RuntimeManifestStore): Record
 function normalizeRelativePath(value: string | undefined): string | undefined {
   const normalized = value
     ?.trim()
-    .replace(/\\/gu, "/")
-    .replace(/^\.\/+/u, "")
+    .replace(/\\/gu, '/')
+    .replace(/^\.\/+/u, '')
   return normalized ? normalized : undefined
 }
 
 function readString(value: unknown): string | undefined {
-  return typeof value === "string" && value.trim().length > 0 ? value.trim() : undefined
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && !Array.isArray(value) && typeof value === "object" ? (value as Record<string, unknown>) : null
+  return value && !Array.isArray(value) && typeof value === 'object' ? (value as Record<string, unknown>) : null
 }
 
 export function materializeRuntimeManifestContent(manifestContent: string, _dataScopePath: string, manifestDirectory?: string, runtimeDataRootOverride?: string): string {
   const parsed = load(manifestContent)
-  if (!parsed || Array.isArray(parsed) || typeof parsed !== "object") {
-    throw new Error("Desktop runtime manifest must be a YAML object.")
+  if (!parsed || Array.isArray(parsed) || typeof parsed !== 'object') {
+    throw new Error('Desktop runtime manifest must be a YAML object.')
   }
 
   const manifest = parsed as RuntimeManifestStore
   const paths = asRecord(manifest.paths)
   if (!paths) {
-    throw new Error("Bundled runtime manifest is missing the paths section.")
+    throw new Error('Bundled runtime manifest is missing the paths section.')
   }
 
   const runtimeDataRoot = runtimeDataRootOverride
     ? path.resolve(runtimeDataRootOverride)
     : resolveDesktopCanonicalRuntimeDataRoot({
         preset: DEFAULT_RUNTIME_DATA_PATH_PRESET,
-        userDataPath: registeredUserDataPath ?? path.resolve(process.cwd(), ".runtime-manifest-user-data"),
+        userDataPath: registeredUserDataPath ?? path.resolve(process.cwd(), '.runtime-manifest-user-data'),
       })
   paths.runtimeDataRoot = runtimeDataRoot
-  paths.serverProgramRoot = path.join(runtimeDataRoot, "apps", "installed")
-  paths.serverDataRoot = path.join(runtimeDataRoot, "apps", "data")
+  paths.serverProgramRoot = path.join(runtimeDataRoot, 'apps', 'installed')
+  paths.serverDataRoot = path.join(runtimeDataRoot, 'apps', 'data')
   rebaseManifestLifecycleScripts(manifest, manifestDirectory)
 
   return dump(manifest, {
@@ -264,7 +264,7 @@ function rebaseManifestLifecycleScripts(manifest: RuntimeManifestStore, manifest
       continue
     }
 
-    for (const scriptKey of ["installScript", "verifyScript", "configureScript", "updateScript", "removeScript"]) {
+    for (const scriptKey of ['installScript', 'verifyScript', 'configureScript', 'updateScript', 'removeScript']) {
       const scriptPath = readString(componentRecord[scriptKey])
       if (!scriptPath || path.isAbsolute(scriptPath)) {
         continue

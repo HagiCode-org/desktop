@@ -1,5 +1,5 @@
-import fs from "node:fs"
-import path from "node:path"
+import fs from 'node:fs'
+import path from 'node:path'
 
 interface ResolveWindowIconPathOptions {
   appRootPath: string
@@ -13,10 +13,10 @@ export function resolveWindowIconPath(options: ResolveWindowIconPathOptions): st
   const candidates: string[] = []
 
   if (options.isPackaged && options.resourcesPath) {
-    candidates.push(path.join(options.resourcesPath, "icon.png"))
+    candidates.push(path.join(options.resourcesPath, 'icon.png'))
   }
 
-  candidates.push(path.join(options.appRootPath, "resources", "icon.png"))
+  candidates.push(path.join(options.appRootPath, 'resources', 'icon.png'))
 
   for (const candidate of candidates) {
     if (existsSync(candidate)) {

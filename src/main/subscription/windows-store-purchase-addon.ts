@@ -1,7 +1,7 @@
-import path from "node:path"
-import { createRequire } from "node:module"
-import { HAGICODE_SPONSOR_PLAN_STORE_ID, type SubscriptionPurchaseOutcome } from "../../types/subscription.js"
-import type { RawStorePurchaseResult } from "./subscription-broker.js"
+import path from 'node:path'
+import { createRequire } from 'node:module'
+import { HAGICODE_SPONSOR_PLAN_STORE_ID, type SubscriptionPurchaseOutcome } from '../../types/subscription.js'
+import type { RawStorePurchaseResult } from './subscription-broker.js'
 
 export interface WindowsStorePurchaseAddonResult {
   outcome: SubscriptionPurchaseOutcome
@@ -11,7 +11,7 @@ export interface WindowsStorePurchaseAddonResult {
 
 export interface WindowsStoreLicenseQueryAddonResult {
   fetchedAt: string
-  availability: "supported" | "store-unavailable" | "error"
+  availability: 'supported' | 'store-unavailable' | 'error'
   appLicenseActive: boolean
   product: {
     storeId: string
@@ -30,7 +30,7 @@ export interface WindowsStoreLicenseQueryAddonResult {
     isActive: boolean
     expirationDate: string | null
   } | null
-  purchaseEligibility: "licensable" | "not-licensable" | "license-action-not-applicable" | "network-error" | "server-error" | "unknown"
+  purchaseEligibility: 'licensable' | 'not-licensable' | 'license-action-not-applicable' | 'network-error' | 'server-error' | 'unknown'
   errorCode: string | null
   errorMessage: string | null
 }
@@ -93,15 +93,15 @@ interface NativeWindowsStoreAddon {
 type LoadPurchaseAddon = (modulePath: string) => NativeWindowsStoreAddon
 
 const require = createRequire(import.meta.url)
-const ADDON_DIRECTORY = "windows-store-purchase-addon"
-const ADDON_MODULE_NAME = "hagicode_store_purchase_addon.node"
+const ADDON_DIRECTORY = 'windows-store-purchase-addon'
+const ADDON_MODULE_NAME = 'hagicode_store_purchase_addon.node'
 
 function normalizeErrorCode(value: unknown): string | null {
-  if (typeof value === "string" && value.trim().length > 0) {
+  if (typeof value === 'string' && value.trim().length > 0) {
     return value.trim()
   }
 
-  if (typeof value === "number" && Number.isFinite(value) && value !== 0) {
+  if (typeof value === 'number' && Number.isFinite(value) && value !== 0) {
     return String(value)
   }
 
@@ -109,25 +109,25 @@ function normalizeErrorCode(value: unknown): string | null {
 }
 
 function normalizeErrorMessage(value: unknown): string | null {
-  return typeof value === "string" && value.trim().length > 0 ? value.trim() : null
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null
 }
 
-function normalizeAvailability(value: unknown): WindowsStoreLicenseQueryAddonResult["availability"] {
-  return value === "supported" || value === "store-unavailable" || value === "error" ? value : "store-unavailable"
+function normalizeAvailability(value: unknown): WindowsStoreLicenseQueryAddonResult['availability'] {
+  return value === 'supported' || value === 'store-unavailable' || value === 'error' ? value : 'store-unavailable'
 }
 
-function normalizePurchaseEligibility(value: unknown): WindowsStoreLicenseQueryAddonResult["purchaseEligibility"] {
-  return ["licensable", "not-licensable", "license-action-not-applicable", "network-error", "server-error", "unknown"].includes(String(value))
-    ? (value as WindowsStoreLicenseQueryAddonResult["purchaseEligibility"])
-    : "unknown"
+function normalizePurchaseEligibility(value: unknown): WindowsStoreLicenseQueryAddonResult['purchaseEligibility'] {
+  return ['licensable', 'not-licensable', 'license-action-not-applicable', 'network-error', 'server-error', 'unknown'].includes(String(value))
+    ? (value as WindowsStoreLicenseQueryAddonResult['purchaseEligibility'])
+    : 'unknown'
 }
 
 function normalizeIsoDate(value: unknown): string | null {
-  return typeof value === "string" && value.trim().length > 0 ? value.trim() : null
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null
 }
 
 function normalizeThrownError(error: unknown): { errorCode: string | null; errorMessage: string | null } {
-  if (error && typeof error === "object") {
+  if (error && typeof error === 'object') {
     const errorLike = error as { code?: unknown; message?: unknown }
     return {
       errorCode: normalizeErrorCode(errorLike.code),
@@ -149,7 +149,7 @@ function normalizeThrownError(error: unknown): { errorCode: string | null; error
 }
 
 function isValidPurchaseOutcome(value: unknown): value is SubscriptionPurchaseOutcome {
-  return ["succeeded", "already-purchased", "canceled", "not-purchased", "network-error", "server-error", "not-supported", "failed"].includes(String(value))
+  return ['succeeded', 'already-purchased', 'canceled', 'not-purchased', 'network-error', 'server-error', 'not-supported', 'failed'].includes(String(value))
 }
 
 function formatOwnerWindowHandle(value: bigint | null | undefined): string | null {
@@ -158,7 +158,7 @@ function formatOwnerWindowHandle(value: bigint | null | undefined): string | nul
   }
 
   const formatted = value.toString(16)
-  return formatted.startsWith("-") ? value.toString() : `0x${formatted}`
+  return formatted.startsWith('-') ? value.toString() : `0x${formatted}`
 }
 
 export function resolveWindowsStorePurchaseAddonPath(
@@ -167,8 +167,8 @@ export function resolveWindowsStorePurchaseAddonPath(
     arch?: string | null
   } = {},
 ): string | null {
-  const resourcesPath = String(options.resourcesPath || process.resourcesPath || "").trim()
-  const arch = String(options.arch || process.arch || "")
+  const resourcesPath = String(options.resourcesPath || process.resourcesPath || '').trim()
+  const arch = String(options.arch || process.arch || '')
     .trim()
     .toLowerCase()
 
@@ -176,11 +176,11 @@ export function resolveWindowsStorePurchaseAddonPath(
     return null
   }
 
-  return path.join(resourcesPath, "extra", ADDON_DIRECTORY, arch, ADDON_MODULE_NAME)
+  return path.join(resourcesPath, 'extra', ADDON_DIRECTORY, arch, ADDON_MODULE_NAME)
 }
 
 export function parseWindowsStorePurchaseAddonResult(value: Record<string, unknown>): WindowsStorePurchaseAddonResult {
-  const outcome = isValidPurchaseOutcome(value.outcome) ? value.outcome : "failed"
+  const outcome = isValidPurchaseOutcome(value.outcome) ? value.outcome : 'failed'
 
   return {
     outcome,
@@ -193,8 +193,8 @@ function defaultLoadPurchaseAddon(modulePath: string): NativeWindowsStoreAddon {
   return require(modulePath) as NativeWindowsStoreAddon
 }
 
-function parseQueryProduct(value: unknown, fallbackStoreId: string, fallbackTitle: string): WindowsStoreLicenseQueryAddonResult["product"] {
-  if (!value || typeof value !== "object") {
+function parseQueryProduct(value: unknown, fallbackStoreId: string, fallbackTitle: string): WindowsStoreLicenseQueryAddonResult['product'] {
+  if (!value || typeof value !== 'object') {
     return {
       storeId: fallbackStoreId,
       title: fallbackTitle,
@@ -204,53 +204,53 @@ function parseQueryProduct(value: unknown, fallbackStoreId: string, fallbackTitl
 
   const record = value as Record<string, unknown>
   return {
-    storeId: typeof record.storeId === "string" && record.storeId.trim().length > 0 ? record.storeId.trim() : fallbackStoreId,
-    title: typeof record.title === "string" && record.title.trim().length > 0 ? record.title.trim() : fallbackTitle,
+    storeId: typeof record.storeId === 'string' && record.storeId.trim().length > 0 ? record.storeId.trim() : fallbackStoreId,
+    title: typeof record.title === 'string' && record.title.trim().length > 0 ? record.title.trim() : fallbackTitle,
     isInUserCollection: Boolean(record.isInUserCollection),
   }
 }
 
-function parseQuerySku(value: unknown): WindowsStoreLicenseQueryAddonResult["sku"] {
-  if (!value || typeof value !== "object") {
+function parseQuerySku(value: unknown): WindowsStoreLicenseQueryAddonResult['sku'] {
+  if (!value || typeof value !== 'object') {
     return null
   }
 
   const record = value as Record<string, unknown>
   return {
-    storeId: typeof record.storeId === "string" && record.storeId.trim().length > 0 ? record.storeId.trim() : null,
-    title: typeof record.title === "string" && record.title.trim().length > 0 ? record.title.trim() : null,
+    storeId: typeof record.storeId === 'string' && record.storeId.trim().length > 0 ? record.storeId.trim() : null,
+    title: typeof record.title === 'string' && record.title.trim().length > 0 ? record.title.trim() : null,
     isSubscription: Boolean(record.isSubscription),
     isInUserCollection: Boolean(record.isInUserCollection),
     collectionEndDate: normalizeIsoDate(record.collectionEndDate),
   }
 }
 
-function parseQueryLicense(value: unknown): WindowsStoreLicenseQueryAddonResult["license"] {
-  if (!value || typeof value !== "object") {
+function parseQueryLicense(value: unknown): WindowsStoreLicenseQueryAddonResult['license'] {
+  if (!value || typeof value !== 'object') {
     return null
   }
 
   const record = value as Record<string, unknown>
   return {
-    storeId: typeof record.storeId === "string" && record.storeId.trim().length > 0 ? record.storeId.trim() : null,
+    storeId: typeof record.storeId === 'string' && record.storeId.trim().length > 0 ? record.storeId.trim() : null,
     isActive: Boolean(record.isActive),
     expirationDate: normalizeIsoDate(record.expirationDate),
   }
 }
 
 function buildUnavailableStatusResult(
-  options: Pick<WindowsStoreStatusAddonOptions, "storeId" | "productName">,
+  options: Pick<WindowsStoreStatusAddonOptions, 'storeId' | 'productName'>,
   errorCode: string | null,
   errorMessage: string | null,
 ): WindowsStoreLicenseQueryAddonResult {
   return {
     fetchedAt: new Date().toISOString(),
-    availability: "store-unavailable",
+    availability: 'store-unavailable',
     appLicenseActive: false,
     product: null,
     sku: null,
     license: null,
-    purchaseEligibility: "unknown",
+    purchaseEligibility: 'unknown',
     errorCode,
     errorMessage,
   }
@@ -258,7 +258,7 @@ function buildUnavailableStatusResult(
 
 export function parseWindowsStoreLicenseQueryAddonResult(
   value: Record<string, unknown>,
-  options: Pick<WindowsStoreStatusAddonOptions, "storeId" | "productName">,
+  options: Pick<WindowsStoreStatusAddonOptions, 'storeId' | 'productName'>,
 ): WindowsStoreLicenseQueryAddonResult {
   const availability = normalizeAvailability(value.availability)
   return {
@@ -266,9 +266,9 @@ export function parseWindowsStoreLicenseQueryAddonResult(
     availability,
     appLicenseActive: Boolean(value.appLicenseActive),
     product:
-      availability === "supported"
+      availability === 'supported'
         ? parseQueryProduct(value.product, options.storeId, options.productName)
-        : value.product && typeof value.product === "object"
+        : value.product && typeof value.product === 'object'
           ? parseQueryProduct(value.product, options.storeId, options.productName)
           : null,
     sku: parseQuerySku(value.sku),
@@ -280,12 +280,12 @@ export function parseWindowsStoreLicenseQueryAddonResult(
 }
 
 export async function executeWindowsStorePurchaseAddon(options: WindowsStorePurchaseAddonOptions, loadPurchaseAddon: LoadPurchaseAddon = defaultLoadPurchaseAddon): Promise<RawStorePurchaseResult> {
-  const modulePath = String(options.modulePath || "").trim()
+  const modulePath = String(options.modulePath || '').trim()
   if (!modulePath) {
     return {
-      outcome: "not-supported",
-      errorCode: "addon-missing",
-      errorMessage: "Microsoft Store purchase addon is unavailable.",
+      outcome: 'not-supported',
+      errorCode: 'addon-missing',
+      errorMessage: 'Microsoft Store purchase addon is unavailable.',
     }
   }
 
@@ -294,8 +294,8 @@ export async function executeWindowsStorePurchaseAddon(options: WindowsStorePurc
     nativeAddon = loadPurchaseAddon(modulePath)
   } catch (error) {
     return {
-      outcome: "not-supported",
-      errorCode: "addon-load-failed",
+      outcome: 'not-supported',
+      errorCode: 'addon-load-failed',
       errorMessage: error instanceof Error ? error.message : String(error),
     }
   }
@@ -306,8 +306,8 @@ export async function executeWindowsStorePurchaseAddon(options: WindowsStorePurc
   } catch (error) {
     const { errorCode, errorMessage } = normalizeThrownError(error)
     return {
-      outcome: "failed",
-      errorCode: errorCode ?? "addon-execution-failed",
+      outcome: 'failed',
+      errorCode: errorCode ?? 'addon-execution-failed',
       errorMessage,
     }
   }
@@ -317,16 +317,16 @@ export async function executeWindowsStoreStatusAddon(
   options: WindowsStoreStatusAddonOptions,
   loadPurchaseAddon: LoadPurchaseAddon = defaultLoadPurchaseAddon,
 ): Promise<WindowsStoreLicenseQueryAddonResult> {
-  const modulePath = String(options.modulePath || "").trim()
+  const modulePath = String(options.modulePath || '').trim()
   if (!modulePath) {
-    return buildUnavailableStatusResult(options, "addon-missing", "Microsoft Store status addon is unavailable.")
+    return buildUnavailableStatusResult(options, 'addon-missing', 'Microsoft Store status addon is unavailable.')
   }
 
   let nativeAddon: NativeWindowsStoreAddon
   try {
     nativeAddon = loadPurchaseAddon(modulePath)
   } catch (error) {
-    return buildUnavailableStatusResult(options, "addon-load-failed", error instanceof Error ? error.message : String(error))
+    return buildUnavailableStatusResult(options, 'addon-load-failed', error instanceof Error ? error.message : String(error))
   }
 
   try {
@@ -334,15 +334,15 @@ export async function executeWindowsStoreStatusAddon(
     return parseWindowsStoreLicenseQueryAddonResult(rawResult, options)
   } catch (error) {
     const { errorCode, errorMessage } = normalizeThrownError(error)
-    return buildUnavailableStatusResult(options, errorCode ?? "addon-execution-failed", errorMessage)
+    return buildUnavailableStatusResult(options, errorCode ?? 'addon-execution-failed', errorMessage)
   }
 }
 
 function normalizeQuantity(value: unknown): number {
-  if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
+  if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
     return Math.floor(value)
   }
-  if (typeof value === "string" && value.trim().length > 0) {
+  if (typeof value === 'string' && value.trim().length > 0) {
     const parsed = Number(value)
     if (Number.isFinite(parsed) && parsed >= 0) {
       return Math.floor(parsed)
@@ -356,23 +356,23 @@ export function parseWindowsStoreUnfulfilledConsumablesResult(value: Record<stri
   const items: WindowsStoreUnfulfilledConsumableItem[] = []
 
   for (const entry of rawItems) {
-    if (!entry || typeof entry !== "object") {
+    if (!entry || typeof entry !== 'object') {
       continue
     }
     const record = entry as Record<string, unknown>
-    const productId = typeof record.productId === "string" ? record.productId.trim() : ""
+    const productId = typeof record.productId === 'string' ? record.productId.trim() : ''
     if (!productId) {
       continue
     }
     items.push({
-      trackingId: typeof record.trackingId === "string" ? record.trackingId.trim() : "",
+      trackingId: typeof record.trackingId === 'string' ? record.trackingId.trim() : '',
       productId,
       quantity: normalizeQuantity(record.quantity),
     })
   }
 
   const explicitOk = value.ok
-  const ok = typeof explicitOk === "boolean" ? explicitOk : normalizeErrorCode(value.errorCode) == null
+  const ok = typeof explicitOk === 'boolean' ? explicitOk : normalizeErrorCode(value.errorCode) == null
 
   return {
     ok,
@@ -383,14 +383,14 @@ export function parseWindowsStoreUnfulfilledConsumablesResult(value: Record<stri
 }
 
 export function parseWindowsStoreReportConsumableFulfillmentResult(value: Record<string, unknown>): WindowsStoreReportConsumableFulfillmentResult {
-  const status = typeof value.status === "string" && value.status.trim().length > 0 ? value.status.trim() : "failed"
+  const status = typeof value.status === 'string' && value.status.trim().length > 0 ? value.status.trim() : 'failed'
   const explicitOk = value.ok
-  const ok = typeof explicitOk === "boolean" ? explicitOk : status === "succeeded"
+  const ok = typeof explicitOk === 'boolean' ? explicitOk : status === 'succeeded'
 
   return {
     ok,
     status,
-    trackingId: typeof value.trackingId === "string" && value.trackingId.trim().length > 0 ? value.trackingId.trim() : null,
+    trackingId: typeof value.trackingId === 'string' && value.trackingId.trim().length > 0 ? value.trackingId.trim() : null,
     balanceRemaining: normalizeQuantity(value.balanceRemaining),
     errorCode: normalizeErrorCode(value.errorCode),
     errorMessage: normalizeErrorMessage(value.errorMessage),
@@ -401,13 +401,13 @@ export async function executeWindowsStoreGetUnfulfilledConsumables(
   options: WindowsStoreUnfulfilledConsumablesOptions,
   loadPurchaseAddon: LoadPurchaseAddon = defaultLoadPurchaseAddon,
 ): Promise<WindowsStoreUnfulfilledConsumablesResult> {
-  const modulePath = String(options.modulePath || "").trim()
+  const modulePath = String(options.modulePath || '').trim()
   if (!modulePath) {
     return {
       ok: false,
       items: [],
-      errorCode: "addon-missing",
-      errorMessage: "Microsoft Store purchase addon is unavailable.",
+      errorCode: 'addon-missing',
+      errorMessage: 'Microsoft Store purchase addon is unavailable.',
     }
   }
 
@@ -418,17 +418,17 @@ export async function executeWindowsStoreGetUnfulfilledConsumables(
     return {
       ok: false,
       items: [],
-      errorCode: "addon-load-failed",
+      errorCode: 'addon-load-failed',
       errorMessage: error instanceof Error ? error.message : String(error),
     }
   }
 
-  if (typeof nativeAddon.getUnfulfilledConsumables !== "function") {
+  if (typeof nativeAddon.getUnfulfilledConsumables !== 'function') {
     return {
       ok: false,
       items: [],
-      errorCode: "addon-unsupported",
-      errorMessage: "Microsoft Store addon does not export getUnfulfilledConsumables.",
+      errorCode: 'addon-unsupported',
+      errorMessage: 'Microsoft Store addon does not export getUnfulfilledConsumables.',
     }
   }
 
@@ -440,8 +440,8 @@ export async function executeWindowsStoreGetUnfulfilledConsumables(
     return {
       ok: false,
       items: [],
-      errorCode: errorCode ?? "unfulfilled-query-failed",
-      errorMessage: errorMessage ?? "Failed to query unfulfilled consumables.",
+      errorCode: errorCode ?? 'unfulfilled-query-failed',
+      errorMessage: errorMessage ?? 'Failed to query unfulfilled consumables.',
     }
   }
 }
@@ -450,26 +450,26 @@ export async function executeWindowsStoreReportConsumableFulfillment(
   options: WindowsStoreReportConsumableFulfillmentOptions,
   loadPurchaseAddon: LoadPurchaseAddon = defaultLoadPurchaseAddon,
 ): Promise<WindowsStoreReportConsumableFulfillmentResult> {
-  const modulePath = String(options.modulePath || "").trim()
-  const productId = String(options.productId || "").trim()
+  const modulePath = String(options.modulePath || '').trim()
+  const productId = String(options.productId || '').trim()
   if (!modulePath) {
     return {
       ok: false,
-      status: "not-supported",
+      status: 'not-supported',
       trackingId: null,
       balanceRemaining: 0,
-      errorCode: "addon-missing",
-      errorMessage: "Microsoft Store purchase addon is unavailable.",
+      errorCode: 'addon-missing',
+      errorMessage: 'Microsoft Store purchase addon is unavailable.',
     }
   }
   if (!productId) {
     return {
       ok: false,
-      status: "failed",
+      status: 'failed',
       trackingId: null,
       balanceRemaining: 0,
-      errorCode: "product-id-required",
-      errorMessage: "reportConsumableFulfillment requires a productId.",
+      errorCode: 'product-id-required',
+      errorMessage: 'reportConsumableFulfillment requires a productId.',
     }
   }
 
@@ -479,22 +479,22 @@ export async function executeWindowsStoreReportConsumableFulfillment(
   } catch (error) {
     return {
       ok: false,
-      status: "not-supported",
+      status: 'not-supported',
       trackingId: null,
       balanceRemaining: 0,
-      errorCode: "addon-load-failed",
+      errorCode: 'addon-load-failed',
       errorMessage: error instanceof Error ? error.message : String(error),
     }
   }
 
-  if (typeof nativeAddon.reportConsumableFulfillment !== "function") {
+  if (typeof nativeAddon.reportConsumableFulfillment !== 'function') {
     return {
       ok: false,
-      status: "not-supported",
+      status: 'not-supported',
       trackingId: null,
       balanceRemaining: 0,
-      errorCode: "addon-unsupported",
-      errorMessage: "Microsoft Store addon does not export reportConsumableFulfillment.",
+      errorCode: 'addon-unsupported',
+      errorMessage: 'Microsoft Store addon does not export reportConsumableFulfillment.',
     }
   }
 
@@ -505,11 +505,11 @@ export async function executeWindowsStoreReportConsumableFulfillment(
     const { errorCode, errorMessage } = normalizeThrownError(error)
     return {
       ok: false,
-      status: "failed",
-      trackingId: typeof options.trackingId === "string" ? options.trackingId : null,
+      status: 'failed',
+      trackingId: typeof options.trackingId === 'string' ? options.trackingId : null,
       balanceRemaining: 0,
-      errorCode: errorCode ?? "consumable-report-failed",
-      errorMessage: errorMessage ?? "Failed to report consumable fulfillment.",
+      errorCode: errorCode ?? 'consumable-report-failed',
+      errorMessage: errorMessage ?? 'Failed to report consumable fulfillment.',
     }
   }
 }

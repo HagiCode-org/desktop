@@ -1,5 +1,5 @@
-import { clean, compare, valid } from "semver"
-import type { Manifest } from "./manifest-reader.js"
+import { clean, compare, valid } from 'semver'
+import type { Manifest } from './manifest-reader.js'
 
 export interface DesktopCompatibilityDetails {
   declared: boolean

@@ -1,12 +1,12 @@
-import * as electron from "electron"
-import Store from "electron-store"
+import * as electron from 'electron'
+import Store from 'electron-store'
 
 const CACHE_TTL = 7 * 24 * 60 * 60 * 1000 // 7 days in milliseconds
 
 /**
  * Region type based on user location
  */
-export type Region = "CN" | "INTERNATIONAL"
+export type Region = 'CN' | 'INTERNATIONAL'
 
 /**
  * Detection result with metadata
@@ -14,10 +14,10 @@ export type Region = "CN" | "INTERNATIONAL"
 export interface DetectionResult {
   region: Region
   detectedAt: Date
-  method: "locale" | "cache" | "override"
+  method: 'locale' | 'cache' | 'override'
   localeSnapshot: string | null
   rawLocale: string | null
-  matchedRule: "zh-family" | "default-international" | "error-fallback" | "manual-override"
+  matchedRule: 'zh-family' | 'default-international' | 'error-fallback' | 'manual-override'
 }
 
 interface StoredDetectionResult {
@@ -25,20 +25,20 @@ interface StoredDetectionResult {
   detectedAt: string
   localeSnapshot: string | null
   rawLocale: string | null
-  matchedRule: DetectionResult["matchedRule"]
+  matchedRule: DetectionResult['matchedRule']
 }
 
 interface LocaleResolution {
   region: Region
   rawLocale: string | null
   normalizedLocale: string | null
-  matchedRule: DetectionResult["matchedRule"]
+  matchedRule: DetectionResult['matchedRule']
 }
 
 interface RegionDetectorOptions {
   getLocale?: () => string
   now?: () => Date
-  logger?: Pick<Console, "info" | "warn" | "error">
+  logger?: Pick<Console, 'info' | 'warn' | 'error'>
 }
 
 /**
@@ -51,7 +51,7 @@ export function normalizeLocale(locale: string | null | undefined): string | nul
     return null
   }
 
-  const candidate = trimmed.replace(/_/g, "-")
+  const candidate = trimmed.replace(/_/g, '-')
   try {
     return Intl.getCanonicalLocales(candidate)[0] ?? candidate
   } catch {
@@ -67,12 +67,12 @@ export function isChineseLocale(locale: string | null | undefined): boolean {
 
   // Treat the whole zh-* family as the Chinese prompt path so locale
   // variants like zh, zh-Hans, zh-Hans-CN, zh-TW, and zh-HK stay stable.
-  const [language] = normalizedLocale.split("-")
-  return language.toLowerCase() === "zh"
+  const [language] = normalizedLocale.split('-')
+  return language.toLowerCase() === 'zh'
 }
 
 export function resolveRegionFromLocale(locale: string | null | undefined): Region {
-  return isChineseLocale(locale) ? "CN" : "INTERNATIONAL"
+  return isChineseLocale(locale) ? 'CN' : 'INTERNATIONAL'
 }
 
 /**
@@ -86,7 +86,7 @@ export class RegionDetector {
   private store: Store<Record<string, unknown>>
   private readonly getLocale: () => string
   private readonly now: () => Date
-  private readonly logger: Pick<Console, "info" | "warn" | "error">
+  private readonly logger: Pick<Console, 'info' | 'warn' | 'error'>
 
   constructor(store: Store<Record<string, unknown>>, options: RegionDetectorOptions = {}) {
     this.store = store
@@ -95,7 +95,7 @@ export class RegionDetector {
       (() => {
         const electronApp = (electron as { app?: { getLocale: () => string } }).app
         if (!electronApp) {
-          throw new Error("Electron app unavailable")
+          throw new Error('Electron app unavailable')
         }
         return electronApp.getLocale()
       })
@@ -115,10 +115,10 @@ export class RegionDetector {
    */
   detectWithCache(): DetectionResult {
     const currentResolution = this.resolveCurrentLocale()
-    const cached = currentResolution.matchedRule === "error-fallback" ? null : this.getCachedDetection(currentResolution.normalizedLocale)
+    const cached = currentResolution.matchedRule === 'error-fallback' ? null : this.getCachedDetection(currentResolution.normalizedLocale)
 
     if (cached) {
-      this.logger.info("[RegionDetector] Using cached detection result", {
+      this.logger.info('[RegionDetector] Using cached detection result', {
         region: cached.region,
         localeSnapshot: cached.localeSnapshot,
         rawLocale: cached.rawLocale,
@@ -130,20 +130,20 @@ export class RegionDetector {
     const result: DetectionResult = {
       region: currentResolution.region,
       detectedAt: this.now(),
-      method: "locale",
+      method: 'locale',
       localeSnapshot: currentResolution.normalizedLocale,
       rawLocale: currentResolution.rawLocale,
       matchedRule: currentResolution.matchedRule,
     }
 
-    this.logger.info("[RegionDetector] Performing new region detection", {
+    this.logger.info('[RegionDetector] Performing new region detection', {
       region: result.region,
       rawLocale: result.rawLocale,
       normalizedLocale: result.localeSnapshot,
       matchedRule: result.matchedRule,
     })
 
-    if (result.matchedRule !== "error-fallback") {
+    if (result.matchedRule !== 'error-fallback') {
       this.cacheDetectionResult(result)
     }
 
@@ -155,7 +155,7 @@ export class RegionDetector {
    */
   private getCachedDetection(currentLocaleSnapshot: string | null): DetectionResult | null {
     try {
-      const cached = this.store.get("regionDetection") as StoredDetectionResult | undefined
+      const cached = this.store.get('regionDetection') as StoredDetectionResult | undefined
 
       if (!cached) {
         return null
@@ -163,14 +163,14 @@ export class RegionDetector {
 
       const detectedAt = new Date(cached.detectedAt)
       if (Number.isNaN(detectedAt.getTime())) {
-        this.logger.warn("[RegionDetector] Cached detection has invalid timestamp, ignoring cache")
+        this.logger.warn('[RegionDetector] Cached detection has invalid timestamp, ignoring cache')
         return null
       }
 
       const cacheAge = this.now().getTime() - detectedAt.getTime()
 
       if (cacheAge > CACHE_TTL) {
-        this.logger.info("[RegionDetector] Cache expired, will re-detect", {
+        this.logger.info('[RegionDetector] Cache expired, will re-detect', {
           cacheAgeMs: cacheAge,
           localeSnapshot: cached.localeSnapshot ?? null,
         })
@@ -178,12 +178,12 @@ export class RegionDetector {
       }
 
       if (!cached.localeSnapshot) {
-        this.logger.info("[RegionDetector] Cache missing locale snapshot, will re-detect")
+        this.logger.info('[RegionDetector] Cache missing locale snapshot, will re-detect')
         return null
       }
 
       if (cached.localeSnapshot !== currentLocaleSnapshot) {
-        this.logger.info("[RegionDetector] Locale snapshot changed, invalidating cache", {
+        this.logger.info('[RegionDetector] Locale snapshot changed, invalidating cache', {
           previousLocaleSnapshot: cached.localeSnapshot,
           currentLocaleSnapshot,
         })
@@ -193,13 +193,13 @@ export class RegionDetector {
       return {
         region: cached.region,
         detectedAt,
-        method: "cache",
+        method: 'cache',
         localeSnapshot: cached.localeSnapshot,
         rawLocale: cached.rawLocale,
         matchedRule: cached.matchedRule,
       }
     } catch (error) {
-      this.logger.error("[RegionDetector] Failed to read cache:", error)
+      this.logger.error('[RegionDetector] Failed to read cache:', error)
       return null
     }
   }
@@ -216,13 +216,13 @@ export class RegionDetector {
         rawLocale: result.rawLocale,
         matchedRule: result.matchedRule,
       }
-      this.store.set("regionDetection", cachedResult)
-      this.logger.info("[RegionDetector] Detection result cached successfully", {
+      this.store.set('regionDetection', cachedResult)
+      this.logger.info('[RegionDetector] Detection result cached successfully', {
         region: result.region,
         localeSnapshot: result.localeSnapshot,
       })
     } catch (error) {
-      this.logger.error("[RegionDetector] Failed to cache detection result:", error)
+      this.logger.error('[RegionDetector] Failed to cache detection result:', error)
     }
   }
 
@@ -231,10 +231,10 @@ export class RegionDetector {
    */
   clearCache(): void {
     try {
-      this.store.delete("regionDetection")
-      this.logger.info("[RegionDetector] Cache cleared successfully")
+      this.store.delete('regionDetection')
+      this.logger.info('[RegionDetector] Cache cleared successfully')
     } catch (error) {
-      this.logger.error("[RegionDetector] Failed to clear cache:", error)
+      this.logger.error('[RegionDetector] Failed to clear cache:', error)
     }
   }
 
@@ -242,7 +242,7 @@ export class RegionDetector {
    * Force re-detection and clear cache
    */
   redetect(): DetectionResult {
-    this.logger.info("[RegionDetector] Forced re-detection requested")
+    this.logger.info('[RegionDetector] Forced re-detection requested')
     this.clearCache()
     return this.detectWithCache()
   }
@@ -267,7 +267,7 @@ export class RegionDetector {
       const rawLocale = this.getLocale()
       const normalizedLocale = normalizeLocale(rawLocale)
       const region = resolveRegionFromLocale(normalizedLocale)
-      const matchedRule: DetectionResult["matchedRule"] = region === "CN" ? "zh-family" : "default-international"
+      const matchedRule: DetectionResult['matchedRule'] = region === 'CN' ? 'zh-family' : 'default-international'
 
       return {
         region,
@@ -276,12 +276,12 @@ export class RegionDetector {
         matchedRule,
       }
     } catch (error) {
-      this.logger.error("[RegionDetector] Failed to detect locale, defaulting to INTERNATIONAL:", error)
+      this.logger.error('[RegionDetector] Failed to detect locale, defaulting to INTERNATIONAL:', error)
       return {
-        region: "INTERNATIONAL",
+        region: 'INTERNATIONAL',
         rawLocale: null,
         normalizedLocale: null,
-        matchedRule: "error-fallback",
+        matchedRule: 'error-fallback',
       }
     }
   }

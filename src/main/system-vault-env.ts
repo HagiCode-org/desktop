@@ -1,6 +1,6 @@
-import path from "node:path"
-import fs from "node:fs/promises"
-import type { PathManager } from "./path-manager.js"
+import path from 'node:path'
+import fs from 'node:fs/promises'
+import type { PathManager } from './path-manager.js'
 
 export interface SystemVaultDescriptor {
   id: string
@@ -26,12 +26,12 @@ export interface BuildSystemVaultEnvOptions {
   isAbsolutePath?: (targetPath: string) => boolean
 }
 
-export const SYSTEM_MANAGED_VAULT_ADDITIONAL_DIRECTORIES_ENV_PREFIX = "SystemManagedVaults__AdditionalDirectories__"
+export const SYSTEM_MANAGED_VAULT_ADDITIONAL_DIRECTORIES_ENV_PREFIX = 'SystemManagedVaults__AdditionalDirectories__'
 
 const RESERVED_DESKTOP_SYSTEM_VAULTS = [
-  { id: "desktoplogs", name: "Desktop Logs", resolvePath: (resolver: SystemVaultPathResolver) => resolver.getDesktopLogsDirectory() },
-  { id: "desktopapps", name: "Desktop Apps", resolvePath: (resolver: SystemVaultPathResolver) => resolver.getDesktopAppsRoot() },
-  { id: "desktopconfig", name: "Desktop Config", resolvePath: (resolver: SystemVaultPathResolver) => resolver.getDesktopConfigDirectory() },
+  { id: 'desktoplogs', name: 'Desktop Logs', resolvePath: (resolver: SystemVaultPathResolver) => resolver.getDesktopLogsDirectory() },
+  { id: 'desktopapps', name: 'Desktop Apps', resolvePath: (resolver: SystemVaultPathResolver) => resolver.getDesktopAppsRoot() },
+  { id: 'desktopconfig', name: 'Desktop Config', resolvePath: (resolver: SystemVaultPathResolver) => resolver.getDesktopConfigDirectory() },
 ] as const
 
 /**
@@ -80,7 +80,7 @@ export async function buildDesktopSystemVaultEnv(options: BuildSystemVaultEnvOpt
   }
 }
 
-export function createDesktopSystemVaultPathResolver(pathManager: Pick<PathManager, "getDesktopLogsDirectory" | "getDesktopAppsRoot" | "getDesktopConfigDirectory">): SystemVaultPathResolver {
+export function createDesktopSystemVaultPathResolver(pathManager: Pick<PathManager, 'getDesktopLogsDirectory' | 'getDesktopAppsRoot' | 'getDesktopConfigDirectory'>): SystemVaultPathResolver {
   return {
     getDesktopLogsDirectory: () => pathManager.getDesktopLogsDirectory(),
     getDesktopAppsRoot: () => pathManager.getDesktopAppsRoot(),

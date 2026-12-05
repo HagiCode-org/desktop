@@ -1,15 +1,15 @@
-import fs from "node:fs/promises"
-import path from "node:path"
-import log from "electron-log"
-import type { Version } from "../version-manager.js"
-import type { PackageSource, LocalFolderConfig, PackageSourceValidationResult, DownloadProgressCallback } from "./package-source.js"
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import log from 'electron-log'
+import type { Version } from '../version-manager.js'
+import type { PackageSource, LocalFolderConfig, PackageSourceValidationResult, DownloadProgressCallback } from './package-source.js'
 
 /**
  * Local folder package source implementation
  * Scans a local directory for package files
  */
 export class LocalFolderPackageSource implements PackageSource {
-  readonly type = "local-folder" as const
+  readonly type = 'local-folder' as const
   private config: LocalFolderConfig
 
   constructor(config: LocalFolderConfig) {
@@ -21,32 +21,32 @@ export class LocalFolderPackageSource implements PackageSource {
    */
   async listAvailableVersions(): Promise<Version[]> {
     try {
-      log.info("[LocalFolderSource] Scanning folder:", this.config.path)
+      log.info('[LocalFolderSource] Scanning folder:', this.config.path)
 
       // Check if folder exists
       try {
         await fs.access(this.config.path)
       } catch {
-        log.warn("[LocalFolderSource] Folder not accessible:", this.config.path)
+        log.warn('[LocalFolderSource] Folder not accessible:', this.config.path)
         return []
       }
 
       // Read directory contents
       const files = await fs.readdir(this.config.path)
-      const packageFiles = files.filter((file) => file.endsWith(".zip"))
+      const packageFiles = files.filter((file) => file.endsWith('.zip'))
 
-      log.info("[LocalFolderSource] Found", packageFiles.length, "package files")
+      log.info('[LocalFolderSource] Found', packageFiles.length, 'package files')
 
       // Get current platform for filtering
       const currentPlatform = this.getCurrentPlatform()
-      log.info("[LocalFolderSource] Current platform:", currentPlatform)
+      log.info('[LocalFolderSource] Current platform:', currentPlatform)
 
       // Parse version information from filenames
       const versions: Version[] = []
       for (const filename of packageFiles) {
         const version = this.extractVersionFromFilename(filename)
         const platform = this.extractPlatformFromFilename(filename)
-        const id = filename.replace(/\.zip$/, "")
+        const id = filename.replace(/\.zip$/, '')
 
         // Get file size
         const filePath = path.join(this.config.path, filename)
@@ -70,10 +70,10 @@ export class LocalFolderPackageSource implements PackageSource {
       // Filter by platform and sort by version (newest first)
       const filteredVersions = versions.filter((v) => v.platform === currentPlatform).sort((a, b) => this.compareVersions(b.version, a.version))
 
-      log.info("[LocalFolderSource] Found", filteredVersions.length, "versions for platform:", currentPlatform)
+      log.info('[LocalFolderSource] Found', filteredVersions.length, 'versions for platform:', currentPlatform)
       return filteredVersions
     } catch (error) {
-      log.error("[LocalFolderSource] Failed to list versions:", error)
+      log.error('[LocalFolderSource] Failed to list versions:', error)
       return []
     }
   }
@@ -83,7 +83,7 @@ export class LocalFolderPackageSource implements PackageSource {
    */
   async downloadPackage(version: Version, cachePath: string, onProgress?: DownloadProgressCallback): Promise<void> {
     try {
-      log.info("[LocalFolderSource] Copying package to cache:", version.id)
+      log.info('[LocalFolderSource] Copying package to cache:', version.id)
 
       const sourcePath = path.join(this.config.path, version.packageFilename)
 
@@ -100,7 +100,7 @@ export class LocalFolderPackageSource implements PackageSource {
         const totalSize = stats.size
 
         // Report progress in chunks for large files
-        onProgress({ current: 0, total: totalSize, percentage: 0, stage: "downloading", mode: "http-direct" })
+        onProgress({ current: 0, total: totalSize, percentage: 0, stage: 'downloading', mode: 'http-direct' })
       }
 
       // Copy file to cache
@@ -113,14 +113,14 @@ export class LocalFolderPackageSource implements PackageSource {
           current: stats.size,
           total: stats.size,
           percentage: 100,
-          stage: "downloading",
-          mode: "http-direct",
+          stage: 'downloading',
+          mode: 'http-direct',
         })
       }
 
-      log.info("[LocalFolderSource] Package copied successfully")
+      log.info('[LocalFolderSource] Package copied successfully')
     } catch (error) {
-      log.error("[LocalFolderSource] Failed to copy package:", error)
+      log.error('[LocalFolderSource] Failed to copy package:', error)
       throw error
     }
   }
@@ -131,10 +131,10 @@ export class LocalFolderPackageSource implements PackageSource {
   async validateConfig(): Promise<PackageSourceValidationResult> {
     try {
       // Check if path is provided
-      if (!this.config.path || this.config.path.trim() === "") {
+      if (!this.config.path || this.config.path.trim() === '') {
         return {
           valid: false,
-          error: "Folder path is required",
+          error: 'Folder path is required',
         }
       }
 
@@ -144,13 +144,13 @@ export class LocalFolderPackageSource implements PackageSource {
         if (!stats.isDirectory()) {
           return {
             valid: false,
-            error: "Path is not a directory",
+            error: 'Path is not a directory',
           }
         }
       } catch {
         return {
           valid: false,
-          error: "Folder does not exist or is not accessible",
+          error: 'Folder does not exist or is not accessible',
         }
       }
 
@@ -160,7 +160,7 @@ export class LocalFolderPackageSource implements PackageSource {
       } catch {
         return {
           valid: false,
-          error: "Folder is not readable",
+          error: 'Folder is not readable',
         }
       }
 
@@ -168,7 +168,7 @@ export class LocalFolderPackageSource implements PackageSource {
     } catch (error) {
       return {
         valid: false,
-        error: error instanceof Error ? error.message : "Unknown error",
+        error: error instanceof Error ? error.message : 'Unknown error',
       }
     }
   }
@@ -179,7 +179,7 @@ export class LocalFolderPackageSource implements PackageSource {
   private extractVersionFromFilename(filename: string): string {
     // Match simplified format: hagicode-{version}-{platform}.zip
     const match = filename.match(/^hagicode-(\d+\.\d+\.\d+(?:-[a-zA-Z0-9\.]+)?)-(linux|windows|osx)\.zip$/)
-    return match ? match[1] : "unknown"
+    return match ? match[1] : 'unknown'
   }
 
   /**
@@ -202,14 +202,14 @@ export class LocalFolderPackageSource implements PackageSource {
     if (match) {
       const oldPlatform = match[2].toLowerCase()
       // Map old platform names to new simplified names
-      if (oldPlatform.includes("linux") || oldPlatform.includes("ubuntu")) {
-        return "linux"
+      if (oldPlatform.includes('linux') || oldPlatform.includes('ubuntu')) {
+        return 'linux'
       }
-      if (oldPlatform.includes("win")) {
-        return "windows"
+      if (oldPlatform.includes('win')) {
+        return 'windows'
       }
-      if (oldPlatform.includes("darwin") || oldPlatform.includes("mac") || oldPlatform.includes("osx")) {
-        return "osx"
+      if (oldPlatform.includes('darwin') || oldPlatform.includes('mac') || oldPlatform.includes('osx')) {
+        return 'osx'
       }
       return oldPlatform
     }
@@ -219,39 +219,39 @@ export class LocalFolderPackageSource implements PackageSource {
     if (match) {
       const rawPlatform = match[2].toLowerCase()
       // Map various platform names to simplified names
-      if (rawPlatform.includes("linux") || rawPlatform.includes("ubuntu")) {
-        return "linux"
+      if (rawPlatform.includes('linux') || rawPlatform.includes('ubuntu')) {
+        return 'linux'
       }
-      if (rawPlatform.includes("win")) {
-        return "windows"
+      if (rawPlatform.includes('win')) {
+        return 'windows'
       }
-      if (rawPlatform.includes("darwin") || rawPlatform.includes("mac") || rawPlatform.includes("osx")) {
-        return "osx"
+      if (rawPlatform.includes('darwin') || rawPlatform.includes('mac') || rawPlatform.includes('osx')) {
+        return 'osx'
       }
       return rawPlatform
     }
 
     // If no match, try to extract platform from filename structure
     const parts = filename
-      .replace(/^hagicode-/, "")
-      .replace(/\.zip$/, "")
-      .split("-")
+      .replace(/^hagicode-/, '')
+      .replace(/\.zip$/, '')
+      .split('-')
     if (parts.length >= 2) {
       // Last part is likely the platform
       const rawPlatform = parts[parts.length - 1].toLowerCase()
-      if (rawPlatform.includes("linux") || rawPlatform.includes("ubuntu")) {
-        return "linux"
+      if (rawPlatform.includes('linux') || rawPlatform.includes('ubuntu')) {
+        return 'linux'
       }
-      if (rawPlatform.includes("win")) {
-        return "windows"
+      if (rawPlatform.includes('win')) {
+        return 'windows'
       }
-      if (rawPlatform.includes("darwin") || rawPlatform.includes("mac") || rawPlatform.includes("osx")) {
-        return "osx"
+      if (rawPlatform.includes('darwin') || rawPlatform.includes('mac') || rawPlatform.includes('osx')) {
+        return 'osx'
       }
       return rawPlatform
     }
 
-    return "unknown"
+    return 'unknown'
   }
 
   /**
@@ -261,15 +261,15 @@ export class LocalFolderPackageSource implements PackageSource {
     const platform = process.platform
     const arch = process.arch
 
-    if (platform === "linux") {
-      return arch === "arm64" ? "linux-arm64" : "linux-x64"
+    if (platform === 'linux') {
+      return arch === 'arm64' ? 'linux-arm64' : 'linux-x64'
     }
-    if (platform === "win32") return "win-x64"
-    if (platform === "darwin") {
-      return arch === "arm64" ? "osx-arm64" : "osx-x64"
+    if (platform === 'win32') return 'win-x64'
+    if (platform === 'darwin') {
+      return arch === 'arm64' ? 'osx-arm64' : 'osx-x64'
     }
 
-    return "unknown"
+    return 'unknown'
   }
 
   /**
@@ -278,7 +278,7 @@ export class LocalFolderPackageSource implements PackageSource {
    */
   private compareVersions(v1: string, v2: string): number {
     const parseVersion = (v: string) => {
-      const parts = v.split("-")[0].split(".").map(Number)
+      const parts = v.split('-')[0].split('.').map(Number)
       return parts
     }
 

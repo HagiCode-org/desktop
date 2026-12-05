@@ -1,7 +1,7 @@
-import assert from "node:assert/strict"
-import { describe, it } from "node:test"
-import { PackageSourceConfigManager } from "../package-source-config-manager.js"
-import { OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL, OFFICIAL_MAINLAND_SERVER_HTTP_INDEX_URL } from "../../shared/package-source-defaults.js"
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { PackageSourceConfigManager } from '../package-source-config-manager.js'
+import { OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL, OFFICIAL_MAINLAND_SERVER_HTTP_INDEX_URL } from '../../shared/package-source-defaults.js'
 
 class MockStore {
   private data: Record<string, unknown>
@@ -24,33 +24,33 @@ class MockStore {
   }
 }
 
-describe("official regional package sources", () => {
-  it("initializes mainland and international sources with mainland active and default", () => {
+describe('official regional package sources', () => {
+  it('initializes mainland and international sources with mainland active and default', () => {
     const manager = new PackageSourceConfigManager(new MockStore() as never)
     const sources = manager.getAllSources()
 
     assert.deepEqual(
-      sources.filter((source) => source.type === "http-index").map((source) => source.indexUrl),
+      sources.filter((source) => source.type === 'http-index').map((source) => source.indexUrl),
       [OFFICIAL_MAINLAND_SERVER_HTTP_INDEX_URL, OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL],
     )
     assert.equal(manager.getActiveSource()?.indexUrl, OFFICIAL_MAINLAND_SERVER_HTTP_INDEX_URL)
     assert.equal(manager.getDefaultSource()?.indexUrl, OFFICIAL_MAINLAND_SERVER_HTTP_INDEX_URL)
   })
 
-  it("adds missing official sources on upgrade without changing saved IDs or custom sources", () => {
+  it('adds missing official sources on upgrade without changing saved IDs or custom sources', () => {
     const mainland = {
-      id: "saved-mainland",
-      type: "http-index" as const,
-      name: "Existing official source",
+      id: 'saved-mainland',
+      type: 'http-index' as const,
+      name: 'Existing official source',
       indexUrl: OFFICIAL_MAINLAND_SERVER_HTTP_INDEX_URL,
-      createdAt: "2026-01-01T00:00:00.000Z",
+      createdAt: '2026-01-01T00:00:00.000Z',
     }
     const custom = {
-      id: "custom-source",
-      type: "local-folder" as const,
-      name: "Custom packages",
-      path: "/packages",
-      createdAt: "2026-01-02T00:00:00.000Z",
+      id: 'custom-source',
+      type: 'local-folder' as const,
+      name: 'Custom packages',
+      path: '/packages',
+      createdAt: '2026-01-02T00:00:00.000Z',
     }
     const store = new MockStore({
       sources: [mainland, custom],
@@ -72,7 +72,7 @@ describe("official regional package sources", () => {
     assert.equal(manager.getAllSources().filter((source) => source.indexUrl === OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL).length, 1)
   })
 
-  it("does not duplicate sources during repeated initialization", () => {
+  it('does not duplicate sources during repeated initialization', () => {
     const store = new MockStore()
     new PackageSourceConfigManager(store as never)
     const manager = new PackageSourceConfigManager(store as never)
@@ -80,7 +80,7 @@ describe("official regional package sources", () => {
     assert.equal(manager.getAllSources().length, 2)
   })
 
-  it("does not restore an official source removed after seeding and restart", () => {
+  it('does not restore an official source removed after seeding and restart', () => {
     const store = new MockStore()
     const manager = new PackageSourceConfigManager(store as never)
     const international = manager.getAllSources().find((source) => source.indexUrl === OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL)
@@ -95,7 +95,7 @@ describe("official regional package sources", () => {
     )
   })
 
-  it("does not recreate defaults after all package sources are deliberately removed", () => {
+  it('does not recreate defaults after all package sources are deliberately removed', () => {
     const store = new MockStore()
     const manager = new PackageSourceConfigManager(store as never)
 
@@ -107,7 +107,7 @@ describe("official regional package sources", () => {
     assert.deepEqual(restartedManager.getAllSources(), [])
   })
 
-  it("selects the international source through the existing source manager path", () => {
+  it('selects the international source through the existing source manager path', () => {
     const manager = new PackageSourceConfigManager(new MockStore() as never)
     const international = manager.getAllSources().find((source) => source.indexUrl === OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL)
 
@@ -116,19 +116,19 @@ describe("official regional package sources", () => {
     assert.equal(manager.getActiveSource()?.indexUrl, OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL)
   })
 
-  it("recreates only the explicitly requested official source after it was removed", () => {
+  it('recreates only the explicitly requested official source after it was removed', () => {
     const manager = new PackageSourceConfigManager(new MockStore() as never)
     const international = manager.getAllSources().find((source) => source.indexUrl === OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL)
 
     assert.ok(international)
     assert.equal(manager.removeSource(international.id), true)
 
-    const recreated = manager.getOrCreateOfficialSource("INTERNATIONAL")
+    const recreated = manager.getOrCreateOfficialSource('INTERNATIONAL')
     assert.equal(recreated.indexUrl, OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL)
     assert.equal(manager.getAllSources().filter((source) => source.indexUrl === OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL).length, 1)
   })
 
-  it("does not match another official index when the requested index is missing", () => {
+  it('does not match another official index when the requested index is missing', () => {
     const manager = new PackageSourceConfigManager(new MockStore() as never)
     const international = manager.getAllSources().find((source) => source.indexUrl === OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL)
 
@@ -136,32 +136,32 @@ describe("official regional package sources", () => {
     assert.equal(manager.removeSource(international.id), true)
     assert.equal(
       manager.findSourceForConfig({
-        type: "http-index",
+        type: 'http-index',
         indexUrl: OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL,
       }),
       null,
     )
     assert.equal(
       manager.findSourceForConfig({
-        type: "http-index",
+        type: 'http-index',
         indexUrl: OFFICIAL_MAINLAND_SERVER_HTTP_INDEX_URL,
       })?.indexUrl,
       OFFICIAL_MAINLAND_SERVER_HTTP_INDEX_URL,
     )
   })
 
-  it("keeps environment overrides active while seeding both official choices", () => {
+  it('keeps environment overrides active while seeding both official choices', () => {
     const previousOverride = process.env.UPDATE_SOURCE_OVERRIDE
     process.env.UPDATE_SOURCE_OVERRIDE = JSON.stringify({
-      type: "local-folder",
-      name: "Environment packages",
-      path: "/override-packages",
+      type: 'local-folder',
+      name: 'Environment packages',
+      path: '/override-packages',
     })
 
     try {
       const manager = new PackageSourceConfigManager(new MockStore() as never)
 
-      assert.equal(manager.getActiveSource()?.name, "Environment packages")
+      assert.equal(manager.getActiveSource()?.name, 'Environment packages')
       assert.equal(manager.getAllSources().length, 3)
       assert.equal(
         manager.getAllSources().some((source) => source.indexUrl === OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL),

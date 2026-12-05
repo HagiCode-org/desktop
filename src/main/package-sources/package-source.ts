@@ -1,15 +1,15 @@
-import type { VersionDownloadMode, VersionDownloadProgress } from "../../types/version-download.js"
-import type { Version } from "../version-manager.js"
+import type { VersionDownloadMode, VersionDownloadProgress } from '../../types/version-download.js'
+import type { Version } from '../version-manager.js'
 
-export type PackageSourceType = "local-folder" | "http-index"
+export type PackageSourceType = 'local-folder' | 'http-index'
 
 export interface LocalFolderConfig {
-  type: "local-folder"
+  type: 'local-folder'
   path: string
 }
 
 export interface HttpIndexConfig {
-  type: "http-index"
+  type: 'http-index'
   indexUrl: string
 }
 

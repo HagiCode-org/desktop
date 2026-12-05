@@ -6,7 +6,7 @@ const MAX_MAIN_VIEW_DURATION_MS = 24 * 60 * 60 * 1000
  * unavailable, so old records and failed reads both stay valid.
  */
 export function withMainViewDuration(properties: Record<string, unknown> | undefined, uptimeMs: () => number = () => process.uptime() * 1000): Record<string, unknown> | undefined {
-  if (properties && typeof properties.duration === "number") return properties
+  if (properties && typeof properties.duration === 'number') return properties
   let elapsed: number
   try {
     elapsed = Math.round(uptimeMs())

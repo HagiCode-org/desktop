@@ -1,13 +1,13 @@
-import type { BrowserWindow, Notification as ElectronNotificationInstance, NotificationConstructorOptions } from "electron"
-import { electron } from "../../electron-api.js"
-import type { NotificationClickedPayload, NotificationParams, NotificationResult, NotificationShownPayload, NotificationTransport } from "../../shared/api.js"
+import type { BrowserWindow, Notification as ElectronNotificationInstance, NotificationConstructorOptions } from 'electron'
+import { electron } from '../../electron-api.js'
+import type { NotificationClickedPayload, NotificationParams, NotificationResult, NotificationShownPayload, NotificationTransport } from '../../shared/api.js'
 
 const { Notification: ElectronNotification, shell } = electron
 const NOTIFICATION_SHOW_TIMEOUT_MS = 5000
 
-type NotificationChannel = "hagihub:notification-clicked" | "hagihub:notification-shown"
+type NotificationChannel = 'hagihub:notification-clicked' | 'hagihub:notification-shown'
 
-type NotificationLike = Pick<ElectronNotificationInstance, "close" | "on" | "show">
+type NotificationLike = Pick<ElectronNotificationInstance, 'close' | 'on' | 'show'>
 
 interface NotificationLikeConstructor {
   new (options: NotificationConstructorOptions): NotificationLike
@@ -24,35 +24,35 @@ interface NotificationServiceOptions {
 }
 
 function resolveTransport(platform: NodeJS.Platform): NotificationTransport | null {
-  if (platform === "darwin") {
-    return "macos-notification-center"
+  if (platform === 'darwin') {
+    return 'macos-notification-center'
   }
 
-  if (platform === "win32") {
-    return "windows-toast"
+  if (platform === 'win32') {
+    return 'windows-toast'
   }
 
-  if (platform === "linux") {
-    return "linux-libnotify"
+  if (platform === 'linux') {
+    return 'linux-libnotify'
   }
 
   return null
 }
 
-function mapLinuxUrgency(level: NotificationParams["level"]): NotificationConstructorOptions["urgency"] {
+function mapLinuxUrgency(level: NotificationParams['level']): NotificationConstructorOptions['urgency'] {
   switch (level) {
-    case "error":
-      return "critical"
-    case "warning":
-      return "normal"
+    case 'error':
+      return 'critical'
+    case 'warning':
+      return 'normal'
     default:
-      return "low"
+      return 'low'
   }
 }
 
 export class NotificationService {
-  private readonly getMainWindow: NotificationServiceOptions["getMainWindow"]
-  private readonly activateMainWindow: NotificationServiceOptions["activateMainWindow"]
+  private readonly getMainWindow: NotificationServiceOptions['getMainWindow']
+  private readonly activateMainWindow: NotificationServiceOptions['activateMainWindow']
   private readonly openExternal: (url: string) => Promise<void>
   private readonly notificationClass: NotificationLikeConstructor
   private readonly platform: NodeJS.Platform
@@ -81,10 +81,10 @@ export class NotificationService {
       }
     }
 
-    if (typeof this.notificationClass.isSupported === "function" && !this.notificationClass.isSupported()) {
+    if (typeof this.notificationClass.isSupported === 'function' && !this.notificationClass.isSupported()) {
       return {
         success: false,
-        error: "Notifications are not supported by the current desktop environment.",
+        error: 'Notifications are not supported by the current desktop environment.',
       }
     }
 
@@ -105,10 +105,10 @@ export class NotificationService {
         resolve(result)
       }
 
-      notification.on("show", () => {
+      notification.on('show', () => {
         this.emitShown({ notificationId, transport })
 
-        if (typeof params.duration === "number" && params.duration > 0 && typeof notification.close === "function") {
+        if (typeof params.duration === 'number' && params.duration > 0 && typeof notification.close === 'function') {
           setTimeout(() => notification.close(), params.duration)
         }
 
@@ -119,7 +119,7 @@ export class NotificationService {
         })
       })
 
-      notification.on("click", () => {
+      notification.on('click', () => {
         void this.handleClick(notificationId, transport, params)
       })
 
@@ -151,19 +151,19 @@ export class NotificationService {
       body: params.body,
       icon: params.icon,
       silent: params.silent ?? false,
-      timeoutType: params.duration === 0 ? "never" : "default",
-      urgency: transport === "linux-libnotify" ? mapLinuxUrgency(params.level) : undefined,
+      timeoutType: params.duration === 0 ? 'never' : 'default',
+      urgency: transport === 'linux-libnotify' ? mapLinuxUrgency(params.level) : undefined,
     }
   }
 
   private async handleClick(notificationId: string, transport: NotificationTransport, params: NotificationParams): Promise<void> {
-    const action = params.clickAction ?? { type: "focus-window" as const }
+    const action = params.clickAction ?? { type: 'focus-window' as const }
 
     try {
-      if (action.type === "open-url") {
+      if (action.type === 'open-url') {
         await this.openExternal(action.url)
       } else {
-        this.activateMainWindow("notification-click")
+        this.activateMainWindow('notification-click')
       }
     } finally {
       const payload: NotificationClickedPayload = {
@@ -171,12 +171,12 @@ export class NotificationService {
         transport,
         actionType: action.type,
       }
-      this.emitToRenderer("hagihub:notification-clicked", payload)
+      this.emitToRenderer('hagihub:notification-clicked', payload)
     }
   }
 
   private emitShown(payload: NotificationShownPayload): void {
-    this.emitToRenderer("hagihub:notification-shown", payload)
+    this.emitToRenderer('hagihub:notification-shown', payload)
   }
 
   private emitToRenderer(channel: NotificationChannel, payload: NotificationClickedPayload | NotificationShownPayload): void {

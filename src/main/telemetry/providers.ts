@@ -1,13 +1,13 @@
-import type { PublicTelemetryConfig, TelemetryEvent, TelemetryProvider, TelemetryUser, ProviderStatus } from "./types.js"
-import { PostHog } from "posthog-node"
+import type { PublicTelemetryConfig, TelemetryEvent, TelemetryProvider, TelemetryUser, ProviderStatus } from './types.js'
+import { PostHog } from 'posthog-node'
 
 type Sender = (event: TelemetryEvent) => Promise<void>
 
-const telemetryDebugEnabled = process.env.NODE_ENV !== "production" || process.env.HAGICODE_TELEMETRY_DEBUG === "1"
+const telemetryDebugEnabled = process.env.NODE_ENV !== 'production' || process.env.HAGICODE_TELEMETRY_DEBUG === '1'
 
 function debug(message: string, details?: Record<string, unknown>): void {
   if (telemetryDebugEnabled) {
-    console.info(`[Telemetry] ${message}`, details ?? "")
+    console.info(`[Telemetry] ${message}`, details ?? '')
   }
 }
 
@@ -18,48 +18,48 @@ class ConfiguredProvider implements TelemetryProvider {
   private readonly onFlush?: () => Promise<void>
   private readonly onDispose?: () => Promise<void>
   constructor(
-    capabilities: readonly TelemetryEvent["name"][],
+    capabilities: readonly TelemetryEvent['name'][],
     private readonly sender: Sender,
     lifecycle: { onInit?: () => void; onFlush?: () => Promise<void>; onDispose?: () => Promise<void> } = {},
   ) {
     this.onInit = lifecycle.onInit
     this.onFlush = lifecycle.onFlush
     this.onDispose = lifecycle.onDispose
-    this.status = { state: "idle", capabilities: new Set(capabilities) }
+    this.status = { state: 'idle', capabilities: new Set(capabilities) }
   }
   async init(): Promise<void> {
-    debug("PostHog initializing")
+    debug('PostHog initializing')
     await this.onInit?.()
-    this.status.state = "ready"
-    debug("PostHog ready")
+    this.status.state = 'ready'
+    debug('PostHog ready')
   }
   async stop(): Promise<void> {
-    this.status.state = "stopped"
-    debug("PostHog stopped")
+    this.status.state = 'stopped'
+    debug('PostHog stopped')
   }
   async flush(): Promise<void> {
-    debug("PostHog flushing")
+    debug('PostHog flushing')
     await this.onFlush?.()
   }
   async dispose(): Promise<void> {
     await this.onDispose?.()
-    this.status.state = "stopped"
+    this.status.state = 'stopped'
     this.user = null
-    debug("PostHog disposed")
+    debug('PostHog disposed')
   }
   async identify(user: TelemetryUser): Promise<void> {
     this.user = user
   }
   async send(event: TelemetryEvent): Promise<void> {
-    if (this.status.state !== "ready") throw new Error("PostHog provider is not ready")
+    if (this.status.state !== 'ready') throw new Error('PostHog provider is not ready')
     try {
       await this.sender({ ...event, user: event.user ?? this.user ?? undefined })
-      debug("event submitted", { provider: "posthog", event: eventName(event) })
+      debug('event submitted', { provider: 'posthog', event: eventName(event) })
     } catch (error) {
-      this.status.state = "failed"
+      this.status.state = 'failed'
       this.status.lastError = error instanceof Error ? error.message : String(error)
-      debug("event submission failed", {
-        provider: "posthog",
+      debug('event submission failed', {
+        provider: 'posthog',
         event: eventName(event),
         error: this.status.lastError,
       })
@@ -89,8 +89,8 @@ function createOverseasSender(config: PublicTelemetryConfig): {
     : null
   return {
     onInit: async () => {
-      debug("PostHog connection configured", {
-        provider: "posthog",
+      debug('PostHog connection configured', {
+        provider: 'posthog',
         host: config.posthog?.host,
       })
     },
@@ -113,7 +113,7 @@ function createOverseasSender(config: PublicTelemetryConfig): {
 
 export function createOverseasProvider(config: PublicTelemetryConfig, sender?: Sender): TelemetryProvider {
   const sdk = createOverseasSender(config)
-  return new ConfiguredProvider(["event"], sender ?? sdk.sender, sender ? {} : sdk)
+  return new ConfiguredProvider(['event'], sender ?? sdk.sender, sender ? {} : sdk)
 }
 
 export function createProvider(config: PublicTelemetryConfig, sender?: Sender): TelemetryProvider {

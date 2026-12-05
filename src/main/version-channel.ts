@@ -1,4 +1,4 @@
-import { clean, prerelease, valid } from "semver"
+import { clean, prerelease, valid } from 'semver'
 
 /** Minimal shape needed to decide which release channel a package version belongs to. */
 export interface ChannelAwareVersion {
@@ -16,7 +16,7 @@ export function isStableVersion(candidate: ChannelAwareVersion): boolean {
   if (normalized) {
     return prerelease(normalized) === null
   }
-  return candidate.channel === "stable"
+  return candidate.channel === 'stable'
 }
 
 function normalizePreference(preferredChannel: string | null | undefined): string | null {
@@ -35,7 +35,7 @@ function normalizePreference(preferredChannel: string | null | undefined): strin
 export function filterUpdateCandidatesByChannel<T extends ChannelAwareVersion>(versions: readonly T[], options: { preferredChannel?: string | null; currentVersion?: string | null }): T[] {
   const preferred = normalizePreference(options.preferredChannel)
   if (preferred) {
-    return preferred === "stable" ? versions.filter(isStableVersion) : [...versions]
+    return preferred === 'stable' ? versions.filter(isStableVersion) : [...versions]
   }
 
   const currentIsStable = options.currentVersion ? isStableVersion({ version: options.currentVersion }) : false
@@ -49,7 +49,7 @@ export function filterUpdateCandidatesByChannel<T extends ChannelAwareVersion>(v
  */
 export function pickInstallCandidate<T extends ChannelAwareVersion>(versionsNewestFirst: readonly T[], preferredChannel?: string | null): T | undefined {
   const preferred = normalizePreference(preferredChannel)
-  if (preferred && preferred !== "stable") {
+  if (preferred && preferred !== 'stable') {
     return versionsNewestFirst[0]
   }
   return versionsNewestFirst.find(isStableVersion) ?? versionsNewestFirst[0]

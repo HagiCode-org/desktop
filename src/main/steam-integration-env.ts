@@ -1,8 +1,8 @@
-import type { DistributionMode } from "../types/distribution-mode.js"
+import type { DistributionMode } from '../types/distribution-mode.js'
 
-export const HAGICODE_STEAM_MODE_ENV_KEY = "HAGICODE_MODE"
-export const HAGICODE_STEAM_MODE_ENV_VALUE = "steam"
-export const HAGICODE_STEAM_ACHIEVEMENT_SYNC_ENV_KEY = "HAGICODE_STEAM_ACHIEVEMENT_SYNC_ENABLED"
+export const HAGICODE_STEAM_MODE_ENV_KEY = 'HAGICODE_MODE'
+export const HAGICODE_STEAM_MODE_ENV_VALUE = 'steam'
+export const HAGICODE_STEAM_ACHIEVEMENT_SYNC_ENV_KEY = 'HAGICODE_STEAM_ACHIEVEMENT_SYNC_ENABLED'
 
 export interface SteamIntegrationResolutionInput {
   distributionMode?: DistributionMode | null
@@ -11,19 +11,19 @@ export interface SteamIntegrationResolutionInput {
 
 export interface SteamIntegrationResolution {
   integrationEnabled: boolean
-  integrationSource: "distribution-mode" | "non-steam"
+  integrationSource: 'distribution-mode' | 'non-steam'
   achievementSyncEnabled: boolean
-  achievementSyncSource: "hagicode-env" | "invalid-hagicode-env" | "disabled-non-steam"
+  achievementSyncSource: 'hagicode-env' | 'invalid-hagicode-env' | 'disabled-non-steam'
   rawAchievementSyncValue?: string
 }
 
 export function normalizeSteamAchievementSyncEnvValue(value: string | undefined): boolean | null {
   const normalized = value?.trim().toLowerCase()
-  if (normalized === "true") {
+  if (normalized === 'true') {
     return true
   }
 
-  if (normalized === "false") {
+  if (normalized === 'false') {
     return false
   }
 
@@ -32,25 +32,25 @@ export function normalizeSteamAchievementSyncEnvValue(value: string | undefined)
 
 export function resolveSteamIntegration(input: SteamIntegrationResolutionInput = {}): SteamIntegrationResolution {
   const env = input.env ?? process.env
-  const integrationEnabled = input.distributionMode === "steam"
+  const integrationEnabled = input.distributionMode === 'steam'
   const rawAchievementSyncValue = env[HAGICODE_STEAM_ACHIEVEMENT_SYNC_ENV_KEY]
   const normalizedAchievementSync = normalizeSteamAchievementSyncEnvValue(rawAchievementSyncValue)
 
   if (!integrationEnabled) {
     return {
       integrationEnabled: false,
-      integrationSource: "non-steam",
+      integrationSource: 'non-steam',
       achievementSyncEnabled: false,
-      achievementSyncSource: "disabled-non-steam",
+      achievementSyncSource: 'disabled-non-steam',
       rawAchievementSyncValue,
     }
   }
 
   return {
     integrationEnabled: true,
-    integrationSource: "distribution-mode",
+    integrationSource: 'distribution-mode',
     achievementSyncEnabled: normalizedAchievementSync === true,
-    achievementSyncSource: normalizedAchievementSync == null ? "invalid-hagicode-env" : "hagicode-env",
+    achievementSyncSource: normalizedAchievementSync == null ? 'invalid-hagicode-env' : 'hagicode-env',
     rawAchievementSyncValue,
   }
 }

@@ -1,4 +1,4 @@
-import path from "node:path"
+import path from 'node:path'
 
 export interface CommandLaunchPlan {
   command: string
@@ -6,11 +6,11 @@ export interface CommandLaunchPlan {
 }
 
 function stripWrappingQuotes(command: string): string {
-  return command.replace(/^"(.*)"$/, "$1")
+  return command.replace(/^"(.*)"$/, '$1')
 }
 
 function quoteShellCommandIfNeeded(command: string, shell: boolean, platform: NodeJS.Platform): string {
-  if (platform !== "win32" || !shell || !/\s/.test(command)) {
+  if (platform !== 'win32' || !shell || !/\s/.test(command)) {
     return command
   }
 
@@ -18,7 +18,7 @@ function quoteShellCommandIfNeeded(command: string, shell: boolean, platform: No
 }
 
 export function shouldUseShellForCommand(command: string, platform: NodeJS.Platform = process.platform): boolean {
-  if (platform !== "win32") {
+  if (platform !== 'win32') {
     return false
   }
 
@@ -26,17 +26,17 @@ export function shouldUseShellForCommand(command: string, platform: NodeJS.Platf
   // MSIX/AppX launches can reject direct CreateProcess calls for Windows batch
   // wrappers with EACCES/"Access is denied", so always route .cmd/.bat through
   // the shell on Windows.
-  return normalizedCommand.endsWith(".cmd") || normalizedCommand.endsWith(".bat")
+  return normalizedCommand.endsWith('.cmd') || normalizedCommand.endsWith('.bat')
 }
 
-export function detectToolchainCommandName(command: string): "node" | "npm" | null {
+export function detectToolchainCommandName(command: string): 'node' | 'npm' | null {
   const normalizedCommand = stripWrappingQuotes(command)
   const baseName = path.basename(normalizedCommand).toLowerCase()
-  if (baseName === "node" || baseName === "node.exe") {
-    return "node"
+  if (baseName === 'node' || baseName === 'node.exe') {
+    return 'node'
   }
-  if (baseName === "npm" || baseName === "npm.cmd") {
-    return "npm"
+  if (baseName === 'npm' || baseName === 'npm.cmd') {
+    return 'npm'
   }
   return null
 }

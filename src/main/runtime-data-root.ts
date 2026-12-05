@@ -1,7 +1,7 @@
-import { homedir } from "node:os"
-import path from "node:path"
-import { DEFAULT_RUNTIME_DATA_PATH_PRESET, normalizeRuntimeDataPathPreset } from "./config.js"
-import type { RuntimeDataPathPreset } from "../types/runtime-data-path.js"
+import { homedir } from 'node:os'
+import path from 'node:path'
+import { DEFAULT_RUNTIME_DATA_PATH_PRESET, normalizeRuntimeDataPathPreset } from './config.js'
+import type { RuntimeDataPathPreset } from '../types/runtime-data-path.js'
 
 function resolvePortableAbsolutePath(value: string): string | undefined {
   if (path.posix.isAbsolute(value)) {
@@ -57,16 +57,16 @@ export function resolveDesktopCanonicalRuntimeDataRoot(options: ResolveDesktopCa
 
   const preset = normalizeRuntimeDataPathPreset(options.preset, DEFAULT_RUNTIME_DATA_PATH_PRESET)
 
-  if (preset === "userData-runtime-data") {
+  if (preset === 'userData-runtime-data') {
     const userDataPath = options.userDataPath?.trim()
     if (!userDataPath) {
-      throw new Error("userDataPath is required when resolving the userData runtime data preset")
+      throw new Error('userDataPath is required when resolving the userData runtime data preset')
     }
 
-    return joinPortablePath(resolvePortablePath(userDataPath), "runtime-data")
+    return joinPortablePath(resolvePortablePath(userDataPath), 'runtime-data')
   }
 
   const resolvedHomeDirectory = options.homeDirectory?.trim() ? resolvePortablePath(options.homeDirectory) : homedir()
 
-  return joinPortablePath(resolvedHomeDirectory, ".hagicode", "runtime-data")
+  return joinPortablePath(resolvedHomeDirectory, '.hagicode', 'runtime-data')
 }

@@ -1,9 +1,9 @@
-import { electron } from "../../../electron-api.js"
-import type { BrowserWindow } from "electron"
-import log from "electron-log"
-import { VersionManager } from "../../version-manager.js"
-import { DependencyManager } from "../../dependency-manager.js"
-import { manifestReader } from "../../manifest-reader.js"
+import { electron } from '../../../electron-api.js'
+import type { BrowserWindow } from 'electron'
+import log from 'electron-log'
+import { VersionManager } from '../../version-manager.js'
+import { DependencyManager } from '../../dependency-manager.js'
+import { manifestReader } from '../../manifest-reader.js'
 
 const { ipcMain, app } = electron
 
@@ -38,29 +38,29 @@ export function registerDependencyHandlers(deps: { versionManager: VersionManage
   state.mainWindow = deps.mainWindow
 
   // Check dependencies handler
-  ipcMain.handle("check-dependencies", async () => {
+  ipcMain.handle('check-dependencies', async () => {
     if (!state.dependencyManager) {
       return []
     }
     try {
       return await state.dependencyManager.checkAllDependencies()
     } catch (error) {
-      console.error("Failed to check dependencies:", error)
+      console.error('Failed to check dependencies:', error)
       return []
     }
   })
 
   // Dependency install from manifest handler
-  ipcMain.handle("dependency:install-from-manifest", async (_, versionId: string) => {
+  ipcMain.handle('dependency:install-from-manifest', async (_, versionId: string) => {
     if (!state.versionManager || !state.dependencyManager) {
       return {
         success: false,
-        error: "Version manager or dependency manager not initialized",
+        error: 'Version manager or dependency manager not initialized',
       }
     }
 
     try {
-      log.info("[DependencyHandlers] Building manual dependency handoff for version:", versionId)
+      log.info('[DependencyHandlers] Building manual dependency handoff for version:', versionId)
 
       const installedVersions = await state.versionManager.getInstalledVersions()
       const targetVersion = installedVersions.find((v) => v.id === versionId)
@@ -68,7 +68,7 @@ export function registerDependencyHandlers(deps: { versionManager: VersionManage
       if (!targetVersion) {
         return {
           success: false,
-          error: "Version not installed",
+          error: 'Version not installed',
         }
       }
 
@@ -77,7 +77,7 @@ export function registerDependencyHandlers(deps: { versionManager: VersionManage
       if (!manifest) {
         return {
           success: false,
-          error: "Manifest not found",
+          error: 'Manifest not found',
         }
       }
 
@@ -92,10 +92,10 @@ export function registerDependencyHandlers(deps: { versionManager: VersionManage
         return !checkedDep || !checkedDep.installed || checkedDep.versionMismatch
       })
 
-      log.info("[DependencyHandlers] Total dependencies:", allDependencies.length, "Missing:", missingDependencies.length)
+      log.info('[DependencyHandlers] Total dependencies:', allDependencies.length, 'Missing:', missingDependencies.length)
 
       if (missingDependencies.length === 0) {
-        log.info("[DependencyHandlers] All dependencies are already installed")
+        log.info('[DependencyHandlers] All dependencies are already installed')
         return {
           success: true,
           result: {
@@ -106,15 +106,15 @@ export function registerDependencyHandlers(deps: { versionManager: VersionManage
       }
 
       const updatedDependencies = await state.versionManager.checkVersionDependencies(versionId)
-      state.mainWindow?.webContents.send("dependency-status-changed", updatedDependencies)
+      state.mainWindow?.webContents.send('dependency-status-changed', updatedDependencies)
       const manualAction = state.dependencyManager.buildManualActionPlan(checkedDependencies)
       const error = manualAction?.message ?? state.dependencyManager.getManualDependencyHandoffMessage()
 
-      log.info("[DependencyHandlers] Dependency installation request deferred to manual handoff")
+      log.info('[DependencyHandlers] Dependency installation request deferred to manual handoff')
 
       return {
         success: false,
-        status: "manual-action-required",
+        status: 'manual-action-required',
         error,
         manualAction,
         result: {
@@ -126,7 +126,7 @@ export function registerDependencyHandlers(deps: { versionManager: VersionManage
         },
       }
     } catch (error) {
-      log.error("[DependencyHandlers] Failed to install dependencies from manifest:", error)
+      log.error('[DependencyHandlers] Failed to install dependencies from manifest:', error)
       return {
         success: false,
         error: error instanceof Error ? error.message : String(error),
@@ -135,16 +135,16 @@ export function registerDependencyHandlers(deps: { versionManager: VersionManage
   })
 
   // Dependency install single handler
-  ipcMain.handle("dependency:install-single", async (_, dependencyKey: string, versionId: string) => {
+  ipcMain.handle('dependency:install-single', async (_, dependencyKey: string, versionId: string) => {
     if (!state.versionManager || !state.dependencyManager) {
       return {
         success: false,
-        error: "Version manager or dependency manager not initialized",
+        error: 'Version manager or dependency manager not initialized',
       }
     }
 
     try {
-      log.info("[DependencyHandlers] Building manual dependency handoff for single dependency:", dependencyKey, "for version:", versionId)
+      log.info('[DependencyHandlers] Building manual dependency handoff for single dependency:', dependencyKey, 'for version:', versionId)
 
       const installedVersions = await state.versionManager.getInstalledVersions()
       const targetVersion = installedVersions.find((v) => v.id === versionId)
@@ -152,7 +152,7 @@ export function registerDependencyHandlers(deps: { versionManager: VersionManage
       if (!targetVersion) {
         return {
           success: false,
-          error: "Version not installed",
+          error: 'Version not installed',
         }
       }
 
@@ -161,7 +161,7 @@ export function registerDependencyHandlers(deps: { versionManager: VersionManage
       if (!manifest) {
         return {
           success: false,
-          error: "Manifest not found",
+          error: 'Manifest not found',
         }
       }
 
@@ -177,8 +177,8 @@ export function registerDependencyHandlers(deps: { versionManager: VersionManage
 
       state.dependencyManager.setManifest(manifest)
 
-      state.mainWindow?.webContents.send("dependency:command-progress", {
-        type: "command-info",
+      state.mainWindow?.webContents.send('dependency:command-progress', {
+        type: 'command-info',
         checkCommand: targetDep.checkCommand,
         installCommand: targetDep.installCommand,
       })
@@ -186,20 +186,20 @@ export function registerDependencyHandlers(deps: { versionManager: VersionManage
       const checkedDependencies = await state.dependencyManager.checkFromManifest([targetDep], null)
       const checkedDependency = checkedDependencies[0]
       const updatedDependencies = await state.versionManager.checkVersionDependencies(versionId)
-      state.mainWindow?.webContents.send("dependency-status-changed", updatedDependencies)
+      state.mainWindow?.webContents.send('dependency-status-changed', updatedDependencies)
       const error = checkedDependency?.description ?? state.dependencyManager.getManualDependencyHandoffMessage()
 
-      log.info("[DependencyHandlers] Single dependency installation request deferred to manual handoff")
+      log.info('[DependencyHandlers] Single dependency installation request deferred to manual handoff')
 
       return {
         success: false,
-        status: "manual-action-required",
+        status: 'manual-action-required',
         error,
         manualAction: checkedDependency?.manualAction,
         checkCommand: targetDep.checkCommand,
       }
     } catch (error) {
-      log.error("[DependencyHandlers] Failed to install single dependency:", error)
+      log.error('[DependencyHandlers] Failed to install single dependency:', error)
       return {
         success: false,
         error: error instanceof Error ? error.message : String(error),
@@ -208,7 +208,7 @@ export function registerDependencyHandlers(deps: { versionManager: VersionManage
   })
 
   // Dependency get missing handler
-  ipcMain.handle("dependency:get-missing", async (_, versionId: string) => {
+  ipcMain.handle('dependency:get-missing', async (_, versionId: string) => {
     if (!state.versionManager) {
       return []
     }
@@ -217,13 +217,13 @@ export function registerDependencyHandlers(deps: { versionManager: VersionManage
       const dependencies = await state.versionManager.checkVersionDependencies(versionId)
       return dependencies.filter((dep) => !dep.installed || dep.versionMismatch)
     } catch (error) {
-      log.error("[DependencyHandlers] Failed to get missing dependencies:", error)
+      log.error('[DependencyHandlers] Failed to get missing dependencies:', error)
       return []
     }
   })
 
   // Dependency get all handler
-  ipcMain.handle("dependency:get-all", async (_, versionId: string) => {
+  ipcMain.handle('dependency:get-all', async (_, versionId: string) => {
     if (!state.versionManager) {
       return []
     }
@@ -231,13 +231,13 @@ export function registerDependencyHandlers(deps: { versionManager: VersionManage
     try {
       return await state.versionManager.checkVersionDependencies(versionId)
     } catch (error) {
-      log.error("[DependencyHandlers] Failed to get all dependencies:", error)
+      log.error('[DependencyHandlers] Failed to get all dependencies:', error)
       return []
     }
   })
 
   // Dependency get list handler
-  ipcMain.handle("dependency:get-list", async (_, versionId: string) => {
+  ipcMain.handle('dependency:get-list', async (_, versionId: string) => {
     if (!state.versionManager || !state.dependencyManager) {
       return []
     }
@@ -250,29 +250,29 @@ export function registerDependencyHandlers(deps: { versionManager: VersionManage
 
       return await state.dependencyManager.getDependencyListFromManifest(installPath)
     } catch (error) {
-      log.error("[DependencyHandlers] Failed to get dependency list:", error)
+      log.error('[DependencyHandlers] Failed to get dependency list:', error)
       return []
     }
   })
 
   // Dependency execute commands handler
-  ipcMain.handle("dependency:execute-commands", async (_, commands: string[], workingDirectory?: string) => {
+  ipcMain.handle('dependency:execute-commands', async (_, commands: string[], workingDirectory?: string) => {
     if (!state.dependencyManager) {
       return {
         success: false,
-        error: "Dependency manager not initialized",
+        error: 'Dependency manager not initialized',
       }
     }
 
     try {
-      log.info("[DependencyHandlers] Dependency command execution request deferred to manual handoff:", commands.length, "commands")
+      log.info('[DependencyHandlers] Dependency command execution request deferred to manual handoff:', commands.length, 'commands')
       return {
         success: false,
-        status: "manual-action-required",
+        status: 'manual-action-required',
         error: state.dependencyManager.getManualDependencyHandoffMessage(),
       }
     } catch (error) {
-      log.error("[DependencyHandlers] Failed to execute install commands:", error)
+      log.error('[DependencyHandlers] Failed to execute install commands:', error)
       return {
         success: false,
         error: error instanceof Error ? error.message : String(error),
@@ -280,5 +280,5 @@ export function registerDependencyHandlers(deps: { versionManager: VersionManage
     }
   })
 
-  console.log("[IPC] Dependency handlers registered")
+  console.log('[IPC] Dependency handlers registered')
 }

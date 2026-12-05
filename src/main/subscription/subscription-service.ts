@@ -1,10 +1,10 @@
-import type { SubscriptionGetSnapshotOptions, SubscriptionPurchaseResult, SubscriptionEntitlementName, SubscriptionSnapshot } from "../../types/subscription.js"
-import type { StoreLicenseProductConfig } from "../../types/store-license.js"
-import { createDefaultSubscriptionSnapshot, sponsorPlanProductConfig } from "../../types/subscription.js"
-import { EntitlementEvaluator } from "./entitlement-evaluator.js"
-import type { RawStorePurchaseResult, SubscriptionPlatformBroker } from "./subscription-broker.js"
-import { buildPurchaseMessage, createStaleSnapshot, createUnavailableSnapshot, normalizeSubscriptionSnapshot } from "./normalize.js"
-import { StoreLicenseService, type StoreLicenseRefreshReason, type StoreLicenseRetryPolicy } from "./store-license-service.js"
+import type { SubscriptionGetSnapshotOptions, SubscriptionPurchaseResult, SubscriptionEntitlementName, SubscriptionSnapshot } from '../../types/subscription.js'
+import type { StoreLicenseProductConfig } from '../../types/store-license.js'
+import { createDefaultSubscriptionSnapshot, sponsorPlanProductConfig } from '../../types/subscription.js'
+import { EntitlementEvaluator } from './entitlement-evaluator.js'
+import type { RawStorePurchaseResult, SubscriptionPlatformBroker } from './subscription-broker.js'
+import { buildPurchaseMessage, createStaleSnapshot, createUnavailableSnapshot, normalizeSubscriptionSnapshot } from './normalize.js'
+import { StoreLicenseService, type StoreLicenseRefreshReason, type StoreLicenseRetryPolicy } from './store-license-service.js'
 
 export type SubscriptionRefreshReason = StoreLicenseRefreshReason
 

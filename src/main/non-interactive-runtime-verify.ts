@@ -1,7 +1,7 @@
-import fsSync from "node:fs"
-import path from "node:path"
-import { validateBundledRuntimeForPlatform } from "./embedded-runtime.js"
-import { PathManager } from "./path-manager.js"
+import fsSync from 'node:fs'
+import path from 'node:path'
+import { validateBundledRuntimeForPlatform } from './embedded-runtime.js'
+import { PathManager } from './path-manager.js'
 
 export interface NonInteractiveRuntimeComponentReport {
   ok: boolean
@@ -12,7 +12,7 @@ export interface NonInteractiveRuntimeComponentReport {
 
 export interface NonInteractiveRuntimeVerificationReport {
   ok: boolean
-  mode: "development" | "packaged"
+  mode: 'development' | 'packaged'
   manifestPath: string
   programHome: string
   programHomeExists: boolean
@@ -47,7 +47,7 @@ function flattenIssues(parts: Array<string | null | undefined | false | string[]
 
 function isWithinRoot(candidate: string, root: string): boolean {
   const relative = path.relative(root, candidate)
-  return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative))
+  return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative))
 }
 
 export async function verifyDesktopRuntimeStructure(pathManager: PathManager = PathManager.getInstance()): Promise<NonInteractiveRuntimeVerificationReport> {
@@ -68,7 +68,7 @@ export async function verifyDesktopRuntimeStructure(pathManager: PathManager = P
   ])
   const report: NonInteractiveRuntimeVerificationReport = {
     ok: dotnetIssues.length === 0,
-    mode: process.env.NODE_ENV === "development" ? "development" : "packaged",
+    mode: process.env.NODE_ENV === 'development' ? 'development' : 'packaged',
     manifestPath,
     programHome,
     programHomeExists: fsSync.existsSync(programHome),
@@ -78,7 +78,7 @@ export async function verifyDesktopRuntimeStructure(pathManager: PathManager = P
     components: {
       dotnet: {
         ok: dotnetIssues.length === 0,
-        status: dotnetIssues.length === 0 ? "ok" : "error",
+        status: dotnetIssues.length === 0 ? 'ok' : 'error',
         root: dotnetValidation.runtimeRoot,
         executablePath: dotnetValidation.runtimeValidation.dotnetPath,
         aspNetCoreVersion: dotnetValidation.runtimeValidation.aspNetCoreVersion ?? null,

@@ -1,4 +1,4 @@
-import type { VendoredRuntimeActivationProgress, VendoredRuntimeId } from "../types/dependency-management.js"
+import type { VendoredRuntimeActivationProgress, VendoredRuntimeId } from '../types/dependency-management.js'
 
 type VendoredRuntimeActivationListener = (event: VendoredRuntimeActivationProgress) => void
 
@@ -25,7 +25,7 @@ export function getVendoredRuntimeActivationProgress(runtimeId: VendoredRuntimeI
 }
 
 export function getActiveVendoredRuntimeActivation(): VendoredRuntimeActivationProgress | null {
-  const active = [...activationByRuntime.values()].find((item) => !["completed", "failed"].includes(item.stage))
+  const active = [...activationByRuntime.values()].find((item) => !['completed', 'failed'].includes(item.stage))
   return active ?? null
 }
 

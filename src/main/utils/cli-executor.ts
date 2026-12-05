@@ -1,7 +1,7 @@
-import { execa, type Options as ExecaOptions } from "execa"
+import { execa, type Options as ExecaOptions } from 'execa'
 
-export type CliOutputType = "stdout" | "stderr"
-export type CliFailureKind = "exit" | "spawn" | "timeout" | "cancelled" | "validation" | "unknown"
+export type CliOutputType = 'stdout' | 'stderr'
+export type CliFailureKind = 'exit' | 'spawn' | 'timeout' | 'cancelled' | 'validation' | 'unknown'
 
 export interface CliExecutorOptions {
   command: string
@@ -45,16 +45,16 @@ export interface CliExecutionResult {
 }
 
 function stripWrappingQuotes(command: string): string {
-  return command.replace(/^"(.*)"$/, "$1")
+  return command.replace(/^"(.*)"$/, '$1')
 }
 
 function shouldQuoteWindowsShellArgs(command: string, shell: boolean | string, platform: NodeJS.Platform = process.platform): boolean {
-  if (platform !== "win32" || !shell) {
+  if (platform !== 'win32' || !shell) {
     return false
   }
 
   const normalizedCommand = stripWrappingQuotes(command).toLowerCase()
-  return normalizedCommand.endsWith(".cmd") || normalizedCommand.endsWith(".bat")
+  return normalizedCommand.endsWith('.cmd') || normalizedCommand.endsWith('.bat')
 }
 
 function quoteWindowsShellArg(arg: string): string {
@@ -78,7 +78,7 @@ export function normalizeCliArgsForShell(command: string, args: string[], shell:
 }
 
 function normalizeChunk(chunk: unknown): string {
-  return Buffer.isBuffer(chunk) ? chunk.toString("utf-8") : String(chunk)
+  return Buffer.isBuffer(chunk) ? chunk.toString('utf-8') : String(chunk)
 }
 
 function buildCommandMetadata(options: CliExecutorOptions): CliCommandMetadata {
@@ -91,29 +91,29 @@ function buildCommandMetadata(options: CliExecutorOptions): CliCommandMetadata {
     cwd: options.cwd,
     shell,
     windowsHide,
-    displayCommand: [options.command, ...args].join(" "),
+    displayCommand: [options.command, ...args].join(' '),
     metadata: options.metadata,
   }
 }
 
-type WindowsCommandShell = "cmd" | "powershell" | "pwsh"
+type WindowsCommandShell = 'cmd' | 'powershell' | 'pwsh'
 
 function resolveWindowsCommandShell(shell: string | undefined): { kind: WindowsCommandShell; executable: string } {
   const executable = shell?.trim()
   if (!executable) {
-    throw new Error("Select cmd.exe, powershell.exe, or pwsh.exe to run a Windows command chain.")
+    throw new Error('Select cmd.exe, powershell.exe, or pwsh.exe to run a Windows command chain.')
   }
 
   const pathParts = executable.split(/[\\/]/u)
   const name = pathParts[pathParts.length - 1]?.toLowerCase()
-  if (name === "cmd.exe") {
-    return { kind: "cmd", executable }
+  if (name === 'cmd.exe') {
+    return { kind: 'cmd', executable }
   }
-  if (name === "powershell.exe") {
-    return { kind: "powershell", executable }
+  if (name === 'powershell.exe') {
+    return { kind: 'powershell', executable }
   }
-  if (name === "pwsh.exe") {
-    return { kind: "pwsh", executable }
+  if (name === 'pwsh.exe') {
+    return { kind: 'pwsh', executable }
   }
   throw new Error(`Unsupported command-chain shell "${executable}". Select cmd.exe, powershell.exe, or pwsh.exe.`)
 }
@@ -121,7 +121,7 @@ function resolveWindowsCommandShell(shell: string | undefined): { kind: WindowsC
 export function validateWindowsCommandChain(command: string, shell: string | undefined): void {
   const { kind: shellKind } = resolveWindowsCommandShell(shell)
   if (!command.trim()) {
-    throw new Error("A Windows command chain cannot be empty.")
+    throw new Error('A Windows command chain cannot be empty.')
   }
 
   let quote: '"' | "'" | null = null
@@ -131,7 +131,7 @@ export function validateWindowsCommandChain(command: string, shell: string | und
 
   const addSeparator = (operatorLength: number) => {
     if (!command.slice(segmentStart, index).trim()) {
-      throw new Error("A Windows command chain cannot start with or repeat a separator.")
+      throw new Error('A Windows command chain cannot start with or repeat a separator.')
     }
     separatorCount += 1
     index += operatorLength
@@ -142,8 +142,8 @@ export function validateWindowsCommandChain(command: string, shell: string | und
     const character = command[index]
     const nextCharacter = command[index + 1]
 
-    if (shellKind === "cmd") {
-      if (character === "^" && quote !== '"') {
+    if (shellKind === 'cmd') {
+      if (character === '^' && quote !== '"') {
         if (index === command.length - 1) {
           throw new Error('The cmd escape character "^" must escape another character.')
         }
@@ -157,16 +157,16 @@ export function validateWindowsCommandChain(command: string, shell: string | und
       }
 
       if (quote === null) {
-        if (character === "&") {
-          addSeparator(nextCharacter === "&" ? 2 : 1)
+        if (character === '&') {
+          addSeparator(nextCharacter === '&' ? 2 : 1)
           continue
         }
-        if (character === "|") {
-          if (nextCharacter === "|") {
+        if (character === '|') {
+          if (nextCharacter === '|') {
             addSeparator(2)
             continue
           }
-          throw new Error("Pipelines are not supported in validated cmd command chains.")
+          throw new Error('Pipelines are not supported in validated cmd command chains.')
         }
       }
       index += 1
@@ -184,7 +184,7 @@ export function validateWindowsCommandChain(command: string, shell: string | und
       }
       continue
     }
-    if (character === "`") {
+    if (character === '`') {
       if (index === command.length - 1) {
         throw new Error('The PowerShell escape character "`" must escape another character.')
       }
@@ -202,13 +202,13 @@ export function validateWindowsCommandChain(command: string, shell: string | und
       continue
     }
 
-    if (character === ";") {
+    if (character === ';') {
       addSeparator(1)
       continue
     }
-    if (character === "&" || character === "|") {
-      if (nextCharacter === character && (character === "&" || character === "|")) {
-        if (shellKind !== "pwsh") {
+    if (character === '&' || character === '|') {
+      if (nextCharacter === character && (character === '&' || character === '|')) {
+        if (shellKind !== 'pwsh') {
           throw new Error(`The operator "${character}${character}" is only supported with pwsh.exe.`)
         }
         addSeparator(2)
@@ -221,13 +221,13 @@ export function validateWindowsCommandChain(command: string, shell: string | und
   }
 
   if (quote !== null) {
-    throw new Error("The Windows command chain contains an unclosed quoted string.")
+    throw new Error('The Windows command chain contains an unclosed quoted string.')
   }
   if (separatorCount === 0) {
-    throw new Error("The selected command-chain mode requires at least one supported command separator.")
+    throw new Error('The selected command-chain mode requires at least one supported command separator.')
   }
   if (!command.slice(segmentStart).trim()) {
-    throw new Error("A Windows command chain cannot end with a separator.")
+    throw new Error('A Windows command chain cannot end with a separator.')
   }
 }
 
@@ -252,11 +252,11 @@ function buildExecutionPlan(options: CliExecutorOptions): CliExecutionPlan {
   const shell = options.commandChain.shell
   validateWindowsCommandChain(options.command, shell)
   if ((options.args?.length ?? 0) > 0) {
-    throw new Error("Pass a Windows command chain as command text without a separate argument list.")
+    throw new Error('Pass a Windows command chain as command text without a separate argument list.')
   }
 
   const { kind: shellKind, executable } = resolveWindowsCommandShell(shell)
-  const args = shellKind === "cmd" ? ["/d", "/s", "/c", options.command] : ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", options.command]
+  const args = shellKind === 'cmd' ? ['/d', '/s', '/c', options.command] : ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', options.command]
   const windowsHide = options.windowsHide ?? true
   const metadata: CliCommandMetadata = {
     command: executable,
@@ -264,7 +264,7 @@ function buildExecutionPlan(options: CliExecutorOptions): CliExecutionPlan {
     cwd: options.cwd,
     shell: executable,
     windowsHide,
-    displayCommand: [executable, ...args].join(" "),
+    displayCommand: [executable, ...args].join(' '),
     metadata: options.metadata,
   }
 
@@ -283,13 +283,13 @@ function toValidationResult(options: CliExecutorOptions, error: unknown, started
     success: false,
     exitCode: null,
     signal: null,
-    stdout: "",
-    stderr: "",
+    stdout: '',
+    stderr: '',
     durationMs: Date.now() - startedAt,
     command: metadata,
     error: {
-      kind: "validation",
-      message: candidate.message ?? "The Windows command chain is invalid.",
+      kind: 'validation',
+      message: candidate.message ?? 'The Windows command chain is invalid.',
     },
   }
 }
@@ -297,18 +297,18 @@ function toValidationResult(options: CliExecutorOptions, error: unknown, started
 function classifyError(error: unknown): CliFailureKind {
   const candidate = error as { timedOut?: boolean; isCanceled?: boolean; code?: string; exitCode?: number }
   if (candidate?.timedOut) {
-    return "timeout"
+    return 'timeout'
   }
   if (candidate?.isCanceled) {
-    return "cancelled"
+    return 'cancelled'
   }
-  if (typeof candidate?.exitCode === "number") {
-    return "exit"
+  if (typeof candidate?.exitCode === 'number') {
+    return 'exit'
   }
   if (candidate?.code) {
-    return "spawn"
+    return 'spawn'
   }
-  return "unknown"
+  return 'unknown'
 }
 
 function buildExecaOptions(options: CliExecutorOptions, streaming: boolean): ExecaOptions {
@@ -321,16 +321,16 @@ function buildExecaOptions(options: CliExecutorOptions, streaming: boolean): Exe
     cancelSignal: options.signal,
     input: options.input,
     reject: false,
-    stdout: streaming ? ["pipe", "pipe"] : "pipe",
-    stderr: streaming ? ["pipe", "pipe"] : "pipe",
-    stdin: options.input ? "pipe" : "ignore",
+    stdout: streaming ? ['pipe', 'pipe'] : 'pipe',
+    stderr: streaming ? ['pipe', 'pipe'] : 'pipe',
+    stdin: options.input ? 'pipe' : 'ignore',
   }
 }
 
 function toResult(rawResult: Awaited<ReturnType<typeof execa>>, metadata: CliCommandMetadata, startedAt: number): CliExecutionResult {
-  const stdout = typeof rawResult.stdout === "string" ? rawResult.stdout : ""
-  const stderr = typeof rawResult.stderr === "string" ? rawResult.stderr : ""
-  const exitCode = typeof rawResult.exitCode === "number" ? rawResult.exitCode : null
+  const stdout = typeof rawResult.stdout === 'string' ? rawResult.stdout : ''
+  const stderr = typeof rawResult.stderr === 'string' ? rawResult.stderr : ''
+  const exitCode = typeof rawResult.exitCode === 'number' ? rawResult.exitCode : null
   const signal = rawResult.signal ?? null
   const success = rawResult.exitCode === 0 && !rawResult.failed && !rawResult.timedOut && !rawResult.isCanceled
 
@@ -345,7 +345,7 @@ function toResult(rawResult: Awaited<ReturnType<typeof execa>>, metadata: CliCom
     error: success
       ? undefined
       : {
-          kind: rawResult.timedOut ? "timeout" : rawResult.isCanceled ? "cancelled" : "exit",
+          kind: rawResult.timedOut ? 'timeout' : rawResult.isCanceled ? 'cancelled' : 'exit',
           message: rawResult.shortMessage || rawResult.message || `Command failed: ${metadata.displayCommand}`,
         },
   }
@@ -363,10 +363,10 @@ function toErrorResult(error: unknown, metadata: CliCommandMetadata, startedAt: 
 
   return {
     success: false,
-    exitCode: typeof candidate.exitCode === "number" ? candidate.exitCode : null,
+    exitCode: typeof candidate.exitCode === 'number' ? candidate.exitCode : null,
     signal: candidate.signal ?? null,
-    stdout: candidate.stdout ?? "",
-    stderr: candidate.stderr ?? "",
+    stdout: candidate.stdout ?? '',
+    stderr: candidate.stderr ?? '',
     durationMs: Date.now() - startedAt,
     command: metadata,
     error: {
@@ -404,8 +404,8 @@ export async function executeCliStreaming(options: CliExecutorOptions): Promise<
 
   try {
     const subprocess = execa(plan.command, plan.args, buildExecaOptions(plan.options, true))
-    subprocess.stdout?.on("data", (chunk) => options.onOutput?.("stdout", normalizeChunk(chunk)))
-    subprocess.stderr?.on("data", (chunk) => options.onOutput?.("stderr", normalizeChunk(chunk)))
+    subprocess.stdout?.on('data', (chunk) => options.onOutput?.('stdout', normalizeChunk(chunk)))
+    subprocess.stderr?.on('data', (chunk) => options.onOutput?.('stderr', normalizeChunk(chunk)))
     const rawResult = await subprocess
     return toResult(rawResult, plan.metadata, startedAt)
   } catch (error) {

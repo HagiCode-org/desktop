@@ -1,4 +1,4 @@
-import { SEMVER_MAX_LENGTH, SEMVER_PATTERN, type TELEMETRY_PREVIOUS_EXIT_STATES } from "../../shared/telemetry-events.js"
+import { SEMVER_MAX_LENGTH, SEMVER_PATTERN, type TELEMETRY_PREVIOUS_EXIT_STATES } from '../../shared/telemetry-events.js'
 
 export type PreviousExitState = (typeof TELEMETRY_PREVIOUS_EXIT_STATES)[number]
 
@@ -53,32 +53,32 @@ export function createRunState(store: RunStateStore, clock: RunStateClock = { no
     beginLaunch({ installIdCreated }) {
       const now = clock.now()
       let readable = true
-      let marker: RunStateValues["telemetryRunMarker"] | undefined
+      let marker: RunStateValues['telemetryRunMarker'] | undefined
       let firstLaunchAt: number | undefined
       try {
-        marker = store.get("telemetryRunMarker")
-        firstLaunchAt = readTimestamp(store.get("telemetryFirstLaunchAt"))
+        marker = store.get('telemetryRunMarker')
+        firstLaunchAt = readTimestamp(store.get('telemetryFirstLaunchAt'))
       } catch {
         readable = false
       }
 
       let previousExit: PreviousExitState
-      if (!readable) previousExit = "unknown"
-      else if (marker) previousExit = "unclean"
-      else if (firstLaunchAt !== undefined) previousExit = "normal"
+      if (!readable) previousExit = 'unknown'
+      else if (marker) previousExit = 'unclean'
+      else if (firstLaunchAt !== undefined) previousExit = 'normal'
       // An install ID that already existed means an install from before this state existed.
-      else if (!installIdCreated) previousExit = "unknown"
-      else previousExit = "first_launch"
+      else if (!installIdCreated) previousExit = 'unknown'
+      else previousExit = 'first_launch'
 
       let writable = true
       try {
-        store.set("telemetryRunMarker", { startedAt: now })
+        store.set('telemetryRunMarker', { startedAt: now })
         // Never overwrite a first-launch time that could not be read.
-        if (readable && firstLaunchAt === undefined) store.set("telemetryFirstLaunchAt", now)
+        if (readable && firstLaunchAt === undefined) store.set('telemetryFirstLaunchAt', now)
       } catch {
         writable = false
       }
-      if (!writable) previousExit = "unknown"
+      if (!writable) previousExit = 'unknown'
 
       const firstLaunchKnown = readable ? (firstLaunchAt ?? (writable ? now : undefined)) : undefined
       return {
@@ -89,7 +89,7 @@ export function createRunState(store: RunStateStore, clock: RunStateClock = { no
 
     clearRunMarker() {
       try {
-        store.delete("telemetryRunMarker")
+        store.delete('telemetryRunMarker')
       } catch {
         /* a leftover marker is classified as unclean next launch; nothing else to do */
       }
@@ -98,8 +98,8 @@ export function createRunState(store: RunStateStore, clock: RunStateClock = { no
     detectUpgrade(currentVersion) {
       let stored: string | undefined
       try {
-        stored = store.get("telemetryLastVersion")
-        if (stored !== currentVersion) store.set("telemetryLastVersion", currentVersion)
+        stored = store.get('telemetryLastVersion')
+        if (stored !== currentVersion) store.set('telemetryLastVersion', currentVersion)
       } catch {
         return null
       }
@@ -116,8 +116,8 @@ export function createRunState(store: RunStateStore, clock: RunStateClock = { no
       let readFailed = false
       let firstLaunchAt: number | undefined
       try {
-        alreadyEmitted = store.get("telemetryFirstServiceEmitted") === true
-        firstLaunchAt = readTimestamp(store.get("telemetryFirstLaunchAt"))
+        alreadyEmitted = store.get('telemetryFirstServiceEmitted') === true
+        firstLaunchAt = readTimestamp(store.get('telemetryFirstLaunchAt'))
       } catch {
         readFailed = true
       }
@@ -125,7 +125,7 @@ export function createRunState(store: RunStateStore, clock: RunStateClock = { no
 
       // The flag is written before the caller sends the event, so a crash after sending cannot repeat it.
       try {
-        store.set("telemetryFirstServiceEmitted", true)
+        store.set('telemetryFirstServiceEmitted', true)
       } catch {
         /* the in-memory guard limits this launch to one event */
       }
@@ -137,7 +137,7 @@ export function createRunState(store: RunStateStore, clock: RunStateClock = { no
 }
 
 function readTimestamp(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined
 }
 
 function daysBetween(from: number, to: number): number {
@@ -145,5 +145,5 @@ function daysBetween(from: number, to: number): number {
 }
 
 function isSemver(value: unknown): value is string {
-  return typeof value === "string" && value.length <= SEMVER_MAX_LENGTH && SEMVER_PATTERN.test(value)
+  return typeof value === 'string' && value.length <= SEMVER_MAX_LENGTH && SEMVER_PATTERN.test(value)
 }

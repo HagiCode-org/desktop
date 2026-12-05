@@ -1,7 +1,7 @@
-import assert from "node:assert/strict"
-import { describe, it } from "node:test"
-import { PackageSourceConfigManager } from "../package-source-config-manager.js"
-import { OFFICIAL_SERVER_HTTP_INDEX_URL } from "../../shared/package-source-defaults.js"
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { PackageSourceConfigManager } from '../package-source-config-manager.js'
+import { OFFICIAL_SERVER_HTTP_INDEX_URL } from '../../shared/package-source-defaults.js'
 
 class MockStore {
   private data: Record<string, unknown>
@@ -24,14 +24,14 @@ class MockStore {
   }
 }
 
-describe("package source validation", () => {
-  it("rejects an empty local-folder source without mutating the active saved source", () => {
+describe('package source validation', () => {
+  it('rejects an empty local-folder source without mutating the active saved source', () => {
     const officialSource = {
-      id: "http-index-default",
-      type: "http-index" as const,
-      name: "Official",
+      id: 'http-index-default',
+      type: 'http-index' as const,
+      name: 'Official',
       indexUrl: OFFICIAL_SERVER_HTTP_INDEX_URL,
-      createdAt: "2026-04-11T00:00:00.000Z",
+      createdAt: '2026-04-11T00:00:00.000Z',
     }
     const store = new MockStore({
       sources: [officialSource],
@@ -42,9 +42,9 @@ describe("package source validation", () => {
 
     assert.throws(() => {
       manager.addSource({
-        type: "local-folder",
-        name: "Local folder source",
-        path: "",
+        type: 'local-folder',
+        name: 'Local folder source',
+        path: '',
       })
     }, /Local folder source requires a path/)
 

@@ -1,17 +1,17 @@
-import log from "electron-log"
-import type { MsstoreDonationTipProductId } from "../../types/msstore-donation-item.js"
-import type { StoreLicensePurchaseOutcome } from "../../types/store-license.js"
+import log from 'electron-log'
+import type { MsstoreDonationTipProductId } from '../../types/msstore-donation-item.js'
+import type { StoreLicensePurchaseOutcome } from '../../types/store-license.js'
 
 export interface TipConsumableDeps {
   purchase: (productId: MsstoreDonationTipProductId) => Promise<{ outcome: StoreLicensePurchaseOutcome }>
 }
 
 export interface TipConsumableOrchestratorResult {
-  outcome: StoreLicensePurchaseOutcome | "busy"
+  outcome: StoreLicensePurchaseOutcome | 'busy'
   localCountIncremented: boolean
 }
 
-const successPurchaseOutcomes = new Set<StoreLicensePurchaseOutcome>(["succeeded", "already-purchased"])
+const successPurchaseOutcomes = new Set<StoreLicensePurchaseOutcome>(['succeeded', 'already-purchased'])
 
 let inFlight: Promise<TipConsumableOrchestratorResult> | null = null
 
@@ -20,18 +20,18 @@ let inFlight: Promise<TipConsumableOrchestratorResult> | null = null
  */
 export async function purchaseSimpleTip(deps: TipConsumableDeps, productId: MsstoreDonationTipProductId): Promise<TipConsumableOrchestratorResult> {
   if (inFlight) {
-    log.info("[TipConsumable] purchase blocked - another operation in flight", { productId })
+    log.info('[TipConsumable] purchase blocked - another operation in flight', { productId })
     return {
-      outcome: "busy",
+      outcome: 'busy',
       localCountIncremented: false,
     }
   }
 
   const run = (async (): Promise<TipConsumableOrchestratorResult> => {
-    log.info("[TipConsumable] purchase start", { productId })
+    log.info('[TipConsumable] purchase start', { productId })
     try {
       const result = await deps.purchase(productId)
-      log.info("[TipConsumable] purchase result", {
+      log.info('[TipConsumable] purchase result', {
         productId,
         outcome: result.outcome,
       })
@@ -40,12 +40,12 @@ export async function purchaseSimpleTip(deps: TipConsumableDeps, productId: Msst
         localCountIncremented: successPurchaseOutcomes.has(result.outcome),
       }
     } catch (error) {
-      log.error("[TipConsumable] purchase threw", {
+      log.error('[TipConsumable] purchase threw', {
         productId,
         error: error instanceof Error ? error.message : String(error),
       })
       return {
-        outcome: "failed" as StoreLicensePurchaseOutcome,
+        outcome: 'failed' as StoreLicensePurchaseOutcome,
         localCountIncremented: false,
       }
     }

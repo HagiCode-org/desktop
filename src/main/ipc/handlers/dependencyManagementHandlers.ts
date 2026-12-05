@@ -1,7 +1,7 @@
-import { electron } from "../../../electron-api.js"
-import type { BrowserWindow } from "electron"
-import type DependencyManagementService from "../../dependency-management-service.js"
-import { dependencyManagementChannels, type NpmMirrorSettingsInput } from "../../../types/dependency-management.js"
+import { electron } from '../../../electron-api.js'
+import type { BrowserWindow } from 'electron'
+import type DependencyManagementService from '../../dependency-management-service.js'
+import { dependencyManagementChannels, type NpmMirrorSettingsInput } from '../../../types/dependency-management.js'
 
 const { BrowserWindow: ElectronBrowserWindow, ipcMain } = electron
 
@@ -43,7 +43,7 @@ export function registerDependencyManagementHandlers(deps: { dependencyManagemen
 
   const handleSnapshot = async () => {
     if (!state.dependencyManagementService) {
-      throw new Error("DependencyManagementService is not initialized")
+      throw new Error('DependencyManagementService is not initialized')
     }
 
     return state.dependencyManagementService.getSnapshot()
@@ -51,7 +51,7 @@ export function registerDependencyManagementHandlers(deps: { dependencyManagemen
 
   const handleRefresh = async () => {
     if (!state.dependencyManagementService) {
-      throw new Error("DependencyManagementService is not initialized")
+      throw new Error('DependencyManagementService is not initialized')
     }
 
     return state.dependencyManagementService.getSnapshot()
@@ -59,7 +59,7 @@ export function registerDependencyManagementHandlers(deps: { dependencyManagemen
 
   const handleGetMirrorSettings = async () => {
     if (!state.dependencyManagementService) {
-      throw new Error("DependencyManagementService is not initialized")
+      throw new Error('DependencyManagementService is not initialized')
     }
 
     return state.dependencyManagementService.getMirrorSettings()
@@ -67,7 +67,7 @@ export function registerDependencyManagementHandlers(deps: { dependencyManagemen
 
   const handleSetMirrorSettings = async (_event: Electron.IpcMainInvokeEvent, settings: NpmMirrorSettingsInput) => {
     if (!state.dependencyManagementService) {
-      throw new Error("DependencyManagementService is not initialized")
+      throw new Error('DependencyManagementService is not initialized')
     }
 
     return state.dependencyManagementService.setMirrorSettings(settings)

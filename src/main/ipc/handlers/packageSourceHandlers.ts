@@ -1,9 +1,9 @@
-import { electron } from "../../../electron-api.js"
-import type { BrowserWindow } from "electron"
-import { VersionManager } from "../../version-manager.js"
-import { ConfigManager } from "../../config.js"
-import { resolveEffectiveServiceRegion, serviceRegionPreferenceAfterSourceChange } from "../../../shared/service-region.js"
-import type { ServiceRegionState } from "../../../types/service-region.js"
+import { electron } from '../../../electron-api.js'
+import type { BrowserWindow } from 'electron'
+import { VersionManager } from '../../version-manager.js'
+import { ConfigManager } from '../../config.js'
+import { resolveEffectiveServiceRegion, serviceRegionPreferenceAfterSourceChange } from '../../../shared/service-region.js'
+import type { ServiceRegionState } from '../../../types/service-region.js'
 
 const { ipcMain } = electron
 
@@ -30,33 +30,33 @@ export function registerPackageSourceHandlers(deps: { versionManager: VersionMan
   state.mainWindow = deps.mainWindow
   state.configManager = deps.configManager ?? null
 
-  ipcMain.handle("package-source:get-config", async () => {
+  ipcMain.handle('package-source:get-config', async () => {
     if (!state.versionManager) {
       return null
     }
     try {
       return state.versionManager.getCurrentSourceConfig()
     } catch (error) {
-      console.error("Failed to get package source config:", error)
+      console.error('Failed to get package source config:', error)
       return null
     }
   })
 
-  ipcMain.handle("package-source:get-all-configs", async () => {
+  ipcMain.handle('package-source:get-all-configs', async () => {
     if (!state.versionManager) {
       return []
     }
     try {
       return state.versionManager.getAllSourceConfigs()
     } catch (error) {
-      console.error("Failed to get all package source configs:", error)
+      console.error('Failed to get all package source configs:', error)
       return []
     }
   })
 
-  ipcMain.handle("package-source:set-config", async (_, config) => {
+  ipcMain.handle('package-source:set-config', async (_, config) => {
     if (!state.versionManager) {
-      return { success: false, error: "Version manager not initialized" }
+      return { success: false, error: 'Version manager not initialized' }
     }
     try {
       const previousConfig = state.versionManager.getCurrentSourceConfig()
@@ -64,12 +64,12 @@ export function registerPackageSourceHandlers(deps: { versionManager: VersionMan
       if (result.success) {
         const newConfig = state.versionManager.getCurrentSourceConfig()
         syncServiceRegionAfterSourceChange(previousConfig, newConfig)
-        state.mainWindow?.webContents.send("package-source:configChanged", newConfig)
-        state.mainWindow?.webContents.send("version:list:changed")
+        state.mainWindow?.webContents.send('package-source:configChanged', newConfig)
+        state.mainWindow?.webContents.send('version:list:changed')
       }
       return result
     } catch (error) {
-      console.error("Failed to set package source config:", error)
+      console.error('Failed to set package source config:', error)
       return {
         success: false,
         error: error instanceof Error ? error.message : String(error),
@@ -77,9 +77,9 @@ export function registerPackageSourceHandlers(deps: { versionManager: VersionMan
     }
   })
 
-  ipcMain.handle("package-source:switch-source", async (_, sourceId: string) => {
+  ipcMain.handle('package-source:switch-source', async (_, sourceId: string) => {
     if (!state.versionManager) {
-      return { success: false, error: "Version manager not initialized" }
+      return { success: false, error: 'Version manager not initialized' }
     }
     try {
       const previousConfig = state.versionManager.getCurrentSourceConfig()
@@ -87,12 +87,12 @@ export function registerPackageSourceHandlers(deps: { versionManager: VersionMan
       if (success) {
         const newConfig = state.versionManager.getCurrentSourceConfig()
         syncServiceRegionAfterSourceChange(previousConfig, newConfig)
-        state.mainWindow?.webContents.send("package-source:configChanged", newConfig)
-        state.mainWindow?.webContents.send("version:list:changed")
+        state.mainWindow?.webContents.send('package-source:configChanged', newConfig)
+        state.mainWindow?.webContents.send('version:list:changed')
       }
       return { success }
     } catch (error) {
-      console.error("Failed to switch package source:", error)
+      console.error('Failed to switch package source:', error)
       return {
         success: false,
         error: error instanceof Error ? error.message : String(error),
@@ -100,14 +100,14 @@ export function registerPackageSourceHandlers(deps: { versionManager: VersionMan
     }
   })
 
-  ipcMain.handle("package-source:validate-config", async (_, config) => {
+  ipcMain.handle('package-source:validate-config', async (_, config) => {
     if (!state.versionManager) {
-      return { valid: false, error: "Version manager not initialized" }
+      return { valid: false, error: 'Version manager not initialized' }
     }
     try {
       return await state.versionManager.validateSourceConfig(config)
     } catch (error) {
-      console.error("Failed to validate package source config:", error)
+      console.error('Failed to validate package source config:', error)
       return {
         valid: false,
         error: error instanceof Error ? error.message : String(error),
@@ -115,27 +115,27 @@ export function registerPackageSourceHandlers(deps: { versionManager: VersionMan
     }
   })
 
-  ipcMain.handle("package-source:scan-folder", async (_, folderPath: string) => {
+  ipcMain.handle('package-source:scan-folder', async (_, folderPath: string) => {
     if (!state.versionManager) {
-      return { success: false, error: "Version manager not initialized", versions: [] }
+      return { success: false, error: 'Version manager not initialized', versions: [] }
     }
     try {
       const tempConfig = {
-        type: "local-folder" as const,
+        type: 'local-folder' as const,
         path: folderPath,
-        name: "Temporary scan",
+        name: 'Temporary scan',
       }
 
       const validationResult = await state.versionManager.validateSourceConfig(tempConfig)
       if (!validationResult.valid) {
         return {
           success: false,
-          error: validationResult.error || "Invalid folder path",
+          error: validationResult.error || 'Invalid folder path',
           versions: [],
         }
       }
 
-      const { LocalFolderPackageSource } = await import("../../package-sources/local-folder-source.js")
+      const { LocalFolderPackageSource } = await import('../../package-sources/local-folder-source.js')
       const tempSource = new LocalFolderPackageSource(tempConfig)
       const versions = await tempSource.listAvailableVersions()
 
@@ -145,7 +145,7 @@ export function registerPackageSourceHandlers(deps: { versionManager: VersionMan
         count: versions.length,
       }
     } catch (error) {
-      console.error("Failed to scan folder:", error)
+      console.error('Failed to scan folder:', error)
       return {
         success: false,
         error: error instanceof Error ? error.message : String(error),
@@ -154,13 +154,13 @@ export function registerPackageSourceHandlers(deps: { versionManager: VersionMan
     }
   })
 
-  ipcMain.handle("package-source:fetch-http-index", async (_, config: { indexUrl: string; baseUrl?: string; authToken?: string }) => {
+  ipcMain.handle('package-source:fetch-http-index', async (_, config: { indexUrl: string; baseUrl?: string; authToken?: string }) => {
     if (!state.versionManager) {
-      return { success: false, error: "Version manager not initialized", versions: [] }
+      return { success: false, error: 'Version manager not initialized', versions: [] }
     }
     try {
       const httpIndexConfig = {
-        type: "http-index" as const,
+        type: 'http-index' as const,
         ...config,
       }
 
@@ -168,12 +168,12 @@ export function registerPackageSourceHandlers(deps: { versionManager: VersionMan
       if (!validationResult.valid) {
         return {
           success: false,
-          error: validationResult.error || "Invalid HTTP index configuration",
+          error: validationResult.error || 'Invalid HTTP index configuration',
           versions: [],
         }
       }
 
-      const { HttpIndexPackageSource } = await import("../../package-sources/http-index-source.js")
+      const { HttpIndexPackageSource } = await import('../../package-sources/http-index-source.js')
       const tempSource = new HttpIndexPackageSource(httpIndexConfig)
       const versions = await tempSource.listAvailableVersions()
 
@@ -183,7 +183,7 @@ export function registerPackageSourceHandlers(deps: { versionManager: VersionMan
         count: versions.length,
       }
     } catch (error) {
-      console.error("Failed to fetch HTTP index:", error)
+      console.error('Failed to fetch HTTP index:', error)
       return {
         success: false,
         error: error instanceof Error ? error.message : String(error),
@@ -192,10 +192,10 @@ export function registerPackageSourceHandlers(deps: { versionManager: VersionMan
     }
   })
 
-  console.log("[IPC] Package source handlers registered")
+  console.log('[IPC] Package source handlers registered')
 }
 
-function syncServiceRegionAfterSourceChange(previousConfig: ReturnType<VersionManager["getCurrentSourceConfig"]>, currentConfig: ReturnType<VersionManager["getCurrentSourceConfig"]>): void {
+function syncServiceRegionAfterSourceChange(previousConfig: ReturnType<VersionManager['getCurrentSourceConfig']>, currentConfig: ReturnType<VersionManager['getCurrentSourceConfig']>): void {
   const configManager = state.configManager
   if (!configManager) {
     return
@@ -211,5 +211,5 @@ function syncServiceRegionAfterSourceChange(previousConfig: ReturnType<VersionMa
     region: resolveEffectiveServiceRegion(configManager.getServiceRegionPreference(), currentConfig),
     isExplicit: configManager.getServiceRegionPreference() !== undefined,
   }
-  state.mainWindow?.webContents.send("service-region:changed", statePayload)
+  state.mainWindow?.webContents.send('service-region:changed', statePayload)
 }

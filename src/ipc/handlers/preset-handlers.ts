@@ -1,6 +1,6 @@
-import log from "electron-log"
-import { PresetLoader } from "../../services/preset-loader.js"
-import { PresetCacheManager } from "../../services/preset-cache-manager.js"
+import log from 'electron-log'
+import { PresetLoader } from '../../services/preset-loader.js'
+import { PresetCacheManager } from '../../services/preset-cache-manager.js'
 
 /**
  * IPC Handler type for preset handlers
@@ -21,14 +21,14 @@ let presetCacheManager: PresetCacheManager | null = null
  */
 export function initializePresetServices() {
   if (presetCacheManager) {
-    log.warn("[PresetHandlers] Services already initialized")
+    log.warn('[PresetHandlers] Services already initialized')
     return
   }
 
   presetCacheManager = new PresetCacheManager()
   presetLoader = new PresetLoader(presetCacheManager)
 
-  log.info("[PresetHandlers] Preset services initialized")
+  log.info('[PresetHandlers] Preset services initialized')
 }
 
 /**
@@ -37,22 +37,22 @@ export function initializePresetServices() {
 export const presetFetchHandler: IPCInvokeHandler<void, any> = async (_event) => {
   try {
     if (!presetLoader) {
-      throw new Error("Preset services not initialized")
+      throw new Error('Preset services not initialized')
     }
 
-    log.info("[PresetHandlers] preset:fetch invoked")
+    log.info('[PresetHandlers] preset:fetch invoked')
 
     const result = await presetLoader.fetchPreset()
 
     return result
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error)
-    log.error("[PresetHandlers] preset:fetch error:", errorMessage)
+    log.error('[PresetHandlers] preset:fetch error:', errorMessage)
 
     return {
       success: false,
       error: errorMessage,
-      source: "fallback",
+      source: 'fallback',
     }
   }
 }
@@ -63,22 +63,22 @@ export const presetFetchHandler: IPCInvokeHandler<void, any> = async (_event) =>
 export const presetRefreshHandler: IPCInvokeHandler<void, any> = async (_event) => {
   try {
     if (!presetLoader) {
-      throw new Error("Preset services not initialized")
+      throw new Error('Preset services not initialized')
     }
 
-    log.info("[PresetHandlers] preset:refresh invoked")
+    log.info('[PresetHandlers] preset:refresh invoked')
 
     const result = await presetLoader.refreshPreset()
 
     return result
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error)
-    log.error("[PresetHandlers] preset:refresh error:", errorMessage)
+    log.error('[PresetHandlers] preset:refresh error:', errorMessage)
 
     return {
       success: false,
       error: errorMessage,
-      source: "fallback",
+      source: 'fallback',
     }
   }
 }
@@ -89,17 +89,17 @@ export const presetRefreshHandler: IPCInvokeHandler<void, any> = async (_event) 
 export const presetClearCacheHandler: IPCInvokeHandler<void, any> = async (_event) => {
   try {
     if (!presetLoader) {
-      throw new Error("Preset services not initialized")
+      throw new Error('Preset services not initialized')
     }
 
-    log.info("[PresetHandlers] preset:clear-cache invoked")
+    log.info('[PresetHandlers] preset:clear-cache invoked')
 
     const result = await presetLoader.clearCache()
 
     return result
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error)
-    log.error("[PresetHandlers] preset:clear-cache error:", errorMessage)
+    log.error('[PresetHandlers] preset:clear-cache error:', errorMessage)
 
     return {
       success: false,
@@ -114,10 +114,10 @@ export const presetClearCacheHandler: IPCInvokeHandler<void, any> = async (_even
 export const presetGetProviderHandler: IPCInvokeHandler<string, any> = async (_event, providerId: string) => {
   try {
     if (!presetLoader) {
-      throw new Error("Preset services not initialized")
+      throw new Error('Preset services not initialized')
     }
 
-    log.info("[PresetHandlers] preset:get-provider invoked for:", providerId)
+    log.info('[PresetHandlers] preset:get-provider invoked for:', providerId)
 
     const result = await presetLoader.getProviderPreset(providerId)
 
@@ -127,7 +127,7 @@ export const presetGetProviderHandler: IPCInvokeHandler<string, any> = async (_e
     }
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error)
-    log.error("[PresetHandlers] preset:get-provider error:", errorMessage)
+    log.error('[PresetHandlers] preset:get-provider error:', errorMessage)
 
     return {
       success: false,
@@ -143,10 +143,10 @@ export const presetGetProviderHandler: IPCInvokeHandler<string, any> = async (_e
 export const presetGetAllProvidersHandler: IPCInvokeHandler<void, any> = async (_event) => {
   try {
     if (!presetLoader) {
-      throw new Error("Preset services not initialized")
+      throw new Error('Preset services not initialized')
     }
 
-    log.info("[PresetHandlers] preset:get-all-providers invoked")
+    log.info('[PresetHandlers] preset:get-all-providers invoked')
 
     const providers = await presetLoader.getAvailableProviders()
 
@@ -156,7 +156,7 @@ export const presetGetAllProvidersHandler: IPCInvokeHandler<void, any> = async (
     }
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error)
-    log.error("[PresetHandlers] preset:get-all-providers error:", errorMessage)
+    log.error('[PresetHandlers] preset:get-all-providers error:', errorMessage)
 
     return {
       success: false,
@@ -172,10 +172,10 @@ export const presetGetAllProvidersHandler: IPCInvokeHandler<void, any> = async (
 export const presetGetCacheStatsHandler: IPCInvokeHandler<void, any> = async (_event) => {
   try {
     if (!presetLoader) {
-      throw new Error("Preset services not initialized")
+      throw new Error('Preset services not initialized')
     }
 
-    log.info("[PresetHandlers] preset:get-cache-stats invoked")
+    log.info('[PresetHandlers] preset:get-cache-stats invoked')
 
     const stats = await presetLoader.getCacheStats()
 
@@ -185,7 +185,7 @@ export const presetGetCacheStatsHandler: IPCInvokeHandler<void, any> = async (_e
     }
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error)
-    log.error("[PresetHandlers] preset:get-cache-stats error:", errorMessage)
+    log.error('[PresetHandlers] preset:get-cache-stats error:', errorMessage)
 
     return {
       success: false,

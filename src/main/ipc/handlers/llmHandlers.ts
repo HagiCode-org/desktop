@@ -1,10 +1,10 @@
-import { electron } from "../../../electron-api.js"
-import { PathManager } from "../../path-manager.js"
-import type { RegionDetector } from "../../region-detector.js"
-import type { VersionManager } from "../../version-manager.js"
-import { loadLlmPromptFromManifest, type LlmPromptRegionOverride } from "../../llm-prompt-loader.js"
-import { PromptResourceResolver, type PromptResourceKey } from "../../prompt-resource-resolver.js"
-import { PromptGuidanceService } from "../../prompt-guidance-service.js"
+import { electron } from '../../../electron-api.js'
+import { PathManager } from '../../path-manager.js'
+import type { RegionDetector } from '../../region-detector.js'
+import type { VersionManager } from '../../version-manager.js'
+import { loadLlmPromptFromManifest, type LlmPromptRegionOverride } from '../../llm-prompt-loader.js'
+import { PromptResourceResolver, type PromptResourceKey } from '../../prompt-resource-resolver.js'
+import { PromptGuidanceService } from '../../prompt-guidance-service.js'
 
 const { app, ipcMain } = electron
 
@@ -82,16 +82,16 @@ export function registerLlmHandlers(deps: { versionManager?: VersionManager | nu
     })
   }
 
-  ipcMain.handle("llm:get-prompt-guidance", async (_event, resourceKey: PromptResourceKey, customPromptPath?: string) => {
+  ipcMain.handle('llm:get-prompt-guidance', async (_event, resourceKey: PromptResourceKey, customPromptPath?: string) => {
     return getPromptGuidance(resourceKey, customPromptPath)
   })
 
-  ipcMain.handle("llm:get-version-prompt-guidance", async (_event, versionId: string, region?: "cn" | "international") => {
+  ipcMain.handle('llm:get-version-prompt-guidance', async (_event, versionId: string, region?: 'cn' | 'international') => {
     return getPromptGuidanceService().buildVersionGuidance({
       versionId,
       region,
     })
   })
 
-  console.log("[IPC] LLM handlers registered")
+  console.log('[IPC] LLM handlers registered')
 }

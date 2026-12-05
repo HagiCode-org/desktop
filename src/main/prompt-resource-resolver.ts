@@ -1,9 +1,9 @@
-import fs from "node:fs/promises"
-import path from "node:path"
+import fs from 'node:fs/promises'
+import path from 'node:path'
 
-export type PromptResourceKey = "smartConfig"
-export type PromptSource = "custom" | "active-version" | "packaged-resource" | "development-root"
-export type PromptResolveErrorCode = "INVALID_PROMPT_PATH" | "PROMPT_NOT_FOUND"
+export type PromptResourceKey = 'smartConfig'
+export type PromptSource = 'custom' | 'active-version' | 'packaged-resource' | 'development-root'
+export type PromptResolveErrorCode = 'INVALID_PROMPT_PATH' | 'PROMPT_NOT_FOUND'
 
 export interface ActiveVersionContext {
   id: string
@@ -45,7 +45,7 @@ interface ResolveInput {
 }
 
 const RESOURCE_RELATIVE_PATH: Record<PromptResourceKey, string> = {
-  smartConfig: path.join("config", "config-prompt.llm.txt"),
+  smartConfig: path.join('config', 'config-prompt.llm.txt'),
 }
 
 export class PromptResourceResolver {
@@ -72,7 +72,7 @@ export class PromptResourceResolver {
           success: true,
           resourceKey: input.resourceKey,
           resolvedPath: normalizedCustomPath,
-          source: "custom",
+          source: 'custom',
           attemptedPaths,
           activeVersion: input.activeVersion?.id,
         }
@@ -81,7 +81,7 @@ export class PromptResourceResolver {
       return {
         success: false,
         resourceKey: input.resourceKey,
-        errorCode: "INVALID_PROMPT_PATH",
+        errorCode: 'INVALID_PROMPT_PATH',
         error: `Prompt file not found: ${normalizedCustomPath}`,
         attemptedPaths,
         activeVersion: input.activeVersion?.id,
@@ -106,7 +106,7 @@ export class PromptResourceResolver {
     return {
       success: false,
       resourceKey: input.resourceKey,
-      errorCode: "PROMPT_NOT_FOUND",
+      errorCode: 'PROMPT_NOT_FOUND',
       error: `Prompt file not found for ${input.resourceKey}`,
       attemptedPaths,
       activeVersion: input.activeVersion?.id,
@@ -125,20 +125,20 @@ export class PromptResourceResolver {
     }
 
     if (activeVersion?.installedPath) {
-      pushUnique(path.join(activeVersion.installedPath, relativePath), "active-version")
+      pushUnique(path.join(activeVersion.installedPath, relativePath), 'active-version')
     }
 
     if (runtime.isPackaged) {
       if (runtime.processResourcesPath) {
-        pushUnique(path.join(runtime.processResourcesPath, relativePath), "packaged-resource")
-        pushUnique(path.join(runtime.processResourcesPath, "app.asar.unpacked", relativePath), "packaged-resource")
+        pushUnique(path.join(runtime.processResourcesPath, relativePath), 'packaged-resource')
+        pushUnique(path.join(runtime.processResourcesPath, 'app.asar.unpacked', relativePath), 'packaged-resource')
       }
-      pushUnique(path.join(runtime.appPath, relativePath), "packaged-resource")
+      pushUnique(path.join(runtime.appPath, relativePath), 'packaged-resource')
     } else {
-      pushUnique(path.join(runtime.appPath, relativePath), "development-root")
+      pushUnique(path.join(runtime.appPath, relativePath), 'development-root')
     }
 
-    pushUnique(path.join(runtime.cwd, relativePath), "development-root")
+    pushUnique(path.join(runtime.cwd, relativePath), 'development-root')
 
     return candidates
   }

@@ -8,9 +8,9 @@ interface ElectronAppLike {
 
 type EnvSource = NodeJS.ProcessEnv | Record<string, string | undefined>
 
-export const ELECTRON_SANDBOX_OVERRIDE_ENV_KEY = "HAGICODE_DISABLE_ELECTRON_SANDBOX"
+export const ELECTRON_SANDBOX_OVERRIDE_ENV_KEY = 'HAGICODE_DISABLE_ELECTRON_SANDBOX'
 
-export type ElectronSandboxStartupMode = "default" | "sandbox-disabled-env-override"
+export type ElectronSandboxStartupMode = 'default' | 'sandbox-disabled-env-override'
 
 export interface ElectronStartupSwitch {
   name: string
@@ -25,7 +25,7 @@ export interface ElectronSandboxOverrideDecision {
   normalizedValue: string | null
   truthyValues: readonly string[]
   electronSwitches: readonly ElectronStartupSwitch[]
-  reason: "truthy-env-var" | "missing-env-var" | "falsy-env-var"
+  reason: 'truthy-env-var' | 'missing-env-var' | 'falsy-env-var'
   processLevelOverride: boolean
   rendererSandboxSettingsChanged: false
   nodeIntegrationChanged: false
@@ -35,12 +35,12 @@ export interface ResolveElectronSandboxOverrideOptions {
   env?: EnvSource
 }
 
-export const ELECTRON_SANDBOX_OVERRIDE_TRUTHY_VALUES = Object.freeze(["1", "true", "yes", "on"])
+export const ELECTRON_SANDBOX_OVERRIDE_TRUTHY_VALUES = Object.freeze(['1', 'true', 'yes', 'on'])
 
-const ELECTRON_SANDBOX_DISABLE_SWITCHES: readonly ElectronStartupSwitch[] = Object.freeze([{ name: "no-sandbox" }])
+const ELECTRON_SANDBOX_DISABLE_SWITCHES: readonly ElectronStartupSwitch[] = Object.freeze([{ name: 'no-sandbox' }])
 
 function normalizeEnvValue(value: string | undefined): string | null {
-  if (typeof value !== "string") {
+  if (typeof value !== 'string') {
     return null
   }
 
@@ -60,13 +60,13 @@ export function resolveElectronSandboxOverride(options: ResolveElectronSandboxOv
 
   return {
     enabled,
-    mode: enabled ? "sandbox-disabled-env-override" : "default",
+    mode: enabled ? 'sandbox-disabled-env-override' : 'default',
     envKey: ELECTRON_SANDBOX_OVERRIDE_ENV_KEY,
     rawValue,
     normalizedValue,
     truthyValues: ELECTRON_SANDBOX_OVERRIDE_TRUTHY_VALUES,
     electronSwitches: enabled ? ELECTRON_SANDBOX_DISABLE_SWITCHES : [],
-    reason: enabled ? "truthy-env-var" : rawValue === null ? "missing-env-var" : "falsy-env-var",
+    reason: enabled ? 'truthy-env-var' : rawValue === null ? 'missing-env-var' : 'falsy-env-var',
     processLevelOverride: enabled,
     rendererSandboxSettingsChanged: false,
     nodeIntegrationChanged: false,

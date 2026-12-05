@@ -1,9 +1,9 @@
-import fs from "node:fs/promises"
-import path from "node:path"
-import { electron } from "../electron-api.js"
-import log from "electron-log"
-import type { PresetCacheData, CacheValidationResult, PresetIndex } from "../types/preset.js"
-import { CACHE_FILENAME, CACHE_MAX_SIZE_MB } from "../types/preset.js"
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { electron } from '../electron-api.js'
+import log from 'electron-log'
+import type { PresetCacheData, CacheValidationResult, PresetIndex } from '../types/preset.js'
+import { CACHE_FILENAME, CACHE_MAX_SIZE_MB } from '../types/preset.js'
 
 const { app } = electron
 
@@ -17,10 +17,10 @@ export class PresetCacheManager {
 
   constructor() {
     // Get user data directory from Electron
-    this.userDataPath = app.getPath("userData")
+    this.userDataPath = app.getPath('userData')
     this.cacheFilePath = path.join(this.userDataPath, CACHE_FILENAME)
 
-    log.info("[PresetCacheManager] Initialized with cache path:", this.cacheFilePath)
+    log.info('[PresetCacheManager] Initialized with cache path:', this.cacheFilePath)
   }
 
   /**
@@ -29,25 +29,25 @@ export class PresetCacheManager {
    */
   async getCachedPreset(): Promise<PresetCacheData | null> {
     try {
-      log.info("[PresetCacheManager] Reading cache from:", this.cacheFilePath)
+      log.info('[PresetCacheManager] Reading cache from:', this.cacheFilePath)
 
       // Check if cache file exists
       try {
         await fs.access(this.cacheFilePath)
       } catch {
-        log.info("[PresetCacheManager] Cache file does not exist")
+        log.info('[PresetCacheManager] Cache file does not exist')
         return null
       }
 
       // Read cache file
-      const content = await fs.readFile(this.cacheFilePath, "utf-8")
+      const content = await fs.readFile(this.cacheFilePath, 'utf-8')
 
       // Parse JSON and validate structure
       const cacheData = JSON.parse(content) as PresetCacheData
 
       // Validate cache data structure
       if (!this.validateCacheData(cacheData)) {
-        log.warn("[PresetCacheManager] Cache data validation failed, deleting cache")
+        log.warn('[PresetCacheManager] Cache data validation failed, deleting cache')
         await this.clearCache()
         return null
       }
@@ -56,21 +56,21 @@ export class PresetCacheManager {
       const stats = await fs.stat(this.cacheFilePath)
       const sizeMB = stats.size / (1024 * 1024)
       if (sizeMB > CACHE_MAX_SIZE_MB) {
-        log.warn("[PresetCacheManager] Cache file too large:", sizeMB.toFixed(2), "MB")
+        log.warn('[PresetCacheManager] Cache file too large:', sizeMB.toFixed(2), 'MB')
         await this.clearCache()
         return null
       }
 
-      log.info("[PresetCacheManager] Cache loaded successfully")
+      log.info('[PresetCacheManager] Cache loaded successfully')
       return cacheData
     } catch (error) {
-      log.error("[PresetCacheManager] Failed to read cache:", error)
+      log.error('[PresetCacheManager] Failed to read cache:', error)
 
       // If cache is corrupt, delete it
       try {
         await this.clearCache()
       } catch (clearError) {
-        log.error("[PresetCacheManager] Failed to clear corrupt cache:", clearError)
+        log.error('[PresetCacheManager] Failed to clear corrupt cache:', clearError)
       }
 
       return null
@@ -84,7 +84,7 @@ export class PresetCacheManager {
    */
   async setCachedPreset(presets: PresetIndex): Promise<{ success: boolean; error?: string }> {
     try {
-      log.info("[PresetCacheManager] Writing cache to:", this.cacheFilePath)
+      log.info('[PresetCacheManager] Writing cache to:', this.cacheFilePath)
 
       // Create cache data with metadata
       const now = Date.now()
@@ -105,17 +105,17 @@ export class PresetCacheManager {
         // Write to temp file with restricted permissions
         await fs.writeFile(tempPath, jsonString, {
           mode: 0o600,
-          encoding: "utf-8",
+          encoding: 'utf-8',
         })
 
         // Verify file was written correctly
-        const writtenContent = await fs.readFile(tempPath, "utf-8")
+        const writtenContent = await fs.readFile(tempPath, 'utf-8')
         JSON.parse(writtenContent) // Validate JSON
 
         // Atomic rename
         await fs.rename(tempPath, this.cacheFilePath)
 
-        log.info("[PresetCacheManager] Cache written successfully")
+        log.info('[PresetCacheManager] Cache written successfully')
         return { success: true }
       } catch (writeError) {
         // Clean up temp file on error
@@ -128,7 +128,7 @@ export class PresetCacheManager {
       }
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error)
-      log.error("[PresetCacheManager] Failed to write cache:", errorMessage)
+      log.error('[PresetCacheManager] Failed to write cache:', errorMessage)
 
       return {
         success: false,
@@ -157,7 +157,7 @@ export class PresetCacheManager {
       const ageMs = now - cacheData.timestamp
       const isExpired = now > cacheData.validUntil
 
-      log.info("[PresetCacheManager] Cache validation:", {
+      log.info('[PresetCacheManager] Cache validation:', {
         isValid: !isExpired,
         isExpired,
         ageHours: (ageMs / (1000 * 60 * 60)).toFixed(2),
@@ -170,7 +170,7 @@ export class PresetCacheManager {
         timestamp: cacheData.timestamp,
       }
     } catch (error) {
-      log.error("[PresetCacheManager] Cache validation error:", error)
+      log.error('[PresetCacheManager] Cache validation error:', error)
       return {
         isValid: false,
         isExpired: true,
@@ -185,24 +185,24 @@ export class PresetCacheManager {
    */
   async clearCache(): Promise<{ success: boolean; error?: string }> {
     try {
-      log.info("[PresetCacheManager] Clearing cache")
+      log.info('[PresetCacheManager] Clearing cache')
 
       // Check if cache file exists
       try {
         await fs.access(this.cacheFilePath)
       } catch {
-        log.info("[PresetCacheManager] Cache file does not exist, nothing to clear")
+        log.info('[PresetCacheManager] Cache file does not exist, nothing to clear')
         return { success: true }
       }
 
       // Delete cache file
       await fs.unlink(this.cacheFilePath)
 
-      log.info("[PresetCacheManager] Cache cleared successfully")
+      log.info('[PresetCacheManager] Cache cleared successfully')
       return { success: true }
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error)
-      log.error("[PresetCacheManager] Failed to clear cache:", errorMessage)
+      log.error('[PresetCacheManager] Failed to clear cache:', errorMessage)
 
       return {
         success: false,
@@ -234,7 +234,7 @@ export class PresetCacheManager {
       const ageMs = Date.now() - cacheData.timestamp
       return ageMs / (1000 * 60 * 60)
     } catch (error) {
-      log.error("[PresetCacheManager] Failed to get cache age:", error)
+      log.error('[PresetCacheManager] Failed to get cache age:', error)
       return 0
     }
   }
@@ -245,13 +245,13 @@ export class PresetCacheManager {
    * @returns True if valid
    */
   private validateCacheData(cacheData: unknown): cacheData is PresetCacheData {
-    if (!cacheData || typeof cacheData !== "object") {
+    if (!cacheData || typeof cacheData !== 'object') {
       return false
     }
 
     const data = cacheData as Record<string, unknown>
 
-    return typeof data.presets === "object" && typeof data.timestamp === "number" && typeof data.version === "string" && typeof data.validUntil === "number"
+    return typeof data.presets === 'object' && typeof data.timestamp === 'number' && typeof data.version === 'string' && typeof data.validUntil === 'number'
   }
 
   /**

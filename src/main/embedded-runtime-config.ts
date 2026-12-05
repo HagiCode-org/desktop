@@ -1,8 +1,8 @@
-import fs from "node:fs"
-import path from "node:path"
-import { getRuntimeManifestPath, readRuntimeManifestSection } from "./runtime-manifest-store.js"
+import fs from 'node:fs'
+import path from 'node:path'
+import { getRuntimeManifestPath, readRuntimeManifestSection } from './runtime-manifest-store.js'
 
-export const EMBEDDED_RUNTIME_METADATA_FILE = ".hagicode-runtime.json"
+export const EMBEDDED_RUNTIME_METADATA_FILE = '.hagicode-runtime.json'
 
 export interface PinnedEmbeddedRuntimeSource {
   provider: string
@@ -12,7 +12,7 @@ export interface PinnedEmbeddedRuntimeSource {
 
 export interface PinnedEmbeddedRuntimeTarget {
   rid: string
-  archiveType: "zip" | "tar.gz"
+  archiveType: 'zip' | 'tar.gz'
   downloadUrl: string
   aspNetCoreVersion: string
   netCoreVersion: string
@@ -42,7 +42,7 @@ export interface EmbeddedRuntimeStageMetadata {
   releaseDate: string
   downloadUrl: string
   sourceHost: string
-  archiveType: "zip" | "tar.gz"
+  archiveType: 'zip' | 'tar.gz'
   archivePath?: string
   dotnetPath: string
   runtimeRoot: string
@@ -53,21 +53,21 @@ export interface EmbeddedRuntimeStageMetadata {
 }
 
 export function detectPinnedRuntimePlatform(platform: NodeJS.Platform = process.platform, arch: string = process.arch): string {
-  if (platform === "linux") {
-    return arch === "arm64" ? "linux-arm64" : "linux-x64"
+  if (platform === 'linux') {
+    return arch === 'arm64' ? 'linux-arm64' : 'linux-x64'
   }
-  if (platform === "win32") {
-    return "win-x64"
+  if (platform === 'win32') {
+    return 'win-x64'
   }
-  if (platform === "darwin") {
-    return arch === "arm64" ? "osx-arm64" : "osx-x64"
+  if (platform === 'darwin') {
+    return arch === 'arm64' ? 'osx-arm64' : 'osx-x64'
   }
 
   throw new Error(`Unsupported pinned runtime platform: ${platform} ${arch}`)
 }
 
 export function getEmbeddedDotnetExecutableName(platform: string): string {
-  return platform.startsWith("win-") ? "dotnet.exe" : "dotnet"
+  return platform.startsWith('win-') ? 'dotnet.exe' : 'dotnet'
 }
 
 export function getPinnedRuntimeManifestPath(): string {
@@ -75,14 +75,14 @@ export function getPinnedRuntimeManifestPath(): string {
 }
 
 export function readPinnedRuntimeManifest(): PinnedEmbeddedRuntimeManifest {
-  return readRuntimeManifestSection<PinnedEmbeddedRuntimeManifest>("embeddedRuntime")
+  return readRuntimeManifestSection<PinnedEmbeddedRuntimeManifest>('embeddedRuntime')
 }
 
 export function resolvePinnedRuntimeTarget(platform: string): PinnedEmbeddedRuntimeTarget {
   const manifest = readPinnedRuntimeManifest()
   const target = manifest.platforms[platform]
   if (!target) {
-    const supported = Object.keys(manifest.platforms).sort().join(", ")
+    const supported = Object.keys(manifest.platforms).sort().join(', ')
     throw new Error(`Pinned embedded runtime is not configured for ${platform}. Supported targets: ${supported}`)
   }
 
@@ -98,12 +98,12 @@ export function assertOfficialMicrosoftDownloadUrl(downloadUrl: string, allowedH
     throw new Error(`Pinned runtime download URL is invalid: ${downloadUrl}`)
   }
 
-  if (parsed.protocol !== "https:") {
+  if (parsed.protocol !== 'https:') {
     throw new Error(`Pinned runtime download URL must use https: ${downloadUrl}`)
   }
 
   if (!allowedHosts.includes(parsed.hostname)) {
-    throw new Error(`Pinned runtime download URL must use an official Microsoft host (${allowedHosts.join(", ")}): ${downloadUrl}`)
+    throw new Error(`Pinned runtime download URL must use an official Microsoft host (${allowedHosts.join(', ')}): ${downloadUrl}`)
   }
 
   return parsed
@@ -112,7 +112,7 @@ export function assertOfficialMicrosoftDownloadUrl(downloadUrl: string, allowedH
 export async function readEmbeddedRuntimeStageMetadata(runtimeRoot: string): Promise<EmbeddedRuntimeStageMetadata | null> {
   const metadataPath = path.join(runtimeRoot, EMBEDDED_RUNTIME_METADATA_FILE)
   try {
-    const content = await fs.promises.readFile(metadataPath, "utf8")
+    const content = await fs.promises.readFile(metadataPath, 'utf8')
     return JSON.parse(content) as EmbeddedRuntimeStageMetadata
   } catch {
     return null

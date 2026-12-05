@@ -1,9 +1,9 @@
-import fs from "node:fs/promises"
-import log from "electron-log"
-import type { DownloadSource, DownloadSourceKind, VersionAssetKind } from "../../types/version-download.js"
-import type { Version } from "../version-manager.js"
-import type { PackageSource, HttpIndexConfig, PackageSourceValidationResult, DownloadProgressCallback } from "./package-source.js"
-import { desktopHttpClient, HttpStatusError, HttpTimeoutError, type DesktopHttpClient } from "../http-client.js"
+import fs from 'node:fs/promises'
+import log from 'electron-log'
+import type { DownloadSource, DownloadSourceKind, VersionAssetKind } from '../../types/version-download.js'
+import type { Version } from '../version-manager.js'
+import type { PackageSource, HttpIndexConfig, PackageSourceValidationResult, DownloadProgressCallback } from './package-source.js'
+import { desktopHttpClient, HttpStatusError, HttpTimeoutError, type DesktopHttpClient } from '../http-client.js'
 
 export interface HttpIndexAsset {
   name: string
@@ -53,7 +53,7 @@ interface VersionCacheEntry {
 }
 
 export class HttpIndexPackageSource implements PackageSource {
-  readonly type = "http-index" as const
+  readonly type = 'http-index' as const
   private config: HttpIndexConfig
   private cache: Map<string, VersionCacheEntry>
   private readonly cacheTtl = 60 * 60 * 1000
@@ -67,17 +67,17 @@ export class HttpIndexPackageSource implements PackageSource {
 
   async listAvailableVersions(): Promise<Version[]> {
     try {
-      log.info("[HttpIndexSource] Fetching index from:", this.config.indexUrl)
+      log.info('[HttpIndexSource] Fetching index from:', this.config.indexUrl)
 
       const cacheKey = this.getCacheKey()
       const cached = this.cache.get(cacheKey)
       if (cached && Date.now() - cached.timestamp < this.cacheTtl) {
-        log.info("[HttpIndexSource] Using cached versions")
+        log.info('[HttpIndexSource] Using cached versions')
         return cached.versions
       }
 
       const response = await this.httpClient.requestJson<HttpIndexFile>(this.config.indexUrl, {
-        headers: { Accept: "application/json" },
+        headers: { Accept: 'application/json' },
         timeoutMs: 30000,
       })
 
@@ -108,14 +108,14 @@ export class HttpIndexPackageSource implements PackageSource {
           const downloadSources = this.resolveStructuredDownloadSources(asset.downloadSources)
 
           versions.push({
-            id: asset.name.replace(/\.zip$/, ""),
+            id: asset.name.replace(/\.zip$/, ''),
             version: versionEntry.version,
             platform,
             packageFilename: asset.name,
             releasedAt: asset.lastModified || new Date().toISOString(),
             size: asset.size,
             downloadUrl: directUrl,
-            sourceType: "http-index",
+            sourceType: 'http-index',
             assetKind,
             downloadSources,
             sha256: this.normalizeSha256(asset.sha256, asset.name),
@@ -135,7 +135,7 @@ export class HttpIndexPackageSource implements PackageSource {
         }
       } else {
         versions.forEach((version) => {
-          version.channel = "beta"
+          version.channel = 'beta'
         })
       }
 
@@ -154,14 +154,14 @@ export class HttpIndexPackageSource implements PackageSource {
           throw new Error(`Index file not found at ${this.config.indexUrl}. Please check the URL is correct and accessible.`)
         }
         if (status === 401 || status === 403) {
-          throw new Error("Authentication failed. Please check your authentication token.")
+          throw new Error('Authentication failed. Please check your authentication token.')
         }
       }
       if (this.isConnectionError(error)) {
-        throw new Error("Failed to connect to the server. Please check your internet connection.")
+        throw new Error('Failed to connect to the server. Please check your internet connection.')
       }
 
-      log.error("[HttpIndexSource] Failed to fetch index:", error)
+      log.error('[HttpIndexSource] Failed to fetch index:', error)
       throw error
     }
   }
@@ -182,9 +182,9 @@ export class HttpIndexPackageSource implements PackageSource {
               current,
               total,
               percentage,
-              stage: "downloading",
-              mode: "http-direct",
-              message: "direct-http",
+              stage: 'downloading',
+              mode: 'http-direct',
+              message: 'direct-http',
             })
           }
         },
@@ -192,39 +192,39 @@ export class HttpIndexPackageSource implements PackageSource {
 
       await fs.writeFile(cachePath, response.data)
     } catch (error) {
-      log.error("[HttpIndexSource] Failed to download package:", error)
+      log.error('[HttpIndexSource] Failed to download package:', error)
       throw error
     }
   }
 
   async validateConfig(): Promise<PackageSourceValidationResult> {
     try {
-      if (!this.config.indexUrl || this.config.indexUrl.trim() === "") {
-        return { valid: false, error: "Index URL is required" }
+      if (!this.config.indexUrl || this.config.indexUrl.trim() === '') {
+        return { valid: false, error: 'Index URL is required' }
       }
 
       let parsedUrl: URL
       try {
         parsedUrl = new URL(this.config.indexUrl)
       } catch {
-        return { valid: false, error: "Invalid index URL format" }
+        return { valid: false, error: 'Invalid index URL format' }
       }
 
-      if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
-        return { valid: false, error: "Index URL must use http or https" }
+      if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+        return { valid: false, error: 'Index URL must use http or https' }
       }
 
       const response = await this.httpClient.requestJson<HttpIndexFile>(this.config.indexUrl, {
-        headers: { Accept: "application/json" },
+        headers: { Accept: 'application/json' },
         timeoutMs: 10000,
         validateStatus: (status) => status < 500,
       })
 
       if (response.status === 404) {
-        return { valid: false, error: "Index file not found" }
+        return { valid: false, error: 'Index file not found' }
       }
       if (response.status === 401 || response.status === 403) {
-        return { valid: false, error: "Authentication failed" }
+        return { valid: false, error: 'Authentication failed' }
       }
       if (response.status !== 200) {
         return { valid: false, error: `Server returned status ${response.status}` }
@@ -234,15 +234,15 @@ export class HttpIndexPackageSource implements PackageSource {
       return { valid: true }
     } catch (error) {
       if (this.isConnectionError(error)) {
-        return { valid: false, error: "Failed to connect to server" }
+        return { valid: false, error: 'Failed to connect to server' }
       }
       if (error instanceof HttpTimeoutError) {
-        return { valid: false, error: "Connection timed out" }
+        return { valid: false, error: 'Connection timed out' }
       }
 
       return {
         valid: false,
-        error: error instanceof Error ? error.message : "Unknown error",
+        error: error instanceof Error ? error.message : 'Unknown error',
       }
     }
   }
@@ -260,29 +260,29 @@ export class HttpIndexPackageSource implements PackageSource {
       return false
     }
     const code = (error as NodeJS.ErrnoException).code
-    return code === "ENOTFOUND" || code === "ECONNREFUSED" || code === "EAI_AGAIN"
+    return code === 'ENOTFOUND' || code === 'ECONNREFUSED' || code === 'EAI_AGAIN'
   }
 
   private assertIndexShape(indexData: HttpIndexFile | undefined): asserts indexData is HttpIndexFile {
     if (!indexData || !Array.isArray(indexData.versions)) {
-      throw new Error("Invalid index file format: missing or invalid versions array")
+      throw new Error('Invalid index file format: missing or invalid versions array')
     }
 
     for (const versionEntry of indexData.versions) {
       const hasAssets = Array.isArray(versionEntry?.assets) && versionEntry.assets.length > 0
       const hasFiles = Array.isArray(versionEntry?.files) && versionEntry.files.length > 0
-      if (!versionEntry || typeof versionEntry.version !== "string" || (!hasAssets && !hasFiles)) {
-        throw new Error("Invalid index file format")
+      if (!versionEntry || typeof versionEntry.version !== 'string' || (!hasAssets && !hasFiles)) {
+        throw new Error('Invalid index file format')
       }
       for (const asset of this.normalizeVersionAssets(versionEntry)) {
-        if (!asset || typeof asset.name !== "string") {
-          throw new Error("Invalid index file format")
+        if (!asset || typeof asset.name !== 'string') {
+          throw new Error('Invalid index file format')
         }
         if (!this.hasResolvableAssetTarget(asset)) {
-          throw new Error("Invalid index file format")
+          throw new Error('Invalid index file format')
         }
         if (asset.downloadSources && !Array.isArray(asset.downloadSources)) {
-          throw new Error("Invalid index file format")
+          throw new Error('Invalid index file format')
         }
       }
     }
@@ -330,13 +330,13 @@ export class HttpIndexPackageSource implements PackageSource {
   }
 
   private resolveOptionalUrl(urlValue?: string): string | undefined {
-    if (typeof urlValue !== "string" || urlValue.trim().length === 0) {
+    if (typeof urlValue !== 'string' || urlValue.trim().length === 0) {
       return undefined
     }
 
     try {
       const url = new URL(urlValue, this.config.indexUrl)
-      return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : undefined
+      return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : undefined
     } catch {
       return undefined
     }
@@ -359,7 +359,7 @@ export class HttpIndexPackageSource implements PackageSource {
   }
 
   private normalizeLegacyFile(fileEntry: string | HttpIndexLegacyFile): HttpIndexAsset {
-    if (typeof fileEntry === "string") {
+    if (typeof fileEntry === 'string') {
       return {
         name: this.extractNameFromPath(fileEntry),
         path: fileEntry,
@@ -378,36 +378,36 @@ export class HttpIndexPackageSource implements PackageSource {
 
   private extractNameFromPath(pathValue?: string): string {
     if (!pathValue) {
-      throw new Error("Invalid index file format")
+      throw new Error('Invalid index file format')
     }
 
     try {
       const url = new URL(pathValue, this.config.indexUrl)
-      const segments = url.pathname.split("/").filter(Boolean)
+      const segments = url.pathname.split('/').filter(Boolean)
       const name = segments[segments.length - 1]
       if (name) {
         return name
       }
     } catch {
-      const segments = pathValue.split("/").filter(Boolean)
+      const segments = pathValue.split('/').filter(Boolean)
       const name = segments[segments.length - 1]
       if (name) {
         return name
       }
     }
 
-    throw new Error("Invalid index file format")
+    throw new Error('Invalid index file format')
   }
 
   private isInstallablePackageAsset(filename: string): boolean {
-    return filename.toLowerCase().endsWith(".zip")
+    return filename.toLowerCase().endsWith('.zip')
   }
 
   private normalizeSha256(sha256: string | undefined, assetName: string): string | undefined {
     if (sha256 === undefined) {
       return undefined
     }
-    if (typeof sha256 !== "string" || !/^[a-f\d]{64}$/i.test(sha256)) {
+    if (typeof sha256 !== 'string' || !/^[a-f\d]{64}$/i.test(sha256)) {
       throw new Error(`Invalid SHA-256 digest for asset: ${assetName}`)
     }
     return sha256.toLowerCase()
@@ -420,17 +420,17 @@ export class HttpIndexPackageSource implements PackageSource {
 
     return downloadSources
       .map((source): DownloadSource | null => {
-        const kind = typeof source?.kind === "string" ? source.kind.trim().toLowerCase() : ""
+        const kind = typeof source?.kind === 'string' ? source.kind.trim().toLowerCase() : ''
         if (!this.isKnownDownloadSourceKind(kind)) {
           return null
         }
 
-        const url = typeof source.url === "string" ? this.resolveStructuredSourceUrl(source.url) : undefined
-        const urls: DownloadSource["urls"] =
-          kind === "official" && source.urls
+        const url = typeof source.url === 'string' ? this.resolveStructuredSourceUrl(source.url) : undefined
+        const urls: DownloadSource['urls'] =
+          kind === 'official' && source.urls
             ? {
-                china: typeof source.urls.china === "string" ? this.resolveStructuredSourceUrl(source.urls.china) : undefined,
-                international: typeof source.urls.international === "string" ? this.resolveStructuredSourceUrl(source.urls.international) : undefined,
+                china: typeof source.urls.china === 'string' ? this.resolveStructuredSourceUrl(source.urls.china) : undefined,
+                international: typeof source.urls.international === 'string' ? this.resolveStructuredSourceUrl(source.urls.international) : undefined,
               }
             : undefined
         const fallbackUrl = urls?.international ?? urls?.china
@@ -442,7 +442,7 @@ export class HttpIndexPackageSource implements PackageSource {
         const resolvedKind = kind as DownloadSourceKind
         return {
           kind: resolvedKind,
-          label: typeof source.label === "string" && source.label.trim().length > 0 ? source.label.trim() : kind,
+          label: typeof source.label === 'string' && source.label.trim().length > 0 ? source.label.trim() : kind,
           url: resolvedUrl,
           ...(urls && { urls }),
           primary: source.primary === true,
@@ -457,7 +457,7 @@ export class HttpIndexPackageSource implements PackageSource {
       return undefined
     }
 
-    if (trimmed.includes("://") && !/^https?:\/\//i.test(trimmed)) {
+    if (trimmed.includes('://') && !/^https?:\/\//i.test(trimmed)) {
       return undefined
     }
 
@@ -465,28 +465,28 @@ export class HttpIndexPackageSource implements PackageSource {
   }
 
   private isKnownDownloadSourceKind(kind: string): boolean {
-    return kind === "official" || kind === "github-release" || kind === "cloudflare"
+    return kind === 'official' || kind === 'github-release' || kind === 'cloudflare'
   }
 
   private detectAssetKind(filename: string, version: string, latestVersionSet: Set<string>): VersionAssetKind {
     const lower = filename.toLowerCase()
     const isLatest = latestVersionSet.has(version)
-    const isWebAsset = lower.includes("web") || lower.includes("deploy")
-    const isDesktopAsset = lower.startsWith("hagicode-") || lower.includes("portable") || lower.includes("-nort")
+    const isWebAsset = lower.includes('web') || lower.includes('deploy')
+    const isDesktopAsset = lower.startsWith('hagicode-') || lower.includes('portable') || lower.includes('-nort')
 
     if (isWebAsset && isLatest) {
-      return "web-latest"
+      return 'web-latest'
     }
     if (isDesktopAsset && isLatest) {
-      return "desktop-latest"
+      return 'desktop-latest'
     }
     if (isWebAsset) {
-      return "web-package"
+      return 'web-package'
     }
     if (isDesktopAsset) {
-      return "desktop-package"
+      return 'desktop-package'
     }
-    return "generic"
+    return 'generic'
   }
 
   private extractPlatformFromFilename(filename: string): string | null {
@@ -498,9 +498,9 @@ export class HttpIndexPackageSource implements PackageSource {
     const oldFormatMatch = filename.match(/^hagicode-(\d+\.\d+(?:\.\d+)?(?:-[a-zA-Z0-9\.]+)?)-(linux|osx|windows|win)-x64(-nort)?\.zip$/)
     if (oldFormatMatch) {
       const platform = oldFormatMatch[2]
-      if (platform === "win") return "win-x64"
-      if (platform === "linux") return "linux-x64"
-      if (platform === "osx") return "osx-x64"
+      if (platform === 'win') return 'win-x64'
+      if (platform === 'linux') return 'linux-x64'
+      if (platform === 'osx') return 'osx-x64'
       return platform
     }
 
@@ -516,25 +516,25 @@ export class HttpIndexPackageSource implements PackageSource {
     const platform = process.platform
     const arch = process.arch
 
-    if (platform === "linux") {
-      return arch === "arm64" ? "linux-arm64" : "linux-x64"
+    if (platform === 'linux') {
+      return arch === 'arm64' ? 'linux-arm64' : 'linux-x64'
     }
-    if (platform === "win32") {
-      return "win-x64"
+    if (platform === 'win32') {
+      return 'win-x64'
     }
-    if (platform === "darwin") {
-      return arch === "arm64" ? "osx-arm64" : "osx-x64"
+    if (platform === 'darwin') {
+      return arch === 'arm64' ? 'osx-arm64' : 'osx-x64'
     }
 
-    return "unknown"
+    return 'unknown'
   }
 
   private compareVersions(v1: string, v2: string): number {
     const parseVersion = (version: string) => {
-      const [versionPart, prereleasePart] = version.split("-")
+      const [versionPart, prereleasePart] = version.split('-')
       return {
-        parts: versionPart.split(".").map(Number),
-        prerelease: prereleasePart ? prereleasePart.split(".") : [],
+        parts: versionPart.split('.').map(Number),
+        prerelease: prereleasePart ? prereleasePart.split('.') : [],
       }
     }
 
@@ -553,8 +553,8 @@ export class HttpIndexPackageSource implements PackageSource {
     if (left.prerelease.length > 0 && right.prerelease.length === 0) return -1
 
     for (let index = 0; index < Math.max(left.prerelease.length, right.prerelease.length); index += 1) {
-      const leftId = left.prerelease[index] || ""
-      const rightId = right.prerelease[index] || ""
+      const leftId = left.prerelease[index] || ''
+      const rightId = right.prerelease[index] || ''
       if (leftId === rightId) {
         continue
       }

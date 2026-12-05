@@ -1,15 +1,15 @@
-import assert from "node:assert/strict"
-import { describe, it } from "node:test"
-import { HealthProbeBackoff } from "../health-probe-backoff.js"
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { HealthProbeBackoff } from '../health-probe-backoff.js'
 
-describe("HealthProbeBackoff", () => {
-  it("probes immediately when no failure has been recorded", () => {
+describe('HealthProbeBackoff', () => {
+  it('probes immediately when no failure has been recorded', () => {
     const backoff = new HealthProbeBackoff()
 
     assert.equal(backoff.shouldProbe(0), true)
   })
 
-  it("grows the gap 5 s, 10 s, 20 s, 40 s and caps it at 60 s", () => {
+  it('grows the gap 5 s, 10 s, 20 s, 40 s and caps it at 60 s', () => {
     const backoff = new HealthProbeBackoff()
     const expectedGapsMs = [5000, 10000, 20000, 40000, 60000, 60000]
     let now = 0
@@ -22,7 +22,7 @@ describe("HealthProbeBackoff", () => {
     }
   })
 
-  it("measures the gap from the probe start, not its end", () => {
+  it('measures the gap from the probe start, not its end', () => {
     const backoff = new HealthProbeBackoff()
 
     backoff.recordFailure(1000)
@@ -30,7 +30,7 @@ describe("HealthProbeBackoff", () => {
     assert.equal(backoff.shouldProbe(6000), true)
   })
 
-  it("returns to probing at once after a success", () => {
+  it('returns to probing at once after a success', () => {
     const backoff = new HealthProbeBackoff()
 
     backoff.recordFailure(0)

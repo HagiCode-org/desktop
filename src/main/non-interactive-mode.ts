@@ -1,26 +1,26 @@
-import type { NonInteractiveRuntimeVerificationReport } from "./non-interactive-runtime-verify.js"
-import type { NonInteractiveRuntimeLifecycleReport } from "./non-interactive-runtime-lifecycle.js"
+import type { NonInteractiveRuntimeVerificationReport } from './non-interactive-runtime-verify.js'
+import type { NonInteractiveRuntimeLifecycleReport } from './non-interactive-runtime-lifecycle.js'
 
-export type NonInteractiveCommandKind = "runtime-verify" | "runtime-lifecycle"
+export type NonInteractiveCommandKind = 'runtime-verify' | 'runtime-lifecycle'
 
 export interface NonInteractiveRuntimeVerifyCommand {
-  kind: "runtime-verify"
+  kind: 'runtime-verify'
 }
 
 export interface NonInteractiveRuntimeLifecycleCommand {
-  kind: "runtime-lifecycle"
+  kind: 'runtime-lifecycle'
 }
 
 export type NonInteractiveCommand = NonInteractiveRuntimeVerifyCommand | NonInteractiveRuntimeLifecycleCommand
 
 export type NonInteractiveParseResult =
-  | { handled: false; reason: "no-command" }
+  | { handled: false; reason: 'no-command' }
   | { handled: true; ok: true; command: NonInteractiveCommand; userArgs: string[] }
   | { handled: true; ok: false; error: string; userArgs: string[] }
 
 export interface NonInteractiveRunResult {
   exitCode: number
-  stage: "usage" | "verification" | "success" | "internal"
+  stage: 'usage' | 'verification' | 'success' | 'internal'
   error?: string
 }
 
@@ -43,78 +43,78 @@ export const nonInteractiveExitCodes = {
 } as const
 
 export const nonInteractiveUsageText = [
-  "Usage:",
-  "  Hagicode Desktop runtime verify",
-  "  Hagicode Desktop runtime lifecycle",
-  "",
-  "Supported commands:",
-  "  runtime verify  Validate the migrated Desktop runtime structure and report resolved paths.",
-  "  runtime lifecycle  Verify the Desktop-owned .NET backend start, restart, health, and stop lifecycle.",
-  "",
-  "Exit codes:",
+  'Usage:',
+  '  Hagicode Desktop runtime verify',
+  '  Hagicode Desktop runtime lifecycle',
+  '',
+  'Supported commands:',
+  '  runtime verify  Validate the migrated Desktop runtime structure and report resolved paths.',
+  '  runtime lifecycle  Verify the Desktop-owned .NET backend start, restart, health, and stop lifecycle.',
+  '',
+  'Exit codes:',
   `  ${nonInteractiveExitCodes.success}   success`,
   `  ${nonInteractiveExitCodes.usage}  command or flag usage error`,
   `  ${nonInteractiveExitCodes.verification}  post-install package verification failed`,
   `  ${nonInteractiveExitCodes.internal}   unexpected internal failure`,
-].join("\n")
+].join('\n')
 
 function isIgnorableLeadingRuntimeFlag(value: string): boolean {
   return (
-    value === "--headless" ||
-    value === "--disable-gpu" ||
-    value === "--disable-setuid-sandbox" ||
-    value === "--no-sandbox" ||
-    value === "--hagicode-non-interactive-integration" ||
-    value.startsWith("--hagicode-user-data-dir=") ||
-    value.startsWith("--hagicode-non-interactive-log-path=") ||
-    value.startsWith("-psn_") ||
-    value.startsWith("--ozone-platform=")
+    value === '--headless' ||
+    value === '--disable-gpu' ||
+    value === '--disable-setuid-sandbox' ||
+    value === '--no-sandbox' ||
+    value === '--hagicode-non-interactive-integration' ||
+    value.startsWith('--hagicode-user-data-dir=') ||
+    value.startsWith('--hagicode-non-interactive-log-path=') ||
+    value.startsWith('-psn_') ||
+    value.startsWith('--ozone-platform=')
   )
 }
 
 function looksLikeExecutableArg(value: string): boolean {
-  const normalized = value.replace(/\\/g, "/").toLowerCase()
-  const baseName = normalized.split("/").pop()
+  const normalized = value.replace(/\\/g, '/').toLowerCase()
+  const baseName = normalized.split('/').pop()
   return (
-    normalized.endsWith("/electron") ||
-    normalized.endsWith("/electron.exe") ||
-    normalized.endsWith("/node") ||
-    normalized.endsWith("/node.exe") ||
-    normalized.endsWith("/hagicode desktop") ||
-    normalized.endsWith("/hagicode desktop.exe") ||
-    normalized.endsWith("/hagicode-desktop") ||
-    normalized.endsWith("/hagicode-desktop.exe") ||
-    normalized.endsWith("/hagicode") ||
-    normalized.endsWith("/hagicode.exe") ||
-    baseName === "electron" ||
-    baseName === "electron.exe" ||
-    baseName === "node" ||
-    baseName === "node.exe" ||
-    baseName === "hagicode desktop" ||
-    baseName === "hagicode desktop.exe" ||
-    baseName === "hagicode-desktop" ||
-    baseName === "hagicode-desktop.exe" ||
-    baseName === "hagicode" ||
-    baseName === "hagicode.exe"
+    normalized.endsWith('/electron') ||
+    normalized.endsWith('/electron.exe') ||
+    normalized.endsWith('/node') ||
+    normalized.endsWith('/node.exe') ||
+    normalized.endsWith('/hagicode desktop') ||
+    normalized.endsWith('/hagicode desktop.exe') ||
+    normalized.endsWith('/hagicode-desktop') ||
+    normalized.endsWith('/hagicode-desktop.exe') ||
+    normalized.endsWith('/hagicode') ||
+    normalized.endsWith('/hagicode.exe') ||
+    baseName === 'electron' ||
+    baseName === 'electron.exe' ||
+    baseName === 'node' ||
+    baseName === 'node.exe' ||
+    baseName === 'hagicode desktop' ||
+    baseName === 'hagicode desktop.exe' ||
+    baseName === 'hagicode-desktop' ||
+    baseName === 'hagicode-desktop.exe' ||
+    baseName === 'hagicode' ||
+    baseName === 'hagicode.exe'
   )
 }
 
 function looksLikeAppEntrypoint(value: string): boolean {
-  const normalized = value.replace(/\\/g, "/").toLowerCase()
+  const normalized = value.replace(/\\/g, '/').toLowerCase()
   return (
-    value === "." ||
-    normalized.endsWith("/dist/main/main.js") ||
-    normalized.endsWith("/dist/main/main.mjs") ||
-    normalized.endsWith("/dist/main/bootstrap.js") ||
-    normalized.endsWith("/dist/main/bootstrap.mjs") ||
-    normalized.endsWith("/src/main/main.ts") ||
-    normalized.endsWith("/src/main/bootstrap.ts") ||
-    normalized.endsWith("/package.json")
+    value === '.' ||
+    normalized.endsWith('/dist/main/main.js') ||
+    normalized.endsWith('/dist/main/main.mjs') ||
+    normalized.endsWith('/dist/main/bootstrap.js') ||
+    normalized.endsWith('/dist/main/bootstrap.mjs') ||
+    normalized.endsWith('/src/main/main.ts') ||
+    normalized.endsWith('/src/main/bootstrap.ts') ||
+    normalized.endsWith('/package.json')
   )
 }
 
 function shouldSkipLeadingRuntimeFlagValue(value: string): boolean {
-  return value !== "deps" && !value.startsWith("-") && !looksLikeExecutableArg(value) && !looksLikeAppEntrypoint(value)
+  return value !== 'deps' && !value.startsWith('-') && !looksLikeExecutableArg(value) && !looksLikeAppEntrypoint(value)
 }
 
 export function extractNonInteractiveUserArgs(argv: readonly string[]): string[] {
@@ -128,7 +128,7 @@ export function extractNonInteractiveUserArgs(argv: readonly string[]): string[]
       continue
     }
 
-    if (current.startsWith("-")) {
+    if (current.startsWith('-')) {
       args.shift()
       if (args.length > 0 && shouldSkipLeadingRuntimeFlagValue(args[0])) {
         args.shift()
@@ -145,16 +145,16 @@ export function extractNonInteractiveUserArgs(argv: readonly string[]): string[]
 export function parseNonInteractiveCommand(argv: readonly string[]): NonInteractiveParseResult {
   const userArgs = extractNonInteractiveUserArgs(argv)
 
-  if (userArgs.length === 0 || userArgs[0]?.startsWith("-")) {
-    return { handled: false, reason: "no-command" }
+  if (userArgs.length === 0 || userArgs[0]?.startsWith('-')) {
+    return { handled: false, reason: 'no-command' }
   }
 
-  if (userArgs[0] === "runtime") {
-    if (userArgs[1] !== "verify" && userArgs[1] !== "lifecycle") {
+  if (userArgs[0] === 'runtime') {
+    if (userArgs[1] !== 'verify' && userArgs[1] !== 'lifecycle') {
       return {
         handled: true,
         ok: false,
-        error: `Unsupported runtime command: ${userArgs.slice(0, 2).join(" ") || "runtime"}`,
+        error: `Unsupported runtime command: ${userArgs.slice(0, 2).join(' ') || 'runtime'}`,
         userArgs,
       }
     }
@@ -163,7 +163,7 @@ export function parseNonInteractiveCommand(argv: readonly string[]): NonInteract
       return {
         handled: true,
         ok: false,
-        error: `runtime ${userArgs[1]} does not accept extra arguments: ${userArgs.slice(2).join(" ")}`,
+        error: `runtime ${userArgs[1]} does not accept extra arguments: ${userArgs.slice(2).join(' ')}`,
         userArgs,
       }
     }
@@ -172,7 +172,7 @@ export function parseNonInteractiveCommand(argv: readonly string[]): NonInteract
       handled: true,
       ok: true,
       command: {
-        kind: userArgs[1] === "verify" ? "runtime-verify" : "runtime-lifecycle",
+        kind: userArgs[1] === 'verify' ? 'runtime-verify' : 'runtime-lifecycle',
       },
       userArgs,
     }
@@ -194,12 +194,12 @@ function defaultOutput(): NonInteractiveOutput {
 }
 
 function formatRuntimeVerificationIssues(issues: string[]): string {
-  return issues.length > 0 ? issues.join(" | ") : "<none>"
+  return issues.length > 0 ? issues.join(' | ') : '<none>'
 }
 
 function printRuntimeVerificationReport(output: NonInteractiveOutput, report: NonInteractiveRuntimeVerificationReport): void {
-  output.stdout("HagiCode Desktop non-interactive runtime verification")
-  output.stdout("command: runtime verify")
+  output.stdout('HagiCode Desktop non-interactive runtime verification')
+  output.stdout('command: runtime verify')
   output.stdout(`runtime mode: ${report.mode}`)
   output.stdout(`runtime manifest: ${report.manifestPath}`)
   output.stdout(`runtime program home: ${report.programHome}`)
@@ -213,25 +213,25 @@ function printRuntimeVerificationReport(output: NonInteractiveOutput, report: No
   output.stdout(`runtime component dotnet root: ${report.components.dotnet.root}`)
   output.stdout(`runtime component dotnet status: ${report.components.dotnet.status}`)
   output.stdout(`runtime component dotnet executable: ${report.components.dotnet.executablePath}`)
-  output.stdout(`runtime component dotnet aspnet: ${report.components.dotnet.aspNetCoreVersion ?? "<missing>"}`)
-  output.stdout(`runtime component dotnet netcore: ${report.components.dotnet.netCoreVersion ?? "<missing>"}`)
-  output.stdout(`runtime component dotnet hostfxr: ${report.components.dotnet.hostFxrVersion ?? "<missing>"}`)
-  output.stdout(`runtime component dotnet source: ${report.components.dotnet.runtimeSource ?? "<missing>"}`)
+  output.stdout(`runtime component dotnet aspnet: ${report.components.dotnet.aspNetCoreVersion ?? '<missing>'}`)
+  output.stdout(`runtime component dotnet netcore: ${report.components.dotnet.netCoreVersion ?? '<missing>'}`)
+  output.stdout(`runtime component dotnet hostfxr: ${report.components.dotnet.hostFxrVersion ?? '<missing>'}`)
+  output.stdout(`runtime component dotnet source: ${report.components.dotnet.runtimeSource ?? '<missing>'}`)
   output.stdout(`runtime component dotnet issues: ${formatRuntimeVerificationIssues(report.components.dotnet.issues)}`)
 }
 
 function printRuntimeVerificationFailure(output: NonInteractiveOutput, report: NonInteractiveRuntimeVerificationReport): void {
-  output.stderr("result: failure")
-  output.stderr("stage: verification")
-  output.stderr("error: runtime verification failed")
+  output.stderr('result: failure')
+  output.stderr('stage: verification')
+  output.stderr('error: runtime verification failed')
   for (const issue of report.issues) {
     output.stderr(`issue: ${issue}`)
   }
 }
 
 function printRuntimeLifecycleReport(output: NonInteractiveOutput, report: NonInteractiveRuntimeLifecycleReport): void {
-  output.stdout("HagiCode Desktop non-interactive runtime lifecycle")
-  output.stdout("command: runtime lifecycle")
+  output.stdout('HagiCode Desktop non-interactive runtime lifecycle')
+  output.stdout('command: runtime lifecycle')
   output.stdout(`desktop logs directory: ${report.desktopLogsDirectory}`)
   output.stdout(`backend lifecycle owner: Desktop-owned .NET child process`)
   output.stdout(`backend active runtime root: ${report.backend.activeRuntimeRoot}`)
@@ -240,7 +240,7 @@ function printRuntimeLifecycleReport(output: NonInteractiveOutput, report: NonIn
   output.stdout(`backend dotnet executable: ${report.backend.dotnetExecutablePath}`)
   output.stdout(`backend port: ${report.backend.port}`)
   output.stdout(`backend lifecycle skipped: ${report.backend.skipped}`)
-  output.stdout(`backend lifecycle skip reason: ${report.backend.skipReason ?? "<none>"}`)
+  output.stdout(`backend lifecycle skip reason: ${report.backend.skipReason ?? '<none>'}`)
   output.stdout(`backend start success: ${report.backend.startSuccess}`)
   output.stdout(`backend status after start: ${report.backend.statusAfterStart}`)
   output.stdout(`backend pid after start: ${report.backend.pidAfterStart}`)
@@ -255,9 +255,9 @@ function printRuntimeLifecycleReport(output: NonInteractiveOutput, report: NonIn
 }
 
 function printRuntimeLifecycleFailure(output: NonInteractiveOutput, report: NonInteractiveRuntimeLifecycleReport): void {
-  output.stderr("result: failure")
-  output.stderr("stage: verification")
-  output.stderr("error: runtime lifecycle verification failed")
+  output.stderr('result: failure')
+  output.stderr('stage: verification')
+  output.stderr('error: runtime lifecycle verification failed')
   for (const issue of report.issues) {
     output.stderr(`issue: ${issue}`)
   }
@@ -268,7 +268,7 @@ async function runRuntimeVerificationCommand(output: NonInteractiveOutput, runti
     const verifier =
       runtimeVerifier ??
       (async () => {
-        const { verifyDesktopRuntimeStructure } = await import("./non-interactive-runtime-verify.js")
+        const { verifyDesktopRuntimeStructure } = await import('./non-interactive-runtime-verify.js')
         return verifyDesktopRuntimeStructure()
       })
     const report = await verifier()
@@ -277,23 +277,23 @@ async function runRuntimeVerificationCommand(output: NonInteractiveOutput, runti
       printRuntimeVerificationFailure(output, report)
       return {
         exitCode: nonInteractiveExitCodes.verification,
-        stage: "verification",
-        error: report.issues.join("; ") || "runtime verification failed",
+        stage: 'verification',
+        error: report.issues.join('; ') || 'runtime verification failed',
       }
     }
-    output.stdout("result: success")
+    output.stdout('result: success')
     return {
       exitCode: nonInteractiveExitCodes.success,
-      stage: "success",
+      stage: 'success',
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    output.stderr("result: failure")
-    output.stderr("stage: verification")
+    output.stderr('result: failure')
+    output.stderr('stage: verification')
     output.stderr(`error: ${message}`)
     return {
       exitCode: nonInteractiveExitCodes.verification,
-      stage: "verification",
+      stage: 'verification',
       error: message,
     }
   }
@@ -304,7 +304,7 @@ async function runRuntimeLifecycleCommand(output: NonInteractiveOutput, runtimeL
     const verifier =
       runtimeLifecycleVerifier ??
       (async () => {
-        const { verifyDesktopRuntimeLifecycle } = await import("./non-interactive-runtime-lifecycle.js")
+        const { verifyDesktopRuntimeLifecycle } = await import('./non-interactive-runtime-lifecycle.js')
         return verifyDesktopRuntimeLifecycle()
       })
     const report = await verifier()
@@ -313,23 +313,23 @@ async function runRuntimeLifecycleCommand(output: NonInteractiveOutput, runtimeL
       printRuntimeLifecycleFailure(output, report)
       return {
         exitCode: nonInteractiveExitCodes.verification,
-        stage: "verification",
-        error: report.issues.join("; ") || "runtime lifecycle verification failed",
+        stage: 'verification',
+        error: report.issues.join('; ') || 'runtime lifecycle verification failed',
       }
     }
-    output.stdout("result: success")
+    output.stdout('result: success')
     return {
       exitCode: nonInteractiveExitCodes.success,
-      stage: "success",
+      stage: 'success',
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    output.stderr("result: failure")
-    output.stderr("stage: verification")
+    output.stderr('result: failure')
+    output.stderr('stage: verification')
     output.stderr(`error: ${message}`)
     return {
       exitCode: nonInteractiveExitCodes.verification,
-      stage: "verification",
+      stage: 'verification',
       error: message,
     }
   }
@@ -339,7 +339,7 @@ export async function runNonInteractiveCommand(parseResult: NonInteractiveParseR
   const output = options.output ?? defaultOutput()
 
   if (!parseResult.handled) {
-    return { exitCode: nonInteractiveExitCodes.success, stage: "success" }
+    return { exitCode: nonInteractiveExitCodes.success, stage: 'success' }
   }
 
   if (!parseResult.ok) {
@@ -347,21 +347,21 @@ export async function runNonInteractiveCommand(parseResult: NonInteractiveParseR
     output.stderr(nonInteractiveUsageText)
     return {
       exitCode: nonInteractiveExitCodes.usage,
-      stage: "usage",
+      stage: 'usage',
       error: parseResult.error,
     }
   }
 
-  if (parseResult.command.kind === "runtime-verify") {
+  if (parseResult.command.kind === 'runtime-verify') {
     return runRuntimeVerificationCommand(output, options.runtimeVerifier)
   }
-  if (parseResult.command.kind === "runtime-lifecycle") {
+  if (parseResult.command.kind === 'runtime-lifecycle') {
     return runRuntimeLifecycleCommand(output, options.runtimeLifecycleVerifier)
   }
 
   return {
     exitCode: nonInteractiveExitCodes.internal,
-    stage: "internal",
-    error: "Unsupported non-interactive command",
+    stage: 'internal',
+    error: 'Unsupported non-interactive command',
   }
 }

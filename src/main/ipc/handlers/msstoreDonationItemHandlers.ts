@@ -1,8 +1,8 @@
-import log from "electron-log"
-import type { BrowserWindow } from "electron"
-import { electron } from "../../../electron-api.js"
-import type { ConfigManager, MsstoreDonationItemState } from "../../config.js"
-import type { StoreLicensePurchaseOutcome } from "../../../types/store-license.js"
+import log from 'electron-log'
+import type { BrowserWindow } from 'electron'
+import { electron } from '../../../electron-api.js'
+import type { ConfigManager, MsstoreDonationItemState } from '../../config.js'
+import type { StoreLicensePurchaseOutcome } from '../../../types/store-license.js'
 import {
   msstoreDonationItemChannels,
   resolveMsstoreDonationTipProductId,
@@ -10,8 +10,8 @@ import {
   type MsstoreDonationItemPurchaseResult,
   type MsstoreDonationTipProductId,
   type MsstoreDonationTipTierId,
-} from "../../../types/msstore-donation-item.js"
-import { purchaseSimpleTip } from "../../subscription/tip-consumable-orchestrator.js"
+} from '../../../types/msstore-donation-item.js'
+import { purchaseSimpleTip } from '../../subscription/tip-consumable-orchestrator.js'
 
 const { ipcMain } = electron
 
@@ -31,7 +31,7 @@ const state: MsstoreDonationItemHandlerState = {
   getWindows: () => [],
 }
 
-const successOutcomes = new Set<MsstoreDonationItemPurchaseOutcome>(["succeeded", "already-purchased"])
+const successOutcomes = new Set<MsstoreDonationItemPurchaseOutcome>(['succeeded', 'already-purchased'])
 
 export function isMsstoreDonationItemSuccessOutcome(outcome: MsstoreDonationItemPurchaseOutcome): boolean {
   return successOutcomes.has(outcome)
@@ -49,7 +49,7 @@ function broadcastState(snapshot: MsstoreDonationItemState): void {
 
 function getConfigManager(): ConfigManager {
   if (!state.configManager) {
-    throw new Error("MS Store donation item handlers are not initialized")
+    throw new Error('MS Store donation item handlers are not initialized')
   }
 
   return state.configManager
@@ -57,7 +57,7 @@ function getConfigManager(): ConfigManager {
 
 function getPurchaseDonation(): (productId: MsstoreDonationTipProductId) => Promise<{ outcome: MsstoreDonationItemPurchaseOutcome }> {
   if (!state.purchaseDonation) {
-    throw new Error("MS Store donation item handlers are not initialized")
+    throw new Error('MS Store donation item handlers are not initialized')
   }
 
   return state.purchaseDonation
@@ -65,13 +65,13 @@ function getPurchaseDonation(): (productId: MsstoreDonationTipProductId) => Prom
 
 function canDismissDonationItem(): boolean {
   if (!state.canDismiss) {
-    throw new Error("MS Store donation item handlers are not initialized")
+    throw new Error('MS Store donation item handlers are not initialized')
   }
 
   return state.canDismiss()
 }
 
-function currentCounts(): Pick<MsstoreDonationItemState, "purchaseCount" | "purchaseCountsByTier"> {
+function currentCounts(): Pick<MsstoreDonationItemState, 'purchaseCount' | 'purchaseCountsByTier'> {
   const current = getConfigManager().getMsstoreDonationItemState()
   return {
     purchaseCount: current.purchaseCount,
@@ -96,7 +96,7 @@ export function registerMsstoreDonationItemHandlers(deps: {
 
   ipcMain.handle(msstoreDonationItemChannels.dismiss, async () => {
     if (!canDismissDonationItem()) {
-      throw new Error("MS Store donation item can only be dismissed by active sponsor users.")
+      throw new Error('MS Store donation item can only be dismissed by active sponsor users.')
     }
 
     const nextState = getConfigManager().setMsstoreDonationItemState({
@@ -113,24 +113,24 @@ export function registerMsstoreDonationItemHandlers(deps: {
       const current = currentCounts()
       broadcastState(getConfigManager().getMsstoreDonationItemState())
       return {
-        outcome: "failed" as const,
-        phase: "purchase",
+        outcome: 'failed' as const,
+        phase: 'purchase',
         purchaseCount: current.purchaseCount,
         purchaseCountsByTier: current.purchaseCountsByTier,
-        errorCode: "invalid-tier",
-        errorMessage: "Unknown or non-whitelist tip tier/product.",
+        errorCode: 'invalid-tier',
+        errorMessage: 'Unknown or non-whitelist tip tier/product.',
         localCountIncremented: false,
       } satisfies MsstoreDonationItemPurchaseResult
     }
 
-    log.info("[MsstoreDonationItem] purchase IPC start", {
+    log.info('[MsstoreDonationItem] purchase IPC start', {
       tier: resolved.tier,
       productId: resolved.productId,
     })
 
     const result = await purchaseSimpleTip({ purchase: getPurchaseDonation() }, resolved.productId)
 
-    log.info("[MsstoreDonationItem] purchase IPC result", {
+    log.info('[MsstoreDonationItem] purchase IPC result', {
       tier: resolved.tier,
       productId: resolved.productId,
       outcome: result.outcome,

@@ -1,8 +1,8 @@
-import type { BrowserWindow } from "electron"
-import { electron } from "../../../electron-api.js"
-import { turboEngineChannels } from "../../../types/turboengine-license.js"
-import type { RawStorePurchaseResult } from "../../subscription/subscription-broker.js"
-import type { TurboEngineLicenseService } from "../../subscription/turboengine-license-service.js"
+import type { BrowserWindow } from 'electron'
+import { electron } from '../../../electron-api.js'
+import { turboEngineChannels } from '../../../types/turboengine-license.js'
+import type { RawStorePurchaseResult } from '../../subscription/subscription-broker.js'
+import type { TurboEngineLicenseService } from '../../subscription/turboengine-license-service.js'
 
 const { ipcMain } = electron
 
@@ -18,7 +18,7 @@ const state: TurboEngineLicenseHandlerState = {
   getWindows: () => [],
 }
 
-function broadcastSnapshotChanged(snapshot: Awaited<ReturnType<TurboEngineLicenseService["getSnapshot"]>>): void {
+function broadcastSnapshotChanged(snapshot: Awaited<ReturnType<TurboEngineLicenseService['getSnapshot']>>): void {
   for (const window of state.getWindows()) {
     if (window.isDestroyed()) {
       continue
@@ -38,7 +38,7 @@ export function registerTurboEngineLicenseHandlers(deps: { turboEngineLicenseSer
 
   ipcMain.handle(turboEngineChannels.getSnapshot, async () => {
     if (!state.turboEngineLicenseService) {
-      throw new Error("TurboEngine license handlers are not initialized")
+      throw new Error('TurboEngine license handlers are not initialized')
     }
 
     return state.turboEngineLicenseService.getSnapshot()
@@ -46,7 +46,7 @@ export function registerTurboEngineLicenseHandlers(deps: { turboEngineLicenseSer
 
   ipcMain.handle(turboEngineChannels.verifyStartup, async () => {
     if (!state.turboEngineLicenseService) {
-      throw new Error("TurboEngine license handlers are not initialized")
+      throw new Error('TurboEngine license handlers are not initialized')
     }
 
     return state.turboEngineLicenseService.verifyOnStartup()
@@ -54,15 +54,15 @@ export function registerTurboEngineLicenseHandlers(deps: { turboEngineLicenseSer
 
   ipcMain.handle(turboEngineChannels.refresh, async () => {
     if (!state.turboEngineLicenseService) {
-      throw new Error("TurboEngine license handlers are not initialized")
+      throw new Error('TurboEngine license handlers are not initialized')
     }
 
-    return state.turboEngineLicenseService.refresh("manual")
+    return state.turboEngineLicenseService.refresh('manual')
   })
 
   ipcMain.handle(turboEngineChannels.purchase, async (_event, purchaseResult?: RawStorePurchaseResult) => {
     if (!state.turboEngineLicenseService) {
-      throw new Error("TurboEngine license handlers are not initialized")
+      throw new Error('TurboEngine license handlers are not initialized')
     }
 
     return purchaseResult ? state.turboEngineLicenseService.completePurchase(purchaseResult) : state.turboEngineLicenseService.purchase()
