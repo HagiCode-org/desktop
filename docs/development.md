@@ -206,7 +206,7 @@ The smoke test validates the staged and packaged .NET runtime and rejects Deskto
 
 ### Managed npm packages and the Node version
 
-The required managed package `@hagicode/cli` (executable `hagi`) is not pinned in Desktop. Its version, install spec and minimum come from the `agent-cli-metadata.json` file in the installed Server package, the same as OpenSpec and Skills (see `src/main/agent-cli-metadata-reader.ts`). Its published `engines.node` is `>=24.0.0`. The managed install runs a bare `npm` from `PATH` and deletes `npm_node_execpath`, so the Node that runs the install is whichever `node` is first on the user's `PATH`.
+The managed package `@hagicode/cli` (executable `hagi`) is not pinned in Desktop. Its version, install spec and minimum come from the `agent-cli-metadata.json` file in the installed Server package (see `src/main/agent-cli-metadata-reader.ts`). OpenSpec and Skills are no longer installed or checked by Desktop: the Server package bundles them, and Desktop only reports what it finds in the Server package's `bin/` (see `src/main/bundled-server-tools.ts`). Its published `engines.node` is `>=24.0.0`. The managed install runs a bare `npm` from `PATH` and deletes `npm_node_execpath`, so the Node that runs the install is whichever `node` is first on the user's `PATH`.
 
 Observed on 2026-11-27 with `@hagicode/cli@0.12.0` installed into a scratch prefix (`npm install -g --prefix <dir>`):
 
@@ -480,7 +480,7 @@ Packaging copies `resources/portable-fixed` into `resources/extra/portable-fixed
 
 If `current/` is missing, Desktop stays in normal mode. If `current/` exists but the required files are incomplete, Desktop logs the validation failure and safely falls back to normal mode.
 
-Portable-version builds intentionally skip the first-run download flow and OpenSpec CLI guidance. Steam-ready packaging uses the external Node/npm environment and the same catalog-driven manual handoff for CLI packages.
+Portable-version builds intentionally skip the first-run download flow and the managed CLI guidance. Steam-ready packaging uses the external Node/npm environment and the same catalog-driven manual handoff for CLI packages.
 
 ### Steam Linux startup compatibility
 
