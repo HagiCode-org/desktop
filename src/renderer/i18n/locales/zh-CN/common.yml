@@ -237,13 +237,14 @@ dependencyManagement:
     success: 组件已成功卸载。
     alreadyRemoved: 组件已经移除。
     blocked: 其他组件仍依赖此组件，无法卸载。
+  existingNpmHagi:
+    title: "发现已有的 hagi 安装"
+    description: "本机发现通过 npm 安装的 hagi。HagiCode 会话使用内置的 hagi 版本。已有安装保持不变,您在自己终端中输入的命令仍可能运行它。"
   packages:
     openspec:
       description: OpenSpec 提案、规范和任务流 CLI。
     skills:
       description: Codex/Agent 技能管理 CLI。
-    hagiCli:
-      description: 用于在终端中管理 HagiCode 项目、提案和会话的 HAGI 命令行工具。
     claudeCode:
       description: 用于 AI 辅助编码会话的 Claude Code Agent CLI。
     codex:

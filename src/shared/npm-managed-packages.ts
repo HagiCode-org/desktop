@@ -24,7 +24,7 @@ import {
  * Desktop presentation data for the managed npm packages.
  *
  * Install specs, minimum and recommended versions, installers and website links for the required
- * tools (OpenSpec, Skills, HAGI CLI) and the Agent CLIs are NOT stored here. They come from
+ * tools (OpenSpec, Skills) and the Agent CLIs are NOT stored here. They come from
  * `agent-cli-metadata.json` in the installed Server package (see `buildManagedNpmPackageDefinitions`).
  * `packageName` and `binName` are identity used to display a row while the metadata is unavailable.
  */
@@ -62,16 +62,6 @@ export const managedNpmPackagePresentations: readonly ManagedNpmPackagePresentat
     binName: 'skills',
     displayName: 'Skills',
     descriptionKey: 'dependencyManagement.packages.skills.description',
-    category: 'workflow',
-    required: true,
-  },
-  {
-    id: 'hagi-cli',
-    metadataId: 'hagi-cli',
-    packageName: '@hagicode/cli',
-    binName: 'hagi',
-    displayName: 'HAGI CLI',
-    descriptionKey: 'dependencyManagement.packages.hagiCli.description',
     category: 'workflow',
     required: true,
   },

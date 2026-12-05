@@ -107,7 +107,7 @@ describe('dependency readiness evaluation', () => {
 
     assert.deepEqual(
       summary.requiredPackages.map((item) => item.id),
-      ['openspec', 'skills', 'hagi-cli'],
+      ['openspec', 'skills'],
     );
     assert.deepEqual(
       summary.optionalPackages.map((item) => item.id),
@@ -340,66 +340,43 @@ describe('impeccable optional, unpinned managed package', () => {
   });
 });
 
-describe('HAGI CLI required managed package', () => {
-  it('lists hagi-cli in the required group, not in optional or Agent CLI groups', () => {
-    assert.equal(requiredManagedNpmPackages.some((item) => item.id === 'hagi-cli'), true);
-    assert.equal(optionalManagedNpmPackages.some((item) => item.id === 'hagi-cli'), false);
-    assert.equal(npmInstallableAgentCliPackages.some((item) => item.id === 'hagi-cli'), false);
+describe('HAGI CLI is not a managed package', () => {
+  const hasId = (items: readonly { id: string }[], id: string) => items.some((item) => item.id === id);
+
+  it('is absent from the managed catalog and from every readiness group', () => {
+    assert.equal(hasId(managedNpmPackages, 'hagi-cli'), false);
+    assert.equal(managedNpmPackages.some((item) => item.packageName === '@hagicode/cli'), false);
+    assert.equal(hasId(requiredManagedNpmPackages, 'hagi-cli'), false);
+    assert.equal(hasId(optionalManagedNpmPackages, 'hagi-cli'), false);
+    assert.equal(hasId(npmInstallableAgentCliPackages, 'hagi-cli'), false);
 
     const summary = evaluateDependencyReadiness(createSnapshot({}), ['codex']);
-    assert.equal(summary.requiredPackages.some((item) => item.id === 'hagi-cli'), true);
-    assert.equal(summary.optionalPackages.some((item) => item.id === 'hagi-cli'), false);
+    assert.equal(hasId(summary.requiredPackages, 'hagi-cli'), false);
+    assert.equal(hasId(summary.optionalPackages, 'hagi-cli'), false);
+    assert.equal(hasId(summary.agentCliPackages, 'hagi-cli'), false);
   });
 
-  it('blocks readiness and lists hagi-cli when only hagi-cli is not installed', () => {
-    const summary = evaluateDependencyReadiness(createSnapshot({ 'hagi-cli': 'not-installed' }), ['codex']);
+  it('is ready when every remaining required package is installed and the HAGI CLI is not installed', () => {
+    const summary = evaluateDependencyReadiness(createSnapshot({}), ['codex']);
 
-    assert.equal(summary.requiredReady, false);
-    assert.equal(summary.ready, false);
-    assert.deepEqual(summary.missingRequiredPackageIds, ['hagi-cli']);
-    assert.deepEqual(summary.versionMismatchRequiredPackageIds, []);
-    const blocking = summary.blockingReasons.find((reason) => reason.code === 'required-packages-missing');
-    assert.deepEqual(blocking?.packageIds, ['hagi-cli']);
-  });
-
-  it('reports a version mismatch for an installed hagi-cli below the pin', () => {
-    const summary = evaluateDependencyReadiness(createSnapshot({}, { 'hagi-cli': '0.11.0' }), ['codex']);
-    const hagiCli = summary.requiredPackages.find((item) => item.id === 'hagi-cli');
-
-    assert.equal(hagiCli?.versionSatisfied, false);
-    assert.deepEqual(summary.versionMismatchRequiredPackageIds, ['hagi-cli']);
-    assert.equal(summary.requiredReady, false);
-    assert.equal(summary.ready, false);
-  });
-
-  it('is ready when hagi-cli is installed at the pinned version', () => {
-    const summary = evaluateDependencyReadiness(createSnapshot({}, { 'hagi-cli': '0.12.0' }), ['codex']);
-    const hagiCli = summary.requiredPackages.find((item) => item.id === 'hagi-cli');
-
-    assert.equal(hagiCli?.versionSatisfied, true);
+    assert.deepEqual(summary.missingRequiredPackageIds, []);
     assert.equal(summary.requiredReady, true);
     assert.equal(summary.ready, true);
+    assert.equal(summary.blockingReasons.some((reason) => (reason.packageIds as readonly string[] | undefined)?.includes('hagi-cli')), false);
   });
+});
 
-  it('takes installSpec, minimum and recommended versions from the Server metadata file', () => {
-    const definition = managedNpmPackages.find((item) => item.id === 'hagi-cli');
-    assert.equal(definition?.installSpec, '@hagicode/cli@0.12.0');
-    assert.equal(definition?.requiredVersionRange, '0.12.0');
-    assert.equal(definition?.recommendedVersion, '0.12.0');
-    assert.equal(definition?.binName, 'hagi');
-    assert.equal(definition?.website?.docs, 'https://docs.hagicode.com');
-  });
-
-  it('follows a higher minimum from a newer Server package without a Desktop change', () => {
-    const newer = readyAgentCliRequirementsWith('hagi-cli', { minimumVersion: '0.13.0', recommendedVersion: '0.13.0' });
+describe('required tools read their versions from the metadata only', () => {
+  it('follows a higher minimum for OpenSpec from a newer Server package without a Desktop change', () => {
+    const newer = readyAgentCliRequirementsWith('openspec', { minimumVersion: '1.4.0', recommendedVersion: '1.4.0' });
     const definitions = buildManagedNpmPackageDefinitions(newer);
     const summary = evaluateDependencyReadiness(
-      createSnapshot({}, { 'hagi-cli': '0.12.0' }, {}, READY_REQUIREMENTS, definitions),
+      createSnapshot({}, { openspec: '1.3.1' }, {}, READY_REQUIREMENTS, definitions),
       ['codex'],
     );
 
-    assert.equal(summary.requiredPackages.find((item) => item.id === 'hagi-cli')?.requiredVersionRange, '0.13.0');
-    assert.deepEqual(summary.versionMismatchRequiredPackageIds, ['hagi-cli']);
+    assert.equal(summary.requiredPackages.find((item) => item.id === 'openspec')?.requiredVersionRange, '1.4.0');
+    assert.deepEqual(summary.versionMismatchRequiredPackageIds, ['openspec']);
     assert.equal(summary.requiredReady, false);
   });
 });
@@ -419,13 +396,14 @@ describe('managed CLI metadata unavailable', () => {
   it('keeps presentation rows and leaves install specs empty while unavailable', () => {
     const definitions = buildUnavailableManagedNpmPackageDefinitions();
     const codex = definitions.find((item) => item.id === 'codex');
-    const hagi = definitions.find((item) => item.id === 'hagi-cli');
+    const openspec = definitions.find((item) => item.id === 'openspec');
 
     assert.equal(codex?.requirementsAvailable, false);
     assert.equal(codex?.installSpec, '');
     assert.equal(codex?.requiredVersionRange, undefined);
-    assert.equal(hagi?.required, true);
-    assert.equal(hagi?.requirementsAvailable, false);
+    assert.equal(openspec?.required, true);
+    assert.equal(openspec?.requirementsAvailable, false);
+    assert.equal(definitions.some((item) => (item.id as string) === 'hagi-cli'), false);
     assert.equal(unavailableDefinitions.length, managedNpmPackages.length);
   });
 
@@ -440,7 +418,7 @@ describe('managed CLI metadata unavailable', () => {
     assert.equal(summary.ready, false);
     const blocking = summary.blockingReasons.find((reason) => reason.code === 'server-metadata-unavailable');
     assert.equal(blocking?.message, 'Server package metadata unreadable');
-    assert.deepEqual(blocking?.packageIds, ['openspec', 'skills', 'hagi-cli']);
+    assert.deepEqual(blocking?.packageIds, ['openspec', 'skills']);
     assert.equal(summary.blockingReasons.some((reason) => reason.code === 'required-packages-missing'), false);
   });
 

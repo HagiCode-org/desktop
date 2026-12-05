@@ -51,3 +51,23 @@ describe('Windows command launch contract', () => {
     assert.doesNotMatch(source, /commandChain:/);
   });
 });
+
+describe('HAGI CLI existing npm install', () => {
+  it('never uninstalls, removes or downgrades an npm-installed hagi from the dependency paths', async () => {
+    const service = await fs.readFile(servicePath, 'utf8');
+    const dependencyManager = await fs.readFile(
+      path.resolve(process.cwd(), 'src/main/dependency-manager.ts'),
+      'utf8',
+    );
+
+    assert.doesNotMatch(service, /['"](uninstall|remove|rm|un)['"]/u);
+    assert.doesNotMatch(dependencyManager, /hagi-cli|@hagicode\/cli/u);
+  });
+
+  it('reports the existing install in the snapshot through a probe that never blocks the snapshot', async () => {
+    const service = await fs.readFile(servicePath, 'utf8');
+
+    assert.match(service, /const existingNpmHagi = await this\.probeExistingNpmHagi\(\)\.catch\(\(\) => null\);/);
+    assert.match(service, /existingNpmHagi,\n\s*generatedAt/);
+  });
+});

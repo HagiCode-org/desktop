@@ -7,6 +7,7 @@ import { PathManager } from './path-manager.js';
 import { resolveCommandLaunch } from './toolchain-launch.js';
 import { executeCliStreaming } from './utils/cli-executor.js';
 import { resolveManagedCliExecutablePath } from './managed-cli-executable-resolver.js';
+import { detectExistingNpmHagi } from './existing-npm-hagi.js';
 import { type NodeMajorNpmGlobalPaths } from './portable-toolchain-paths.js';
 import {
   buildManagedNpmPackageDefinitions,
@@ -26,6 +27,7 @@ import type {
   NpmMirrorSettings,
   NpmMirrorSettingsInput,
   DependencyManagementSnapshot,
+  ExistingNpmHagiInstall,
   ManagedCliRequirementsStatus,
   VendoredRuntimeStatusSnapshot,
 } from '../types/dependency-management.js';
@@ -37,6 +39,8 @@ interface DependencyManagementServiceOptions {
   settingsStore?: Store<DependencyManagementSettingsStoreSchema>;
   /** Root of the installed Server package Desktop would start; read for `agent-cli-metadata.json`. */
   resolveServerPackageRoot?: () => string | null;
+  /** Read-only probe for an npm-installed `hagi`; defaults to the system npm global prefix check. */
+  probeExistingNpmHagi?: () => Promise<ExistingNpmHagiInstall | null>;
 }
 
 interface DependencyManagementSettingsStoreSchema {
@@ -164,12 +168,15 @@ export class DependencyManagementService {
   private readonly platform: NodeJS.Platform;
   private readonly settingsStore: Store<DependencyManagementSettingsStoreSchema>;
   private readonly resolveServerPackageRoot: () => string | null;
+  private readonly probeExistingNpmHagi: () => Promise<ExistingNpmHagiInstall | null>;
 
   constructor(options: DependencyManagementServiceOptions = {}) {
     this.pathManager = options.pathManager ?? PathManager.getInstance();
     this.existsSync = options.existsSync ?? fsSync.existsSync;
     this.platform = options.platform ?? process.platform;
     this.resolveServerPackageRoot = options.resolveServerPackageRoot ?? (() => null);
+    this.probeExistingNpmHagi = options.probeExistingNpmHagi
+      ?? (() => detectExistingNpmHagi({ platform: this.platform, existsSync: this.existsSync }));
     this.settingsStore = options.settingsStore ?? new Store<DependencyManagementSettingsStoreSchema>({
       name: 'npm-management',
     });
@@ -202,6 +209,8 @@ export class DependencyManagementService {
     );
     const vendoredRuntimes = await this.getVendoredRuntimeSnapshots();
     const mirrorSettings = this.getMirrorSettings();
+    // A failed probe must never block the snapshot; the notice is informational only.
+    const existingNpmHagi = await this.probeExistingNpmHagi().catch(() => null);
 
     return {
       environment,
@@ -210,6 +219,7 @@ export class DependencyManagementService {
       vendoredRuntimes,
       mirrorSettings,
       activeRuntimeActivation: null,
+      existingNpmHagi,
       generatedAt: new Date().toISOString(),
     };
   }

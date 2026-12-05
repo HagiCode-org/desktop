@@ -8,6 +8,7 @@ import {
   getRequirementsUnavailableNoticeKey,
   isManagedPackageOutdated,
   isPackageSelectable,
+  shouldShowExistingNpmHagiNotice,
   splitManagedPackageGroups,
 } from './dependencyManagementPageModel.js';
 import type {
@@ -283,5 +284,18 @@ describe('tokscale in the dependency management page model', () => {
   it('is selectable when its metadata is available and blocked when the metadata has no tokscale entry', () => {
     assert.equal(isPackageSelectable(statusOf(tokscale)), true);
     assert.equal(isPackageSelectable(statusOf({ ...tokscale, installSpec: '', requirementsAvailable: false })), false);
+  });
+});
+
+describe('existing npm hagi notice', () => {
+  it('is shown when an npm-installed hagi was detected', () => {
+    assert.equal(shouldShowExistingNpmHagiNotice({ existingNpmHagi: { packageRoot: '/usr/lib/node_modules/@hagicode/cli' } }), true);
+  });
+
+  it('is not shown when no npm-installed hagi is detected, whether the field is null or absent', () => {
+    assert.equal(shouldShowExistingNpmHagiNotice({ existingNpmHagi: null }), false);
+    assert.equal(shouldShowExistingNpmHagiNotice({}), false);
+    assert.equal(shouldShowExistingNpmHagiNotice(null), false);
+    assert.equal(shouldShowExistingNpmHagiNotice(undefined), false);
   });
 });

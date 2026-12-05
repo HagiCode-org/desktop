@@ -4,6 +4,7 @@ import {
   isManagedPackageVersionSatisfied,
 } from '../../../shared/npm-managed-packages.js';
 import type {
+  ExistingNpmHagiInstall,
   ManagedNpmPackageDefinition,
   ManagedNpmPackageId,
   ManagedNpmPackageStatusSnapshot,
@@ -235,4 +236,11 @@ export function splitManagedPackageGroups(packages: readonly ManagedNpmPackageSt
 /** Definitions whose metadata is unavailable never reach the batch install command. */
 export function filterBatchDefinitions(definitions: readonly ManagedNpmPackageDefinition[]): ManagedNpmPackageDefinition[] {
   return definitions.filter((definition) => definition.requirementsAvailable);
+}
+
+/** The existing-install notice is shown only when an npm-installed `hagi` was detected; it never blocks anything. */
+export function shouldShowExistingNpmHagiNotice(
+  snapshot: { existingNpmHagi?: ExistingNpmHagiInstall | null } | null | undefined,
+): boolean {
+  return Boolean(snapshot?.existingNpmHagi);
 }

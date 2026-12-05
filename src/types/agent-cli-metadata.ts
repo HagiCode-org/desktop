@@ -11,7 +11,13 @@ export const AGENT_CLI_METADATA_SUPPORTED_SCHEMA_VERSION = 1;
  * Entries that must be installed. Their `required` flag in the file is `true`; every other entry is an
  * optional Agent CLI with `required: false`. Kept here so the reader and the presentation catalog agree.
  */
-export const REQUIRED_MANAGED_CLI_METADATA_IDS = ['openspec', 'skills', 'hagi-cli'] as const;
+export const REQUIRED_MANAGED_CLI_METADATA_IDS = ['openspec', 'skills'] as const;
+
+/**
+ * Entries Desktop no longer manages. An older Server package may still list them; the reader drops them before
+ * validation, so a stale entry (with any field values) never makes the whole file unavailable.
+ */
+export const RETIRED_MANAGED_CLI_METADATA_IDS = ['hagi-cli'] as const;
 
 /**
  * Optional developer tools that may appear in the file's top-level `tools` list. Each has `required: false`,

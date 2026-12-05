@@ -118,3 +118,24 @@ describe('desktop locale resources', () => {
     }
   });
 });
+
+describe('HAGI CLI copy and the existing-install notice', () => {
+  it('removes the HAGI CLI strings and provides the existing-install notice in every supported language', async () => {
+    for (const language of DESKTOP_LANGUAGES) {
+      const { data } = await readYamlNamespace(language.code, 'common') as {
+        data: { dependencyManagement: { packages: Record<string, unknown>; existingNpmHagi?: Record<string, unknown> } };
+      };
+
+      assert.equal(
+        'hagiCli' in data.dependencyManagement.packages,
+        false,
+        `${language.code} must not keep dependencyManagement.packages.hagiCli`,
+      );
+      const notice = data.dependencyManagement.existingNpmHagi;
+      assert.equal(typeof notice?.title, 'string', `${language.code} needs dependencyManagement.existingNpmHagi.title`);
+      assert.equal(typeof notice?.description, 'string', `${language.code} needs dependencyManagement.existingNpmHagi.description`);
+      assert.ok((notice?.title as string).trim().length > 0, `${language.code} title must not be empty`);
+      assert.ok((notice?.description as string).trim().length > 0, `${language.code} description must not be empty`);
+    }
+  });
+});

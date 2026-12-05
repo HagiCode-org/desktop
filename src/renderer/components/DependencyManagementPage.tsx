@@ -1,6 +1,6 @@
 import { useEffect, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, Loader2, PackageOpen } from 'lucide-react';
+import { AlertCircle, Info, Loader2, PackageOpen } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import type { DependencyManagementBridge, DependencyManagementSnapshot, ManagedNpmPackageId } from '../../types/dependency-management.js';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -12,6 +12,7 @@ import {
   evaluateDependencyRepairIntent,
   filterBatchDefinitions,
   prioritizePackagesForRepair,
+  shouldShowExistingNpmHagiNotice,
   splitManagedPackageGroups,
   type DependencyManagementSelectionGroup,
 } from './dependency-management/dependencyManagementPageModel';
@@ -123,6 +124,7 @@ export default function DependencyManagementPage() {
     <PageHeader icon={PackageOpen} titleKey="dependencyManagement.title" />
     {pageStatus === 'error' ? <Alert variant="destructive"><AlertCircle className="h-4 w-4" /><AlertTitle>{t('dependencyManagement.errors.loadFailed')}</AlertTitle><AlertDescription>{errorMessage}</AlertDescription></Alert> : null}
     {requirementsUnavailable ? <Alert variant="destructive" role="alert"><AlertCircle className="h-4 w-4" /><AlertTitle>{t('dependencyManagement.requirements.bannerTitle')}</AlertTitle><AlertDescription><p>{t('dependencyManagement.requirements.bannerDescription')}</p><p className="mt-1 break-all font-mono text-xs">{requirementsUnavailable.message}</p></AlertDescription></Alert> : null}
+    {shouldShowExistingNpmHagiNotice(snapshot) ? <Alert role="status"><Info className="h-4 w-4" /><AlertTitle>{t('dependencyManagement.existingNpmHagi.title')}</AlertTitle><AlertDescription><p>{t('dependencyManagement.existingNpmHagi.description')}</p></AlertDescription></Alert> : null}
     {pageStatus === 'ready' && snapshot ? <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as typeof activeTab)} className="w-full">
       <TabsList className="mb-4 flex h-auto w-full flex-wrap justify-start gap-1 rounded-xl border border-border/70 bg-muted/25 p-1.5">{tabs.map((tab) => { const Icon = tab.icon; return <TabsTrigger key={tab.id} value={tab.id} className="gap-2 rounded-lg px-3 py-2"><Icon className="h-4 w-4" />{t(tab.labelKey, { ns: 'pages' })}</TabsTrigger>; })}</TabsList>
       <DependencyManagementTabContent activeTab={activeConfig} snapshot={snapshot} requiredPackages={requiredPackages} basePackages={basePackages} agentCliPackages={agentCliPackages} requiredHighlightedPackageIds={highlightedPackageIds.filter((id) => requiredIds.has(id))} baseHighlightedPackageIds={highlightedPackageIds.filter((id) => baseIds.has(id))} agentCliHighlightedPackageIds={highlightedPackageIds.filter((id) => agentIds.has(id))} selectedPackageIds={selectedPackageIds} onSelectionChange={updateSelectedIds} onGenerateBatchCommand={generateBatchCommand} onRefresh={() => void refreshSnapshot()} isRefreshing={isRefreshingSnapshot} onOpenNodeEnvironmentFaq={() => void window.electronAPI.openExternal(t('dependencyManagement.environment.faqUrl'))} onUpdateMirrorSettings={updateMirrorSettings} isSavingMirrorSettings={isSavingMirrorSettings} mirrorRegistryUrl={mirrorRegistryUrl} mirrorSaveError={mirrorSaveError} />

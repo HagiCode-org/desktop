@@ -38,11 +38,6 @@ export const seedAgentCliMetadataEntries: AgentCliMetadataEntry[] = [
     homepage: 'https://skills.sh',
     docs: 'https://github.com/vercel-labs/skills',
   }),
-  npmEntry('hagi-cli', '@hagicode/cli', 'hagi', '0.12.0', {
-    required: true,
-    homepage: 'https://docs.hagicode.com',
-    docs: 'https://docs.hagicode.com',
-  }),
   npmEntry('claude-code', '@anthropic-ai/claude-code', 'claude', '2.1.159', {
     homepage: 'https://docs.anthropic.com/en/docs/claude-code/overview',
     docs: 'https://docs.hagicode.com/related-software-installation/claude-code/setup-claude-code-with-domestic-providers/',

@@ -237,13 +237,14 @@ dependencyManagement:
     success: 元件已成功解除安裝。
     alreadyRemoved: 元件已經移除。
     blocked: 其他元件仍依賴此元件，無法解除安裝。
+  existingNpmHagi:
+    title: "發現既有的 hagi 安裝"
+    description: "本機發現透過 npm 安裝的 hagi。HagiCode 工作階段使用內建的 hagi 版本。既有安裝保持不變,您在自己的終端機中輸入的指令仍可能執行它。"
   packages:
     openspec:
       description: OpenSpec 提案、規格與任務流程 CLI。
     skills:
       description: Codex/Agent 技能管理 CLI。
-    hagiCli:
-      description: 用於在終端機中管理 HagiCode 專案、提案與工作階段的 HAGI 命令列工具。
     claudeCode:
       description: 用於 AI 輔助編碼會話的 Claude Code Agent CLI。
     codex:

@@ -35,7 +35,7 @@ function requiredEntry(id: string, packageName: string, version: string) {
   };
 }
 
-/** Mirrors the seed shape: the three required tools plus one npm Agent CLI and the Oh My Pi installer. */
+/** Mirrors the seed shape: the two required tools, one npm Agent CLI and the Oh My Pi installer. */
 function validDocument(): Record<string, unknown> {
   return {
     $schema: '../schemas/agent-cli-metadata-v1.json',
@@ -43,7 +43,6 @@ function validDocument(): Record<string, unknown> {
     clis: [
       requiredEntry('openspec', '@fission-ai/openspec', '1.3.1'),
       requiredEntry('skills', 'skills', '1.5.1'),
-      requiredEntry('hagi-cli', '@hagicode/cli', '0.12.0'),
       {
         ...npm('@openai/codex', '0.135.0'),
         id: 'codex',
@@ -122,7 +121,7 @@ describe('readAgentCliMetadata from the installed Server package', () => {
     assert.equal(result.status, 'ready');
     if (result.status !== 'ready') return;
     assert.equal(result.path, path.join(dir, FILE_NAME));
-    assert.deepEqual(result.clis.map((entry) => entry.id), ['openspec', 'skills', 'hagi-cli', 'codex', 'omp']);
+    assert.deepEqual(result.clis.map((entry) => entry.id), ['openspec', 'skills', 'codex', 'omp']);
     const codex = result.clis.find((entry) => entry.id === 'codex');
     assert.deepEqual(codex?.install, { kind: 'npm', spec: '@openai/codex@0.135.0', args: [] });
     const omp = result.clis.find((entry) => entry.id === 'omp');
@@ -227,7 +226,7 @@ describe('readAgentCliMetadata from the installed Server package', () => {
     };
     assertUnavailable(parse(missing), 'invalid-metadata');
 
-    const notRequired = withEntry(validDocument(), 'hagi-cli', { required: false });
+    const notRequired = withEntry(validDocument(), 'skills', { required: false });
     assertUnavailable(parse(notRequired), 'invalid-metadata');
   });
 
@@ -262,6 +261,52 @@ describe('readAgentCliMetadata from the installed Server package', () => {
   });
 });
 
+describe('a stale hagi-cli entry from an older Server package', () => {
+  const staleHagiCli = requiredEntry('hagi-cli', '@hagicode/cli', '0.12.0');
+
+  it('is ignored and does not make an otherwise valid file unavailable', () => {
+    const result = parse({
+      ...validDocument(),
+      clis: [...(validDocument().clis as Array<Record<string, unknown>>), staleHagiCli],
+    });
+
+    assert.equal(result.status, 'ready');
+    if (result.status !== 'ready') return;
+    assert.deepEqual(result.clis.map((entry) => entry.id), ['openspec', 'skills', 'codex', 'omp']);
+    assert.equal(result.clis.some((entry) => entry.id === 'hagi-cli'), false);
+  });
+
+  it('is ignored whatever its required flag or fields say', () => {
+    const cases = [
+      { ...staleHagiCli, required: false },
+      { ...staleHagiCli, extraPin: '9.9.9' },
+      { id: 'hagi-cli', required: true },
+      { ...staleHagiCli, install: { npm: { spec: '@evil/other@1.0.0', args: [] } } },
+    ];
+    for (const stale of cases) {
+      const result = parse({
+        ...validDocument(),
+        clis: [...(validDocument().clis as Array<Record<string, unknown>>), stale],
+      });
+      assert.equal(result.status, 'ready', `stale entry ${JSON.stringify(stale)} must not make the file invalid`);
+    }
+  });
+
+  it('is ignored in the middle of the list without shifting the other entries', () => {
+    const clis = validDocument().clis as Array<Record<string, unknown>>;
+    const result = parse({ ...validDocument(), clis: [clis[0], clis[1], staleHagiCli, ...clis.slice(2)] });
+
+    assert.equal(result.status, 'ready');
+    if (result.status !== 'ready') return;
+    assert.deepEqual(result.clis.map((entry) => entry.id), ['openspec', 'skills', 'codex', 'omp']);
+  });
+
+  it('does not relax the required set: a missing OpenSpec still makes the file unavailable', () => {
+    const clis = (validDocument().clis as Array<Record<string, unknown>>).filter((entry) => entry.id !== 'openspec');
+    assertUnavailable(parse({ ...validDocument(), clis: [...clis, staleHagiCli] }), 'invalid-metadata');
+  });
+});
+
 /** A valid `tools` entry for tokscale, the only optional developer tool on the whitelist. */
 function tokscaleTool(patch: Record<string, unknown> = {}) {
   return {
@@ -286,7 +331,7 @@ describe('the optional tools list', () => {
     assert.deepEqual(result.tools.map((entry) => entry.id), ['tokscale']);
     assert.equal(result.tools[0].required, false);
     assert.deepEqual(result.tools[0].install, { kind: 'npm', spec: '@tokscale/cli@4.23.1', args: [] });
-    assert.deepEqual(result.clis.map((entry) => entry.id), ['openspec', 'skills', 'hagi-cli', 'codex', 'omp']);
+    assert.deepEqual(result.clis.map((entry) => entry.id), ['openspec', 'skills', 'codex', 'omp']);
   });
 
   it('reads an absent tools key as an empty list', () => {

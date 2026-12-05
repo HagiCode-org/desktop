@@ -5,6 +5,7 @@ import {
   AGENT_CLI_METADATA_SUPPORTED_SCHEMA_VERSION,
   OPTIONAL_MANAGED_TOOL_METADATA_IDS,
   REQUIRED_MANAGED_CLI_METADATA_IDS,
+  RETIRED_MANAGED_CLI_METADATA_IDS,
   type AgentCliMetadataEntry,
   type AgentCliMetadataInstallerPlatform,
   type AgentCliMetadataReadResult,
@@ -134,13 +135,17 @@ function validateAgentCliMetadataDocument(value: unknown): {
   }
 
   const seenIds = new Set<string>();
-  const clis = root.clis.map((item, index) => {
+  const clis = root.clis.flatMap((item, index) => {
+    // A stale entry for a retired tool is ignored whole, so its fields are never validated.
+    if (isRetiredEntry(item)) {
+      return [];
+    }
     const entry = validateEntry(item, `clis[${index}]`);
     if (seenIds.has(entry.id)) {
       fail('invalid-metadata', `clis[${index}].id "${entry.id}" is duplicated`);
     }
     seenIds.add(entry.id);
-    return entry;
+    return [entry];
   });
 
   // The required set is exactly the required tools, and only those entries may be required.
@@ -190,6 +195,13 @@ function validateOptionalTools(value: unknown, cliIds: ReadonlySet<string>): Age
     seenToolIds.add(entry.id);
     return entry;
   });
+}
+
+function isRetiredEntry(value: unknown): boolean {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    return false;
+  }
+  return (RETIRED_MANAGED_CLI_METADATA_IDS as readonly unknown[]).includes((value as { id?: unknown }).id);
 }
 
 function validateEntry(value: unknown, where: string): AgentCliMetadataEntry {

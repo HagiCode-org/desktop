@@ -237,13 +237,14 @@ dependencyManagement:
     success: Компонент удалён.
     alreadyRemoved: Компонент уже удалён.
     blocked: "Невозможно удалить компонент: от него зависят другие компоненты."
+  existingNpmHagi:
+    title: "Найдена существующая установка hagi"
+    description: "На этом компьютере найден hagi, установленный через npm. Сеансы HagiCode используют встроенную версию hagi. Существующая установка не изменена, поэтому команды, введённые в вашем терминале, могут по-прежнему запускать её."
   packages:
     openspec:
       description: OpenSpec Рабочий процесс предложений, спецификаций и задач CLI.
     skills:
       description: Codex/Управление навыками агента CLI.
-    hagiCli:
-      description: Командная строка HAGI CLI для управления проектами, предложениями и сеансами HagiCode из терминала.
     claudeCode:
       description: Claude Code Агент CLI для сеансов кодирования с поддержкой AI.
     codex:

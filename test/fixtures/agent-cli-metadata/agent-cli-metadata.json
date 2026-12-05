@@ -31,20 +31,6 @@
       }
     },
     {
-      "id": "hagi-cli",
-      "packageName": "@hagicode/cli",
-      "binName": "hagi",
-      "required": true,
-      "minimumVersion": "0.12.0",
-      "recommendedVersion": "0.12.0",
-      "progression": [{ "version": "0.12.0", "introducedInServer": "0.1.0-beta.0" }],
-      "install": { "npm": { "spec": "@hagicode/cli@0.12.0", "args": [] } },
-      "website": {
-        "homepage": "https://docs.hagicode.com",
-        "docs": "https://docs.hagicode.com"
-      }
-    },
-    {
       "id": "claude-code",
       "packageName": "@anthropic-ai/claude-code",
       "binName": "claude",

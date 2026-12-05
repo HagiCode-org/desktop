@@ -237,13 +237,14 @@ dependencyManagement:
     success: Komponente erfolgreich deinstalliert.
     alreadyRemoved: Komponente war bereits entfernt.
     blocked: Deinstallation nicht möglich, da andere Komponenten davon abhängen.
+  existingNpmHagi:
+    title: "Vorhandene hagi-Installation gefunden"
+    description: "Auf diesem Computer wurde eine per npm installierte hagi gefunden. HagiCode-Sitzungen verwenden die mitgelieferte hagi-Version. Die vorhandene Installation wurde nicht verändert, daher kann sie im eigenen Terminal weiterhin ausgeführt werden."
   packages:
     openspec:
       description: OpenSpec Angebots-, Spezifikations- und Aufgaben-Workflow CLI.
     skills:
       description: Codex/Agent-Skill-Management CLI.
-    hagiCli:
-      description: Kommandozeile der HAGI CLI zum Verwalten von HagiCode-Projekten, Vorschlägen und Sitzungen im Terminal.
     claudeCode:
       description: Claude Code Agent CLI für AI-unterstützte Codierungssitzungen.
     codex:

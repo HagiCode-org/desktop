@@ -4,7 +4,6 @@ import type { AgentCliMetadataUnavailableReason } from './agent-cli-metadata.js'
 export type ManagedNpmPackageId =
   | 'openspec'
   | 'skills'
-  | 'hagi-cli'
   | 'claude-code'
   | 'codex'
   | 'pi'
@@ -57,7 +56,7 @@ export interface ManagedNpmPackageDefinition {
   category: ManagedNpmPackageCategory;
   externalCli?: ManagedExternalCliMetadata;
   agentCliId?: AgentCliId;
-  /** Required tools (OpenSpec, Skills, HAGI CLI) block readiness; Agent CLIs never do. */
+  /** Required tools (OpenSpec, Skills) block readiness; Agent CLIs never do. */
   required?: boolean;
   /** False when the Server package metadata cannot be read, so install and update actions are disabled. */
   requirementsAvailable: boolean;
@@ -215,6 +214,14 @@ export interface NpmMirrorSettingsInput {
   enabled: boolean;
 }
 
+/**
+ * An npm-installed `hagi` (`@hagicode/cli`) found in the system npm global prefix. Desktop only reports it;
+ * it never installs, updates or removes it.
+ */
+export interface ExistingNpmHagiInstall {
+  packageRoot: string;
+}
+
 export interface DependencyManagementSnapshot {
   environment: DependencyManagementEnvironmentStatus;
   requirements: ManagedCliRequirementsStatus;
@@ -222,6 +229,8 @@ export interface DependencyManagementSnapshot {
   vendoredRuntimes: VendoredRuntimeStatusSnapshot[];
   mirrorSettings: NpmMirrorSettings;
   activeRuntimeActivation: VendoredRuntimeActivationProgress | null;
+  /** Null or absent when no npm-installed `hagi` is detected. */
+  existingNpmHagi?: ExistingNpmHagiInstall | null;
   generatedAt: string;
 }
 

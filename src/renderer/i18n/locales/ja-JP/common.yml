@@ -237,13 +237,14 @@ dependencyManagement:
     success: コンポーネントをアンインストールしました。
     alreadyRemoved: コンポーネントはすでに削除されています。
     blocked: 他のコンポーネントが依存しているためアンインストールできません。
+  existingNpmHagi:
+    title: "既存の hagi インストールが見つかりました"
+    description: "npm でインストールされた hagi がこのコンピューターで見つかりました。HagiCode のセッションは同梱の hagi を使用します。既存のインストールは変更されていないため、ご自身のターミナルで入力したコマンドでは引き続きこちらが実行される場合があります。"
   packages:
     openspec:
       description: OpenSpec 提案書、仕様書、およびタスクのワークフロー CLI。
     skills:
       description: Codex/エージェントのスキル管理 CLI。
-    hagiCli:
-      description: ターミナルから HagiCode のプロジェクト、提案、セッションを管理する HAGI CLI。
     claudeCode:
       description: Claude Code エージェント CLI（AI 支援コーディング セッション用）。
     codex:
