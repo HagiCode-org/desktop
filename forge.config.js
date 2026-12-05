@@ -2,6 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { FuseV1Options, FuseVersion } from '@electron/fuses';
+import { FusesPlugin } from '@electron-forge/plugin-fuses';
+
 import {
   getMsixPaths,
   resolveMsixSigningConfig,
@@ -93,6 +96,14 @@ const macSignConfig = resolveMacSignConfig();
 const macNotarizeConfig = resolveMacNotarizeConfig();
 
 export default {
+  plugins: [
+    // Flip Electron fuses on the packaged binary before it is signed. RunAsNode is off so the signed
+    // Desktop executable cannot be reused as a generic Node interpreter via ELECTRON_RUN_AS_NODE.
+    new FusesPlugin({
+      version: FuseVersion.V1,
+      [FuseV1Options.RunAsNode]: false,
+    }),
+  ],
   hooks: {
     async prePackage(_forgeConfig, platform, arch) {
       if (platform !== 'win32') {

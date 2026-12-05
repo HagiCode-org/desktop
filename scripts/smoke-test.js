@@ -753,6 +753,53 @@ test('packaged Steam sandbox helper is available for Linux launches', () => {
   assert(helperContent.includes('xdg-open') || helperContent.includes('gio open'), 'packaged Steam sandbox helper opens the documentation in a browser');
 });
 
+const ELECTRON_FUSE_SENTINEL = Buffer.from('dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX');
+
+/**
+ * Reads the Electron fuse wire (schema v1) from a packaged Electron executable.
+ * Fuse order: 0 RunAsNode, 1 EnableCookieEncryption, 2 EnableNodeOptionsEnvironmentVariable, ...
+ * Each byte is '1' (enabled), '0' (disabled) or 'r' (removed).
+ */
+function readElectronFuseWire(executablePath) {
+  const content = fs.readFileSync(executablePath);
+  const sentinelIndex = content.indexOf(ELECTRON_FUSE_SENTINEL);
+  if (sentinelIndex < 0) {
+    return null;
+  }
+
+  const wireStart = sentinelIndex + ELECTRON_FUSE_SENTINEL.length;
+  const wireLength = content[wireStart + 1];
+  return content.subarray(wireStart + 2, wireStart + 2 + wireLength).toString('latin1');
+}
+
+test('packaged Linux executable has the RunAsNode fuse disabled', () => {
+  if (process.platform !== 'linux') {
+    log('  - Skipping: packaged fuse check only reads the Linux unpacked output', colors.yellow);
+    results.skipped++;
+    return;
+  }
+
+  if (!requirePackagedRuntimePayload) {
+    log('  - Skipping: packaged fuse check not required for this smoke-test run', colors.yellow);
+    results.skipped++;
+    return;
+  }
+
+  const productName = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8')).productName;
+  const candidates = resolvePackagedLinuxUnpackedRoots().map((unpackedRoot) => path.join(unpackedRoot, productName));
+  const executablePath = resolveExistingPackagedRuntimeRoot(candidates);
+  if (!assert(Boolean(executablePath), `packaged executable exists (${candidates.join(', ')})`)) {
+    return;
+  }
+
+  const fuseWire = readElectronFuseWire(executablePath);
+  if (!assert(fuseWire !== null, 'packaged executable carries the Electron fuse wire')) {
+    return;
+  }
+
+  assert(fuseWire[0] === '0', 'RunAsNode fuse is disabled so ELECTRON_RUN_AS_NODE cannot turn Desktop into a Node interpreter');
+});
+
 async function main() {
   const startTime = Date.now();
 
