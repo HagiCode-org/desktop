@@ -122,7 +122,7 @@
     "@electron/asar": "^3.4.1",
     "@electron/fuses": "^1.8.0",
     "@fontsource-variable/jetbrains-mono": "^5.2.8",
-    "@hagicode/hagi18n": "^0.3.1",
+    "@hagicode/hagi18n": "^0.3.2",
     "@rabbitholesyndrome/electron-forge-maker-portable": "^0.2.0",
     "@radix-ui/react-accordion": "^1.2.14",
     "@radix-ui/react-avatar": "^1.2.0",
