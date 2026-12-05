@@ -1,14 +1,14 @@
-import { LayoutTemplate } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import type { SettingsTabComponentProps } from '../../types';
+import { LayoutTemplate } from "lucide-react"
+import { useTranslation } from "react-i18next"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import type { SettingsTabComponentProps } from "../../types"
 
 interface SettingsPlaceholderTabProps extends SettingsTabComponentProps {
-  titleKey: string;
+  titleKey: string
 }
 
 function SettingsPlaceholderTab({ titleKey }: SettingsPlaceholderTabProps) {
-  const { t } = useTranslation('pages');
+  const { t } = useTranslation("pages")
 
   return (
     <Card className="max-w-3xl">
@@ -18,27 +18,15 @@ function SettingsPlaceholderTab({ titleKey }: SettingsPlaceholderTabProps) {
           <CardTitle>{t(titleKey)}</CardTitle>
         </div>
       </CardHeader>
-      <CardContent className="text-sm text-muted-foreground">
-        {t('settings.placeholders.comingSoon')}
-      </CardContent>
+      <CardContent className="text-sm text-muted-foreground">{t("settings.placeholders.comingSoon")}</CardContent>
     </Card>
-  );
+  )
 }
 
 export function ThemeSettingsPlaceholderTab({ distributionState }: SettingsTabComponentProps) {
-  return (
-    <SettingsPlaceholderTab
-      distributionState={distributionState}
-      titleKey="settings.themeSettings.title"
-    />
-  );
+  return <SettingsPlaceholderTab distributionState={distributionState} titleKey="settings.themeSettings.title" />
 }
 
 export function AdvancedSettingsPlaceholderTab({ distributionState }: SettingsTabComponentProps) {
-  return (
-    <SettingsPlaceholderTab
-      distributionState={distributionState}
-      titleKey="settings.advancedSettings.title"
-    />
-  );
+  return <SettingsPlaceholderTab distributionState={distributionState} titleKey="settings.advancedSettings.title" />
 }

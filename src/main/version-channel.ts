@@ -1,9 +1,9 @@
-import { clean, prerelease, valid } from 'semver';
+import { clean, prerelease, valid } from "semver"
 
 /** Minimal shape needed to decide which release channel a package version belongs to. */
 export interface ChannelAwareVersion {
-  version: string;
-  channel?: string;
+  version: string
+  channel?: string
 }
 
 /**
@@ -12,16 +12,16 @@ export interface ChannelAwareVersion {
  * `channel` field is only consulted when the version is not parseable.
  */
 export function isStableVersion(candidate: ChannelAwareVersion): boolean {
-  const normalized = valid(candidate.version) ? candidate.version : clean(candidate.version);
+  const normalized = valid(candidate.version) ? candidate.version : clean(candidate.version)
   if (normalized) {
-    return prerelease(normalized) === null;
+    return prerelease(normalized) === null
   }
-  return candidate.channel === 'stable';
+  return candidate.channel === "stable"
 }
 
 function normalizePreference(preferredChannel: string | null | undefined): string | null {
-  const value = preferredChannel?.trim().toLowerCase();
-  return value ? value : null;
+  const value = preferredChannel?.trim().toLowerCase()
+  return value ? value : null
 }
 
 /**
@@ -32,17 +32,14 @@ function normalizePreference(preferredChannel: string | null | undefined): strin
  * - Without a preference, stable installs only follow stable releases (a newer prerelease must not be
  *   offered to them), while prerelease installs follow everything so they roll onto the stable release.
  */
-export function filterUpdateCandidatesByChannel<T extends ChannelAwareVersion>(
-  versions: readonly T[],
-  options: { preferredChannel?: string | null; currentVersion?: string | null },
-): T[] {
-  const preferred = normalizePreference(options.preferredChannel);
+export function filterUpdateCandidatesByChannel<T extends ChannelAwareVersion>(versions: readonly T[], options: { preferredChannel?: string | null; currentVersion?: string | null }): T[] {
+  const preferred = normalizePreference(options.preferredChannel)
   if (preferred) {
-    return preferred === 'stable' ? versions.filter(isStableVersion) : [...versions];
+    return preferred === "stable" ? versions.filter(isStableVersion) : [...versions]
   }
 
-  const currentIsStable = options.currentVersion ? isStableVersion({ version: options.currentVersion }) : false;
-  return currentIsStable ? versions.filter(isStableVersion) : [...versions];
+  const currentIsStable = options.currentVersion ? isStableVersion({ version: options.currentVersion }) : false
+  return currentIsStable ? versions.filter(isStableVersion) : [...versions]
 }
 
 /**
@@ -50,13 +47,10 @@ export function filterUpdateCandidatesByChannel<T extends ChannelAwareVersion>(
  * newer prereleases unless the user explicitly follows another channel; when no stable release exists
  * yet the newest available version is used.
  */
-export function pickInstallCandidate<T extends ChannelAwareVersion>(
-  versionsNewestFirst: readonly T[],
-  preferredChannel?: string | null,
-): T | undefined {
-  const preferred = normalizePreference(preferredChannel);
-  if (preferred && preferred !== 'stable') {
-    return versionsNewestFirst[0];
+export function pickInstallCandidate<T extends ChannelAwareVersion>(versionsNewestFirst: readonly T[], preferredChannel?: string | null): T | undefined {
+  const preferred = normalizePreference(preferredChannel)
+  if (preferred && preferred !== "stable") {
+    return versionsNewestFirst[0]
   }
-  return versionsNewestFirst.find(isStableVersion) ?? versionsNewestFirst[0];
+  return versionsNewestFirst.find(isStableVersion) ?? versionsNewestFirst[0]
 }

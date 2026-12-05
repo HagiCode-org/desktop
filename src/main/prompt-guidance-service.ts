@@ -1,65 +1,58 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import type { LlmPromptConfig, LlmPromptRegionOverride } from './llm-prompt-loader.js';
-import type {
-  ActiveVersionContext,
-  PromptResourceKey,
-  PromptResourceResolver,
-  PromptRuntimeContext,
-} from './prompt-resource-resolver.js';
-import { desktopAgentCliCatalog } from '../shared/agent-cli-catalog.js';
-import { getDocLink } from '../types/doc-links.js';
-import type {
-  PromptGuidanceEntryPoint,
-  PromptGuidanceFailure,
-  PromptGuidanceResponse,
-  PromptGuidanceSuccess,
-  PromptGuidanceTool,
-} from '../types/prompt-guidance.js';
+import fs from "node:fs/promises"
+import path from "node:path"
+import type { LlmPromptConfig, LlmPromptRegionOverride } from "./llm-prompt-loader.js"
+import type { ActiveVersionContext, PromptResourceKey, PromptResourceResolver, PromptRuntimeContext } from "./prompt-resource-resolver.js"
+import { desktopAgentCliCatalog } from "../shared/agent-cli-catalog.js"
+import { getDocLink } from "../types/doc-links.js"
+import type { PromptGuidanceEntryPoint, PromptGuidanceFailure, PromptGuidanceResponse, PromptGuidanceSuccess, PromptGuidanceTool } from "../types/prompt-guidance.js"
 
 interface PromptGuidanceServiceDeps {
-  promptResourceResolver?: PromptResourceResolver | null;
-  loadVersionPrompt?: ((manifestPath: string, region?: LlmPromptRegionOverride) => Promise<LlmPromptConfig>) | null;
-  readFile?: (filePath: string, encoding: BufferEncoding) => Promise<string>;
-  resolveManifestPath?: (versionId: string) => string;
+  promptResourceResolver?: PromptResourceResolver | null
+  loadVersionPrompt?: ((manifestPath: string, region?: LlmPromptRegionOverride) => Promise<LlmPromptConfig>) | null
+  readFile?: (filePath: string, encoding: BufferEncoding) => Promise<string>
+  resolveManifestPath?: (versionId: string) => string
 }
 
 interface ResourceGuidanceInput {
-  entryPoint: Extract<PromptGuidanceEntryPoint, 'smartConfig'>;
-  resourceKey: PromptResourceKey;
-  runtime: PromptRuntimeContext;
-  activeVersion?: ActiveVersionContext | null;
-  customPromptPath?: string;
+  entryPoint: Extract<PromptGuidanceEntryPoint, "smartConfig">
+  resourceKey: PromptResourceKey
+  runtime: PromptRuntimeContext
+  activeVersion?: ActiveVersionContext | null
+  customPromptPath?: string
 }
 
 interface VersionGuidanceInput {
-  versionId: string;
-  region?: LlmPromptRegionOverride;
+  versionId: string
+  region?: LlmPromptRegionOverride
 }
 
 export class PromptGuidanceService {
-  private readonly readFile;
-  private readonly resolveManifestPath;
+  private readonly readFile
+  private readonly resolveManifestPath
 
   constructor(private readonly deps: PromptGuidanceServiceDeps) {
-    this.readFile = deps.readFile ?? (async (filePath: string, encoding: BufferEncoding) => {
-      return fs.readFile(filePath, encoding);
-    });
-    this.resolveManifestPath = deps.resolveManifestPath ?? ((versionId: string) => {
-      throw new Error(`Manifest path resolver not configured for ${versionId}`);
-    });
+    this.readFile =
+      deps.readFile ??
+      (async (filePath: string, encoding: BufferEncoding) => {
+        return fs.readFile(filePath, encoding)
+      })
+    this.resolveManifestPath =
+      deps.resolveManifestPath ??
+      ((versionId: string) => {
+        throw new Error(`Manifest path resolver not configured for ${versionId}`)
+      })
   }
 
   async buildResourceGuidance(input: ResourceGuidanceInput): Promise<PromptGuidanceResponse> {
     if (!this.deps.promptResourceResolver) {
       return this.createFailure({
         entryPoint: input.entryPoint,
-        errorCode: 'RESOLVER_NOT_INITIALIZED',
-        error: 'Prompt resource resolver not initialized',
+        errorCode: "RESOLVER_NOT_INITIALIZED",
+        error: "Prompt resource resolver not initialized",
         attemptedPaths: [],
         activeVersion: input.activeVersion?.id,
         suggestedWorkingDirectory: input.activeVersion?.installedPath,
-      });
+      })
     }
 
     const resolution = await this.deps.promptResourceResolver.resolve({
@@ -67,7 +60,7 @@ export class PromptGuidanceService {
       runtime: input.runtime,
       activeVersion: input.activeVersion,
       customPromptPath: input.customPromptPath,
-    });
+    })
 
     if (!resolution.success) {
       return this.createFailure({
@@ -77,11 +70,11 @@ export class PromptGuidanceService {
         attemptedPaths: resolution.attemptedPaths,
         activeVersion: resolution.activeVersion,
         suggestedWorkingDirectory: input.activeVersion?.installedPath,
-      });
+      })
     }
 
     try {
-      const promptContent = await this.readFile(resolution.resolvedPath, 'utf-8');
+      const promptContent = await this.readFile(resolution.resolvedPath, "utf-8")
       return this.createSuccess({
         entryPoint: input.entryPoint,
         promptContent,
@@ -90,75 +83,71 @@ export class PromptGuidanceService {
         attemptedPaths: resolution.attemptedPaths,
         activeVersion: resolution.activeVersion,
         suggestedWorkingDirectory: input.activeVersion?.installedPath ?? path.dirname(resolution.resolvedPath),
-      });
+      })
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      const errorMessage = error instanceof Error ? error.message : "Unknown error"
       return this.createFailure({
         entryPoint: input.entryPoint,
-        errorCode: 'PROMPT_READ_FAILED',
+        errorCode: "PROMPT_READ_FAILED",
         error: errorMessage,
         attemptedPaths: resolution.attemptedPaths,
         activeVersion: resolution.activeVersion,
         suggestedWorkingDirectory: input.activeVersion?.installedPath ?? path.dirname(resolution.resolvedPath),
-      });
+      })
     }
   }
 
   async buildVersionGuidance(input: VersionGuidanceInput): Promise<PromptGuidanceResponse> {
     if (!this.deps.loadVersionPrompt) {
       return this.createFailure({
-        entryPoint: 'versionDependencies',
-        errorCode: 'MANAGER_NOT_INITIALIZED',
-        error: 'Version prompt loader not initialized',
+        entryPoint: "versionDependencies",
+        errorCode: "MANAGER_NOT_INITIALIZED",
+        error: "Version prompt loader not initialized",
         attemptedPaths: [],
         activeVersion: input.versionId,
-      });
+      })
     }
 
-    let manifestPath: string | null = null;
+    let manifestPath: string | null = null
 
     try {
-      manifestPath = this.resolveManifestPath(input.versionId);
-      const prompt = await this.deps.loadVersionPrompt(manifestPath, input.region);
+      manifestPath = this.resolveManifestPath(input.versionId)
+      const prompt = await this.deps.loadVersionPrompt(manifestPath, input.region)
       return this.createSuccess({
-        entryPoint: 'versionDependencies',
+        entryPoint: "versionDependencies",
         promptContent: prompt.content,
         promptPath: prompt.filePath,
         promptSource: prompt.source,
         attemptedPaths: [manifestPath, prompt.filePath],
         activeVersion: input.versionId,
         suggestedWorkingDirectory: path.dirname(manifestPath),
-      });
+      })
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      const errorMessage = error instanceof Error ? error.message : "Unknown error"
       return this.createFailure({
-        entryPoint: 'versionDependencies',
-        errorCode: 'PROMPT_LOAD_FAILED',
+        entryPoint: "versionDependencies",
+        errorCode: "PROMPT_LOAD_FAILED",
         error: errorMessage,
         attemptedPaths: manifestPath ? [manifestPath] : [],
         activeVersion: input.versionId,
-      });
+      })
     }
   }
 
-  private createSuccess(
-    input: Omit<PromptGuidanceSuccess, 'success' | 'supportedTools'>,
-  ): PromptGuidanceSuccess {
+  private createSuccess(input: Omit<PromptGuidanceSuccess, "success" | "supportedTools">): PromptGuidanceSuccess {
     return {
       success: true,
       ...input,
       ...this.getToolContext(),
-    };
+    }
   }
 
-  private createFailure(
-    input: Omit<PromptGuidanceFailure, 'success' | 'supportedTools'>,
-  ): PromptGuidanceFailure {
+  private createFailure(input: Omit<PromptGuidanceFailure, "success" | "supportedTools">): PromptGuidanceFailure {
     return {
       success: false,
       ...input,
       ...this.getToolContext(),
-    };
+    }
   }
 
   private getToolContext(): { supportedTools: PromptGuidanceTool[] } {
@@ -171,6 +160,6 @@ export class PromptGuidanceService {
         docsUrl: definition.docsLinkId ? getDocLink(definition.docsLinkId)?.url : undefined,
         providerId: definition.providerId,
       })),
-    };
+    }
   }
 }

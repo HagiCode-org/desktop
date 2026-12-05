@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { useDispatch, useSelector } from 'react-redux';
+import { useEffect, useMemo, useRef, useState } from "react"
+import { ArrowRight } from "lucide-react"
+import { useTranslation } from "react-i18next"
+import { useDispatch, useSelector } from "react-redux"
 import {
   getOnboardingSequence,
   selectCanGoNext,
@@ -15,169 +15,159 @@ import {
   selectOnboardingMode,
   selectOnboardingRuntimeProvisioned,
   setDownloadProgress,
-} from '../../store/slices/onboardingSlice';
-import { OnboardingStep } from '../../../types/onboarding';
-import {
-  completeOnboarding,
-  downloadPackage,
-  goToNextStep,
-  goToPreviousStep,
-  loadLegalDocuments,
-  skipOnboarding,
-} from '../../store/thunks/onboardingThunks';
-import { fetchActiveVersion } from '../../store/thunks/webServiceThunks';
-import { changeLanguage } from '../../store/thunks/i18nThunks';
-import WelcomeIntro from './steps/WelcomeIntro';
-import LegalConsentStep, { type LegalConsentStepHandle } from './steps/LegalConsentStep';
-import PackageDownload from './steps/PackageDownload';
-import LanguageSelectionStep from './steps/LanguageSelectionStep';
-import OnboardingProgress from './OnboardingProgress';
-import OnboardingActions from './OnboardingActions';
-import { Sheet, SheetContent } from '../ui/sheet';
-import type { AppDispatch, RootState } from '../../store';
-import type { DownloadProgress } from '../../../types/onboarding';
-import { getDesktopLanguage, resolveDesktopLanguageCode } from '../../../shared/desktop-languages';
-import SkipConfirmDialog from './SkipConfirmDialog';
+} from "../../store/slices/onboardingSlice"
+import { OnboardingStep } from "../../../types/onboarding"
+import { completeOnboarding, downloadPackage, goToNextStep, goToPreviousStep, loadLegalDocuments, skipOnboarding } from "../../store/thunks/onboardingThunks"
+import { fetchActiveVersion } from "../../store/thunks/webServiceThunks"
+import { changeLanguage } from "../../store/thunks/i18nThunks"
+import WelcomeIntro from "./steps/WelcomeIntro"
+import LegalConsentStep, { type LegalConsentStepHandle } from "./steps/LegalConsentStep"
+import PackageDownload from "./steps/PackageDownload"
+import LanguageSelectionStep from "./steps/LanguageSelectionStep"
+import OnboardingProgress from "./OnboardingProgress"
+import OnboardingActions from "./OnboardingActions"
+import { Sheet, SheetContent } from "../ui/sheet"
+import type { AppDispatch, RootState } from "../../store"
+import type { DownloadProgress } from "../../../types/onboarding"
+import { getDesktopLanguage, resolveDesktopLanguageCode } from "../../../shared/desktop-languages"
+import SkipConfirmDialog from "./SkipConfirmDialog"
 
 interface OnboardingWizardProps {
-  onComplete?: () => void;
+  onComplete?: () => void
 }
 
-function getStepLabel(t: ReturnType<typeof useTranslation<'onboarding'>>['t'], step: OnboardingStep) {
+function getStepLabel(t: ReturnType<typeof useTranslation<"onboarding">>["t"], step: OnboardingStep) {
   switch (step) {
     case OnboardingStep.LanguageSelection:
-      return t('languageSelection.title');
+      return t("languageSelection.title")
     case OnboardingStep.Welcome:
-      return t('welcome.title');
+      return t("welcome.title")
     case OnboardingStep.LegalConsent:
-      return t('legal.title');
+      return t("legal.title")
     case OnboardingStep.Download:
-      return t('download.title');
+      return t("download.title")
     default:
-      return '';
+      return ""
   }
 }
 
 function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
-  const { t } = useTranslation('onboarding');
-  const dispatch = useDispatch<AppDispatch>();
-  const isActive = useSelector((state: RootState) => selectIsActive(state));
-  const mode = useSelector((state: RootState) => selectOnboardingMode(state));
-  const distributionState = useSelector((state: RootState) => selectOnboardingDistributionState(state));
-  const runtimeProvisioned = useSelector((state: RootState) => selectOnboardingRuntimeProvisioned(state));
-  const currentStep = useSelector((state: RootState) => selectCurrentStep(state));
-  const canGoNext = useSelector((state: RootState) => selectCanGoNext(state));
-  const canGoPrevious = useSelector((state: RootState) => selectCanGoPrevious(state));
-  const downloadProgress = useSelector((state: RootState) => selectDownloadProgress(state));
-  const showSkipConfirm = useSelector((state: RootState) => selectShowSkipConfirm(state));
-  const isDownloading = useSelector((state: RootState) => state.onboarding.isDownloading);
-  const onboardingError = useSelector((state: RootState) => state.onboarding.error);
-  const locale = useSelector((state: RootState) => state.i18n.currentLanguage);
+  const { t } = useTranslation("onboarding")
+  const dispatch = useDispatch<AppDispatch>()
+  const isActive = useSelector((state: RootState) => selectIsActive(state))
+  const mode = useSelector((state: RootState) => selectOnboardingMode(state))
+  const distributionState = useSelector((state: RootState) => selectOnboardingDistributionState(state))
+  const runtimeProvisioned = useSelector((state: RootState) => selectOnboardingRuntimeProvisioned(state))
+  const currentStep = useSelector((state: RootState) => selectCurrentStep(state))
+  const canGoNext = useSelector((state: RootState) => selectCanGoNext(state))
+  const canGoPrevious = useSelector((state: RootState) => selectCanGoPrevious(state))
+  const downloadProgress = useSelector((state: RootState) => selectDownloadProgress(state))
+  const showSkipConfirm = useSelector((state: RootState) => selectShowSkipConfirm(state))
+  const isDownloading = useSelector((state: RootState) => state.onboarding.isDownloading)
+  const onboardingError = useSelector((state: RootState) => state.onboarding.error)
+  const locale = useSelector((state: RootState) => state.i18n.currentLanguage)
 
-  const legalConsentRef = useRef<LegalConsentStepHandle>(null);
-  const [legalConsentCanAccept, setLegalConsentCanAccept] = useState(false);
-  const [selectedLanguage, setSelectedLanguage] = useState(() => resolveDesktopLanguageCode(locale));
-  const [languageStepPending, setLanguageStepPending] = useState(false);
-  const [languageStepError, setLanguageStepError] = useState<string | null>(null);
-  const downloadCompleted = downloadProgress?.progress === 100;
+  const legalConsentRef = useRef<LegalConsentStepHandle>(null)
+  const [legalConsentCanAccept, setLegalConsentCanAccept] = useState(false)
+  const [selectedLanguage, setSelectedLanguage] = useState(() => resolveDesktopLanguageCode(locale))
+  const [languageStepPending, setLanguageStepPending] = useState(false)
+  const [languageStepError, setLanguageStepError] = useState<string | null>(null)
+  const downloadCompleted = downloadProgress?.progress === 100
 
   useEffect(() => {
     if (currentStep !== OnboardingStep.LanguageSelection || languageStepPending) {
-      return;
+      return
     }
 
-    setSelectedLanguage(resolveDesktopLanguageCode(locale));
-  }, [currentStep, locale, languageStepPending]);
+    setSelectedLanguage(resolveDesktopLanguageCode(locale))
+  }, [currentStep, locale, languageStepPending])
 
   useEffect(() => {
     if (!isActive) {
-      return;
+      return
     }
 
     const unsubscribeDownloadProgress = window.electronAPI.onDownloadProgress((progress: DownloadProgress) => {
-      dispatch(setDownloadProgress(progress));
-    });
+      dispatch(setDownloadProgress(progress))
+    })
 
     return () => {
-      if (typeof unsubscribeDownloadProgress === 'function') {
-        unsubscribeDownloadProgress();
+      if (typeof unsubscribeDownloadProgress === "function") {
+        unsubscribeDownloadProgress()
       }
-    };
-  }, [isActive, dispatch]);
+    }
+  }, [isActive, dispatch])
 
   useEffect(() => {
     if (!isActive) {
-      return;
+      return
     }
 
-    dispatch(loadLegalDocuments({ locale }));
-  }, [isActive, locale, dispatch]);
+    dispatch(loadLegalDocuments({ locale }))
+  }, [isActive, locale, dispatch])
 
   useEffect(() => {
     if (currentStep !== OnboardingStep.Download || runtimeProvisioned || isDownloading || downloadCompleted) {
-      return;
+      return
     }
 
     if (downloadProgress || onboardingError) {
-      return;
+      return
     }
 
-    void dispatch(downloadPackage());
-  }, [currentStep, dispatch, downloadCompleted, downloadProgress, isDownloading, onboardingError, runtimeProvisioned]);
+    void dispatch(downloadPackage())
+  }, [currentStep, dispatch, downloadCompleted, downloadProgress, isDownloading, onboardingError, runtimeProvisioned])
 
-  const stepSequence = useMemo(
-    () => getOnboardingSequence(mode, distributionState),
-    [distributionState, mode],
-  );
-  const totalSteps = stepSequence.length;
-  const currentStepNumber = Math.max(1, stepSequence.indexOf(currentStep) + 1);
+  const stepSequence = useMemo(() => getOnboardingSequence(mode, distributionState), [distributionState, mode])
+  const totalSteps = stepSequence.length
+  const currentStepNumber = Math.max(1, stepSequence.indexOf(currentStep) + 1)
 
   const handleNext = async () => {
     if (currentStep === OnboardingStep.LanguageSelection) {
       if (languageStepPending) {
-        return;
+        return
       }
 
-      setLanguageStepPending(true);
-      setLanguageStepError(null);
+      setLanguageStepPending(true)
+      setLanguageStepError(null)
 
       try {
-        await dispatch(changeLanguage(selectedLanguage)).unwrap();
-        dispatch(goToNextStep());
+        await dispatch(changeLanguage(selectedLanguage)).unwrap()
+        dispatch(goToNextStep())
       } catch (error) {
-        setLanguageStepError(error instanceof Error ? error.message : 'Failed to save language');
+        setLanguageStepError(error instanceof Error ? error.message : "Failed to save language")
       } finally {
-        setLanguageStepPending(false);
+        setLanguageStepPending(false)
       }
-      return;
+      return
     }
 
     if (currentStep === OnboardingStep.Download && downloadCompleted && downloadProgress?.version) {
-      await dispatch(completeOnboarding(downloadProgress.version)).unwrap();
-      void dispatch(fetchActiveVersion());
-      onComplete?.();
-      return;
+      await dispatch(completeOnboarding(downloadProgress.version)).unwrap()
+      void dispatch(fetchActiveVersion())
+      onComplete?.()
+      return
     }
 
     if (currentStep === OnboardingStep.LegalConsent) {
-      await legalConsentRef.current?.accept();
-      return;
+      await legalConsentRef.current?.accept()
+      return
     }
 
-    dispatch(goToNextStep());
-  };
+    dispatch(goToNextStep())
+  }
 
   const handlePrevious = () => {
-    dispatch(goToPreviousStep());
-  };
+    dispatch(goToPreviousStep())
+  }
 
   const handleSkip = () => {
-    dispatch(setShowSkipConfirm(true));
-  };
+    dispatch(setShowSkipConfirm(true))
+  }
 
   const confirmSkip = () => {
-    void dispatch(skipOnboarding());
-  };
+    void dispatch(skipOnboarding())
+  }
 
   const renderStep = () => {
     switch (currentStep) {
@@ -186,66 +176,55 @@ function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
           <LanguageSelectionStep
             selectedLanguage={selectedLanguage}
             onSelect={(nextLanguage) => {
-              setSelectedLanguage(nextLanguage);
-              setLanguageStepError(null);
+              setSelectedLanguage(nextLanguage)
+              setLanguageStepError(null)
             }}
             isPending={languageStepPending}
             error={languageStepError}
           />
-        );
+        )
       case OnboardingStep.Welcome:
-        return <WelcomeIntro stepSequence={stepSequence} />;
+        return <WelcomeIntro stepSequence={stepSequence} />
       case OnboardingStep.LegalConsent:
-        return <LegalConsentStep ref={legalConsentRef} onCanAcceptChange={setLegalConsentCanAccept} />;
+        return <LegalConsentStep ref={legalConsentRef} onCanAcceptChange={setLegalConsentCanAccept} />
       case OnboardingStep.Download:
-        return <PackageDownload />;
+        return <PackageDownload />
       default:
-        return null;
+        return null
     }
-  };
+  }
 
-  const currentStepLabel = useMemo(() => getStepLabel(t, currentStep), [currentStep, t]);
-  const fullProgressLabel = useMemo(
-    () => t('legal.progressFull', { steps: stepSequence.map((step) => getStepLabel(t, step)).join(' -> ') }),
-    [stepSequence, t],
-  );
+  const currentStepLabel = useMemo(() => getStepLabel(t, currentStep), [currentStep, t])
+  const fullProgressLabel = useMemo(() => t("legal.progressFull", { steps: stepSequence.map((step) => getStepLabel(t, step)).join(" -> ") }), [stepSequence, t])
 
   const nextLabel = useMemo(() => {
     if (currentStep === OnboardingStep.LanguageSelection) {
-      const nativeLanguageName = getDesktopLanguage(selectedLanguage).nativeName;
-      return languageStepPending
-        ? t('actions.applyingLanguage', { language: nativeLanguageName })
-        : t('actions.continueWithLanguage', { language: nativeLanguageName });
+      const nativeLanguageName = getDesktopLanguage(selectedLanguage).nativeName
+      return languageStepPending ? t("actions.applyingLanguage", { language: nativeLanguageName }) : t("actions.continueWithLanguage", { language: nativeLanguageName })
     }
 
     if (currentStep === OnboardingStep.Welcome) {
-      return t('welcome.start');
+      return t("welcome.start")
     }
 
     if (currentStep === OnboardingStep.LegalConsent) {
-      return t('legal.accept');
+      return t("legal.accept")
     }
 
     if (currentStep === OnboardingStep.Download && downloadCompleted) {
-      return t('actions.finish');
+      return t("actions.finish")
     }
 
-    return undefined;
-  }, [currentStep, downloadCompleted, languageStepPending, runtimeProvisioned, selectedLanguage, t]);
+    return undefined
+  }, [currentStep, downloadCompleted, languageStepPending, runtimeProvisioned, selectedLanguage, t])
 
-  const effectiveCanGoNext = currentStep === OnboardingStep.LanguageSelection
-    ? !languageStepPending
-    : currentStep === OnboardingStep.LegalConsent
-        ? legalConsentCanAccept
-        : canGoNext;
+  const effectiveCanGoNext = currentStep === OnboardingStep.LanguageSelection ? !languageStepPending : currentStep === OnboardingStep.LegalConsent ? legalConsentCanAccept : canGoNext
 
-  const canGoPreviousInCommonActions = currentStep === OnboardingStep.Welcome
-    ? false
-    : canGoPrevious;
-  const skipLabel = currentStep === OnboardingStep.Welcome ? t('welcome.skip') : undefined;
+  const canGoPreviousInCommonActions = currentStep === OnboardingStep.Welcome ? false : canGoPrevious
+  const skipLabel = currentStep === OnboardingStep.Welcome ? t("welcome.skip") : undefined
 
   if (!isActive) {
-    return null;
+    return null
   }
 
   return (
@@ -258,18 +237,10 @@ function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
       >
         <div className="flex flex-shrink-0 flex-col gap-4 border-b bg-card px-6 py-5 md:flex-row md:items-start md:justify-between">
           <div className="space-y-2">
-            <h1 className="text-sm font-semibold tracking-[0.08em] text-muted-foreground">
-              {t('title')}
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              {mode === 'legal-only' ? t('legal.progressLegalOnly') : fullProgressLabel}
-            </p>
+            <h1 className="text-sm font-semibold tracking-[0.08em] text-muted-foreground">{t("title")}</h1>
+            <p className="text-sm text-muted-foreground">{mode === "legal-only" ? t("legal.progressLegalOnly") : fullProgressLabel}</p>
           </div>
-          <OnboardingProgress
-            currentStepNumber={currentStepNumber}
-            totalSteps={totalSteps}
-            currentStepLabel={currentStepLabel}
-          />
+          <OnboardingProgress currentStepNumber={currentStepNumber} totalSteps={totalSteps} currentStepLabel={currentStepLabel} />
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col">
@@ -277,24 +248,20 @@ function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
 
           <div className="sticky bottom-0 flex-shrink-0 bg-card">
             <OnboardingActions
-                canGoNext={effectiveCanGoNext}
-                canGoPrevious={canGoPreviousInCommonActions}
-                onNext={handleNext}
-                onPrevious={handlePrevious}
-                onSkip={currentStep === OnboardingStep.Welcome ? handleSkip : undefined}
-                skipLabel={skipLabel}
-                nextLabel={nextLabel}
-              />
+              canGoNext={effectiveCanGoNext}
+              canGoPrevious={canGoPreviousInCommonActions}
+              onNext={handleNext}
+              onPrevious={handlePrevious}
+              onSkip={currentStep === OnboardingStep.Welcome ? handleSkip : undefined}
+              skipLabel={skipLabel}
+              nextLabel={nextLabel}
+            />
           </div>
         </div>
       </SheetContent>
-      <SkipConfirmDialog
-        open={showSkipConfirm}
-        onConfirm={confirmSkip}
-        onCancel={() => dispatch(setShowSkipConfirm(false))}
-      />
+      <SkipConfirmDialog open={showSkipConfirm} onConfirm={confirmSkip} onCancel={() => dispatch(setShowSkipConfirm(false))} />
     </Sheet>
-  );
+  )
 }
 
-export default OnboardingWizard;
+export default OnboardingWizard

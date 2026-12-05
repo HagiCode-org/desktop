@@ -1,6 +1,6 @@
-import { useDispatch } from 'react-redux';
-import { switchView } from '../store/slices/viewSlice';
-import type { ViewType } from '../store/slices/viewSlice';
+import { useDispatch } from "react-redux"
+import { switchView } from "../store/slices/viewSlice"
+import type { ViewType } from "../store/slices/viewSlice"
 
 /**
  * useNavigate Hook
@@ -9,13 +9,13 @@ import type { ViewType } from '../store/slices/viewSlice';
  * 用于在不同视图之间切换。
  */
 export function useNavigate() {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch()
 
   const navigateTo = (view: ViewType) => {
-    dispatch(switchView(view));
-  };
+    dispatch(switchView(view))
+  }
 
   return {
     navigateTo,
-  };
+  }
 }

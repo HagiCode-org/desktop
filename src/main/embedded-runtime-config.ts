@@ -1,125 +1,120 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { getRuntimeManifestPath, readRuntimeManifestSection } from './runtime-manifest-store.js';
+import fs from "node:fs"
+import path from "node:path"
+import { getRuntimeManifestPath, readRuntimeManifestSection } from "./runtime-manifest-store.js"
 
-export const EMBEDDED_RUNTIME_METADATA_FILE = '.hagicode-runtime.json';
+export const EMBEDDED_RUNTIME_METADATA_FILE = ".hagicode-runtime.json"
 
 export interface PinnedEmbeddedRuntimeSource {
-  provider: string;
-  releaseMetadataUrl: string;
-  allowedDownloadHosts: string[];
+  provider: string
+  releaseMetadataUrl: string
+  allowedDownloadHosts: string[]
 }
 
 export interface PinnedEmbeddedRuntimeTarget {
-  rid: string;
-  archiveType: 'zip' | 'tar.gz';
-  downloadUrl: string;
-  aspNetCoreVersion: string;
-  netCoreVersion: string;
-  hostFxrVersion: string;
+  rid: string
+  archiveType: "zip" | "tar.gz"
+  downloadUrl: string
+  aspNetCoreVersion: string
+  netCoreVersion: string
+  hostFxrVersion: string
 }
 
 export interface PinnedEmbeddedRuntimeManifest {
-  schemaVersion: number;
-  channelVersion: string;
-  releaseVersion: string;
-  releaseDate: string;
-  source: PinnedEmbeddedRuntimeSource;
-  platforms: Record<string, PinnedEmbeddedRuntimeTarget>;
+  schemaVersion: number
+  channelVersion: string
+  releaseVersion: string
+  releaseDate: string
+  source: PinnedEmbeddedRuntimeSource
+  platforms: Record<string, PinnedEmbeddedRuntimeTarget>
   expectedLayout: {
-    runtimeRootPattern: string;
-    requiredEntries: string[];
-  };
+    runtimeRootPattern: string
+    requiredEntries: string[]
+  }
 }
 
 export interface EmbeddedRuntimeStageMetadata {
-  schemaVersion: number;
-  platform: string;
-  provider: string;
-  releaseMetadataUrl: string;
-  allowedDownloadHosts: string[];
-  releaseVersion: string;
-  releaseDate: string;
-  downloadUrl: string;
-  sourceHost: string;
-  archiveType: 'zip' | 'tar.gz';
-  archivePath?: string;
-  dotnetPath: string;
-  runtimeRoot: string;
-  aspNetCoreVersion: string;
-  netCoreVersion: string;
-  hostFxrVersion: string;
-  stagedAt: string;
+  schemaVersion: number
+  platform: string
+  provider: string
+  releaseMetadataUrl: string
+  allowedDownloadHosts: string[]
+  releaseVersion: string
+  releaseDate: string
+  downloadUrl: string
+  sourceHost: string
+  archiveType: "zip" | "tar.gz"
+  archivePath?: string
+  dotnetPath: string
+  runtimeRoot: string
+  aspNetCoreVersion: string
+  netCoreVersion: string
+  hostFxrVersion: string
+  stagedAt: string
 }
 
-export function detectPinnedRuntimePlatform(
-  platform: NodeJS.Platform = process.platform,
-  arch: string = process.arch,
-): string {
-  if (platform === 'linux') {
-    return arch === 'arm64' ? 'linux-arm64' : 'linux-x64';
+export function detectPinnedRuntimePlatform(platform: NodeJS.Platform = process.platform, arch: string = process.arch): string {
+  if (platform === "linux") {
+    return arch === "arm64" ? "linux-arm64" : "linux-x64"
   }
-  if (platform === 'win32') {
-    return 'win-x64';
+  if (platform === "win32") {
+    return "win-x64"
   }
-  if (platform === 'darwin') {
-    return arch === 'arm64' ? 'osx-arm64' : 'osx-x64';
+  if (platform === "darwin") {
+    return arch === "arm64" ? "osx-arm64" : "osx-x64"
   }
 
-  throw new Error(`Unsupported pinned runtime platform: ${platform} ${arch}`);
+  throw new Error(`Unsupported pinned runtime platform: ${platform} ${arch}`)
 }
 
 export function getEmbeddedDotnetExecutableName(platform: string): string {
-  return platform.startsWith('win-') ? 'dotnet.exe' : 'dotnet';
+  return platform.startsWith("win-") ? "dotnet.exe" : "dotnet"
 }
 
 export function getPinnedRuntimeManifestPath(): string {
-  return getRuntimeManifestPath();
+  return getRuntimeManifestPath()
 }
 
 export function readPinnedRuntimeManifest(): PinnedEmbeddedRuntimeManifest {
-  return readRuntimeManifestSection<PinnedEmbeddedRuntimeManifest>('embeddedRuntime');
+  return readRuntimeManifestSection<PinnedEmbeddedRuntimeManifest>("embeddedRuntime")
 }
 
 export function resolvePinnedRuntimeTarget(platform: string): PinnedEmbeddedRuntimeTarget {
-  const manifest = readPinnedRuntimeManifest();
-  const target = manifest.platforms[platform];
+  const manifest = readPinnedRuntimeManifest()
+  const target = manifest.platforms[platform]
   if (!target) {
-    const supported = Object.keys(manifest.platforms).sort().join(', ');
-    throw new Error(`Pinned embedded runtime is not configured for ${platform}. Supported targets: ${supported}`);
+    const supported = Object.keys(manifest.platforms).sort().join(", ")
+    throw new Error(`Pinned embedded runtime is not configured for ${platform}. Supported targets: ${supported}`)
   }
 
-  assertOfficialMicrosoftDownloadUrl(target.downloadUrl, manifest.source.allowedDownloadHosts);
-  return target;
+  assertOfficialMicrosoftDownloadUrl(target.downloadUrl, manifest.source.allowedDownloadHosts)
+  return target
 }
 
 export function assertOfficialMicrosoftDownloadUrl(downloadUrl: string, allowedHosts: readonly string[]): URL {
-  let parsed: URL;
+  let parsed: URL
   try {
-    parsed = new URL(downloadUrl);
+    parsed = new URL(downloadUrl)
   } catch {
-    throw new Error(`Pinned runtime download URL is invalid: ${downloadUrl}`);
+    throw new Error(`Pinned runtime download URL is invalid: ${downloadUrl}`)
   }
 
-  if (parsed.protocol !== 'https:') {
-    throw new Error(`Pinned runtime download URL must use https: ${downloadUrl}`);
+  if (parsed.protocol !== "https:") {
+    throw new Error(`Pinned runtime download URL must use https: ${downloadUrl}`)
   }
 
   if (!allowedHosts.includes(parsed.hostname)) {
-    throw new Error(
-      `Pinned runtime download URL must use an official Microsoft host (${allowedHosts.join(', ')}): ${downloadUrl}`,
-    );
+    throw new Error(`Pinned runtime download URL must use an official Microsoft host (${allowedHosts.join(", ")}): ${downloadUrl}`)
   }
 
-  return parsed;
+  return parsed
 }
 
 export async function readEmbeddedRuntimeStageMetadata(runtimeRoot: string): Promise<EmbeddedRuntimeStageMetadata | null> {
-  const metadataPath = path.join(runtimeRoot, EMBEDDED_RUNTIME_METADATA_FILE);
+  const metadataPath = path.join(runtimeRoot, EMBEDDED_RUNTIME_METADATA_FILE)
   try {
-    const content = await fs.promises.readFile(metadataPath, 'utf8');
-    return JSON.parse(content) as EmbeddedRuntimeStageMetadata;
+    const content = await fs.promises.readFile(metadataPath, "utf8")
+    return JSON.parse(content) as EmbeddedRuntimeStageMetadata
   } catch {
-    return null;
+    return null
   }
 }

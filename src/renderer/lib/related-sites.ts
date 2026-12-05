@@ -1,18 +1,18 @@
-import { resolveSiteLinks } from '@hagicode/hagilight-core/links';
+import { resolveSiteLinks } from "@hagicode/hagilight-core/links"
 
 export interface RelatedSiteEntry {
-  id: string;
-  name: string;
-  description?: string;
-  href: string;
+  id: string
+  name: string
+  description?: string
+  href: string
 }
 
 export interface RelatedSitesModel {
-  title: string;
-  entries: RelatedSiteEntry[];
+  title: string
+  entries: RelatedSiteEntry[]
 }
 
-export type RelatedSitesResolver = typeof resolveSiteLinks;
+export type RelatedSitesResolver = typeof resolveSiteLinks
 
 /**
  * Builds the sidebar's related-sites view model from the hagilight core package.
@@ -21,14 +21,11 @@ export type RelatedSitesResolver = typeof resolveSiteLinks;
  * Returns null when there is nothing to show or when resolution throws, so the
  * sidebar navigation is never affected by related-site data.
  */
-export function buildRelatedSitesModel(
-  locale: string | null | undefined,
-  resolver: RelatedSitesResolver = resolveSiteLinks,
-): RelatedSitesModel | null {
+export function buildRelatedSitesModel(locale: string | null | undefined, resolver: RelatedSitesResolver = resolveSiteLinks): RelatedSitesModel | null {
   try {
-    const resolved = resolver(locale);
+    const resolved = resolver(locale)
     if (resolved.relatedSites.length === 0) {
-      return null;
+      return null
     }
 
     return {
@@ -39,9 +36,9 @@ export function buildRelatedSitesModel(
         description: site.description,
         href: site.href,
       })),
-    };
+    }
   } catch (error) {
-    console.error('Failed to resolve related sites:', error);
-    return null;
+    console.error("Failed to resolve related sites:", error)
+    return null
   }
 }

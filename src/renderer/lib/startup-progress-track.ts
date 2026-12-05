@@ -1,4 +1,4 @@
-import { StartupPhase } from '../store/slices/webServiceSlice.js';
+import { StartupPhase } from "../store/slices/webServiceSlice.js"
 
 const STARTUP_PROGRESS_ORDER: StartupPhase[] = [
   StartupPhase.CheckingVersion,
@@ -7,14 +7,14 @@ const STARTUP_PROGRESS_ORDER: StartupPhase[] = [
   StartupPhase.WaitingListening,
   StartupPhase.HealthCheck,
   StartupPhase.Running,
-];
+]
 
 /** Share of a step's stretch the track may creep through while the step is still running. */
-const STARTUP_STEP_CREEP = 0.85;
+const STARTUP_STEP_CREEP = 0.85
 
 /** Zero-based step of the startup, 0 (checking the version) to 5 (running); idle and error read as 0. */
 export function getStartupProgressIndex(phase: StartupPhase): number {
-  return Math.max(0, STARTUP_PROGRESS_ORDER.indexOf(phase));
+  return Math.max(0, STARTUP_PROGRESS_ORDER.indexOf(phase))
 }
 
 /**
@@ -23,14 +23,14 @@ export function getStartupProgressIndex(phase: StartupPhase): number {
  * crosses a tick, so the track never claims progress the startup has not made.
  */
 export function getStartupProgressRange(phase: StartupPhase): { from: number; to: number } {
-  const index = getStartupProgressIndex(phase);
+  const index = getStartupProgressIndex(phase)
 
   if (phase === StartupPhase.Running) {
-    return { from: 1, to: 1 };
+    return { from: 1, to: 1 }
   }
 
   return {
     from: index / (STARTUP_PROGRESS_ORDER.length - 1),
     to: (index + STARTUP_STEP_CREEP) / (STARTUP_PROGRESS_ORDER.length - 1),
-  };
+  }
 }

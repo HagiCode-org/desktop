@@ -1,16 +1,16 @@
-import type { LucideIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
+import type { LucideIcon } from "lucide-react"
+import type { ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 
 interface PageHeaderProps {
-  icon: LucideIcon;
-  titleKey: string;
-  actions?: ReactNode;
-  summaryTiles?: ReactNode;
+  icon: LucideIcon
+  titleKey: string
+  actions?: ReactNode
+  summaryTiles?: ReactNode
 }
 
 export function PageHeader({ icon: Icon, titleKey, actions, summaryTiles }: PageHeaderProps) {
-  const { t } = useTranslation(['pages', 'common']);
+  const { t } = useTranslation(["pages", "common"])
 
   return (
     <section className="@container rounded-2xl border border-border/80 bg-card p-5">
@@ -27,5 +27,5 @@ export function PageHeader({ icon: Icon, titleKey, actions, summaryTiles }: Page
       </div>
       {summaryTiles ? <div className="mt-4 grid grid-cols-1 gap-3 @lg:grid-cols-2 @4xl:grid-cols-4">{summaryTiles}</div> : null}
     </section>
-  );
+  )
 }

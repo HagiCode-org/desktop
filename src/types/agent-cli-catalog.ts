@@ -1,22 +1,11 @@
-export type AgentCliId =
-  | 'claude-code'
-  | 'codex'
-  | 'pi'
-  | 'copilot'
-  | 'codebuddy'
-  | 'opencode'
-  | 'qoder'
-  | 'kiro-cli'
-  | 'kimi'
-  | 'deepagents'
-  | 'hermes';
+export type AgentCliId = "claude-code" | "codex" | "pi" | "copilot" | "codebuddy" | "opencode" | "qoder" | "kiro-cli" | "kimi" | "deepagents" | "hermes"
 
 export interface AgentCliDefinition {
-  id: AgentCliId;
-  displayName: string;
-  descriptionKey: string;
-  commandName: string;
-  commandCandidates: string[];
-  providerId: string;
-  docsLinkId?: string;
+  id: AgentCliId
+  displayName: string
+  descriptionKey: string
+  commandName: string
+  commandCandidates: string[]
+  providerId: string
+  docsLinkId?: string
 }

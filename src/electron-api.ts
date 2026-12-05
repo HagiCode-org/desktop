@@ -1,5 +1,5 @@
-import { createRequire } from 'node:module';
+import { createRequire } from "node:module"
 
-const require = createRequire(import.meta.url);
+const require = createRequire(import.meta.url)
 
-export const electron = require('electron') as typeof import('electron');
+export const electron = require("electron") as typeof import("electron")

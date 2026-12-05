@@ -1,88 +1,82 @@
-import { electron } from '../../../electron-api.js';
-import { HagicoServerClient, type ServerStatus } from '../../server.js';
-import { setServerStatus } from '../../tray.js';
+import { electron } from "../../../electron-api.js"
+import { HagicoServerClient, type ServerStatus } from "../../server.js"
+import { setServerStatus } from "../../tray.js"
 
-const { ipcMain } = electron;
+const { ipcMain } = electron
 
 // Module state
-let serverClient: HagicoServerClient | null = null;
-let serverStatusSetter: ((status: string) => void) | null = null;
+let serverClient: HagicoServerClient | null = null
+let serverStatusSetter: ((status: string) => void) | null = null
 
 /**
  * Initialize server handlers with dependencies
  */
-export function initServerHandlers(
-  client: HagicoServerClient | null,
-  setStatus: (status: string) => void
-): void {
-  serverClient = client;
-  serverStatusSetter = setStatus;
+export function initServerHandlers(client: HagicoServerClient | null, setStatus: (status: string) => void): void {
+  serverClient = client
+  serverStatusSetter = setStatus
 }
 
 /**
  * Register Hagico server control IPC handlers
  */
-export function registerServerHandlers(
-  client: HagicoServerClient | null,
-  setServerStatusFn?: (status: string) => void
-): void {
-  serverClient = client;
+export function registerServerHandlers(client: HagicoServerClient | null, setServerStatusFn?: (status: string) => void): void {
+  serverClient = client
   if (setServerStatusFn) {
-    serverStatusSetter = setServerStatusFn;
+    serverStatusSetter = setServerStatusFn
   }
 
   // Get server status handler
-  ipcMain.handle('get-server-status', async () => {
+  ipcMain.handle("get-server-status", async () => {
     if (!serverClient) {
-      return 'stopped' as ServerStatus;
+      return "stopped" as ServerStatus
     }
     try {
-      const info = await serverClient.getStatus();
-      return info.status;
+      const info = await serverClient.getStatus()
+      return info.status
     } catch {
-      return 'error' as ServerStatus;
+      return "error" as ServerStatus
     }
-  });
+  })
 
   // Start server handler
-  ipcMain.handle('start-server', async () => {
+  ipcMain.handle("start-server", async () => {
     if (!serverClient) {
-      return false;
+      return false
     }
     try {
-      const result = await serverClient.startServer();
+      const result = await serverClient.startServer()
       if (result) {
         if (serverStatusSetter) {
-          serverStatusSetter('running');
+          serverStatusSetter("running")
         } else {
-          setServerStatus('running');
+          setServerStatus("running")
         }
       }
-      return result;
+      return result
     } catch {
-      return false;
+      return false
     }
-  });
+  })
 
   // Stop server handler
-  ipcMain.handle('stop-server', async () => {
+  ipcMain.handle("stop-server", async () => {
     if (!serverClient) {
-      return false;
+      return false
     }
     try {
-      const result = await serverClient.stopServer();
+      const result = await serverClient.stopServer()
       if (result) {
         if (serverStatusSetter) {
-          serverStatusSetter('stopped');
+          serverStatusSetter("stopped")
         } else {
-          setServerStatus('stopped');
+          setServerStatus("stopped")
         }
       }
-      return result;
+      return result
     } catch {
-      return false;
+      return false
     }
-  });
+  })
 
-  console.log('[IPC] Server handlers registered');
+  console.log("[IPC] Server handlers registered")
 }

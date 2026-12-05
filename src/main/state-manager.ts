@@ -1,89 +1,89 @@
-import path from 'node:path';
-import fs from 'node:fs/promises';
-import { electron } from '../electron-api.js';
-import log from 'electron-log';
-import type { AspNetRuntimeRequirement } from './embedded-runtime.js';
-import type { DesktopCompatibilityDetails } from './desktop-compatibility.js';
-import type { RuntimeSourceKind } from '../types/distribution-mode.js';
+import path from "node:path"
+import fs from "node:fs/promises"
+import { electron } from "../electron-api.js"
+import log from "electron-log"
+import type { AspNetRuntimeRequirement } from "./embedded-runtime.js"
+import type { DesktopCompatibilityDetails } from "./desktop-compatibility.js"
+import type { RuntimeSourceKind } from "../types/distribution-mode.js"
 
-const { app } = electron;
+const { app } = electron
 
-export type InstalledVersionStatus = 'installed-ready' | 'payload-invalid' | 'runtime-incompatible' | 'desktop-incompatible';
+export type InstalledVersionStatus = "installed-ready" | "payload-invalid" | "runtime-incompatible" | "desktop-incompatible"
 
 export interface InstalledVersionValidation {
-  startable: boolean;
-  message?: string;
-  missingFiles?: string[];
-  requirement?: AspNetRuntimeRequirement;
-  bundledRuntimeVersion?: string;
-  desktopCompatibility?: DesktopCompatibilityDetails;
+  startable: boolean
+  message?: string
+  missingFiles?: string[]
+  requirement?: AspNetRuntimeRequirement
+  bundledRuntimeVersion?: string
+  desktopCompatibility?: DesktopCompatibilityDetails
 }
 
 /**
  * State data structures
  */
 export interface InstalledVersionInfo {
-  id: string;
-  version: string;
-  platform: string;
-  packageFilename: string;
-  installedPath: string;
-  installedAt: string;
-  status: InstalledVersionStatus;
-  dependencies: any[];
-  isActive: boolean;
-  runtimeSource?: RuntimeSourceKind;
-  isReadOnly?: boolean;
-  validation?: InstalledVersionValidation;
+  id: string
+  version: string
+  platform: string
+  packageFilename: string
+  installedPath: string
+  installedAt: string
+  status: InstalledVersionStatus
+  dependencies: any[]
+  isActive: boolean
+  runtimeSource?: RuntimeSourceKind
+  isReadOnly?: boolean
+  validation?: InstalledVersionValidation
 }
 
 export interface ActiveVersionInfo {
-  versionId: string;
-  switchedAt: string;
+  versionId: string
+  switchedAt: string
 }
 
-export type VersionUpdateSnapshotStatus = 'idle' | 'checking' | 'downloading' | 'ready' | 'failed' | 'disabled';
-export type VersionUpdateDisabledReason = 'settings-disabled' | 'portable-mode' | 'steam-mode' | 'no-package-source' | null;
+export type VersionUpdateSnapshotStatus = "idle" | "checking" | "downloading" | "ready" | "failed" | "disabled"
+export type VersionUpdateDisabledReason = "settings-disabled" | "portable-mode" | "steam-mode" | "no-package-source" | null
 
 export interface VersionUpdateVersionInfo {
-  id: string;
-  version: string;
-  packageFilename: string;
-  platform: string;
-  sourceType?: string;
+  id: string
+  version: string
+  packageFilename: string
+  platform: string
+  sourceType?: string
 }
 
 export interface VersionUpdateCachedArchive {
-  versionId: string;
-  version: string;
-  packageFilename: string;
-  cachePath: string;
-  retainedAt: string;
-  verifiedAt: string;
-  fileSize: number;
-  sourceType?: string;
+  versionId: string
+  version: string
+  packageFilename: string
+  cachePath: string
+  retainedAt: string
+  verifiedAt: string
+  fileSize: number
+  sourceType?: string
 }
 
 export interface VersionUpdateFailureInfo {
-  message: string;
-  at: string;
+  message: string
+  at: string
 }
 
 export interface VersionUpdateSnapshot {
-  status: VersionUpdateSnapshotStatus;
-  currentVersion: VersionUpdateVersionInfo | null;
-  latestVersion: VersionUpdateVersionInfo | null;
-  downloadedVersionId: string | null;
-  lastCheckedAt: string | null;
-  lastUpdatedAt: string | null;
-  disabledReason: VersionUpdateDisabledReason;
-  cachedArchives: VersionUpdateCachedArchive[];
-  failure: VersionUpdateFailureInfo | null;
+  status: VersionUpdateSnapshotStatus
+  currentVersion: VersionUpdateVersionInfo | null
+  latestVersion: VersionUpdateVersionInfo | null
+  downloadedVersionId: string | null
+  lastCheckedAt: string | null
+  lastUpdatedAt: string | null
+  disabledReason: VersionUpdateDisabledReason
+  cachedArchives: VersionUpdateCachedArchive[]
+  failure: VersionUpdateFailureInfo | null
 }
 
 export function createEmptyVersionUpdateSnapshot(): VersionUpdateSnapshot {
   return {
-    status: 'idle',
+    status: "idle",
     currentVersion: null,
     latestVersion: null,
     downloadedVersionId: null,
@@ -92,7 +92,7 @@ export function createEmptyVersionUpdateSnapshot(): VersionUpdateSnapshot {
     disabledReason: null,
     cachedArchives: [],
     failure: null,
-  };
+  }
 }
 
 /**
@@ -100,25 +100,25 @@ export function createEmptyVersionUpdateSnapshot(): VersionUpdateSnapshot {
  * State is stored in the config/state/ directory
  */
 export class StateManager {
-  private statePath: string;
-  private versionsPath: string;
-  private dependenciesPath: string;
-  private installedVersionsPath: string;
-  private activeVersionPath: string;
-  private versionUpdateSnapshotPath: string;
+  private statePath: string
+  private versionsPath: string
+  private dependenciesPath: string
+  private installedVersionsPath: string
+  private activeVersionPath: string
+  private versionUpdateSnapshotPath: string
 
   constructor(userDataPath?: string) {
     // Use userDataPath/config/state/ for state files
-    const resolvedUserDataPath = userDataPath ?? app.getPath('userData');
-    this.statePath = path.join(resolvedUserDataPath, 'config', 'state');
-    this.versionsPath = path.join(this.statePath, 'versions');
-    this.dependenciesPath = path.join(this.statePath, 'dependencies.json');
-    this.installedVersionsPath = path.join(this.versionsPath, 'installed.json');
-    this.activeVersionPath = path.join(this.versionsPath, 'active.json');
-    this.versionUpdateSnapshotPath = path.join(this.versionsPath, 'update-snapshot.json');
+    const resolvedUserDataPath = userDataPath ?? app.getPath("userData")
+    this.statePath = path.join(resolvedUserDataPath, "config", "state")
+    this.versionsPath = path.join(this.statePath, "versions")
+    this.dependenciesPath = path.join(this.statePath, "dependencies.json")
+    this.installedVersionsPath = path.join(this.versionsPath, "installed.json")
+    this.activeVersionPath = path.join(this.versionsPath, "active.json")
+    this.versionUpdateSnapshotPath = path.join(this.versionsPath, "update-snapshot.json")
 
     // Initialize directories
-    this.initializeDirectories();
+    this.initializeDirectories()
   }
 
   /**
@@ -126,10 +126,10 @@ export class StateManager {
    */
   private async initializeDirectories(): Promise<void> {
     try {
-      await fs.mkdir(this.statePath, { recursive: true });
-      await fs.mkdir(this.versionsPath, { recursive: true });
+      await fs.mkdir(this.statePath, { recursive: true })
+      await fs.mkdir(this.versionsPath, { recursive: true })
     } catch (error) {
-      log.error('[StateManager] Failed to initialize directories:', error);
+      log.error("[StateManager] Failed to initialize directories:", error)
     }
   }
 
@@ -138,13 +138,13 @@ export class StateManager {
    */
   async getInstalledVersions(): Promise<InstalledVersionInfo[]> {
     try {
-      await this.initializeDirectories();
-      const content = await fs.readFile(this.installedVersionsPath, 'utf-8');
-      const versions = JSON.parse(content);
-      return versions || [];
+      await this.initializeDirectories()
+      const content = await fs.readFile(this.installedVersionsPath, "utf-8")
+      const versions = JSON.parse(content)
+      return versions || []
     } catch (error) {
       // File doesn't exist yet, return empty array
-      return [];
+      return []
     }
   }
 
@@ -153,13 +153,13 @@ export class StateManager {
    */
   async setInstalledVersions(versions: InstalledVersionInfo[]): Promise<void> {
     try {
-      await this.initializeDirectories();
-      const content = JSON.stringify(versions, null, 2);
-      await fs.writeFile(this.installedVersionsPath, content, 'utf-8');
-      log.info('[StateManager] Saved', versions.length, 'installed versions');
+      await this.initializeDirectories()
+      const content = JSON.stringify(versions, null, 2)
+      await fs.writeFile(this.installedVersionsPath, content, "utf-8")
+      log.info("[StateManager] Saved", versions.length, "installed versions")
     } catch (error) {
-      log.error('[StateManager] Failed to save installed versions:', error);
-      throw error;
+      log.error("[StateManager] Failed to save installed versions:", error)
+      throw error
     }
   }
 
@@ -168,11 +168,11 @@ export class StateManager {
    */
   async getInstalledVersion(versionId: string): Promise<InstalledVersionInfo | null> {
     try {
-      const versions = await this.getInstalledVersions();
-      return versions.find(v => v.id === versionId) || null;
+      const versions = await this.getInstalledVersions()
+      return versions.find((v) => v.id === versionId) || null
     } catch (error) {
-      log.error('[StateManager] Failed to get installed version:', error);
-      return null;
+      log.error("[StateManager] Failed to get installed version:", error)
+      return null
     }
   }
 
@@ -181,19 +181,19 @@ export class StateManager {
    */
   async setInstalledVersion(version: InstalledVersionInfo): Promise<void> {
     try {
-      const versions = await this.getInstalledVersions();
-      const index = versions.findIndex(v => v.id === version.id);
+      const versions = await this.getInstalledVersions()
+      const index = versions.findIndex((v) => v.id === version.id)
 
       if (index >= 0) {
-        versions[index] = version;
+        versions[index] = version
       } else {
-        versions.push(version);
+        versions.push(version)
       }
 
-      await this.setInstalledVersions(versions);
+      await this.setInstalledVersions(versions)
     } catch (error) {
-      log.error('[StateManager] Failed to set installed version:', error);
-      throw error;
+      log.error("[StateManager] Failed to set installed version:", error)
+      throw error
     }
   }
 
@@ -202,13 +202,13 @@ export class StateManager {
    */
   async removeInstalledVersion(versionId: string): Promise<void> {
     try {
-      const versions = await this.getInstalledVersions();
-      const filtered = versions.filter(v => v.id !== versionId);
-      await this.setInstalledVersions(filtered);
-      log.info('[StateManager] Removed version:', versionId);
+      const versions = await this.getInstalledVersions()
+      const filtered = versions.filter((v) => v.id !== versionId)
+      await this.setInstalledVersions(filtered)
+      log.info("[StateManager] Removed version:", versionId)
     } catch (error) {
-      log.error('[StateManager] Failed to remove installed version:', error);
-      throw error;
+      log.error("[StateManager] Failed to remove installed version:", error)
+      throw error
     }
   }
 
@@ -217,12 +217,12 @@ export class StateManager {
    */
   async getActiveVersion(): Promise<ActiveVersionInfo | null> {
     try {
-      await this.initializeDirectories();
-      const content = await fs.readFile(this.activeVersionPath, 'utf-8');
-      return JSON.parse(content);
+      await this.initializeDirectories()
+      const content = await fs.readFile(this.activeVersionPath, "utf-8")
+      return JSON.parse(content)
     } catch (error) {
       // File doesn't exist yet
-      return null;
+      return null
     }
   }
 
@@ -231,17 +231,17 @@ export class StateManager {
    */
   async setActiveVersion(versionId: string): Promise<void> {
     try {
-      await this.initializeDirectories();
+      await this.initializeDirectories()
       const activeVersion: ActiveVersionInfo = {
         versionId,
         switchedAt: new Date().toISOString(),
-      };
-      const content = JSON.stringify(activeVersion, null, 2);
-      await fs.writeFile(this.activeVersionPath, content, 'utf-8');
-      log.info('[StateManager] Set active version:', versionId);
+      }
+      const content = JSON.stringify(activeVersion, null, 2)
+      await fs.writeFile(this.activeVersionPath, content, "utf-8")
+      log.info("[StateManager] Set active version:", versionId)
     } catch (error) {
-      log.error('[StateManager] Failed to set active version:', error);
-      throw error;
+      log.error("[StateManager] Failed to set active version:", error)
+      throw error
     }
   }
 
@@ -250,23 +250,23 @@ export class StateManager {
    */
   async clearActiveVersion(): Promise<void> {
     try {
-      await fs.unlink(this.activeVersionPath);
-      log.info('[StateManager] Cleared active version');
+      await fs.unlink(this.activeVersionPath)
+      log.info("[StateManager] Cleared active version")
     } catch (error) {
       // File doesn't exist, that's fine
-      log.debug('[StateManager] Active version file does not exist');
+      log.debug("[StateManager] Active version file does not exist")
     }
   }
 
   async getVersionUpdateSnapshot(): Promise<VersionUpdateSnapshot> {
     try {
-      await this.initializeDirectories();
-      const content = await fs.readFile(this.versionUpdateSnapshotPath, 'utf-8');
-      const parsed = JSON.parse(content) as Partial<VersionUpdateSnapshot> | null;
+      await this.initializeDirectories()
+      const content = await fs.readFile(this.versionUpdateSnapshotPath, "utf-8")
+      const parsed = JSON.parse(content) as Partial<VersionUpdateSnapshot> | null
 
       return {
         ...createEmptyVersionUpdateSnapshot(),
-        ...(parsed ?? {}),
+        ...parsed,
         currentVersion: parsed?.currentVersion ?? null,
         latestVersion: parsed?.latestVersion ?? null,
         downloadedVersionId: parsed?.downloadedVersionId ?? null,
@@ -275,20 +275,20 @@ export class StateManager {
         disabledReason: parsed?.disabledReason ?? null,
         cachedArchives: Array.isArray(parsed?.cachedArchives) ? parsed.cachedArchives : [],
         failure: parsed?.failure ?? null,
-      };
+      }
     } catch {
-      return createEmptyVersionUpdateSnapshot();
+      return createEmptyVersionUpdateSnapshot()
     }
   }
 
   async setVersionUpdateSnapshot(snapshot: VersionUpdateSnapshot): Promise<void> {
     try {
-      await this.initializeDirectories();
-      await fs.writeFile(this.versionUpdateSnapshotPath, JSON.stringify(snapshot, null, 2), 'utf-8');
-      log.info('[StateManager] Saved version update snapshot:', snapshot.status);
+      await this.initializeDirectories()
+      await fs.writeFile(this.versionUpdateSnapshotPath, JSON.stringify(snapshot, null, 2), "utf-8")
+      log.info("[StateManager] Saved version update snapshot:", snapshot.status)
     } catch (error) {
-      log.error('[StateManager] Failed to save version update snapshot:', error);
-      throw error;
+      log.error("[StateManager] Failed to save version update snapshot:", error)
+      throw error
     }
   }
 
@@ -297,20 +297,17 @@ export class StateManager {
    */
   async exportState(): Promise<Record<string, any>> {
     try {
-      const [installedVersions, activeVersion] = await Promise.all([
-        this.getInstalledVersions(),
-        this.getActiveVersion(),
-      ]);
+      const [installedVersions, activeVersion] = await Promise.all([this.getInstalledVersions(), this.getActiveVersion()])
 
       return {
         installedVersions,
         activeVersion,
         versionUpdateSnapshot: await this.getVersionUpdateSnapshot(),
         exportedAt: new Date().toISOString(),
-      };
+      }
     } catch (error) {
-      log.error('[StateManager] Failed to export state:', error);
-      return {};
+      log.error("[StateManager] Failed to export state:", error)
+      return {}
     }
   }
 }

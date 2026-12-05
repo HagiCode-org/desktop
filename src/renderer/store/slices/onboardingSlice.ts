@@ -1,4 +1,4 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit"
 import {
   type OnboardingMode,
   type OnboardingShowPayload,
@@ -11,11 +11,8 @@ import {
   type StartupFailurePayload,
   type DependencyCheckResult,
   type ScriptOutput,
-} from '../../../types/onboarding.js';
-import {
-  createDefaultDistributionModeState,
-  type DistributionModeState,
-} from '../../../types/distribution-mode.js';
+} from "../../../types/onboarding.js"
+import { createDefaultDistributionModeState, type DistributionModeState } from "../../../types/distribution-mode.js"
 import {
   acceptLegalDocuments,
   checkOnboardingTrigger,
@@ -30,69 +27,49 @@ import {
   resetOnboarding,
   skipOnboarding,
   startService,
-} from '../thunks/onboardingThunks.js';
+} from "../thunks/onboardingThunks.js"
 
-const fullSequence = [
-  OnboardingStep.LanguageSelection,
-  OnboardingStep.Welcome,
-  OnboardingStep.LegalConsent,
-  OnboardingStep.Download,
-] as const;
+const fullSequence = [OnboardingStep.LanguageSelection, OnboardingStep.Welcome, OnboardingStep.LegalConsent, OnboardingStep.Download] as const
 
-const legalOnlySequence = [OnboardingStep.LanguageSelection, OnboardingStep.LegalConsent] as const;
+const legalOnlySequence = [OnboardingStep.LanguageSelection, OnboardingStep.LegalConsent] as const
 
 function shouldHideDownloadStep(distributionState: DistributionModeState) {
-  return distributionState.fusionMode;
+  return distributionState.fusionMode
 }
 
-export function getOnboardingSequence(
-  mode: OnboardingMode,
-  distributionState: DistributionModeState = createDefaultDistributionModeState(),
-) {
-  if (mode === 'legal-only') {
-    return [...legalOnlySequence];
+export function getOnboardingSequence(mode: OnboardingMode, distributionState: DistributionModeState = createDefaultDistributionModeState()) {
+  if (mode === "legal-only") {
+    return [...legalOnlySequence]
   }
 
-  let sequence = [...fullSequence];
+  let sequence = [...fullSequence]
 
   if (shouldHideDownloadStep(distributionState)) {
-    sequence = sequence.filter((step) => step !== OnboardingStep.Download);
+    sequence = sequence.filter((step) => step !== OnboardingStep.Download)
   }
 
-  return sequence;
+  return sequence
 }
 
-function getStepIndex(
-  mode: OnboardingMode,
-  step: OnboardingStep,
-  distributionState: DistributionModeState = createDefaultDistributionModeState(),
-) {
-  return getOnboardingSequence(mode, distributionState).indexOf(step);
+function getStepIndex(mode: OnboardingMode, step: OnboardingStep, distributionState: DistributionModeState = createDefaultDistributionModeState()) {
+  return getOnboardingSequence(mode, distributionState).indexOf(step)
 }
 
-function getNextStep(
-  mode: OnboardingMode,
-  step: OnboardingStep,
-  distributionState: DistributionModeState = createDefaultDistributionModeState(),
-) {
-  const sequence = getOnboardingSequence(mode, distributionState);
-  const index = sequence.indexOf(step);
-  return index >= 0 && index < sequence.length - 1 ? sequence[index + 1] : step;
+function getNextStep(mode: OnboardingMode, step: OnboardingStep, distributionState: DistributionModeState = createDefaultDistributionModeState()) {
+  const sequence = getOnboardingSequence(mode, distributionState)
+  const index = sequence.indexOf(step)
+  return index >= 0 && index < sequence.length - 1 ? sequence[index + 1] : step
 }
 
-function getPreviousStep(
-  mode: OnboardingMode,
-  step: OnboardingStep,
-  distributionState: DistributionModeState = createDefaultDistributionModeState(),
-) {
-  const sequence = getOnboardingSequence(mode, distributionState);
-  const index = sequence.indexOf(step);
-  return index > 0 ? sequence[index - 1] : step;
+function getPreviousStep(mode: OnboardingMode, step: OnboardingStep, distributionState: DistributionModeState = createDefaultDistributionModeState()) {
+  const sequence = getOnboardingSequence(mode, distributionState)
+  const index = sequence.indexOf(step)
+  return index > 0 ? sequence[index - 1] : step
 }
 
 const initialState: OnboardingState = {
   isActive: false,
-  mode: 'none',
+  mode: "none",
   distributionState: createDefaultDistributionModeState(),
   runtimeProvisioned: false,
   currentStep: OnboardingStep.LanguageSelection,
@@ -105,7 +82,7 @@ const initialState: OnboardingState = {
   startupFailure: null,
   showStartupFailureDialog: false,
   legalDocuments: [],
-  legalMetadataSource: 'unavailable',
+  legalMetadataSource: "unavailable",
   legalMetadataSchemaVersion: null,
   legalMetadataPublishedAt: null,
   legalMetadataResolvedLocale: null,
@@ -119,65 +96,65 @@ const initialState: OnboardingState = {
   isRecoveringFromStartupFailure: false,
   dependencyCheckResults: [],
   scriptOutputLogs: [],
-};
+}
 
 export const onboardingSlice = createSlice({
-  name: 'onboarding',
+  name: "onboarding",
   initialState,
   reducers: {
     setOnboardingDistributionState: (state, action: PayloadAction<DistributionModeState>) => {
-      state.distributionState = action.payload;
+      state.distributionState = action.payload
     },
     setActive: (state, action: PayloadAction<boolean>) => {
-      state.isActive = action.payload;
+      state.isActive = action.payload
     },
     setCurrentStep: (state, action: PayloadAction<OnboardingStep>) => {
-      state.currentStep = action.payload;
+      state.currentStep = action.payload
     },
     setShowSkipConfirm: (state, action: PayloadAction<boolean>) => {
-      state.showSkipConfirm = action.payload;
+      state.showSkipConfirm = action.payload
     },
     setError: (state, action: PayloadAction<string | null>) => {
-      state.error = action.payload;
+      state.error = action.payload
     },
     clearError: (state) => {
-      state.error = null;
+      state.error = null
     },
     setStartupFailure: (state, action: PayloadAction<StartupFailurePayload | null>) => {
-      state.startupFailure = action.payload;
-      state.showStartupFailureDialog = !!action.payload;
+      state.startupFailure = action.payload
+      state.showStartupFailureDialog = !!action.payload
     },
     showStartupFailureDialog: (state) => {
       if (state.startupFailure) {
-        state.showStartupFailureDialog = true;
+        state.showStartupFailureDialog = true
       }
     },
     hideStartupFailureDialog: (state) => {
-      state.showStartupFailureDialog = false;
+      state.showStartupFailureDialog = false
     },
     setDownloadProgress: (state, action: PayloadAction<DownloadProgress | null>) => {
-      state.downloadProgress = action.payload;
+      state.downloadProgress = action.payload
     },
-    setServiceProgress: (state, action: PayloadAction<OnboardingState['serviceProgress']>) => {
-      state.serviceProgress = action.payload;
+    setServiceProgress: (state, action: PayloadAction<OnboardingState["serviceProgress"]>) => {
+      state.serviceProgress = action.payload
     },
     setDependencyCheckResults: (state, action: PayloadAction<DependencyCheckResult[]>) => {
-      state.dependencyCheckResults = action.payload;
+      state.dependencyCheckResults = action.payload
     },
     addScriptOutput: (state, action: PayloadAction<ScriptOutput>) => {
       if (state.scriptOutputLogs.length >= 500) {
-        state.scriptOutputLogs = state.scriptOutputLogs.slice(-400);
+        state.scriptOutputLogs = state.scriptOutputLogs.slice(-400)
       }
-      state.scriptOutputLogs.push(action.payload);
+      state.scriptOutputLogs.push(action.payload)
     },
     clearScriptOutput: (state) => {
-      state.scriptOutputLogs = [];
+      state.scriptOutputLogs = []
     },
     restartOnboardingFlow: (state, action: PayloadAction<OnboardingShowPayload | undefined>) => ({
       ...initialState,
       distributionState: state.distributionState,
       isActive: true,
-      mode: action.payload?.mode ?? 'full',
+      mode: action.payload?.mode ?? "full",
       runtimeProvisioned: action.payload?.runtimeProvisioned ?? false,
       currentStep: OnboardingStep.LanguageSelection,
     }),
@@ -186,109 +163,108 @@ export const onboardingSlice = createSlice({
     builder
       .addCase(checkOnboardingTrigger.fulfilled, (state, action) => {
         if (action.payload.shouldShow) {
-          state.isActive = true;
-          state.mode = action.payload.mode;
-          state.runtimeProvisioned = action.payload.runtimeProvisioned;
-          state.currentStep = OnboardingStep.LanguageSelection;
-          state.legalMetadataSource = action.payload.metadataSource;
-          state.error = null;
+          state.isActive = true
+          state.mode = action.payload.mode
+          state.runtimeProvisioned = action.payload.runtimeProvisioned
+          state.currentStep = OnboardingStep.LanguageSelection
+          state.legalMetadataSource = action.payload.metadataSource
+          state.error = null
         } else {
-          state.isActive = false;
-          state.mode = 'none';
-          state.runtimeProvisioned = false;
+          state.isActive = false
+          state.mode = "none"
+          state.runtimeProvisioned = false
         }
       })
       .addCase(checkOnboardingTrigger.rejected, (state, action) => {
-        state.isActive = false;
-        state.mode = 'none';
-        state.runtimeProvisioned = false;
-        state.error = action.payload as string || 'Failed to check onboarding trigger';
-      });
+        state.isActive = false
+        state.mode = "none"
+        state.runtimeProvisioned = false
+        state.error = (action.payload as string) || "Failed to check onboarding trigger"
+      })
 
     builder
       .addCase(loadLegalDocuments.pending, (state) => {
-        state.isLoadingLegalMetadata = true;
-        state.error = null;
+        state.isLoadingLegalMetadata = true
+        state.error = null
       })
       .addCase(loadLegalDocuments.fulfilled, (state, action: PayloadAction<ResolvedLegalDocumentsPayload>) => {
-        state.isLoadingLegalMetadata = false;
-        state.legalDocuments = action.payload.documents;
-        state.legalMetadataSource = action.payload.source;
-        state.legalMetadataSchemaVersion = action.payload.schemaVersion;
-        state.legalMetadataPublishedAt = action.payload.publishedAt;
-        state.legalMetadataResolvedLocale = action.payload.resolvedLocale;
-        state.legalMetadataCachedAt = action.payload.cachedAt;
-        state.legalMetadataLastSuccessfulFetchAt = action.payload.lastSuccessfulFetchAt;
+        state.isLoadingLegalMetadata = false
+        state.legalDocuments = action.payload.documents
+        state.legalMetadataSource = action.payload.source
+        state.legalMetadataSchemaVersion = action.payload.schemaVersion
+        state.legalMetadataPublishedAt = action.payload.publishedAt
+        state.legalMetadataResolvedLocale = action.payload.resolvedLocale
+        state.legalMetadataCachedAt = action.payload.cachedAt
+        state.legalMetadataLastSuccessfulFetchAt = action.payload.lastSuccessfulFetchAt
       })
       .addCase(loadLegalDocuments.rejected, (state, action) => {
-        state.isLoadingLegalMetadata = false;
-        state.error = action.payload as string || 'Failed to load legal documents';
-      });
+        state.isLoadingLegalMetadata = false
+        state.error = (action.payload as string) || "Failed to load legal documents"
+      })
 
-    builder
-      .addCase(openLegalDocument.rejected, (state, action) => {
-        state.error = action.payload as string || 'Failed to open legal document';
-      });
+    builder.addCase(openLegalDocument.rejected, (state, action) => {
+      state.error = (action.payload as string) || "Failed to open legal document"
+    })
 
     builder
       .addCase(acceptLegalDocuments.pending, (state) => {
-        state.isAcceptingLegalDocuments = true;
-        state.error = null;
+        state.isAcceptingLegalDocuments = true
+        state.error = null
       })
       .addCase(acceptLegalDocuments.fulfilled, (state, action) => {
-        state.isAcceptingLegalDocuments = false;
-        if (action.payload.mode === 'legal-only') {
-          state.isActive = false;
-          state.mode = 'none';
+        state.isAcceptingLegalDocuments = false
+        if (action.payload.mode === "legal-only") {
+          state.isActive = false
+          state.mode = "none"
         } else {
-          state.currentStep = getNextStep(state.mode, OnboardingStep.LegalConsent, state.distributionState);
+          state.currentStep = getNextStep(state.mode, OnboardingStep.LegalConsent, state.distributionState)
         }
       })
       .addCase(acceptLegalDocuments.rejected, (state, action) => {
-        state.isAcceptingLegalDocuments = false;
-        state.error = action.payload as string || 'Failed to accept legal documents';
-      });
+        state.isAcceptingLegalDocuments = false
+        state.error = (action.payload as string) || "Failed to accept legal documents"
+      })
 
     builder
       .addCase(declineLegalDocuments.pending, (state) => {
-        state.isDecliningLegalDocuments = true;
-        state.error = null;
+        state.isDecliningLegalDocuments = true
+        state.error = null
       })
       .addCase(declineLegalDocuments.fulfilled, (state) => {
-        state.isDecliningLegalDocuments = false;
-        state.isActive = false;
+        state.isDecliningLegalDocuments = false
+        state.isActive = false
       })
       .addCase(declineLegalDocuments.rejected, (state, action) => {
-        state.isDecliningLegalDocuments = false;
-        state.error = action.payload as string || 'Failed to decline legal documents';
-      });
+        state.isDecliningLegalDocuments = false
+        state.error = (action.payload as string) || "Failed to decline legal documents"
+      })
 
     builder
       .addCase(skipOnboarding.fulfilled, (state) => {
-        state.isSkipped = true;
-        state.isActive = false;
+        state.isSkipped = true
+        state.isActive = false
       })
       .addCase(skipOnboarding.rejected, (state, action) => {
-        state.error = action.payload as string || 'Failed to skip onboarding';
-      });
+        state.error = (action.payload as string) || "Failed to skip onboarding"
+      })
 
     builder
       .addCase(downloadPackage.pending, (state) => {
-        state.error = null;
-        state.downloadProgress = null;
-        state.currentStep = OnboardingStep.Download;
+        state.error = null
+        state.downloadProgress = null
+        state.currentStep = OnboardingStep.Download
         if (!state.isDownloading) {
-          state.isDownloading = true;
+          state.isDownloading = true
         }
       })
       .addCase(downloadPackage.fulfilled, (state, action) => {
-        state.isDownloading = false;
+        state.isDownloading = false
         if (action.payload.version) {
           if (state.downloadProgress) {
-            state.downloadProgress.progress = 100;
-            state.downloadProgress.version = action.payload.version;
-            state.downloadProgress.speed = 0;
-            state.downloadProgress.remainingSeconds = 0;
+            state.downloadProgress.progress = 100
+            state.downloadProgress.version = action.payload.version
+            state.downloadProgress.speed = 0
+            state.downloadProgress.remainingSeconds = 0
           } else {
             state.downloadProgress = {
               progress: 100,
@@ -297,112 +273,110 @@ export const onboardingSlice = createSlice({
               speed: 0,
               remainingSeconds: 0,
               version: action.payload.version,
-            };
+            }
           }
         }
       })
       .addCase(downloadPackage.rejected, (state, action) => {
-        state.isDownloading = false;
-        state.error = action.payload as string || 'Failed to download package';
-      });
+        state.isDownloading = false
+        state.error = (action.payload as string) || "Failed to download package"
+      })
 
     builder
       .addCase(startService.pending, (state) => {
-        state.error = null;
-        state.startupFailure = null;
-        state.showStartupFailureDialog = false;
-        if (!state.isStartingService && state.serviceProgress?.phase !== 'running') {
-          state.isStartingService = true;
+        state.error = null
+        state.startupFailure = null
+        state.showStartupFailureDialog = false
+        if (!state.isStartingService && state.serviceProgress?.phase !== "running") {
+          state.isStartingService = true
           state.serviceProgress = {
-            phase: 'starting',
+            phase: "starting",
             progress: 0,
-            message: 'Starting service...',
-          };
+            message: "Starting service...",
+          }
         }
       })
       .addCase(startService.fulfilled, (state) => {
-        state.isStartingService = false;
-        state.startupFailure = null;
-        state.showStartupFailureDialog = false;
+        state.isStartingService = false
+        state.startupFailure = null
+        state.showStartupFailureDialog = false
         state.serviceProgress = {
-          ...(state.serviceProgress ?? {}),
-          phase: 'running',
+          ...state.serviceProgress,
+          phase: "running",
           progress: 100,
-          message: state.serviceProgress?.message || 'Service started successfully',
-        };
+          message: state.serviceProgress?.message || "Service started successfully",
+        }
       })
       .addCase(startService.rejected, (state, action) => {
-        const failure = action.payload as OnboardingStartServiceResult | undefined;
-        state.isStartingService = false;
-        state.error = failure?.error || 'Failed to start service';
-        state.startupFailure = failure?.startupFailure || null;
-        state.showStartupFailureDialog = !!failure?.startupFailure;
+        const failure = action.payload as OnboardingStartServiceResult | undefined
+        state.isStartingService = false
+        state.error = failure?.error || "Failed to start service"
+        state.startupFailure = failure?.startupFailure || null
+        state.showStartupFailureDialog = !!failure?.startupFailure
         state.serviceProgress = {
-          phase: 'error',
+          phase: "error",
           progress: 0,
-          message: failure?.error || 'Failed to start service',
-        };
+          message: failure?.error || "Failed to start service",
+        }
       })
       .addCase(recoverFromStartupFailure.pending, (state) => {
-        state.error = null;
-        state.isRecoveringFromStartupFailure = true;
+        state.error = null
+        state.isRecoveringFromStartupFailure = true
       })
       .addCase(recoverFromStartupFailure.fulfilled, (state) => {
-        state.isRecoveringFromStartupFailure = false;
+        state.isRecoveringFromStartupFailure = false
       })
       .addCase(recoverFromStartupFailure.rejected, (state, action) => {
-        const failure = action.payload as OnboardingRecoveryResult | undefined;
-        state.isRecoveringFromStartupFailure = false;
-        state.error = failure?.error || 'Failed to recover from startup failure';
-        state.showStartupFailureDialog = true;
-      });
+        const failure = action.payload as OnboardingRecoveryResult | undefined
+        state.isRecoveringFromStartupFailure = false
+        state.error = failure?.error || "Failed to recover from startup failure"
+        state.showStartupFailureDialog = true
+      })
 
     builder
       .addCase(completeOnboarding.fulfilled, (state) => {
-        state.isCompleted = true;
-        state.isActive = false;
-        state.mode = 'none';
+        state.isCompleted = true
+        state.isActive = false
+        state.mode = "none"
       })
       .addCase(completeOnboarding.rejected, (state, action) => {
-        state.error = action.payload as string || 'Failed to complete onboarding';
-      });
+        state.error = (action.payload as string) || "Failed to complete onboarding"
+      })
 
-    builder
-      .addCase(resetOnboarding.fulfilled, (state) => ({ ...initialState, distributionState: state.distributionState }));
+    builder.addCase(resetOnboarding.fulfilled, (state) => ({ ...initialState, distributionState: state.distributionState }))
 
     builder
       .addCase(GO_TO_NEXT_STEP, (state) => {
         switch (state.currentStep) {
           case OnboardingStep.LanguageSelection:
-            state.currentStep = getNextStep(state.mode, OnboardingStep.LanguageSelection, state.distributionState);
-            break;
+            state.currentStep = getNextStep(state.mode, OnboardingStep.LanguageSelection, state.distributionState)
+            break
           case OnboardingStep.Welcome:
-            state.currentStep = getNextStep(state.mode, OnboardingStep.Welcome, state.distributionState);
-            break;
+            state.currentStep = getNextStep(state.mode, OnboardingStep.Welcome, state.distributionState)
+            break
           case OnboardingStep.LegalConsent:
-            break;
+            break
           case OnboardingStep.Download:
-            break;
+            break
         }
       })
       .addCase(GO_TO_PREVIOUS_STEP, (state) => {
         switch (state.currentStep) {
           case OnboardingStep.Download:
-            state.currentStep = getPreviousStep(state.mode, OnboardingStep.Download, state.distributionState);
-            break;
+            state.currentStep = getPreviousStep(state.mode, OnboardingStep.Download, state.distributionState)
+            break
           case OnboardingStep.LegalConsent:
-            state.currentStep = getPreviousStep(state.mode, OnboardingStep.LegalConsent, state.distributionState);
-            break;
+            state.currentStep = getPreviousStep(state.mode, OnboardingStep.LegalConsent, state.distributionState)
+            break
           case OnboardingStep.Welcome:
-            state.currentStep = getPreviousStep(state.mode, OnboardingStep.Welcome, state.distributionState);
-            break;
+            state.currentStep = getPreviousStep(state.mode, OnboardingStep.Welcome, state.distributionState)
+            break
           default:
-            break;
+            break
         }
-      });
-
+      })
   },
-});
+})
 
 export const {
   setOnboardingDistributionState,
@@ -420,55 +394,50 @@ export const {
   addScriptOutput,
   clearScriptOutput,
   restartOnboardingFlow,
-} = onboardingSlice.actions;
+} = onboardingSlice.actions
 
-export const selectOnboardingState = (state: { onboarding: OnboardingState }) => state.onboarding;
-export const selectIsActive = (state: { onboarding: OnboardingState }) => state.onboarding.isActive;
-export const selectOnboardingMode = (state: { onboarding: OnboardingState }) => state.onboarding.mode;
-export const selectOnboardingDistributionState = (state: { onboarding: OnboardingState }) => state.onboarding.distributionState;
-export const selectOnboardingRuntimeProvisioned = (state: { onboarding: OnboardingState }) => state.onboarding.runtimeProvisioned;
-export const selectCurrentStep = (state: { onboarding: OnboardingState }) => state.onboarding.currentStep;
-export const selectIsSkipped = (state: { onboarding: OnboardingState }) => state.onboarding.isSkipped;
-export const selectIsCompleted = (state: { onboarding: OnboardingState }) => state.onboarding.isCompleted;
-export const selectDownloadProgress = (state: { onboarding: OnboardingState }) => state.onboarding.downloadProgress;
-export const selectServiceProgress = (state: { onboarding: OnboardingState }) => state.onboarding.serviceProgress;
-export const selectShowSkipConfirm = (state: { onboarding: OnboardingState }) => state.onboarding.showSkipConfirm;
-export const selectOnboardingError = (state: { onboarding: OnboardingState }) => state.onboarding.error;
-export const selectStartupFailure = (state: { onboarding: OnboardingState }) => state.onboarding.startupFailure;
-export const selectShowStartupFailureDialog = (state: { onboarding: OnboardingState }) => state.onboarding.showStartupFailureDialog;
-export const selectIsRecoveringFromStartupFailure = (state: { onboarding: OnboardingState }) =>
-  state.onboarding.isRecoveringFromStartupFailure;
-export const selectDependencyCheckResults = (state: { onboarding: OnboardingState }) => state.onboarding.dependencyCheckResults;
-export const selectScriptOutputLogs = (state: { onboarding: OnboardingState }) => state.onboarding.scriptOutputLogs;
-export const selectLegalDocuments = (state: { onboarding: OnboardingState }) => state.onboarding.legalDocuments;
-export const selectLegalMetadataSource = (state: { onboarding: OnboardingState }) => state.onboarding.legalMetadataSource;
-export const selectIsLoadingLegalMetadata = (state: { onboarding: OnboardingState }) => state.onboarding.isLoadingLegalMetadata;
-export const selectIsAcceptingLegalDocuments = (state: { onboarding: OnboardingState }) => state.onboarding.isAcceptingLegalDocuments;
-export const selectIsDecliningLegalDocuments = (state: { onboarding: OnboardingState }) => state.onboarding.isDecliningLegalDocuments;
+export const selectOnboardingState = (state: { onboarding: OnboardingState }) => state.onboarding
+export const selectIsActive = (state: { onboarding: OnboardingState }) => state.onboarding.isActive
+export const selectOnboardingMode = (state: { onboarding: OnboardingState }) => state.onboarding.mode
+export const selectOnboardingDistributionState = (state: { onboarding: OnboardingState }) => state.onboarding.distributionState
+export const selectOnboardingRuntimeProvisioned = (state: { onboarding: OnboardingState }) => state.onboarding.runtimeProvisioned
+export const selectCurrentStep = (state: { onboarding: OnboardingState }) => state.onboarding.currentStep
+export const selectIsSkipped = (state: { onboarding: OnboardingState }) => state.onboarding.isSkipped
+export const selectIsCompleted = (state: { onboarding: OnboardingState }) => state.onboarding.isCompleted
+export const selectDownloadProgress = (state: { onboarding: OnboardingState }) => state.onboarding.downloadProgress
+export const selectServiceProgress = (state: { onboarding: OnboardingState }) => state.onboarding.serviceProgress
+export const selectShowSkipConfirm = (state: { onboarding: OnboardingState }) => state.onboarding.showSkipConfirm
+export const selectOnboardingError = (state: { onboarding: OnboardingState }) => state.onboarding.error
+export const selectStartupFailure = (state: { onboarding: OnboardingState }) => state.onboarding.startupFailure
+export const selectShowStartupFailureDialog = (state: { onboarding: OnboardingState }) => state.onboarding.showStartupFailureDialog
+export const selectIsRecoveringFromStartupFailure = (state: { onboarding: OnboardingState }) => state.onboarding.isRecoveringFromStartupFailure
+export const selectDependencyCheckResults = (state: { onboarding: OnboardingState }) => state.onboarding.dependencyCheckResults
+export const selectScriptOutputLogs = (state: { onboarding: OnboardingState }) => state.onboarding.scriptOutputLogs
+export const selectLegalDocuments = (state: { onboarding: OnboardingState }) => state.onboarding.legalDocuments
+export const selectLegalMetadataSource = (state: { onboarding: OnboardingState }) => state.onboarding.legalMetadataSource
+export const selectIsLoadingLegalMetadata = (state: { onboarding: OnboardingState }) => state.onboarding.isLoadingLegalMetadata
+export const selectIsAcceptingLegalDocuments = (state: { onboarding: OnboardingState }) => state.onboarding.isAcceptingLegalDocuments
+export const selectIsDecliningLegalDocuments = (state: { onboarding: OnboardingState }) => state.onboarding.isDecliningLegalDocuments
 
 export const selectCanGoNext = (state: { onboarding: OnboardingState }) => {
-  const { currentStep, downloadProgress, runtimeProvisioned } = state.onboarding;
+  const { currentStep, downloadProgress, runtimeProvisioned } = state.onboarding
 
   switch (currentStep) {
     case OnboardingStep.LanguageSelection:
-      return true;
+      return true
     case OnboardingStep.Welcome:
-      return true;
+      return true
     case OnboardingStep.LegalConsent:
-      return false;
+      return false
     case OnboardingStep.Download:
-      return runtimeProvisioned || (downloadProgress?.progress === 100 && Boolean(downloadProgress.version));
+      return runtimeProvisioned || (downloadProgress?.progress === 100 && Boolean(downloadProgress.version))
     default:
-      return false;
+      return false
   }
-};
+}
 
 export const selectCanGoPrevious = (state: { onboarding: OnboardingState }) => {
-  return getStepIndex(
-    state.onboarding.mode,
-    state.onboarding.currentStep,
-    state.onboarding.distributionState,
-  ) > 0;
-};
+  return getStepIndex(state.onboarding.mode, state.onboarding.currentStep, state.onboarding.distributionState) > 0
+}
 
-export default onboardingSlice.reducer;
+export default onboardingSlice.reducer

@@ -1,13 +1,13 @@
-export const MSSTORE_RATING_PROMPT_DAY_THRESHOLD_MS = 7 * 24 * 60 * 60 * 1000;
+export const MSSTORE_RATING_PROMPT_DAY_THRESHOLD_MS = 7 * 24 * 60 * 60 * 1000
 
 export interface ShouldShowRatingPromptInput {
-  installDate?: string;
-  now?: Date;
+  installDate?: string
+  now?: Date
   /**
    * When true (local development builds), bypass the install-date check and
    * always show the prompt so the UI can be exercised without waiting a week.
    */
-  isDevMode?: boolean;
+  isDevMode?: boolean
 }
 
 /**
@@ -17,24 +17,20 @@ export interface ShouldShowRatingPromptInput {
  * distribution channel; there is no opt-out state, so it stays visible
  * whenever this condition holds.
  */
-export function shouldShowRatingPrompt({
-  installDate,
-  now = new Date(),
-  isDevMode = false,
-}: ShouldShowRatingPromptInput): boolean {
+export function shouldShowRatingPrompt({ installDate, now = new Date(), isDevMode = false }: ShouldShowRatingPromptInput): boolean {
   if (isDevMode) {
-    return true;
+    return true
   }
 
   if (!installDate || installDate.trim().length === 0) {
-    return false;
+    return false
   }
 
-  const installTime = Date.parse(installDate);
+  const installTime = Date.parse(installDate)
   if (Number.isNaN(installTime)) {
-    return false;
+    return false
   }
 
-  const currentTime = now.getTime();
-  return currentTime - installTime >= MSSTORE_RATING_PROMPT_DAY_THRESHOLD_MS;
+  const currentTime = now.getTime()
+  return currentTime - installTime >= MSSTORE_RATING_PROMPT_DAY_THRESHOLD_MS
 }

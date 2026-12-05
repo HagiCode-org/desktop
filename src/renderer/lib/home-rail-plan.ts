@@ -9,22 +9,22 @@
  *   user never sees a purchase prompt flash by.
  */
 
-export type HomeEntitlementTier = 'free' | 'paid' | 'unknown';
+export type HomeEntitlementTier = "free" | "paid" | "unknown"
 
-export type HomeCommercePreviewScenario = 'live' | 'non-store' | 'inactive' | 'active';
+export type HomeCommercePreviewScenario = "live" | "non-store" | "inactive" | "active"
 
 export interface HomeEntitlementSource {
   /** The preload bridge for this entitlement exists in this runtime. */
-  bridgeAvailable: boolean;
-  snapshotStatus: string | null | undefined;
+  bridgeAvailable: boolean
+  snapshotStatus: string | null | undefined
   /** The last lookup failed; a missing snapshot is then final, not pending. */
-  hasError: boolean;
+  hasError: boolean
 }
 
 export interface HomeEntitlementInput {
-  scenario: HomeCommercePreviewScenario;
-  subscription: HomeEntitlementSource;
-  turboEngine: HomeEntitlementSource;
+  scenario: HomeCommercePreviewScenario
+  subscription: HomeEntitlementSource
+  turboEngine: HomeEntitlementSource
 }
 
 /**
@@ -33,34 +33,32 @@ export interface HomeEntitlementInput {
  * purchase panel is also where those users are pointed at the Store edition.
  */
 export function resolveHomeEntitlementTier(input: HomeEntitlementInput): HomeEntitlementTier {
-  if (input.scenario === 'active') return 'paid';
-  if (input.scenario !== 'live') return 'free';
+  if (input.scenario === "active") return "paid"
+  if (input.scenario !== "live") return "free"
 
-  const sources = [input.subscription, input.turboEngine];
-  if (sources.some((source) => source.bridgeAvailable && source.snapshotStatus === 'active')) {
-    return 'paid';
+  const sources = [input.subscription, input.turboEngine]
+  if (sources.some((source) => source.bridgeAvailable && source.snapshotStatus === "active")) {
+    return "paid"
   }
 
-  const pending = sources.some(
-    (source) => source.bridgeAvailable && !source.snapshotStatus && !source.hasError,
-  );
-  return pending ? 'unknown' : 'free';
+  const pending = sources.some((source) => source.bridgeAvailable && !source.snapshotStatus && !source.hasError)
+  return pending ? "unknown" : "free"
 }
 
-export type HomeRailSlot = 'highlights' | 'offer' | 'donation' | 'rating';
+export type HomeRailSlot = "highlights" | "offer" | "donation" | "rating"
 
 export interface HomeRailPlan {
   /** Slots in the side rail that sits beside the daily-operations column. */
-  side: HomeRailSlot[];
+  side: HomeRailSlot[]
   /** Slots in the full-width band under both columns. */
-  band: HomeRailSlot[];
+  band: HomeRailSlot[]
   /** Collapse the purchase panel to a one-line entitlement row. */
-  offerCompact: boolean;
+  offerCompact: boolean
 }
 
 export interface HomeRailPlanOptions {
   /** The Highlights panel has at least one item to show. */
-  hasHighlights: boolean;
+  hasHighlights: boolean
 }
 
 /**
@@ -77,18 +75,15 @@ export interface HomeRailPlanOptions {
  *            row and rating below. The donation card stays in the rail when shown.
  * - unknown: Highlights only, so a paying user never sees a purchase prompt flash by.
  */
-export function planHomeRail(
-  tier: HomeEntitlementTier,
-  { hasHighlights }: HomeRailPlanOptions,
-): HomeRailPlan {
-  const highlights: HomeRailSlot[] = hasHighlights ? ['highlights'] : [];
+export function planHomeRail(tier: HomeEntitlementTier, { hasHighlights }: HomeRailPlanOptions): HomeRailPlan {
+  const highlights: HomeRailSlot[] = hasHighlights ? ["highlights"] : []
 
   switch (tier) {
-    case 'free':
-      return { side: ['offer', 'donation'], band: [...highlights, 'rating'], offerCompact: false };
-    case 'paid':
-      return { side: ['donation'], band: [...highlights, 'offer', 'rating'], offerCompact: true };
+    case "free":
+      return { side: ["offer", "donation"], band: [...highlights, "rating"], offerCompact: false }
+    case "paid":
+      return { side: ["donation"], band: [...highlights, "offer", "rating"], offerCompact: true }
     default:
-      return { side: [], band: highlights, offerCompact: false };
+      return { side: [], band: highlights, offerCompact: false }
   }
 }

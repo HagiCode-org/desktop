@@ -1,72 +1,72 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit"
 
 /**
  * Dependency type enumeration
  */
 export enum DependencyType {
-  DotNetRuntime = 'dotnet-runtime',
-  NodeJs = 'nodejs',
-  JavaRuntime = 'java-runtime',
-  CliTool = 'cli-tool',
+  DotNetRuntime = "dotnet-runtime",
+  NodeJs = "nodejs",
+  JavaRuntime = "java-runtime",
+  CliTool = "cli-tool",
 }
 
 /**
  * Single dependency item
  */
 export interface DependencyItem {
-  key: string;  // Manifest dependency key (e.g., "dotnet", "claudeCode")
-  name: string;
-  type: DependencyType;
-  installed: boolean;
-  version?: string;
-  requiredVersion?: string;
-  versionMismatch?: boolean;
-  installCommand?: string;
-  checkCommand?: string; // New: command to verify installation
-  downloadUrl?: string;
-  description?: string;
-  resolutionSource?: 'bundled-desktop' | 'system';
-  sourcePath?: string;
-  primaryAction?: 'install' | 'visit-website' | 'reinstall-desktop' | 'update-desktop' | 'manual-install';
-  status?: 'installed' | 'missing' | 'version-mismatch' | 'manual-install-required';
+  key: string // Manifest dependency key (e.g., "dotnet", "claudeCode")
+  name: string
+  type: DependencyType
+  installed: boolean
+  version?: string
+  requiredVersion?: string
+  versionMismatch?: boolean
+  installCommand?: string
+  checkCommand?: string // New: command to verify installation
+  downloadUrl?: string
+  description?: string
+  resolutionSource?: "bundled-desktop" | "system"
+  sourcePath?: string
+  primaryAction?: "install" | "visit-website" | "reinstall-desktop" | "update-desktop" | "manual-install"
+  status?: "installed" | "missing" | "version-mismatch" | "manual-install-required"
   manualAction?: {
-    packageName: string;
-    version: string;
-    binName: string;
-    aliases: string[];
-    installMode: 'manual' | 'auto';
-    installState: 'pending' | 'installed';
-    installSpec: string;
-    manualActionId: string;
-    npmExecutablePath?: string;
-    command?: string;
-  };
+    packageName: string
+    version: string
+    binName: string
+    aliases: string[]
+    installMode: "manual" | "auto"
+    installState: "pending" | "installed"
+    installSpec: string
+    manualActionId: string
+    npmExecutablePath?: string
+    command?: string
+  }
 }
 
 /**
  * Install progress information
  */
 export interface InstallProgress {
-  installing: boolean;
-  current: number;
-  total: number;
-  currentDependency: string;
-  status: 'pending' | 'installing' | 'success' | 'error';
-  errors: Array<{ dependency: string; error: string }>;
+  installing: boolean
+  current: number
+  total: number
+  currentDependency: string
+  status: "pending" | "installing" | "success" | "error"
+  errors: Array<{ dependency: string; error: string }>
 }
 
 /**
  * Dependency state
  */
 export interface DependencyState {
-  dependencies: DependencyItem[];
-  loading: boolean;
-  installing: boolean;
-  installingType: DependencyType | null;
-  error: string | null;
+  dependencies: DependencyItem[]
+  loading: boolean
+  installing: boolean
+  installingType: DependencyType | null
+  error: string | null
 
   // Install progress (used by Onboarding flow)
-  installProgress: InstallProgress;
+  installProgress: InstallProgress
 }
 
 const initialState: DependencyState = {
@@ -79,65 +79,65 @@ const initialState: DependencyState = {
     installing: false,
     current: 0,
     total: 0,
-    currentDependency: '',
-    status: 'pending',
+    currentDependency: "",
+    status: "pending",
     errors: [],
   },
-};
+}
 
 const dependencySlice = createSlice({
-  name: 'dependency',
+  name: "dependency",
   initialState,
   reducers: {
     fetchDependenciesStart: (state) => {
-      state.loading = true;
-      state.error = null;
+      state.loading = true
+      state.error = null
     },
     fetchDependenciesSuccess: (state, action: PayloadAction<DependencyItem[]>) => {
-      state.dependencies = action.payload;
-      state.loading = false;
-      state.error = null;
+      state.dependencies = action.payload
+      state.loading = false
+      state.error = null
     },
     fetchDependenciesFailure: (state, action: PayloadAction<string>) => {
-      state.loading = false;
-      state.error = action.payload;
+      state.loading = false
+      state.error = action.payload
     },
     installDependencyStart: (state, action: PayloadAction<DependencyType>) => {
-      state.installing = true;
-      state.installingType = action.payload;
-      state.error = null;
+      state.installing = true
+      state.installingType = action.payload
+      state.error = null
     },
     installDependencySuccess: (state) => {
-      state.installing = false;
-      state.installingType = null;
-      state.error = null;
+      state.installing = false
+      state.installingType = null
+      state.error = null
     },
     installDependencyFailure: (state, action: PayloadAction<string>) => {
-      state.installing = false;
-      state.installingType = null;
-      state.error = action.payload;
+      state.installing = false
+      state.installingType = null
+      state.error = action.payload
     },
     // Install progress actions
     startInstall: (state, action: PayloadAction<number>) => {
-      state.installProgress.installing = true;
-      state.installProgress.total = action.payload;
-      state.installProgress.current = 0;
-      state.installProgress.status = 'installing';
-      state.installProgress.errors = [];
+      state.installProgress.installing = true
+      state.installProgress.total = action.payload
+      state.installProgress.current = 0
+      state.installProgress.status = "installing"
+      state.installProgress.errors = []
     },
     updateInstallProgress: (state, action: PayloadAction<{ current: number; dependency: string }>) => {
-      state.installProgress.current = action.payload.current;
-      state.installProgress.currentDependency = action.payload.dependency;
+      state.installProgress.current = action.payload.current
+      state.installProgress.currentDependency = action.payload.dependency
     },
-    completeInstall: (state, action: PayloadAction<{ status: 'success' | 'error'; errors?: Array<{ dependency: string; error: string }> }>) => {
-      state.installProgress.installing = false;
-      state.installProgress.status = action.payload.status;
+    completeInstall: (state, action: PayloadAction<{ status: "success" | "error"; errors?: Array<{ dependency: string; error: string }> }>) => {
+      state.installProgress.installing = false
+      state.installProgress.status = action.payload.status
       if (action.payload.errors) {
-        state.installProgress.errors = action.payload.errors;
+        state.installProgress.errors = action.payload.errors
       }
     },
   },
-});
+})
 
 export const {
   fetchDependenciesStart,
@@ -149,23 +149,18 @@ export const {
   startInstall,
   updateInstallProgress,
   completeInstall,
-} = dependencySlice.actions;
+} = dependencySlice.actions
 
 // Selectors
-export const selectDependencies = (state: { dependency: DependencyState }) =>
-  state.dependency.dependencies;
+export const selectDependencies = (state: { dependency: DependencyState }) => state.dependency.dependencies
 
-export const selectDependenciesLoading = (state: { dependency: DependencyState }) =>
-  state.dependency.loading;
+export const selectDependenciesLoading = (state: { dependency: DependencyState }) => state.dependency.loading
 
-export const selectDependencyInstalling = (state: { dependency: DependencyState }) =>
-  state.dependency.installing;
+export const selectDependencyInstalling = (state: { dependency: DependencyState }) => state.dependency.installing
 
-export const selectDependencyError = (state: { dependency: DependencyState }) =>
-  state.dependency.error;
+export const selectDependencyError = (state: { dependency: DependencyState }) => state.dependency.error
 
 // Selector for install progress
-export const selectInstallProgress = (state: { dependency: DependencyState }) =>
-  state.dependency.installProgress;
+export const selectInstallProgress = (state: { dependency: DependencyState }) => state.dependency.installProgress
 
-export default dependencySlice.reducer;
+export default dependencySlice.reducer

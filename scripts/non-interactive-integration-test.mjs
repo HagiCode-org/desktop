@@ -1,110 +1,87 @@
 #!/usr/bin/env node
 
-import fs from "node:fs";
-import fsp from "node:fs/promises";
-import path from "node:path";
-import { spawn } from "node:child_process";
-import { pathToFileURL } from "node:url";
-import AdmZip from "adm-zip";
-import {
-  findDesktopManagedNodePm2Assets,
-} from "./desktop-managed-runtime-assets.js";
+import fs from "node:fs"
+import fsp from "node:fs/promises"
+import path from "node:path"
+import { spawn } from "node:child_process"
+import { pathToFileURL } from "node:url"
+import AdmZip from "adm-zip"
+import { findDesktopManagedNodePm2Assets } from "./desktop-managed-runtime-assets.js"
 
-const projectRoot = process.cwd();
-const pkgRoot = path.join(projectRoot, "pkg");
-const runtimeVerifyArgs = ["runtime", "verify"];
-const runtimeLifecycleArgs = ["runtime", "lifecycle"];
-const integrationWorkRoot = path.join(projectRoot, "build", "non-interactive-integration");
-const defaultCommandTimeoutMs = 240_000;
-const interestingDiagnosticBasenames = new Set([
-  "non-interactive-startup.log",
-  "launch-contract.json",
-  "state.json",
-  "backend-process.json",
-  ".env",
-]);
+const projectRoot = process.cwd()
+const pkgRoot = path.join(projectRoot, "pkg")
+const runtimeVerifyArgs = ["runtime", "verify"]
+const runtimeLifecycleArgs = ["runtime", "lifecycle"]
+const integrationWorkRoot = path.join(projectRoot, "build", "non-interactive-integration")
+const defaultCommandTimeoutMs = 240_000
+const interestingDiagnosticBasenames = new Set(["non-interactive-startup.log", "launch-contract.json", "state.json", "backend-process.json", ".env"])
 
 function log(message) {
-  console.log(`[non-interactive-integration] ${message}`);
+  console.log(`[non-interactive-integration] ${message}`)
 }
 
 function fail(message) {
-  throw new Error(message);
+  throw new Error(message)
 }
 
 function readDiagnosticFile(diagnosticLogPath) {
   if (!diagnosticLogPath || !pathExists(diagnosticLogPath)) {
-    return null;
+    return null
   }
 
   try {
-    return fs.readFileSync(diagnosticLogPath, "utf8");
+    return fs.readFileSync(diagnosticLogPath, "utf8")
   } catch (error) {
-    return `Failed to read diagnostic log ${diagnosticLogPath}: ${error instanceof Error ? error.message : String(error)}`;
+    return `Failed to read diagnostic log ${diagnosticLogPath}: ${error instanceof Error ? error.message : String(error)}`
   }
 }
 
 function shouldKeepTempRoot() {
-  const value =
-    process.env.HAGICODE_NON_INTERACTIVE_INTEGRATION_KEEP_TEMP?.trim().toLowerCase();
-  return value === "1" || value === "true" || value === "yes";
+  const value = process.env.HAGICODE_NON_INTERACTIVE_INTEGRATION_KEEP_TEMP?.trim().toLowerCase()
+  return value === "1" || value === "true" || value === "yes"
 }
 
 function delay(ms) {
   return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
+    setTimeout(resolve, ms)
+  })
 }
 
 function isRetryableCleanupError(error) {
-  const code =
-    error && typeof error === "object" && "code" in error ? error.code : null;
-  return code === "ENOTEMPTY" || code === "EBUSY" || code === "EPERM";
+  const code = error && typeof error === "object" && "code" in error ? error.code : null
+  return code === "ENOTEMPTY" || code === "EBUSY" || code === "EPERM"
 }
 
-async function removePathWithRetries(
-  targetPath,
-  { maxAttempts = 6, retryDelayMs = 500 } = {},
-) {
-  let lastError = null;
+async function removePathWithRetries(targetPath, { maxAttempts = 6, retryDelayMs = 500 } = {}) {
+  let lastError = null
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
-      await fsp.rm(targetPath, { recursive: true, force: true });
-      return;
+      await fsp.rm(targetPath, { recursive: true, force: true })
+      return
     } catch (error) {
-      lastError = error;
+      lastError = error
       if (!isRetryableCleanupError(error) || attempt === maxAttempts) {
-        throw error;
+        throw error
       }
-      await delay(retryDelayMs * attempt);
+      await delay(retryDelayMs * attempt)
     }
   }
 
   if (lastError) {
-    throw lastError;
+    throw lastError
   }
 }
 
 async function loadDesktopManagedPathHelpers() {
-  const desktopRuntimePathsModulePath = path.join(
-    projectRoot,
-    "dist",
-    "main",
-    "desktop-runtime-paths.js",
-  );
+  const desktopRuntimePathsModulePath = path.join(projectRoot, "dist", "main", "desktop-runtime-paths.js")
   if (!pathExists(desktopRuntimePathsModulePath)) {
-    fail(
-      "Compiled Desktop runtime path helper is missing under dist/main. Run pnpm run build:tsc before the packaged integration harness.",
-    );
+    fail("Compiled Desktop runtime path helper is missing under dist/main. Run pnpm run build:tsc before the packaged integration harness.")
   }
 
-  const desktopRuntimePathsModule = await import(
-    pathToFileURL(desktopRuntimePathsModulePath).href
-  );
+  const desktopRuntimePathsModule = await import(pathToFileURL(desktopRuntimePathsModulePath).href)
   return {
-    resolveDesktopRuntimeDataHome:
-      desktopRuntimePathsModule.resolveDesktopRuntimeDataHome,
-  };
+    resolveDesktopRuntimeDataHome: desktopRuntimePathsModule.resolveDesktopRuntimeDataHome,
+  }
 }
 
 function runCommand(command, args, options = {}) {
@@ -112,397 +89,347 @@ function runCommand(command, args, options = {}) {
     const child = spawn(command, args, {
       stdio: ["ignore", "pipe", "pipe"],
       ...options,
-    });
+    })
 
-    let stdout = "";
-    let stderr = "";
+    let stdout = ""
+    let stderr = ""
     child.stdout?.on("data", (chunk) => {
-      stdout += chunk.toString();
-    });
+      stdout += chunk.toString()
+    })
     child.stderr?.on("data", (chunk) => {
-      stderr += chunk.toString();
-    });
-    child.on("error", reject);
-    child.on("close", (code, signal) =>
-      resolve({ code, signal, stdout, stderr }),
-    );
-  });
+      stderr += chunk.toString()
+    })
+    child.on("error", reject)
+    child.on("close", (code, signal) => resolve({ code, signal, stdout, stderr }))
+  })
 }
 
 function pathExists(targetPath) {
-  return fs.existsSync(targetPath);
+  return fs.existsSync(targetPath)
 }
 
 function isExecutableFile(targetPath) {
   try {
-    const stat = fs.statSync(targetPath);
-    return (
-      stat.isFile() &&
-      (process.platform === "win32" || (stat.mode & 0o111) !== 0)
-    );
+    const stat = fs.statSync(targetPath)
+    return stat.isFile() && (process.platform === "win32" || (stat.mode & 0o111) !== 0)
   } catch {
-    return false;
+    return false
   }
 }
 
 function walkFiles(root) {
-  const files = [];
+  const files = []
   if (!pathExists(root)) {
-    return files;
+    return files
   }
 
-  const entries = fs.readdirSync(root, { withFileTypes: true });
+  const entries = fs.readdirSync(root, { withFileTypes: true })
   for (const entry of entries) {
-    const fullPath = path.join(root, entry.name);
+    const fullPath = path.join(root, entry.name)
     if (entry.isDirectory()) {
-      files.push(...walkFiles(fullPath));
+      files.push(...walkFiles(fullPath))
     } else if (entry.isFile()) {
-      files.push(fullPath);
+      files.push(fullPath)
     }
   }
-  return files;
+  return files
 }
 
 function findFilesWithExtension(root, extension) {
   return walkFiles(root)
     .filter((targetPath) => targetPath.toLowerCase().endsWith(extension))
-    .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+    .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)
 }
 
 function findUnpackedArtifactRoot() {
-  const platformRoots =
-    process.platform === "win32"
-      ? ["win-unpacked"]
-      : process.platform === "darwin"
-        ? ["mac", "mac-arm64", "mac-universal"]
-        : ["linux-unpacked"];
+  const platformRoots = process.platform === "win32" ? ["win-unpacked"] : process.platform === "darwin" ? ["mac", "mac-arm64", "mac-universal"] : ["linux-unpacked"]
 
   for (const rootName of platformRoots) {
-    const candidate = path.join(pkgRoot, rootName);
+    const candidate = path.join(pkgRoot, rootName)
     if (pathExists(candidate) && isRunnableArtifactRoot(candidate)) {
-      return candidate;
+      return candidate
     }
 
     if (pathExists(candidate)) {
-      log(
-        `skipping unpacked artifact candidate without runnable Desktop resources: ${candidate}`,
-      );
+      log(`skipping unpacked artifact candidate without runnable Desktop resources: ${candidate}`)
     }
   }
 
-  return null;
+  return null
 }
 
 export function findZipArtifact() {
   if (!pathExists(pkgRoot)) {
-    return null;
+    return null
   }
 
   const scoreZipArtifact = (zipPath) => {
-    const name = path.basename(zipPath).toLowerCase();
+    const name = path.basename(zipPath).toLowerCase()
     if (process.platform === "win32") {
-      if (name.includes("unpacked")) return 200;
-      return 0;
+      if (name.includes("unpacked")) return 200
+      return 0
     }
 
     if (process.platform === "darwin") {
       if (process.arch === "arm64") {
-        if (name.includes("universal")) return 300;
-        if (name.includes("arm64")) return 200;
-        if (name.includes("-mac.zip") || name.endsWith("mac.zip")) return 100;
-        if (name.includes("x64")) return 0;
+        if (name.includes("universal")) return 300
+        if (name.includes("arm64")) return 200
+        if (name.includes("-mac.zip") || name.endsWith("mac.zip")) return 100
+        if (name.includes("x64")) return 0
       } else {
-        if (name.includes("universal")) return 300;
-        if (name.includes("x64")) return 200;
-        if (name.includes("-mac.zip") || name.endsWith("mac.zip")) return 100;
-        if (name.includes("arm64")) return 0;
+        if (name.includes("universal")) return 300
+        if (name.includes("x64")) return 200
+        if (name.includes("-mac.zip") || name.endsWith("mac.zip")) return 100
+        if (name.includes("arm64")) return 0
       }
     }
 
-    return 0;
-  };
+    return 0
+  }
 
   const zips = findFilesWithExtension(pkgRoot, ".zip").sort((a, b) => {
-    const scoreDelta = scoreZipArtifact(b) - scoreZipArtifact(a);
+    const scoreDelta = scoreZipArtifact(b) - scoreZipArtifact(a)
     if (scoreDelta !== 0) {
-      return scoreDelta;
+      return scoreDelta
     }
 
-    return fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs;
-  });
+    return fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs
+  })
 
-  return zips[0] ?? null;
+  return zips[0] ?? null
 }
 
 export function findTarGzArtifact() {
   if (!pathExists(pkgRoot)) {
-    return null;
+    return null
   }
 
-  const tarballs = findFilesWithExtension(pkgRoot, ".tar.gz");
+  const tarballs = findFilesWithExtension(pkgRoot, ".tar.gz")
 
-  return tarballs[0] ?? null;
+  return tarballs[0] ?? null
 }
 
 export function findAppImageArtifact() {
   if (!pathExists(pkgRoot)) {
-    return null;
+    return null
   }
 
-  const appImages = findFilesWithExtension(pkgRoot, ".appimage");
+  const appImages = findFilesWithExtension(pkgRoot, ".appimage")
 
-  return appImages[0] ?? null;
+  return appImages[0] ?? null
 }
 
 export function findDmgArtifact() {
   if (!pathExists(pkgRoot)) {
-    return null;
+    return null
   }
 
   const scoreDmgArtifact = (dmgPath) => {
-    const name = path.basename(dmgPath).toLowerCase();
+    const name = path.basename(dmgPath).toLowerCase()
     if (process.arch === "arm64") {
-      if (name.includes("arm64")) return 200;
-      if (name.includes("x64")) return 0;
+      if (name.includes("arm64")) return 200
+      if (name.includes("x64")) return 0
     } else {
-      if (name.includes("x64")) return 200;
-      if (name.includes("arm64")) return 0;
+      if (name.includes("x64")) return 200
+      if (name.includes("arm64")) return 0
     }
 
-    return 100;
-  };
+    return 100
+  }
 
   const dmgs = findFilesWithExtension(pkgRoot, ".dmg").sort((a, b) => {
-    const scoreDelta = scoreDmgArtifact(b) - scoreDmgArtifact(a);
+    const scoreDelta = scoreDmgArtifact(b) - scoreDmgArtifact(a)
     if (scoreDelta !== 0) {
-      return scoreDelta;
+      return scoreDelta
     }
 
-    return fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs;
-  });
+    return fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs
+  })
 
-  return dmgs[0] ?? null;
+  return dmgs[0] ?? null
 }
 
 export function findWindowsPortableArtifact() {
   if (!pathExists(pkgRoot)) {
-    return null;
+    return null
   }
 
-  return (
-    findFilesWithExtension(pkgRoot, ".exe").find(
-      (artifactPath) =>
-        !path.basename(artifactPath).toLowerCase().includes("setup"),
-    ) ?? null
-  );
+  return findFilesWithExtension(pkgRoot, ".exe").find((artifactPath) => !path.basename(artifactPath).toLowerCase().includes("setup")) ?? null
 }
 
 export function findWindowsIntegrationArtifact() {
-  const unpackedZip = findZipArtifact();
+  const unpackedZip = findZipArtifact()
   if (unpackedZip) {
-    return { type: "zip", path: unpackedZip };
+    return { type: "zip", path: unpackedZip }
   }
 
-  const portableExecutable = findWindowsPortableArtifact();
+  const portableExecutable = findWindowsPortableArtifact()
   if (portableExecutable) {
-    return { type: "portable-exe", path: portableExecutable };
+    return { type: "portable-exe", path: portableExecutable }
   }
 
-  return null;
+  return null
 }
 
 function shouldRestoreExecutableBit(filePath) {
   if (process.platform === "win32") {
-    return false;
+    return false
   }
 
-  const normalized = filePath.replace(/\\/g, "/");
-  const baseName = path.basename(normalized).toLowerCase();
+  const normalized = filePath.replace(/\\/g, "/")
+  const baseName = path.basename(normalized).toLowerCase()
   if (baseName.endsWith(".sh")) {
-    return true;
+    return true
   }
 
   if (normalized.includes("/Contents/MacOS/")) {
-    return true;
+    return true
   }
 
-  if (
-    normalized.includes("/resources/extra/") &&
-    (normalized.includes("/bin/") || path.extname(baseName) === "")
-  ) {
-    return true;
+  if (normalized.includes("/resources/extra/") && (normalized.includes("/bin/") || path.extname(baseName) === "")) {
+    return true
   }
 
-  return path.extname(baseName) === "";
+  return path.extname(baseName) === ""
 }
 
 async function restoreExecutablePermissions(root) {
   if (process.platform === "win32") {
-    return;
+    return
   }
 
-  const files = walkFiles(root);
+  const files = walkFiles(root)
   await Promise.all(
     files.map(async (filePath) => {
       if (!shouldRestoreExecutableBit(filePath)) {
-        return;
+        return
       }
 
-      const stat = await fsp.stat(filePath);
+      const stat = await fsp.stat(filePath)
       if ((stat.mode & 0o111) !== 0) {
-        return;
+        return
       }
 
-      await fsp.chmod(filePath, stat.mode | 0o755);
+      await fsp.chmod(filePath, stat.mode | 0o755)
     }),
-  );
+  )
 }
 
 async function extractZipArtifact(zipArtifact, stagedRoot) {
   if (process.platform === "darwin") {
-    const result = await runCommand("ditto", [
-      "-x",
-      "-k",
-      zipArtifact,
-      stagedRoot,
-    ]);
+    const result = await runCommand("ditto", ["-x", "-k", zipArtifact, stagedRoot])
     if (result.code !== 0) {
-      fail(
-        `Failed to extract macOS ZIP artifact with ditto.\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`,
-      );
+      fail(`Failed to extract macOS ZIP artifact with ditto.\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`)
     }
-    return;
+    return
   }
 
-  new AdmZip(zipArtifact).extractAllTo(stagedRoot, true);
-  await restoreExecutablePermissions(stagedRoot);
+  new AdmZip(zipArtifact).extractAllTo(stagedRoot, true)
+  await restoreExecutablePermissions(stagedRoot)
 }
 
 async function extractTarGzArtifact(tarGzArtifact, stagedRoot) {
-  const result = await runCommand("tar", [
-    "-xzf",
-    tarGzArtifact,
-    "-C",
-    stagedRoot,
-  ]);
+  const result = await runCommand("tar", ["-xzf", tarGzArtifact, "-C", stagedRoot])
   if (result.code !== 0) {
-    fail(
-      `Failed to extract tar.gz artifact.\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`,
-    );
+    fail(`Failed to extract tar.gz artifact.\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`)
   }
 }
 
 async function extractAppImageArtifact(appImageArtifact, stagedRoot) {
-  await fsp.chmod(appImageArtifact, 0o755);
+  await fsp.chmod(appImageArtifact, 0o755)
   const result = await runCommand(appImageArtifact, ["--appimage-extract"], {
     cwd: stagedRoot,
-  });
+  })
   if (result.code !== 0) {
-    fail(
-      `Failed to extract AppImage artifact.\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`,
-    );
+    fail(`Failed to extract AppImage artifact.\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`)
   }
 
-  const extractedRoot = path.join(stagedRoot, "squashfs-root");
+  const extractedRoot = path.join(stagedRoot, "squashfs-root")
   if (!pathExists(extractedRoot)) {
-    fail(
-      `AppImage extraction did not create squashfs-root under ${stagedRoot}.`,
-    );
+    fail(`AppImage extraction did not create squashfs-root under ${stagedRoot}.`)
   }
-  await restoreExecutablePermissions(extractedRoot);
-  return extractedRoot;
+  await restoreExecutablePermissions(extractedRoot)
+  return extractedRoot
 }
 
 async function extractDmgArtifact(dmgArtifact, stagedRoot) {
-  const mountRoot = path.join(stagedRoot, "mounted-dmg");
-  await fsp.mkdir(mountRoot, { recursive: true });
-  let attached = false;
+  const mountRoot = path.join(stagedRoot, "mounted-dmg")
+  await fsp.mkdir(mountRoot, { recursive: true })
+  let attached = false
 
   try {
-    const attachResult = await runCommand("hdiutil", [
-      "attach",
-      dmgArtifact,
-      "-nobrowse",
-      "-readonly",
-      "-mountpoint",
-      mountRoot,
-    ]);
+    const attachResult = await runCommand("hdiutil", ["attach", dmgArtifact, "-nobrowse", "-readonly", "-mountpoint", mountRoot])
     if (attachResult.code !== 0) {
-      fail(
-        `Failed to mount DMG artifact.\nstdout:\n${attachResult.stdout}\nstderr:\n${attachResult.stderr}`,
-      );
+      fail(`Failed to mount DMG artifact.\nstdout:\n${attachResult.stdout}\nstderr:\n${attachResult.stderr}`)
     }
-    attached = true;
+    attached = true
 
     const appBundle = walkFiles(mountRoot)
       .filter((file) => file.endsWith(".app/Contents/Info.plist"))
       .map((file) => file.slice(0, -"/Contents/Info.plist".length))
-      .sort((a, b) => a.length - b.length)[0];
+      .sort((a, b) => a.length - b.length)[0]
 
     if (!appBundle) {
-      fail(`Mounted DMG does not contain a .app bundle: ${dmgArtifact}`);
+      fail(`Mounted DMG does not contain a .app bundle: ${dmgArtifact}`)
     }
 
-    const targetRoot = path.join(stagedRoot, path.basename(appBundle));
+    const targetRoot = path.join(stagedRoot, path.basename(appBundle))
     await fsp.cp(appBundle, targetRoot, {
       recursive: true,
       verbatimSymlinks: true,
-    });
-    await restoreExecutablePermissions(targetRoot);
-    return targetRoot;
+    })
+    await restoreExecutablePermissions(targetRoot)
+    return targetRoot
   } finally {
     if (attached) {
-      await runCommand("hdiutil", ["detach", mountRoot]);
+      await runCommand("hdiutil", ["detach", mountRoot])
     }
   }
 }
 
 async function copyArtifactToPathWithSpaces() {
-  await fsp.mkdir(integrationWorkRoot, { recursive: true });
-  const tempRoot = await fsp.mkdtemp(path.join(integrationWorkRoot, "hagicode cli integration "));
-  const stagedRoot = path.join(tempRoot, "Desktop artifact with spaces");
-  await fsp.mkdir(stagedRoot, { recursive: true });
+  await fsp.mkdir(integrationWorkRoot, { recursive: true })
+  const tempRoot = await fsp.mkdtemp(path.join(integrationWorkRoot, "hagicode cli integration "))
+  const stagedRoot = path.join(tempRoot, "Desktop artifact with spaces")
+  await fsp.mkdir(stagedRoot, { recursive: true })
 
-  const unpackedRoot = findUnpackedArtifactRoot();
+  const unpackedRoot = findUnpackedArtifactRoot()
   if (unpackedRoot) {
-    const targetRoot = path.join(stagedRoot, path.basename(unpackedRoot));
+    const targetRoot = path.join(stagedRoot, path.basename(unpackedRoot))
     await fsp.cp(unpackedRoot, targetRoot, {
       recursive: true,
       verbatimSymlinks: true,
-    });
-    return { tempRoot, artifactRoot: targetRoot, source: unpackedRoot };
+    })
+    return { tempRoot, artifactRoot: targetRoot, source: unpackedRoot }
   }
 
   if (process.platform === "linux") {
-    const appImageArtifact = findAppImageArtifact();
+    const appImageArtifact = findAppImageArtifact()
     if (appImageArtifact) {
-      const artifactRoot = await extractAppImageArtifact(
-        appImageArtifact,
-        stagedRoot,
-      );
-      return { tempRoot, artifactRoot, source: appImageArtifact };
+      const artifactRoot = await extractAppImageArtifact(appImageArtifact, stagedRoot)
+      return { tempRoot, artifactRoot, source: appImageArtifact }
     }
 
-    const tarGzArtifact = findTarGzArtifact();
+    const tarGzArtifact = findTarGzArtifact()
     if (tarGzArtifact) {
-      await extractTarGzArtifact(tarGzArtifact, stagedRoot);
-      return { tempRoot, artifactRoot: stagedRoot, source: tarGzArtifact };
+      await extractTarGzArtifact(tarGzArtifact, stagedRoot)
+      return { tempRoot, artifactRoot: stagedRoot, source: tarGzArtifact }
     }
   }
 
   if (process.platform === "darwin") {
-    const dmgArtifact = findDmgArtifact();
+    const dmgArtifact = findDmgArtifact()
     if (dmgArtifact) {
-      const artifactRoot = await extractDmgArtifact(dmgArtifact, stagedRoot);
-      return { tempRoot, artifactRoot, source: dmgArtifact };
+      const artifactRoot = await extractDmgArtifact(dmgArtifact, stagedRoot)
+      return { tempRoot, artifactRoot, source: dmgArtifact }
     }
   }
 
   if (process.platform === "win32") {
-    const artifact = findWindowsIntegrationArtifact();
+    const artifact = findWindowsIntegrationArtifact()
     if (artifact?.type === "zip") {
-      await extractZipArtifact(artifact.path, stagedRoot);
-      return { tempRoot, artifactRoot: stagedRoot, source: artifact.path };
+      await extractZipArtifact(artifact.path, stagedRoot)
+      return { tempRoot, artifactRoot: stagedRoot, source: artifact.path }
     }
 
     if (artifact?.type === "portable-exe") {
@@ -510,161 +437,111 @@ async function copyArtifactToPathWithSpaces() {
         "warning: no unpacked ZIP found, falling back to the portable .exe; " +
           "its self-extracting launcher does not forward stdout and runs from a temp directory, " +
           "so verification is expected to fail. Download an artifact bundle that includes the unpacked ZIP.",
-      );
-      const targetArtifact = path.join(
-        stagedRoot,
-        path.basename(artifact.path),
-      );
-      await fsp.copyFile(artifact.path, targetArtifact);
+      )
+      const targetArtifact = path.join(stagedRoot, path.basename(artifact.path))
+      await fsp.copyFile(artifact.path, targetArtifact)
       return {
         tempRoot,
         artifactRoot: stagedRoot,
         source: artifact.path,
-      };
+      }
     }
   }
 
-  const zipArtifact = findZipArtifact();
+  const zipArtifact = findZipArtifact()
   if (zipArtifact) {
-    await extractZipArtifact(zipArtifact, stagedRoot);
-    return { tempRoot, artifactRoot: stagedRoot, source: zipArtifact };
+    await extractZipArtifact(zipArtifact, stagedRoot)
+    return { tempRoot, artifactRoot: stagedRoot, source: zipArtifact }
   }
 
-  fail(
-    `No unpacked artifact root or supported package (.exe/.AppImage/.dmg/.tar.gz/.zip) found under ${pkgRoot}. Build a runnable Desktop artifact first.`,
-  );
+  fail(`No unpacked artifact root or supported package (.exe/.AppImage/.dmg/.tar.gz/.zip) found under ${pkgRoot}. Build a runnable Desktop artifact first.`)
 }
 
 function findMacExecutable(root) {
   const appBundle = walkFiles(root)
     .filter((file) => file.endsWith(".app/Contents/Info.plist"))
     .map((file) => file.slice(0, -"/Contents/Info.plist".length))
-    .sort((a, b) => a.length - b.length)[0];
+    .sort((a, b) => a.length - b.length)[0]
 
   if (!appBundle) {
-    return null;
+    return null
   }
 
-  const macosDir = path.join(appBundle, "Contents", "MacOS");
+  const macosDir = path.join(appBundle, "Contents", "MacOS")
   const entries = fs
     .readdirSync(macosDir)
     .map((entry) => path.join(macosDir, entry))
-    .filter((entry) => isExecutableFile(entry));
+    .filter((entry) => isExecutableFile(entry))
 
-  return entries[0] ?? null;
+  return entries[0] ?? null
 }
 
 function findWindowsExecutable(root) {
   const candidates = walkFiles(root)
     .filter((file) => file.toLowerCase().endsWith(".exe"))
     .filter((file) => !path.basename(file).toLowerCase().includes("setup"))
-    .filter(
-      (file) => !file.toLowerCase().includes(`${path.sep}resources${path.sep}`),
-    )
-    .sort((a, b) => a.length - b.length);
+    .filter((file) => !file.toLowerCase().includes(`${path.sep}resources${path.sep}`))
+    .sort((a, b) => a.length - b.length)
 
-  return candidates[0] ?? null;
+  return candidates[0] ?? null
 }
 
 function findLinuxExecutable(root) {
-  const preferredNames = new Set([
-    "hagicode-desktop",
-    "hagicode desktop",
-    "hagicode",
-  ]);
+  const preferredNames = new Set(["hagicode-desktop", "hagicode desktop", "hagicode"])
   const candidates = walkFiles(root)
     .filter((file) => isExecutableFile(file))
     .filter((file) => !file.includes(`${path.sep}resources${path.sep}`))
     .sort((a, b) => {
-      const aPreferred = preferredNames.has(path.basename(a).toLowerCase())
-        ? 0
-        : 1;
-      const bPreferred = preferredNames.has(path.basename(b).toLowerCase())
-        ? 0
-        : 1;
-      return aPreferred - bPreferred || a.length - b.length;
-    });
+      const aPreferred = preferredNames.has(path.basename(a).toLowerCase()) ? 0 : 1
+      const bPreferred = preferredNames.has(path.basename(b).toLowerCase()) ? 0 : 1
+      return aPreferred - bPreferred || a.length - b.length
+    })
 
-  return candidates[0] ?? null;
+  return candidates[0] ?? null
 }
 
 function findDesktopExecutable(root) {
   if (process.platform === "darwin") {
-    return findMacExecutable(root);
+    return findMacExecutable(root)
   }
   if (process.platform === "win32") {
-    return findWindowsExecutable(root);
+    return findWindowsExecutable(root)
   }
-  return findLinuxExecutable(root);
+  return findLinuxExecutable(root)
 }
 
 function listRunnableResourceCandidates(root) {
   if (process.platform === "darwin") {
     return walkFiles(root).filter(
-      (file) =>
-        file.endsWith(
-          `${path.sep}Contents${path.sep}Resources${path.sep}app.asar`,
-        ) ||
-        file.endsWith(
-          `${path.sep}Contents${path.sep}Resources${path.sep}app-update.yml`,
-        ),
-    );
+      (file) => file.endsWith(`${path.sep}Contents${path.sep}Resources${path.sep}app.asar`) || file.endsWith(`${path.sep}Contents${path.sep}Resources${path.sep}app-update.yml`),
+    )
   }
 
-  return walkFiles(root).filter(
-    (file) =>
-      file.endsWith(`${path.sep}resources${path.sep}app.asar`) ||
-      file.endsWith(`${path.sep}resources${path.sep}app-update.yml`),
-  );
+  return walkFiles(root).filter((file) => file.endsWith(`${path.sep}resources${path.sep}app.asar`) || file.endsWith(`${path.sep}resources${path.sep}app-update.yml`))
 }
 
 function isRunnableArtifactRoot(root) {
-  const executablePath = findDesktopExecutable(root);
-  const resourceCandidates = listRunnableResourceCandidates(root);
-  return Boolean(executablePath) && resourceCandidates.length > 0;
+  const executablePath = findDesktopExecutable(root)
+  const resourceCandidates = listRunnableResourceCandidates(root)
+  return Boolean(executablePath) && resourceCandidates.length > 0
 }
 
 function runExecutable(executablePath, userDataDir, commandArgs) {
-  const requiresLinuxHeadlessSwitches =
-    process.platform === "linux" &&
-    !process.env.DISPLAY &&
-    !process.env.WAYLAND_DISPLAY;
-  const requiresLinuxSandboxOverride = process.platform === "linux";
-  const diagnosticLogPath = path.join(
-    userDataDir,
-    "non-interactive-startup.log",
-  );
-  const configuredTimeoutMs = Number.parseInt(
-    process.env.HAGICODE_NON_INTERACTIVE_INTEGRATION_TIMEOUT_MS ?? "",
-    10,
-  );
-  const commandTimeoutMs =
-    Number.isFinite(configuredTimeoutMs) && configuredTimeoutMs > 0
-      ? configuredTimeoutMs
-      : defaultCommandTimeoutMs;
-  const linuxRuntimeArgs = requiresLinuxSandboxOverride
-    ? ["--no-sandbox", "--disable-setuid-sandbox"]
-    : [];
-  const headlessRuntimeArgs = requiresLinuxHeadlessSwitches
-    ? ["--headless", "--disable-gpu", "--ozone-platform=headless"]
-    : [];
-  const harnessRuntimeArgs = [
-    "--hagicode-non-interactive-integration",
-    `--hagicode-user-data-dir=${userDataDir}`,
-    `--hagicode-non-interactive-log-path=${diagnosticLogPath}`,
-  ];
-  const launchArgs = [
-    ...linuxRuntimeArgs,
-    ...headlessRuntimeArgs,
-    ...harnessRuntimeArgs,
-    ...commandArgs,
-  ];
+  const requiresLinuxHeadlessSwitches = process.platform === "linux" && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY
+  const requiresLinuxSandboxOverride = process.platform === "linux"
+  const diagnosticLogPath = path.join(userDataDir, "non-interactive-startup.log")
+  const configuredTimeoutMs = Number.parseInt(process.env.HAGICODE_NON_INTERACTIVE_INTEGRATION_TIMEOUT_MS ?? "", 10)
+  const commandTimeoutMs = Number.isFinite(configuredTimeoutMs) && configuredTimeoutMs > 0 ? configuredTimeoutMs : defaultCommandTimeoutMs
+  const linuxRuntimeArgs = requiresLinuxSandboxOverride ? ["--no-sandbox", "--disable-setuid-sandbox"] : []
+  const headlessRuntimeArgs = requiresLinuxHeadlessSwitches ? ["--headless", "--disable-gpu", "--ozone-platform=headless"] : []
+  const harnessRuntimeArgs = ["--hagicode-non-interactive-integration", `--hagicode-user-data-dir=${userDataDir}`, `--hagicode-non-interactive-log-path=${diagnosticLogPath}`]
+  const launchArgs = [...linuxRuntimeArgs, ...headlessRuntimeArgs, ...harnessRuntimeArgs, ...commandArgs]
   const launchEnv = {
     ...process.env,
     HAGICODE_DESKTOP_USER_DATA_DIR: userDataDir,
     HAGICODE_NON_INTERACTIVE_INTEGRATION: "1",
     HAGICODE_NON_INTERACTIVE_LOG_PATH: diagnosticLogPath,
-  };
+  }
 
   if (requiresLinuxSandboxOverride) {
     // The staged integration artifact runs from a user-owned temp directory, so
@@ -672,7 +549,7 @@ function runExecutable(executablePath, userDataDir, commandArgs) {
     // Linux setuid sandbox helper. Reuse the existing Desktop startup override
     // so CI validates non-interactive dependency installation instead of the
     // kernel sandbox packaging path.
-    launchEnv.HAGICODE_DISABLE_ELECTRON_SANDBOX = "1";
+    launchEnv.HAGICODE_DISABLE_ELECTRON_SANDBOX = "1"
   }
 
   return new Promise((resolve) => {
@@ -681,38 +558,36 @@ function runExecutable(executablePath, userDataDir, commandArgs) {
       env: launchEnv,
       stdio: ["ignore", "pipe", "pipe"],
       windowsHide: true,
-    });
+    })
 
-    let stdout = "";
-    let stderr = "";
-    let timedOut = false;
-    let forceKillTimer = null;
+    let stdout = ""
+    let stderr = ""
+    let timedOut = false
+    let forceKillTimer = null
     const timeoutTimer = setTimeout(() => {
-      timedOut = true;
-      log(
-        `command timeout exceeded after ${commandTimeoutMs}ms, sending SIGTERM`,
-      );
-      child.kill("SIGTERM");
+      timedOut = true
+      log(`command timeout exceeded after ${commandTimeoutMs}ms, sending SIGTERM`)
+      child.kill("SIGTERM")
       forceKillTimer = setTimeout(() => {
-        log("process still running 10s after SIGTERM, sending SIGKILL");
-        child.kill("SIGKILL");
-      }, 10_000);
-      forceKillTimer.unref?.();
-    }, commandTimeoutMs);
-    timeoutTimer.unref?.();
+        log("process still running 10s after SIGTERM, sending SIGKILL")
+        child.kill("SIGKILL")
+      }, 10_000)
+      forceKillTimer.unref?.()
+    }, commandTimeoutMs)
+    timeoutTimer.unref?.()
 
     child.stdout.on("data", (chunk) => {
-      stdout += chunk.toString();
-      process.stdout.write(chunk);
-    });
+      stdout += chunk.toString()
+      process.stdout.write(chunk)
+    })
     child.stderr.on("data", (chunk) => {
-      stderr += chunk.toString();
-      process.stderr.write(chunk);
-    });
+      stderr += chunk.toString()
+      process.stderr.write(chunk)
+    })
     child.on("close", (code, signal) => {
-      clearTimeout(timeoutTimer);
+      clearTimeout(timeoutTimer)
       if (forceKillTimer) {
-        clearTimeout(forceKillTimer);
+        clearTimeout(forceKillTimer)
       }
       resolve({
         code,
@@ -721,58 +596,46 @@ function runExecutable(executablePath, userDataDir, commandArgs) {
         stderr,
         timedOut,
         timeoutMs: commandTimeoutMs,
-      });
-    });
-  });
+      })
+    })
+  })
 }
 
 function parseOutputValue(output, label) {
-  const match = output.match(new RegExp(`^${label}:\\s*(.+)$`, "m"));
-  return match?.[1]?.trim() ?? null;
+  const match = output.match(new RegExp(`^${label}:\\s*(.+)$`, "m"))
+  return match?.[1]?.trim() ?? null
 }
 
 function assertOutputValue(output, label, expected) {
-  const value = parseOutputValue(output, label);
+  const value = parseOutputValue(output, label)
   if (value !== expected) {
-    fail(
-      `Expected "${label}" to equal "${expected}" but found "${value ?? "<missing>"}".`,
-    );
+    fail(`Expected "${label}" to equal "${expected}" but found "${value ?? "<missing>"}".`)
   }
 }
 
 function assertPathWithinRoot(candidatePath, rootPath, label) {
   const resolveComparablePath = (targetPath) => {
     if (!targetPath) {
-      return null;
+      return null
     }
 
     try {
-      return (
-        fs.realpathSync.native?.(targetPath) ?? fs.realpathSync(targetPath)
-      );
+      return fs.realpathSync.native?.(targetPath) ?? fs.realpathSync(targetPath)
     } catch {
-      return path.resolve(targetPath);
+      return path.resolve(targetPath)
     }
-  };
+  }
 
-  const comparableCandidatePath = resolveComparablePath(candidatePath);
-  const comparableRootPath = resolveComparablePath(rootPath);
-  if (
-    !comparableCandidatePath ||
-    !comparableRootPath ||
-    !comparableCandidatePath.startsWith(comparableRootPath)
-  ) {
-    fail(
-      `Expected ${label} to stay under ${rootPath}.\nPath: ${candidatePath ?? "<missing>"}`,
-    );
+  const comparableCandidatePath = resolveComparablePath(candidatePath)
+  const comparableRootPath = resolveComparablePath(rootPath)
+  if (!comparableCandidatePath || !comparableRootPath || !comparableCandidatePath.startsWith(comparableRootPath)) {
+    fail(`Expected ${label} to stay under ${rootPath}.\nPath: ${candidatePath ?? "<missing>"}`)
   }
 }
 
 function assertPathContainsSpaces(candidatePath, label) {
   if (!candidatePath?.includes(" ")) {
-    fail(
-      `Expected ${label} to preserve staged paths with spaces.\nPath: ${candidatePath ?? "<missing>"}`,
-    );
+    fail(`Expected ${label} to preserve staged paths with spaces.\nPath: ${candidatePath ?? "<missing>"}`)
   }
 }
 
@@ -783,64 +646,53 @@ export function findPackagedResourcesRoots(artifactRoot) {
     ...walkFiles(artifactRoot)
       .filter((targetPath) => /[\\/]Contents[\\/]Resources[\\/]app\.asar$/i.test(targetPath))
       .map((targetPath) => path.dirname(targetPath)),
-  ];
-  return [...new Set(candidates.filter((candidate) => pathExists(candidate)))];
+  ]
+  return [...new Set(candidates.filter((candidate) => pathExists(candidate)))]
 }
 
 export function findPackagedDesktopManagedNodePm2Assets(artifactRoot) {
   return findPackagedResourcesRoots(artifactRoot).flatMap((resourcesRoot) => [
     ...findDesktopManagedNodePm2Assets(resourcesRoot),
     ...findDesktopManagedNodePm2Assets(path.join(resourcesRoot, "extra", "runtime")),
-  ]);
+  ])
 }
 
 export function assertPackagedDesktopManagedNodePm2AssetsAbsent(artifactRoot) {
-  const assets = findPackagedDesktopManagedNodePm2Assets(artifactRoot);
+  const assets = findPackagedDesktopManagedNodePm2Assets(artifactRoot)
   if (assets.length > 0) {
-    fail(`Packaged Desktop contains forbidden managed Node/PM2 assets: ${assets.join(", ")}`);
+    fail(`Packaged Desktop contains forbidden managed Node/PM2 assets: ${assets.join(", ")}`)
   }
 }
 
 async function readIntegrationDiagnostics(userDataDir) {
-  const diagnostics = [];
-  const runtimeDataRoot = path.join(userDataDir, "runtimeData");
+  const diagnostics = []
+  const runtimeDataRoot = path.join(userDataDir, "runtimeData")
   const candidateFiles = walkFiles(userDataDir)
     .filter((targetPath) => {
-      const baseName = path.basename(targetPath);
-      return (
-        baseName.endsWith(".log") ||
-        interestingDiagnosticBasenames.has(baseName) ||
-        targetPath.includes(`${path.sep}backend-process`)
-      );
+      const baseName = path.basename(targetPath)
+      return baseName.endsWith(".log") || interestingDiagnosticBasenames.has(baseName) || targetPath.includes(`${path.sep}backend-process`)
     })
-    .sort();
+    .sort()
 
   for (const targetPath of candidateFiles) {
-    const content = readDiagnosticFile(targetPath);
+    const content = readDiagnosticFile(targetPath)
     if (!content) {
-      continue;
+      continue
     }
-    diagnostics.push(
-      `== ${path.relative(userDataDir, targetPath) || path.basename(targetPath)} ==\n${content.trim()}`,
-    );
+    diagnostics.push(`== ${path.relative(userDataDir, targetPath) || path.basename(targetPath)} ==\n${content.trim()}`)
   }
 
   if (diagnostics.length === 0 && pathExists(runtimeDataRoot)) {
-    diagnostics.push(
-      `runtimeData root exists but no matching diagnostic files were found under ${runtimeDataRoot}`,
-    );
+    diagnostics.push(`runtimeData root exists but no matching diagnostic files were found under ${runtimeDataRoot}`)
   }
 
-  return diagnostics.join("\n\n");
+  return diagnostics.join("\n\n")
 }
 
-function assertRuntimeVerificationOutput(
-  output,
-  { artifactRoot, userDataDir, helpers, result, diagnosticContent },
-) {
-  const programHome = parseOutputValue(output, "runtime program home");
-  const dataHome = parseOutputValue(output, "runtime data home");
-  const dotnetRoot = parseOutputValue(output, "runtime component dotnet root");
+function assertRuntimeVerificationOutput(output, { artifactRoot, userDataDir, helpers, result, diagnosticContent }) {
+  const programHome = parseOutputValue(output, "runtime program home")
+  const dataHome = parseOutputValue(output, "runtime data home")
+  const dotnetRoot = parseOutputValue(output, "runtime component dotnet root")
 
   if (!programHome || !dataHome || !dotnetRoot) {
     fail(
@@ -848,136 +700,104 @@ function assertRuntimeVerificationOutput(
         `stdout:\n${output.trim() || "<empty>"}\n` +
         `stderr:\n${result?.stderr?.trim() || "<empty>"}\n` +
         `diagnostic:\n${diagnosticContent || "<missing>"}`,
-    );
+    )
   }
 
-  assertOutputValue(output, "runtime component dotnet status", "ok");
-  assertOutputValue(output, "result", "success");
+  assertOutputValue(output, "runtime component dotnet status", "ok")
+  assertOutputValue(output, "result", "success")
 
-  assertPathWithinRoot(programHome, artifactRoot, "runtime program home");
-  assertPathWithinRoot(dotnetRoot, programHome, "dotnet runtime root");
+  assertPathWithinRoot(programHome, artifactRoot, "runtime program home")
+  assertPathWithinRoot(dotnetRoot, programHome, "dotnet runtime root")
 
   const expectedDataHome = helpers.resolveDesktopRuntimeDataHome({
     userDataPath: userDataDir,
-  });
+  })
   if (dataHome !== expectedDataHome) {
-    fail(
-      `Expected runtime data home to use the migrated ~/.hagicode/runtime-data contract.\nExpected: ${expectedDataHome}\nActual: ${dataHome}`,
-    );
+    fail(`Expected runtime data home to use the migrated ~/.hagicode/runtime-data contract.\nExpected: ${expectedDataHome}\nActual: ${dataHome}`)
   }
-  assertPathContainsSpaces(programHome, "runtime program home");
-  return programHome;
+  assertPathContainsSpaces(programHome, "runtime program home")
+  return programHome
 }
 
 function assertRuntimeLifecycleOutput(output, programHome) {
-  const skipped = parseOutputValue(output, "backend lifecycle skipped");
+  const skipped = parseOutputValue(output, "backend lifecycle skipped")
   if (skipped === "true") {
-    const skipReason = parseOutputValue(output, "backend lifecycle skip reason");
+    const skipReason = parseOutputValue(output, "backend lifecycle skip reason")
     if (!skipReason || !skipReason.includes("does not contain a portable backend payload")) {
-      fail(`Packaged backend lifecycle was skipped for an unexpected reason: ${skipReason ?? "<missing>"}`);
+      fail(`Packaged backend lifecycle was skipped for an unexpected reason: ${skipReason ?? "<missing>"}`)
     }
-    assertOutputValue(output, "result", "success");
-    return;
+    assertOutputValue(output, "result", "success")
+    return
   }
 
-  assertOutputValue(output, "backend lifecycle skipped", "false");
-  assertOutputValue(output, "backend lifecycle owner", "Desktop-owned .NET child process");
-  assertOutputValue(output, "backend start success", "true");
-  assertOutputValue(output, "backend status after start", "running");
-  assertOutputValue(output, "backend restart success", "true");
-  assertOutputValue(output, "backend status after restart", "running");
-  assertOutputValue(output, "backend stop success", "true");
-  assertOutputValue(output, "backend status after stop", "stopped");
-  assertOutputValue(output, "auxiliary service management", "external");
-  const dotnetExecutable = parseOutputValue(output, "backend dotnet executable");
+  assertOutputValue(output, "backend lifecycle skipped", "false")
+  assertOutputValue(output, "backend lifecycle owner", "Desktop-owned .NET child process")
+  assertOutputValue(output, "backend start success", "true")
+  assertOutputValue(output, "backend status after start", "running")
+  assertOutputValue(output, "backend restart success", "true")
+  assertOutputValue(output, "backend status after restart", "running")
+  assertOutputValue(output, "backend stop success", "true")
+  assertOutputValue(output, "backend status after stop", "stopped")
+  assertOutputValue(output, "auxiliary service management", "external")
+  const dotnetExecutable = parseOutputValue(output, "backend dotnet executable")
   if (!dotnetExecutable) {
-    fail("Runtime lifecycle output did not include the managed .NET executable path.");
+    fail("Runtime lifecycle output did not include the managed .NET executable path.")
   }
-  assertPathWithinRoot(dotnetExecutable, programHome, ".NET executable");
+  assertPathWithinRoot(dotnetExecutable, programHome, ".NET executable")
 }
 
-async function runScenario({
-  name,
-  executablePath,
-  userDataDir,
-  commandArgs,
-  onSuccess,
-}) {
-  log(`running ${name}: ${commandArgs.join(" ")}`);
-  const result = await runExecutable(executablePath, userDataDir, commandArgs);
-  log(`${name} exit code: ${result.code}`);
+async function runScenario({ name, executablePath, userDataDir, commandArgs, onSuccess }) {
+  log(`running ${name}: ${commandArgs.join(" ")}`)
+  const result = await runExecutable(executablePath, userDataDir, commandArgs)
+  log(`${name} exit code: ${result.code}`)
   if (result.signal) {
-    log(`${name} signal: ${result.signal}`);
+    log(`${name} signal: ${result.signal}`)
   }
-  const diagnosticContent = await readIntegrationDiagnostics(userDataDir);
+  const diagnosticContent = await readIntegrationDiagnostics(userDataDir)
   if (result.timedOut) {
-    fail(
-      `${name} timed out after ${result.timeoutMs}ms.\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}\n` +
-        `diagnostic:\n${diagnosticContent || "<missing>"}`,
-    );
+    fail(`${name} timed out after ${result.timeoutMs}ms.\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}\n` + `diagnostic:\n${diagnosticContent || "<missing>"}`)
   }
   if (result.code !== 0) {
-    fail(
-      `${name} failed with exit code ${result.code}.\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}\n` +
-        `diagnostic:\n${diagnosticContent || "<missing>"}`,
-    );
+    fail(`${name} failed with exit code ${result.code}.\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}\n` + `diagnostic:\n${diagnosticContent || "<missing>"}`)
   }
 
-  await onSuccess(result, diagnosticContent);
+  await onSuccess(result, diagnosticContent)
 }
 
 async function main() {
-  const helpers = await loadDesktopManagedPathHelpers();
-  const { tempRoot, artifactRoot, source } =
-    await copyArtifactToPathWithSpaces();
-  const userDataDir = path.join(tempRoot, "Desktop user data with spaces");
-  let caughtError = null;
+  const helpers = await loadDesktopManagedPathHelpers()
+  const { tempRoot, artifactRoot, source } = await copyArtifactToPathWithSpaces()
+  const userDataDir = path.join(tempRoot, "Desktop user data with spaces")
+  let caughtError = null
 
   try {
-    assertPackagedDesktopManagedNodePm2AssetsAbsent(artifactRoot);
-    const executablePath = findDesktopExecutable(artifactRoot);
+    assertPackagedDesktopManagedNodePm2AssetsAbsent(artifactRoot)
+    const executablePath = findDesktopExecutable(artifactRoot)
     if (!executablePath) {
-      fail(
-        `Unable to locate Desktop executable under staged artifact root: ${artifactRoot}`,
-      );
+      fail(`Unable to locate Desktop executable under staged artifact root: ${artifactRoot}`)
     }
-    await fsp.mkdir(userDataDir, { recursive: true });
-    const diagnosticLogPath = path.join(
-      userDataDir,
-      "non-interactive-startup.log",
-    );
+    await fsp.mkdir(userDataDir, { recursive: true })
+    const diagnosticLogPath = path.join(userDataDir, "non-interactive-startup.log")
 
-    log(`source artifact: ${source}`);
-    log(`staged artifact root: ${artifactRoot}`);
-    log(`desktop executable: ${executablePath}`);
-    log(`managed userData root: ${userDataDir}`);
-    log(`startup diagnostic log: ${diagnosticLogPath}`);
-    log(`command timeout: ${defaultCommandTimeoutMs}ms default`);
-    if (
-      process.platform === "linux" &&
-      !process.env.DISPLAY &&
-      !process.env.WAYLAND_DISPLAY
-    ) {
-      log("launch mode: headless Linux runtime switches enabled");
+    log(`source artifact: ${source}`)
+    log(`staged artifact root: ${artifactRoot}`)
+    log(`desktop executable: ${executablePath}`)
+    log(`managed userData root: ${userDataDir}`)
+    log(`startup diagnostic log: ${diagnosticLogPath}`)
+    log(`command timeout: ${defaultCommandTimeoutMs}ms default`)
+    if (process.platform === "linux" && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) {
+      log("launch mode: headless Linux runtime switches enabled")
     }
     if (process.platform === "linux") {
-      log(
-        "launch mode: Linux sandbox override enabled for staged artifact execution",
-      );
+      log("launch mode: Linux sandbox override enabled for staged artifact execution")
     }
 
-    if (
-      !artifactRoot.includes(" ") ||
-      !executablePath.includes(" ") ||
-      !userDataDir.includes(" ")
-    ) {
-      fail(
-        "Integration harness must run with artifact and managed paths containing spaces.",
-      );
+    if (!artifactRoot.includes(" ") || !executablePath.includes(" ") || !userDataDir.includes(" ")) {
+      fail("Integration harness must run with artifact and managed paths containing spaces.")
     }
 
-    log("stage 1/2: packaged .NET runtime verification");
-    let programHome;
+    log("stage 1/2: packaged .NET runtime verification")
+    let programHome
     await runScenario({
       name: "runtime verification",
       executablePath,
@@ -990,56 +810,47 @@ async function main() {
           helpers,
           result,
           diagnosticContent,
-        });
+        })
       },
-    });
+    })
 
-    log("stage 2/2: Desktop-owned direct .NET backend lifecycle");
+    log("stage 2/2: Desktop-owned direct .NET backend lifecycle")
     await runScenario({
       name: "direct backend lifecycle",
       executablePath,
       userDataDir,
       commandArgs: runtimeLifecycleArgs,
       onSuccess: async (result) => {
-        assertRuntimeLifecycleOutput(result.stdout, programHome);
+        assertRuntimeLifecycleOutput(result.stdout, programHome)
       },
-    });
+    })
 
-    log("non-interactive integration test passed");
+    log("non-interactive integration test passed")
   } catch (error) {
-    caughtError = error;
-    throw error;
+    caughtError = error
+    throw error
   } finally {
     if (shouldKeepTempRoot()) {
-      log(`retaining integration temp root for debugging: ${tempRoot}`);
+      log(`retaining integration temp root for debugging: ${tempRoot}`)
     } else {
       try {
-        await removePathWithRetries(tempRoot);
+        await removePathWithRetries(tempRoot)
       } catch (cleanupError) {
-        const message =
-          cleanupError instanceof Error
-            ? cleanupError.message
-            : String(cleanupError);
+        const message = cleanupError instanceof Error ? cleanupError.message : String(cleanupError)
         if (caughtError) {
-          log(`cleanup warning: ${message}`);
+          log(`cleanup warning: ${message}`)
         } else {
-          throw cleanupError;
+          throw cleanupError
         }
       }
     }
   }
 }
 
-if (
-  process.env.HAGICODE_SKIP_NON_INTERACTIVE_MAIN !== "1" &&
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
-) {
+if (process.env.HAGICODE_SKIP_NON_INTERACTIVE_MAIN !== "1" && process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   main().catch((error) => {
-    console.error("[non-interactive-integration] failed");
-    console.error(
-      error instanceof Error ? error.stack || error.message : String(error),
-    );
-    process.exit(1);
-  });
+    console.error("[non-interactive-integration] failed")
+    console.error(error instanceof Error ? error.stack || error.message : String(error))
+    process.exit(1)
+  })
 }

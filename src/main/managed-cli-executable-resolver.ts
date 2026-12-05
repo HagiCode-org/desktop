@@ -1,69 +1,63 @@
-import { execFile } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import path from 'node:path';
-import { promisify } from 'node:util';
-import which from 'which';
+import { execFile } from "node:child_process"
+import { existsSync } from "node:fs"
+import path from "node:path"
+import { promisify } from "node:util"
+import which from "which"
 
 export interface ManagedCliCommandResult {
-  exitCode: number;
-  stdout: string;
+  exitCode: number
+  stdout: string
 }
 
-export type ManagedCliCommandRunner = (
-  command: string,
-  args: string[],
-) => Promise<ManagedCliCommandResult>;
+export type ManagedCliCommandRunner = (command: string, args: string[]) => Promise<ManagedCliCommandResult>
 
 export interface ResolveManagedCliExecutablePathOptions {
-  binName: string;
-  platform: NodeJS.Platform;
-  staticExecutablePath: string;
-  runCommand?: ManagedCliCommandRunner;
-  env?: NodeJS.ProcessEnv;
+  binName: string
+  platform: NodeJS.Platform
+  staticExecutablePath: string
+  runCommand?: ManagedCliCommandRunner
+  env?: NodeJS.ProcessEnv
 }
 
-const execFileAsync = promisify(execFile);
+const execFileAsync = promisify(execFile)
 
 async function runShellCommand(command: string, args: string[]): Promise<ManagedCliCommandResult> {
   try {
     const { stdout } = await execFileAsync(command, args, {
-      encoding: 'utf8',
-      shell: process.platform === 'win32',
-    });
-    return { exitCode: 0, stdout: String(stdout) };
+      encoding: "utf8",
+      shell: process.platform === "win32",
+    })
+    return { exitCode: 0, stdout: String(stdout) }
   } catch (error) {
-    const commandError = error as NodeJS.ErrnoException & { stdout?: string | Buffer };
-    const exitCode = typeof commandError.code === 'number' ? commandError.code : 1;
-    return { exitCode, stdout: String(commandError.stdout ?? '') };
+    const commandError = error as NodeJS.ErrnoException & { stdout?: string | Buffer }
+    const exitCode = typeof commandError.code === "number" ? commandError.code : 1
+    return { exitCode, stdout: String(commandError.stdout ?? "") }
   }
 }
 
-async function resolveViaNpmGlobalBin(
-  binName: string,
-  platform: NodeJS.Platform,
-  runCommand: ManagedCliCommandRunner,
-): Promise<string | null> {
-  const result = await runCommand('npm', ['prefix', '-g']);
+async function resolveViaNpmGlobalBin(binName: string, platform: NodeJS.Platform, runCommand: ManagedCliCommandRunner): Promise<string | null> {
+  const result = await runCommand("npm", ["prefix", "-g"])
   if (result.exitCode !== 0) {
-    return null;
+    return null
   }
 
-  const prefix = result.stdout.split(/\r?\n/).map((line) => line.trim()).find(Boolean);
+  const prefix = result.stdout
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .find(Boolean)
   if (!prefix) {
-    return null;
+    return null
   }
 
-  const binDirectory = platform === 'win32' ? prefix : path.join(prefix, 'bin');
-  const names = platform === 'win32'
-    ? [`${binName}.cmd`, `${binName}.ps1`, binName]
-    : [binName];
+  const binDirectory = platform === "win32" ? prefix : path.join(prefix, "bin")
+  const names = platform === "win32" ? [`${binName}.cmd`, `${binName}.ps1`, binName] : [binName]
   for (const name of names) {
-    const candidate = path.join(binDirectory, name);
+    const candidate = path.join(binDirectory, name)
     if (existsSync(candidate)) {
-      return candidate;
+      return candidate
     }
   }
-  return null;
+  return null
 }
 
 async function resolveViaPath(binName: string, env: NodeJS.ProcessEnv): Promise<string | null> {
@@ -71,7 +65,7 @@ async function resolveViaPath(binName: string, env: NodeJS.ProcessEnv): Promise<
     path: env.PATH ?? env.Path,
     pathExt: env.PATHEXT,
     nothrow: true,
-  });
+  })
 }
 
 /** Prefer an existing managed executable, then npm's global bin (including Windows shims), then PATH. */
@@ -83,10 +77,8 @@ export async function resolveManagedCliExecutablePath({
   env = process.env,
 }: ResolveManagedCliExecutablePathOptions): Promise<string> {
   if (staticExecutablePath && existsSync(staticExecutablePath)) {
-    return staticExecutablePath;
+    return staticExecutablePath
   }
 
-  return (await resolveViaNpmGlobalBin(binName, platform, runCommand))
-    ?? (await resolveViaPath(binName, env))
-    ?? staticExecutablePath;
+  return (await resolveViaNpmGlobalBin(binName, platform, runCommand)) ?? (await resolveViaPath(binName, env)) ?? staticExecutablePath
 }

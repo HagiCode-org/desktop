@@ -1,73 +1,73 @@
-import type { LucideIcon } from 'lucide-react';
-import type { ComponentType, ReactNode } from 'react';
-import type { VersionDownloadProgress } from '../../../types/version-download.js';
+import type { LucideIcon } from "lucide-react"
+import type { ComponentType, ReactNode } from "react"
+import type { VersionDownloadProgress } from "../../../types/version-download.js"
 
-export type VersionManagementTabId = 'newVersions' | 'downloadedVersions' | 'sourceManagement';
+export type VersionManagementTabId = "newVersions" | "downloadedVersions" | "sourceManagement"
 
 export type VersionManagementTabLoader = () => Promise<{
-  default: ComponentType<VersionManagementTabProps>;
-}>;
+  default: ComponentType<VersionManagementTabProps>
+}>
 
 export interface VersionManagementTabConfig {
-  id: VersionManagementTabId;
-  labelKey: string;
-  icon: LucideIcon;
-  loader: VersionManagementTabLoader;
+  id: VersionManagementTabId
+  labelKey: string
+  icon: LucideIcon
+  loader: VersionManagementTabLoader
 }
 
 export interface VersionManagementTabProps {
-  availableVersions: Version[];
-  installedVersions: InstalledVersion[];
-  getPlatformLabel: (platform: string) => string;
-  renderInstallTelemetry: (versionId: string) => ReactNode;
-  getInstallProgressText: () => string;
-  onRefresh: () => void;
-  onReinstall: (versionId: string) => void;
-  onOpenLogs: (versionId: string) => void;
-  onSwitch: (versionId: string) => void;
-  onUninstall: (versionId: string) => void;
-  onStartOnboarding: () => void;
-  switching: string | null;
-  uninstalling: string | null;
-  isInstalling: boolean;
-  installingVersionId: string | null;
-  installProgress: VersionDownloadProgress | null;
-  getVersionStatus: (version: InstalledVersion) => ReactNode;
-  formatDate: (dateString: string) => string;
-  isDesktopIncompatible: (version: InstalledVersion) => boolean;
-  getDesktopCompatibility: (version: InstalledVersion) => InstalledVersion['validation'] extends infer V ? V extends { desktopCompatibility?: infer C } ? C | undefined : never : never;
+  availableVersions: Version[]
+  installedVersions: InstalledVersion[]
+  getPlatformLabel: (platform: string) => string
+  renderInstallTelemetry: (versionId: string) => ReactNode
+  getInstallProgressText: () => string
+  onRefresh: () => void
+  onReinstall: (versionId: string) => void
+  onOpenLogs: (versionId: string) => void
+  onSwitch: (versionId: string) => void
+  onUninstall: (versionId: string) => void
+  onStartOnboarding: () => void
+  switching: string | null
+  uninstalling: string | null
+  isInstalling: boolean
+  installingVersionId: string | null
+  installProgress: VersionDownloadProgress | null
+  getVersionStatus: (version: InstalledVersion) => ReactNode
+  formatDate: (dateString: string) => string
+  isDesktopIncompatible: (version: InstalledVersion) => boolean
+  getDesktopCompatibility: (version: InstalledVersion) => InstalledVersion["validation"] extends infer V ? (V extends { desktopCompatibility?: infer C } ? C | undefined : never) : never
 }
 
 export interface Version {
-  id: string;
-  version: string;
-  platform: string;
-  packageFilename: string;
-  sourceType?: 'local-folder' | 'http-index';
-  assetKind?: string;
+  id: string
+  version: string
+  platform: string
+  packageFilename: string
+  sourceType?: "local-folder" | "http-index"
+  assetKind?: string
 }
 
 export interface InstalledVersion {
-  id: string;
-  version: string;
-  platform: string;
-  packageFilename: string;
-  installedPath: string;
-  installedAt: string;
-  status: 'installed-ready' | 'payload-invalid' | 'runtime-incompatible' | 'desktop-incompatible';
-  isActive: boolean;
-  runtimeSource?: 'installed-version' | 'portable-fixed';
-  isReadOnly?: boolean;
+  id: string
+  version: string
+  platform: string
+  packageFilename: string
+  installedPath: string
+  installedAt: string
+  status: "installed-ready" | "payload-invalid" | "runtime-incompatible" | "desktop-incompatible"
+  isActive: boolean
+  runtimeSource?: "installed-version" | "portable-fixed"
+  isReadOnly?: boolean
   validation?: {
-    startable: boolean;
-    message?: string;
+    startable: boolean
+    message?: string
     desktopCompatibility?: {
-      declared: boolean;
-      compatible: boolean;
-      requiredVersion?: string;
-      currentVersion: string;
-      message?: string;
-      reason?: string;
-    };
-  };
+      declared: boolean
+      compatible: boolean
+      requiredVersion?: string
+      currentVersion: string
+      message?: string
+      reason?: string
+    }
+  }
 }

@@ -1,16 +1,16 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from "@reduxjs/toolkit"
 
 interface ClaudeConfigState {
-  isValid: boolean;
-  provider: string | null;
-  source: string | null;
+  isValid: boolean
+  provider: string | null
+  source: string | null
 }
 
 const initialState: ClaudeConfigState = {
   isValid: false,
   provider: null,
   source: null,
-};
+}
 
 /**
  * Legacy Claude Config Slice
@@ -18,24 +18,24 @@ const initialState: ClaudeConfigState = {
  * This slice can be removed after all LLM entry points rely on AgentCliSlice
  */
 const claudeConfigSlice = createSlice({
-  name: 'claudeConfig',
+  name: "claudeConfig",
   initialState,
   reducers: {
     setClaudeConfig: (state, action: PayloadAction<{ isValid: boolean; provider?: string | null; source?: string | null }>) => {
-      state.isValid = action.payload.isValid;
-      state.provider = action.payload.provider ?? null;
-      state.source = action.payload.source ?? null;
+      state.isValid = action.payload.isValid
+      state.provider = action.payload.provider ?? null
+      state.source = action.payload.source ?? null
     },
     resetClaudeConfig: () => initialState,
   },
-});
+})
 
-export const { setClaudeConfig, resetClaudeConfig } = claudeConfigSlice.actions;
+export const { setClaudeConfig, resetClaudeConfig } = claudeConfigSlice.actions
 
 // Selectors
-export const selectClaudeConfigState = (state: { claudeConfig: ClaudeConfigState }) => state.claudeConfig;
-export const selectClaudeConfigIsValid = (state: { claudeConfig: ClaudeConfigState }) => state.claudeConfig.isValid;
-export const selectClaudeConfigProvider = (state: { claudeConfig: ClaudeConfigState }) => state.claudeConfig.provider;
-export const selectClaudeConfigSource = (state: { claudeConfig: ClaudeConfigState }) => state.claudeConfig.source;
+export const selectClaudeConfigState = (state: { claudeConfig: ClaudeConfigState }) => state.claudeConfig
+export const selectClaudeConfigIsValid = (state: { claudeConfig: ClaudeConfigState }) => state.claudeConfig.isValid
+export const selectClaudeConfigProvider = (state: { claudeConfig: ClaudeConfigState }) => state.claudeConfig.provider
+export const selectClaudeConfigSource = (state: { claudeConfig: ClaudeConfigState }) => state.claudeConfig.source
 
-export default claudeConfigSlice.reducer;
+export default claudeConfigSlice.reducer

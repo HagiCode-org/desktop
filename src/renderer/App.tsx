@@ -1,76 +1,66 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, FileText, LoaderCircle, RefreshCcw } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { useDispatch, useSelector } from 'react-redux';
-import { toast } from 'sonner';
-import SidebarNavigation from './components/SidebarNavigation';
-import SystemManagementView from './components/SystemManagementView';
-import SystemDiagnosticPage from './components/SystemDiagnosticPage';
-import WebView from './components/WebView';
-import VersionManagementPage from './components/VersionManagementPage';
-import DependencyManagementPage from './components/DependencyManagementPage';
-import SettingsPage from './components/SettingsPage';
-import SubscriptionPage from './components/subscription/SubscriptionPage';
-import TurboEnginePage from './components/turboengine/TurboEnginePage';
-import InstallConfirmDialog from './components/InstallConfirmDialog';
-import OnboardingWizard from './components/onboarding/OnboardingWizard';
-import { Alert, AlertDescription, AlertTitle } from './components/ui/alert';
-import { Button } from './components/ui/button';
-import { switchView } from './store/slices/viewSlice';
-import { restartOnboardingFlow, setOnboardingDistributionState } from './store/slices/onboardingSlice';
-import { selectWebServiceInfo } from './store/slices/webServiceSlice';
-import { runCriticalStartupInitialization, startBackgroundStartupInitialization } from './store';
-import type { RootState, AppDispatch } from './store';
-import { buildAccessUrl, DEFAULT_WEB_SERVICE_HOST, DEFAULT_WEB_SERVICE_PORT } from '../types/web-service-network';
-import {
-  createDefaultDistributionModeState,
-  type DistributionMode,
-  type DistributionModeState,
-} from '../types/distribution-mode';
-import type { DependencyManagementBridge } from '../types/dependency-management';
-import type { HagiNodeRuntimeBridge } from '../types/node-runtime';
-import type { OnboardingShowPayload } from '../types/onboarding';
-import type { MsstoreDonationItemBridge } from '../types/msstore-donation-item.js';
-import type { DesktopVersionInfoPayload } from '../types/version-info';
-import type {
-  DesktopBootstrapSnapshot,
-} from '../types/bootstrap';
-import type { LogDirectoryOpenResult } from '../types/log-directory';
-import type { SubscriptionBridge } from '../types/subscription';
-import type { TurboEngineLicenseBridge } from '../types/turboengine-license';
-import type { PromoteBridge } from '../types/promote';
-import { trackEvent } from './telemetry';
-import { useSidebarLayout } from './hooks/useSidebarLayout';
+import { useEffect, useMemo, useRef, useState } from "react"
+import { AlertCircle, FileText, LoaderCircle, RefreshCcw } from "lucide-react"
+import { useTranslation } from "react-i18next"
+import { useDispatch, useSelector } from "react-redux"
+import { toast } from "sonner"
+import SidebarNavigation from "./components/SidebarNavigation"
+import SystemManagementView from "./components/SystemManagementView"
+import SystemDiagnosticPage from "./components/SystemDiagnosticPage"
+import WebView from "./components/WebView"
+import VersionManagementPage from "./components/VersionManagementPage"
+import DependencyManagementPage from "./components/DependencyManagementPage"
+import SettingsPage from "./components/SettingsPage"
+import SubscriptionPage from "./components/subscription/SubscriptionPage"
+import TurboEnginePage from "./components/turboengine/TurboEnginePage"
+import InstallConfirmDialog from "./components/InstallConfirmDialog"
+import OnboardingWizard from "./components/onboarding/OnboardingWizard"
+import { Alert, AlertDescription, AlertTitle } from "./components/ui/alert"
+import { Button } from "./components/ui/button"
+import { switchView } from "./store/slices/viewSlice"
+import { restartOnboardingFlow, setOnboardingDistributionState } from "./store/slices/onboardingSlice"
+import { selectWebServiceInfo } from "./store/slices/webServiceSlice"
+import { runCriticalStartupInitialization, startBackgroundStartupInitialization } from "./store"
+import type { RootState, AppDispatch } from "./store"
+import { buildAccessUrl, DEFAULT_WEB_SERVICE_HOST, DEFAULT_WEB_SERVICE_PORT } from "../types/web-service-network"
+import { createDefaultDistributionModeState, type DistributionMode, type DistributionModeState } from "../types/distribution-mode"
+import type { DependencyManagementBridge } from "../types/dependency-management"
+import type { HagiNodeRuntimeBridge } from "../types/node-runtime"
+import type { OnboardingShowPayload } from "../types/onboarding"
+import type { MsstoreDonationItemBridge } from "../types/msstore-donation-item.js"
+import type { DesktopVersionInfoPayload } from "../types/version-info"
+import type { DesktopBootstrapSnapshot } from "../types/bootstrap"
+import type { LogDirectoryOpenResult } from "../types/log-directory"
+import type { SubscriptionBridge } from "../types/subscription"
+import type { TurboEngineLicenseBridge } from "../types/turboengine-license"
+import type { PromoteBridge } from "../types/promote"
+import { trackEvent } from "./telemetry"
+import { useSidebarLayout } from "./hooks/useSidebarLayout"
 
-type BootstrapPhase = 'loading' | 'ready' | 'error';
+type BootstrapPhase = "loading" | "ready" | "error"
 
 interface AppProps {
-  onRendererMounted?: () => void;
-  onShellReady?: () => void;
-  onBootstrapErrorVisible?: () => void;
+  onRendererMounted?: () => void
+  onShellReady?: () => void
+  onBootstrapErrorVisible?: () => void
 }
 
-const BOOTSTRAP_TIMEOUT_MS = 10000;
+const BOOTSTRAP_TIMEOUT_MS = 10000
 
-async function withTimeout<T>(
-  promise: Promise<T>,
-  label: string,
-  timeoutMs: number = BOOTSTRAP_TIMEOUT_MS,
-): Promise<T> {
-  let timeoutHandle: number | null = null;
+async function withTimeout<T>(promise: Promise<T>, label: string, timeoutMs: number = BOOTSTRAP_TIMEOUT_MS): Promise<T> {
+  let timeoutHandle: number | null = null
 
   try {
     return await Promise.race([
       promise,
       new Promise<T>((_, reject) => {
         timeoutHandle = window.setTimeout(() => {
-          reject(new Error(`${label} timed out after ${timeoutMs}ms`));
-        }, timeoutMs);
+          reject(new Error(`${label} timed out after ${timeoutMs}ms`))
+        }, timeoutMs)
       }),
-    ]);
+    ])
   } finally {
     if (timeoutHandle !== null) {
-      window.clearTimeout(timeoutHandle);
+      window.clearTimeout(timeoutHandle)
     }
   }
 }
@@ -79,56 +69,54 @@ declare global {
   interface Window {
     electronAPI: {
       cloudTelemetry?: {
-        status: () => Promise<unknown>;
-        error: () => Promise<void>;
-        event: (name: string, properties?: Record<string, unknown>) => Promise<void>;
-        identify: (id: string) => Promise<void>;
-      };
+        status: () => Promise<unknown>
+        error: () => Promise<void>
+        event: (name: string, properties?: Record<string, unknown>) => Promise<void>
+        identify: (id: string) => Promise<void>
+      }
       bootstrap?: {
-        getCachedSnapshot: () => DesktopBootstrapSnapshot | null;
-        getSnapshot: () => Promise<DesktopBootstrapSnapshot>;
-        refresh: () => Promise<DesktopBootstrapSnapshot>;
-        openDesktopLogs: () => Promise<LogDirectoryOpenResult>;
-      };
-      getAppVersion: () => Promise<string>;
-      getVersionInfo: () => Promise<DesktopVersionInfoPayload>;
-      getDistributionMode: () => Promise<DistributionMode>;
-      getDistributionModeState: () => Promise<DistributionModeState>;
-      getMsstoreRatingPromptState: () => Promise<{ installDate?: string }>;
-      msstoreDonationItem?: MsstoreDonationItemBridge;
-      promote?: PromoteBridge;
-      showWindow: () => Promise<void>;
-      hideWindow: () => Promise<void>;
-      onServerStatusChange: (callback: (status: 'running' | 'stopped' | 'error') => void) => void;
-      startServer: () => Promise<boolean>;
-      stopServer: () => Promise<boolean>;
-      getServerStatus: () => Promise<'running' | 'stopped' | 'error'>;
-      switchView: (view: 'system' | 'web' | 'version' | 'diagnostic' | 'dependency-management' | 'settings' | 'subscription' | 'turboengine') => Promise<{ success: boolean; reason?: string; url?: string }>;
-      getCurrentView: () => Promise<string>;
-      onViewChange: (callback: (view: 'system' | 'web' | 'version' | 'diagnostic' | 'dependency-management' | 'settings' | 'subscription' | 'turboengine') => void) => () => void;
-      languageChanged: (language: string) => Promise<{ success: boolean; error?: string }>;
-      openExternal: (url: string) => Promise<{ success: boolean; error?: string }>;
-      openHagicodeInApp: (url: string) => Promise<{ success: boolean; error?: string }>;
-      onOnboardingSwitchToWeb: (callback: (data: { versionId: string }) => void) => () => void;
-      onOnboardingOpenHagicode: (callback: (data: { url: string; versionId: string }) => void) => () => void;
-      resetOnboarding: () => Promise<{ success: boolean; error?: string }>;
-      onOnboardingShow: (callback: (payload?: OnboardingShowPayload) => void) => () => void;
-      dependencyManagement: DependencyManagementBridge;
-      subscription?: SubscriptionBridge;
-      turboEngineLicense?: TurboEngineLicenseBridge;
-      hagiNode: HagiNodeRuntimeBridge;
-    };
-    hagiNode: HagiNodeRuntimeBridge;
+        getCachedSnapshot: () => DesktopBootstrapSnapshot | null
+        getSnapshot: () => Promise<DesktopBootstrapSnapshot>
+        refresh: () => Promise<DesktopBootstrapSnapshot>
+        openDesktopLogs: () => Promise<LogDirectoryOpenResult>
+      }
+      getAppVersion: () => Promise<string>
+      getVersionInfo: () => Promise<DesktopVersionInfoPayload>
+      getDistributionMode: () => Promise<DistributionMode>
+      getDistributionModeState: () => Promise<DistributionModeState>
+      getMsstoreRatingPromptState: () => Promise<{ installDate?: string }>
+      msstoreDonationItem?: MsstoreDonationItemBridge
+      promote?: PromoteBridge
+      showWindow: () => Promise<void>
+      hideWindow: () => Promise<void>
+      onServerStatusChange: (callback: (status: "running" | "stopped" | "error") => void) => void
+      startServer: () => Promise<boolean>
+      stopServer: () => Promise<boolean>
+      getServerStatus: () => Promise<"running" | "stopped" | "error">
+      switchView: (
+        view: "system" | "web" | "version" | "diagnostic" | "dependency-management" | "settings" | "subscription" | "turboengine",
+      ) => Promise<{ success: boolean; reason?: string; url?: string }>
+      getCurrentView: () => Promise<string>
+      onViewChange: (callback: (view: "system" | "web" | "version" | "diagnostic" | "dependency-management" | "settings" | "subscription" | "turboengine") => void) => () => void
+      languageChanged: (language: string) => Promise<{ success: boolean; error?: string }>
+      openExternal: (url: string) => Promise<{ success: boolean; error?: string }>
+      openHagicodeInApp: (url: string) => Promise<{ success: boolean; error?: string }>
+      onOnboardingSwitchToWeb: (callback: (data: { versionId: string }) => void) => () => void
+      onOnboardingOpenHagicode: (callback: (data: { url: string; versionId: string }) => void) => () => void
+      resetOnboarding: () => Promise<{ success: boolean; error?: string }>
+      onOnboardingShow: (callback: (payload?: OnboardingShowPayload) => void) => () => void
+      dependencyManagement: DependencyManagementBridge
+      subscription?: SubscriptionBridge
+      turboEngineLicense?: TurboEngineLicenseBridge
+      hagiNode: HagiNodeRuntimeBridge
+    }
+    hagiNode: HagiNodeRuntimeBridge
   }
 }
 
-function buildRendererBootstrapErrorSnapshot(
-  summary: string,
-  details: string,
-  stage: DesktopBootstrapSnapshot['stage'] = 'renderer-shell',
-): DesktopBootstrapSnapshot {
+function buildRendererBootstrapErrorSnapshot(summary: string, details: string, stage: DesktopBootstrapSnapshot["stage"] = "renderer-shell"): DesktopBootstrapSnapshot {
   return {
-    status: 'error',
+    status: "error",
     stage,
     summary,
     details,
@@ -139,111 +127,88 @@ function buildRendererBootstrapErrorSnapshot(
       canOpenDesktopLogs: false,
     },
     generatedAt: new Date().toISOString(),
-  };
+  }
 }
 
 function DesktopAppContent({ distributionState }: { distributionState: DistributionModeState }) {
-  const dispatch = useDispatch<AppDispatch>();
-  const { collapsed: sidebarCollapsed } = useSidebarLayout();
-  const currentView = useSelector((state: RootState) => state.view.currentView);
-  const webServiceUrl = useSelector((state: RootState) => state.view.webServiceUrl);
-  const webServiceInfo = useSelector((state: RootState) => selectWebServiceInfo(state));
-  const fallbackWebServiceUrl = buildAccessUrl(
-    webServiceInfo.host || DEFAULT_WEB_SERVICE_HOST,
-    webServiceInfo.port || DEFAULT_WEB_SERVICE_PORT
-  );
+  const dispatch = useDispatch<AppDispatch>()
+  const { collapsed: sidebarCollapsed } = useSidebarLayout()
+  const currentView = useSelector((state: RootState) => state.view.currentView)
+  const webServiceUrl = useSelector((state: RootState) => state.view.webServiceUrl)
+  const webServiceInfo = useSelector((state: RootState) => selectWebServiceInfo(state))
+  const fallbackWebServiceUrl = buildAccessUrl(webServiceInfo.host || DEFAULT_WEB_SERVICE_HOST, webServiceInfo.port || DEFAULT_WEB_SERVICE_PORT)
 
   useEffect(() => {
-    const unsubscribeViewChange = window.electronAPI.onViewChange((view: 'system' | 'web' | 'version' | 'diagnostic' | 'dependency-management' | 'settings' | 'subscription' | 'turboengine') => {
-      dispatch(switchView(view));
-    });
+    const unsubscribeViewChange = window.electronAPI.onViewChange((view: "system" | "web" | "version" | "diagnostic" | "dependency-management" | "settings" | "subscription" | "turboengine") => {
+      dispatch(switchView(view))
+    })
 
     const unsubscribeOnboardingShow = window.electronAPI.onOnboardingShow((payload) => {
-      dispatch(restartOnboardingFlow(payload));
-    });
+      dispatch(restartOnboardingFlow(payload))
+    })
 
     const unsubscribeOnboardingOpenHagicode = window.electronAPI.onOnboardingOpenHagicode(async (data) => {
       try {
-        await window.electronAPI.openHagicodeInApp(data.url);
+        await window.electronAPI.openHagicodeInApp(data.url)
       } catch (error) {
-        console.error('[App] Failed to open Hagicode:', error);
+        console.error("[App] Failed to open Hagicode:", error)
       }
-    });
+    })
 
     return () => {
-      if (typeof unsubscribeViewChange === 'function') {
-        unsubscribeViewChange();
+      if (typeof unsubscribeViewChange === "function") {
+        unsubscribeViewChange()
       }
-      if (typeof unsubscribeOnboardingShow === 'function') {
-        unsubscribeOnboardingShow();
+      if (typeof unsubscribeOnboardingShow === "function") {
+        unsubscribeOnboardingShow()
       }
-      if (typeof unsubscribeOnboardingOpenHagicode === 'function') {
-        unsubscribeOnboardingOpenHagicode();
+      if (typeof unsubscribeOnboardingOpenHagicode === "function") {
+        unsubscribeOnboardingOpenHagicode()
       }
-    };
-  }, [dispatch]);
-
-  useEffect(() => {
-    dispatch(setOnboardingDistributionState(distributionState));
-  }, [dispatch, distributionState]);
-
-  useEffect(() => {
-    if (distributionState.fusionMode && currentView === 'version') {
-      dispatch(switchView('system'));
     }
-  }, [currentView, dispatch, distributionState]);
+  }, [dispatch])
+
+  useEffect(() => {
+    dispatch(setOnboardingDistributionState(distributionState))
+  }, [dispatch, distributionState])
+
+  useEffect(() => {
+    if (distributionState.fusionMode && currentView === "version") {
+      dispatch(switchView("system"))
+    }
+  }, [currentView, dispatch, distributionState])
 
   return (
     <div className="desktop-shell-background min-h-screen bg-background text-foreground">
       <SidebarNavigation distributionState={distributionState} />
 
-      <div
-        className={`min-h-screen transition-[margin-left] duration-300 ease-in-out ${sidebarCollapsed ? 'ml-16' : 'ml-64'}`}
-      >
+      <div className={`min-h-screen transition-[margin-left] duration-300 ease-in-out ${sidebarCollapsed ? "ml-16" : "ml-64"}`}>
         <div className="min-h-screen px-6 py-6 lg:px-8">
-          {currentView === 'system' && <SystemManagementView distributionState={distributionState} />}
-          {currentView === 'web' && <WebView src={webServiceUrl || fallbackWebServiceUrl} />}
-          {currentView === 'version' && <VersionManagementPage distributionState={distributionState} />}
-          {currentView === 'diagnostic' && <SystemDiagnosticPage />}
-          {currentView === 'dependency-management' && <DependencyManagementPage />}
-          {currentView === 'settings' && <SettingsPage distributionState={distributionState} />}
-          {currentView === 'subscription' && <SubscriptionPage />}
-          {currentView === 'turboengine' && <TurboEnginePage />}
+          {currentView === "system" && <SystemManagementView distributionState={distributionState} />}
+          {currentView === "web" && <WebView src={webServiceUrl || fallbackWebServiceUrl} />}
+          {currentView === "version" && <VersionManagementPage distributionState={distributionState} />}
+          {currentView === "diagnostic" && <SystemDiagnosticPage />}
+          {currentView === "dependency-management" && <DependencyManagementPage />}
+          {currentView === "settings" && <SettingsPage distributionState={distributionState} />}
+          {currentView === "subscription" && <SubscriptionPage />}
+          {currentView === "turboengine" && <TurboEnginePage />}
         </div>
       </div>
 
       <InstallConfirmDialog />
       <OnboardingWizard />
     </div>
-  );
+  )
 }
 
-function BootstrapLoadingShell({
-  summary,
-  details,
-  stage,
-}: {
-  summary: string;
-  details?: string;
-  stage: DesktopBootstrapSnapshot['stage'];
-}) {
-  const { t } = useTranslation('common');
+function BootstrapLoadingShell({ summary, details, stage }: { summary: string; details?: string; stage: DesktopBootstrapSnapshot["stage"] }) {
+  const { t } = useTranslation("common")
   const stageIndex = useMemo(() => {
-    const order: DesktopBootstrapSnapshot['stage'][] = [
-      'bootstrap-start',
-      'config-ready',
-      'data-directory-ready',
-      'shell-ready',
-    ];
+    const order: DesktopBootstrapSnapshot["stage"][] = ["bootstrap-start", "config-ready", "data-directory-ready", "shell-ready"]
 
-    return Math.max(order.indexOf(stage), 0);
-  }, [stage]);
-  const steps = [
-    t('bootstrap.steps.shell'),
-    t('bootstrap.steps.config'),
-    t('bootstrap.steps.dataDirectory'),
-    t('bootstrap.steps.render'),
-  ];
+    return Math.max(order.indexOf(stage), 0)
+  }, [stage])
+  const steps = [t("bootstrap.steps.shell"), t("bootstrap.steps.config"), t("bootstrap.steps.dataDirectory"), t("bootstrap.steps.render")]
 
   return (
     <div className="min-h-screen bg-background text-foreground flex items-center justify-center px-6">
@@ -252,41 +217,35 @@ function BootstrapLoadingShell({
           <LoaderCircle className="h-7 w-7 animate-spin text-primary" />
           <div>
             <p className="text-sm uppercase tracking-[0.3em] text-muted-foreground">Hagicode Desktop</p>
-            <h1 className="mt-2 text-2xl font-semibold">{t('bootstrap.loading.title')}</h1>
+            <h1 className="mt-2 text-2xl font-semibold">{t("bootstrap.loading.title")}</h1>
           </div>
         </div>
 
         <p className="mt-6 text-lg text-foreground">{summary}</p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {details || t('bootstrap.loading.description')}
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{details || t("bootstrap.loading.description")}</p>
 
         <div className="mt-8 grid gap-3">
           {steps.map((label, index) => {
-            const active = index <= stageIndex;
+            const active = index <= stageIndex
 
             return (
               <div
                 key={label}
                 className={`flex items-center justify-between rounded-2xl border px-4 py-3 ${
-                  active ? 'border-primary/40 bg-primary/10 text-foreground' : 'border-border bg-muted/40 text-muted-foreground'
+                  active ? "border-primary/40 bg-primary/10 text-foreground" : "border-border bg-muted/40 text-muted-foreground"
                 }`}
               >
                 <span>{label}</span>
-                <span className="text-xs uppercase tracking-[0.2em]">
-                  {active ? t('bootstrap.loading.stepActive') : t('bootstrap.loading.stepPending')}
-                </span>
+                <span className="text-xs uppercase tracking-[0.2em]">{active ? t("bootstrap.loading.stepActive") : t("bootstrap.loading.stepPending")}</span>
               </div>
-            );
+            )
           })}
         </div>
 
-        <p className="mt-6 text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          {t('bootstrap.loading.stage', { stage })}
-        </p>
+        <p className="mt-6 text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("bootstrap.loading.stage", { stage })}</p>
       </div>
     </div>
-  );
+  )
 }
 
 function BootstrapErrorShell({
@@ -295,13 +254,13 @@ function BootstrapErrorShell({
   onRetry,
   onOpenLogs,
 }: {
-  snapshot: DesktopBootstrapSnapshot;
-  pendingAction: 'retry' | 'logs' | null;
-  onRetry: () => Promise<void>;
-  onOpenLogs: () => Promise<void>;
+  snapshot: DesktopBootstrapSnapshot
+  pendingAction: "retry" | "logs" | null
+  onRetry: () => Promise<void>
+  onOpenLogs: () => Promise<void>
 }) {
-  const { t } = useTranslation('common');
-  const diagnostic = snapshot.diagnostics[0];
+  const { t } = useTranslation("common")
+  const diagnostic = snapshot.diagnostics[0]
 
   return (
     <div className="min-h-screen bg-background text-foreground flex items-center justify-center px-6">
@@ -312,257 +271,222 @@ function BootstrapErrorShell({
           </div>
           <div className="flex-1">
             <p className="text-sm uppercase tracking-[0.3em] text-muted-foreground">Hagicode Desktop</p>
-            <h1 className="mt-2 text-2xl font-semibold">{t('bootstrap.error.title')}</h1>
+            <h1 className="mt-2 text-2xl font-semibold">{t("bootstrap.error.title")}</h1>
             <p className="mt-3 text-base text-foreground">{snapshot.summary}</p>
-            <p className="mt-2 text-sm text-muted-foreground">{snapshot.details || t('bootstrap.error.description')}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{snapshot.details || t("bootstrap.error.description")}</p>
           </div>
         </div>
 
         <Alert className="mt-8 border-border bg-muted/40 text-foreground">
-          <AlertTitle>{t('bootstrap.error.diagnosticTitle')}</AlertTitle>
+          <AlertTitle>{t("bootstrap.error.diagnosticTitle")}</AlertTitle>
           <AlertDescription className="mt-3 space-y-2 text-sm leading-6">
-            <p>{t('bootstrap.error.stage', { stage: snapshot.stage })}</p>
-            {diagnostic?.summary && <p>{t('bootstrap.error.summary', { summary: diagnostic.summary })}</p>}
-            {diagnostic?.normalizedPath && (
-              <p>{t('bootstrap.error.path', { path: diagnostic.normalizedPath })}</p>
-            )}
+            <p>{t("bootstrap.error.stage", { stage: snapshot.stage })}</p>
+            {diagnostic?.summary && <p>{t("bootstrap.error.summary", { summary: diagnostic.summary })}</p>}
+            {diagnostic?.normalizedPath && <p>{t("bootstrap.error.path", { path: diagnostic.normalizedPath })}</p>}
             {diagnostic?.detail && <p>{diagnostic.detail}</p>}
           </AlertDescription>
         </Alert>
 
         <div className="mt-8 flex flex-wrap gap-3">
           {snapshot.recovery.canOpenDesktopLogs && (
-            <Button
-              variant="outline"
-              onClick={() => void onOpenLogs()}
-              disabled={pendingAction !== null}
-            >
+            <Button variant="outline" onClick={() => void onOpenLogs()} disabled={pendingAction !== null}>
               <FileText className="mr-2 h-4 w-4" />
-              {pendingAction === 'logs' ? t('bootstrap.actions.working') : t('bootstrap.actions.openLogs')}
+              {pendingAction === "logs" ? t("bootstrap.actions.working") : t("bootstrap.actions.openLogs")}
             </Button>
           )}
           {snapshot.recovery.canRetry && (
             <Button onClick={() => void onRetry()} disabled={pendingAction !== null}>
               <RefreshCcw className="mr-2 h-4 w-4" />
-              {pendingAction === 'retry' ? t('bootstrap.actions.working') : t('bootstrap.actions.retry')}
+              {pendingAction === "retry" ? t("bootstrap.actions.working") : t("bootstrap.actions.retry")}
             </Button>
           )}
         </div>
       </div>
     </div>
-  );
+  )
 }
 
 function App({ onRendererMounted, onShellReady, onBootstrapErrorVisible }: AppProps) {
-  const { t } = useTranslation('common');
-  const [distributionState, setDistributionState] = useState<DistributionModeState>(createDefaultDistributionModeState());
-  const [bootstrapPhase, setBootstrapPhase] = useState<BootstrapPhase>('loading');
-  const [bootstrapSnapshot, setBootstrapSnapshot] = useState<DesktopBootstrapSnapshot | null>(null);
-  const [pendingAction, setPendingAction] = useState<'retry' | 'logs' | null>(null);
-  const mountedRef = useRef(true);
-  const shellReadyNotifiedRef = useRef(false);
-  const postShellInitializationStartedRef = useRef(false);
+  const { t } = useTranslation("common")
+  const [distributionState, setDistributionState] = useState<DistributionModeState>(createDefaultDistributionModeState())
+  const [bootstrapPhase, setBootstrapPhase] = useState<BootstrapPhase>("loading")
+  const [bootstrapSnapshot, setBootstrapSnapshot] = useState<DesktopBootstrapSnapshot | null>(null)
+  const [pendingAction, setPendingAction] = useState<"retry" | "logs" | null>(null)
+  const mountedRef = useRef(true)
+  const shellReadyNotifiedRef = useRef(false)
+  const postShellInitializationStartedRef = useRef(false)
 
-  useEffect(() => () => {
-    mountedRef.current = false;
-  }, []);
+  useEffect(
+    () => () => {
+      mountedRef.current = false
+    },
+    [],
+  )
 
   useEffect(() => {
-    onRendererMounted?.();
-  }, [onRendererMounted]);
+    onRendererMounted?.()
+  }, [onRendererMounted])
 
-  const hydrateBootstrap = async (requestMode: 'initial' | 'refresh') => {
-    const bridge = window.electronAPI?.bootstrap;
+  const hydrateBootstrap = async (requestMode: "initial" | "refresh") => {
+    const bridge = window.electronAPI?.bootstrap
     if (!bridge) {
-      const snapshot = buildRendererBootstrapErrorSnapshot(
-        'bootstrap bridge is unavailable',
-        'window.electronAPI.bootstrap is missing before the Desktop shell can initialize.',
-        'preload-bridge',
-      );
+      const snapshot = buildRendererBootstrapErrorSnapshot("bootstrap bridge is unavailable", "window.electronAPI.bootstrap is missing before the Desktop shell can initialize.", "preload-bridge")
       if (mountedRef.current) {
-        setBootstrapSnapshot(snapshot);
-        setBootstrapPhase('error');
+        setBootstrapSnapshot(snapshot)
+        setBootstrapPhase("error")
       }
-      return;
+      return
     }
 
     if (mountedRef.current) {
-      setBootstrapPhase('loading');
+      setBootstrapPhase("loading")
     }
 
     try {
-      const cachedSnapshot = requestMode === 'initial'
-        ? bridge.getCachedSnapshot?.() ?? null
-        : null;
-      const snapshot = cachedSnapshot ?? (
-        requestMode === 'refresh'
-          ? await withTimeout(bridge.refresh(), 'bootstrap refresh')
-          : await withTimeout(bridge.getSnapshot(), 'bootstrap snapshot')
-      );
+      const cachedSnapshot = requestMode === "initial" ? (bridge.getCachedSnapshot?.() ?? null) : null
+      const snapshot = cachedSnapshot ?? (requestMode === "refresh" ? await withTimeout(bridge.refresh(), "bootstrap refresh") : await withTimeout(bridge.getSnapshot(), "bootstrap snapshot"))
 
       if (!mountedRef.current) {
-        return;
+        return
       }
 
-      if (snapshot.status === 'error') {
-        setBootstrapSnapshot(snapshot);
-        setBootstrapPhase('error');
-        return;
+      if (snapshot.status === "error") {
+        setBootstrapSnapshot(snapshot)
+        setBootstrapPhase("error")
+        return
       }
 
-      setBootstrapSnapshot(snapshot);
+      setBootstrapSnapshot(snapshot)
       setBootstrapSnapshot({
         ...snapshot,
-        status: 'ready',
-        stage: 'shell-ready',
-      });
-      setBootstrapPhase('ready');
+        status: "ready",
+        stage: "shell-ready",
+      })
+      setBootstrapPhase("ready")
     } catch (error) {
-      const detail = error instanceof Error ? error.message : String(error);
+      const detail = error instanceof Error ? error.message : String(error)
       if (!mountedRef.current) {
-        return;
+        return
       }
 
-      setBootstrapSnapshot(buildRendererBootstrapErrorSnapshot(
-        'renderer shell initialization failed',
-        detail,
-      ));
-      setBootstrapPhase('error');
+      setBootstrapSnapshot(buildRendererBootstrapErrorSnapshot("renderer shell initialization failed", detail))
+      setBootstrapPhase("error")
     }
-  };
+  }
 
   useEffect(() => {
-    void hydrateBootstrap('initial');
-  }, []);
+    void hydrateBootstrap("initial")
+  }, [])
 
   useEffect(() => {
-    if (bootstrapPhase !== 'ready') {
-      return;
+    if (bootstrapPhase !== "ready") {
+      return
     }
 
-    startBackgroundStartupInitialization();
+    startBackgroundStartupInitialization()
 
     if (shellReadyNotifiedRef.current) {
-      return;
+      return
     }
 
-    shellReadyNotifiedRef.current = true;
+    shellReadyNotifiedRef.current = true
 
-    let shellRevealed = false;
+    let shellRevealed = false
     const revealShell = () => {
       if (shellRevealed) {
-        return;
+        return
       }
 
-      shellRevealed = true;
-      onShellReady?.();
-    };
-
-    const animationFrame = window.requestAnimationFrame(revealShell);
-    const revealTimeout = window.setTimeout(revealShell, 160);
-
-    return () => {
-      window.cancelAnimationFrame(animationFrame);
-      window.clearTimeout(revealTimeout);
-    };
-  }, [bootstrapPhase, onShellReady]);
-
-  useEffect(() => {
-    if (bootstrapPhase !== 'ready' || postShellInitializationStartedRef.current) {
-      return;
+      shellRevealed = true
+      onShellReady?.()
     }
 
-    postShellInitializationStartedRef.current = true;
-    trackEvent('main_view_entered', {
-      source: 'renderer',
-      kind: 'main_view',
-    });
-    let cancelled = false;
+    const animationFrame = window.requestAnimationFrame(revealShell)
+    const revealTimeout = window.setTimeout(revealShell, 160)
+
+    return () => {
+      window.cancelAnimationFrame(animationFrame)
+      window.clearTimeout(revealTimeout)
+    }
+  }, [bootstrapPhase, onShellReady])
+
+  useEffect(() => {
+    if (bootstrapPhase !== "ready" || postShellInitializationStartedRef.current) {
+      return
+    }
+
+    postShellInitializationStartedRef.current = true
+    trackEvent("main_view_entered", {
+      source: "renderer",
+      kind: "main_view",
+    })
+    let cancelled = false
 
     void (async () => {
       try {
-        await withTimeout(
-          runCriticalStartupInitialization(),
-          'critical startup initialization',
-        );
-        const resolvedState = await withTimeout(
-          window.electronAPI.getDistributionModeState(),
-          'distribution state lookup',
-        );
+        await withTimeout(runCriticalStartupInitialization(), "critical startup initialization")
+        const resolvedState = await withTimeout(window.electronAPI.getDistributionModeState(), "distribution state lookup")
 
         if (!cancelled && mountedRef.current) {
-          setDistributionState(resolvedState);
+          setDistributionState(resolvedState)
         }
       } catch (error) {
-        console.error('[App] Post-shell startup initialization failed:', error);
+        console.error("[App] Post-shell startup initialization failed:", error)
       }
-    })();
+    })()
 
     return () => {
-      cancelled = true;
-    };
-  }, [bootstrapPhase]);
+      cancelled = true
+    }
+  }, [bootstrapPhase])
 
   useEffect(() => {
-    if (bootstrapPhase === 'error') {
-      onBootstrapErrorVisible?.();
+    if (bootstrapPhase === "error") {
+      onBootstrapErrorVisible?.()
     }
-  }, [bootstrapPhase, onBootstrapErrorVisible]);
+  }, [bootstrapPhase, onBootstrapErrorVisible])
 
   const handleRetry = async () => {
-    setPendingAction('retry');
+    setPendingAction("retry")
     try {
-      await hydrateBootstrap('refresh');
+      await hydrateBootstrap("refresh")
     } finally {
       if (mountedRef.current) {
-        setPendingAction(null);
+        setPendingAction(null)
       }
     }
-  };
-
-  const handleOpenLogs = async () => {
-    const bridge = window.electronAPI?.bootstrap;
-    if (!bridge) {
-      return;
-    }
-
-    setPendingAction('logs');
-    try {
-      const result = await bridge.openDesktopLogs();
-      if (result.success) {
-        toast.success(t('bootstrap.toasts.logsOpened'));
-      } else {
-        toast.error(t('bootstrap.toasts.logsFailed'));
-      }
-    } finally {
-      if (mountedRef.current) {
-        setPendingAction(null);
-      }
-    }
-  };
-
-  if (bootstrapPhase !== 'ready') {
-    if (bootstrapPhase === 'error' && bootstrapSnapshot) {
-      return (
-        <BootstrapErrorShell
-          snapshot={bootstrapSnapshot}
-          pendingAction={pendingAction}
-          onRetry={handleRetry}
-          onOpenLogs={handleOpenLogs}
-        />
-      );
-    }
-
-    return (
-      <BootstrapLoadingShell
-        summary={bootstrapSnapshot?.summary || t('bootstrap.loading.summary')}
-        details={bootstrapSnapshot?.details}
-        stage={bootstrapSnapshot?.stage || 'bootstrap-start'}
-      />
-    );
   }
 
-  return <DesktopAppContent distributionState={distributionState} />;
+  const handleOpenLogs = async () => {
+    const bridge = window.electronAPI?.bootstrap
+    if (!bridge) {
+      return
+    }
+
+    setPendingAction("logs")
+    try {
+      const result = await bridge.openDesktopLogs()
+      if (result.success) {
+        toast.success(t("bootstrap.toasts.logsOpened"))
+      } else {
+        toast.error(t("bootstrap.toasts.logsFailed"))
+      }
+    } finally {
+      if (mountedRef.current) {
+        setPendingAction(null)
+      }
+    }
+  }
+
+  if (bootstrapPhase !== "ready") {
+    if (bootstrapPhase === "error" && bootstrapSnapshot) {
+      return <BootstrapErrorShell snapshot={bootstrapSnapshot} pendingAction={pendingAction} onRetry={handleRetry} onOpenLogs={handleOpenLogs} />
+    }
+
+    return <BootstrapLoadingShell summary={bootstrapSnapshot?.summary || t("bootstrap.loading.summary")} details={bootstrapSnapshot?.details} stage={bootstrapSnapshot?.stage || "bootstrap-start"} />
+  }
+
+  return <DesktopAppContent distributionState={distributionState} />
 }
 
-export default App;
+export default App

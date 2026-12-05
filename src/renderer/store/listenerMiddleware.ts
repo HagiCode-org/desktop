@@ -1,5 +1,5 @@
-import { createListenerMiddleware } from '@reduxjs/toolkit';
-import type { RootState, AppDispatch } from './index';
+import { createListenerMiddleware } from "@reduxjs/toolkit"
+import type { RootState, AppDispatch } from "./index"
 
 /**
  * Listener Middleware for handling side effects based on state changes
@@ -7,9 +7,9 @@ import type { RootState, AppDispatch } from './index';
  */
 const listenerMiddleware = createListenerMiddleware<RootState, AppDispatch>({
   // Extra options can be added here if needed
-});
+})
 
-export const startListening = listenerMiddleware.startListening;
-export const stopListening = listenerMiddleware.stopListening;
+export const startListening = listenerMiddleware.startListening
+export const stopListening = listenerMiddleware.stopListening
 
-export default listenerMiddleware;
+export default listenerMiddleware

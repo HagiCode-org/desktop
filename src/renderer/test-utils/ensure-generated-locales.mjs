@@ -1,62 +1,62 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import { generateI18nResources } from '../../../scripts/generate-i18n-resources.mjs';
+import fs from "node:fs/promises"
+import path from "node:path"
+import { generateI18nResources } from "../../../scripts/generate-i18n-resources.mjs"
 
-const generatedRoot = path.resolve(process.cwd(), 'src/renderer/i18n/generated-locales');
-const sentinelFile = path.join(generatedRoot, 'en-US', 'common.json');
-const lockDirectory = path.resolve(process.cwd(), '.generated-i18n-resources.lock');
+const generatedRoot = path.resolve(process.cwd(), "src/renderer/i18n/generated-locales")
+const sentinelFile = path.join(generatedRoot, "en-US", "common.json")
+const lockDirectory = path.resolve(process.cwd(), ".generated-i18n-resources.lock")
 
-let generationPromise = null;
+let generationPromise = null
 
 async function exists(targetPath) {
   try {
-    await fs.access(targetPath);
-    return true;
+    await fs.access(targetPath)
+    return true
   } catch {
-    return false;
+    return false
   }
 }
 
 async function waitForUnlock(maxAttempts = 100) {
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     if (!(await exists(lockDirectory))) {
-      return;
+      return
     }
 
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise((resolve) => setTimeout(resolve, 50))
   }
 
-  throw new Error(`Timed out waiting for generated locale lock to clear: ${lockDirectory}`);
+  throw new Error(`Timed out waiting for generated locale lock to clear: ${lockDirectory}`)
 }
 
 async function generateWithLock() {
   if (await exists(sentinelFile)) {
-    return;
+    return
   }
 
   try {
-    await fs.mkdir(lockDirectory);
+    await fs.mkdir(lockDirectory)
   } catch (error) {
-    if (error && typeof error === 'object' && error.code === 'EEXIST') {
-      await waitForUnlock();
+    if (error && typeof error === "object" && error.code === "EEXIST") {
+      await waitForUnlock()
       if (await exists(sentinelFile)) {
-        return;
+        return
       }
 
-      return generateWithLock();
+      return generateWithLock()
     }
 
-    throw error;
+    throw error
   }
 
   try {
-    await generateI18nResources();
+    await generateI18nResources()
   } finally {
-    await fs.rm(lockDirectory, { recursive: true, force: true });
+    await fs.rm(lockDirectory, { recursive: true, force: true })
   }
 }
 
 export async function ensureGeneratedLocales() {
-  generationPromise ??= generateWithLock();
-  await generationPromise;
+  generationPromise ??= generateWithLock()
+  await generationPromise
 }

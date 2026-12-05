@@ -3,12 +3,10 @@
  * publishing when a payload has not changed.
  */
 export function isShallowEqualRecord<T extends object>(left: T, right: T): boolean {
-  const leftKeys = Object.keys(left) as Array<keyof T>;
+  const leftKeys = Object.keys(left) as Array<keyof T>
   if (leftKeys.length !== Object.keys(right).length) {
-    return false;
+    return false
   }
 
-  return leftKeys.every((key) => (
-    Object.prototype.hasOwnProperty.call(right, key) && Object.is(left[key], right[key])
-  ));
+  return leftKeys.every((key) => Object.prototype.hasOwnProperty.call(right, key) && Object.is(left[key], right[key]))
 }

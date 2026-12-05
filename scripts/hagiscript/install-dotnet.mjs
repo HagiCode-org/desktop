@@ -1,2 +1,2 @@
 #!/usr/bin/env node
-await import('../prepare-embedded-runtime.js');
+await import("../prepare-embedded-runtime.js")

@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react';
-import { PageShell } from '@/components/ui/page-shell';
+import type { ReactNode } from "react"
+import { PageShell } from "@/components/ui/page-shell"
 
 interface SettingsPageLayoutProps {
-  title: string;
-  navigation: ReactNode;
-  content: ReactNode;
+  title: string
+  navigation: ReactNode
+  content: ReactNode
 }
 
 export default function SettingsPageLayout({ title, navigation, content }: SettingsPageLayoutProps) {
@@ -17,5 +17,5 @@ export default function SettingsPageLayout({ title, navigation, content }: Setti
         <div className="@container min-w-0 flex-1">{content}</div>
       </div>
     </PageShell>
-  );
+  )
 }

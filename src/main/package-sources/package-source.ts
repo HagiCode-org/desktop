@@ -1,37 +1,33 @@
-import type { VersionDownloadMode, VersionDownloadProgress } from '../../types/version-download.js';
-import type { Version } from '../version-manager.js';
+import type { VersionDownloadMode, VersionDownloadProgress } from "../../types/version-download.js"
+import type { Version } from "../version-manager.js"
 
-export type PackageSourceType = 'local-folder' | 'http-index';
+export type PackageSourceType = "local-folder" | "http-index"
 
 export interface LocalFolderConfig {
-  type: 'local-folder';
-  path: string;
+  type: "local-folder"
+  path: string
 }
 
 export interface HttpIndexConfig {
-  type: 'http-index';
-  indexUrl: string;
+  type: "http-index"
+  indexUrl: string
 }
 
-export type PackageSourceConfig = LocalFolderConfig | HttpIndexConfig;
+export type PackageSourceConfig = LocalFolderConfig | HttpIndexConfig
 
 export interface PackageSourceValidationResult {
-  valid: boolean;
-  error?: string;
+  valid: boolean
+  error?: string
 }
 
-export type DownloadProgressCallback = (progress: VersionDownloadProgress) => void;
+export type DownloadProgressCallback = (progress: VersionDownloadProgress) => void
 
 export interface PackageSource {
-  readonly type: PackageSourceType;
+  readonly type: PackageSourceType
 
-  listAvailableVersions(): Promise<Version[]>;
+  listAvailableVersions(): Promise<Version[]>
 
-  downloadPackage(
-    version: Version,
-    cachePath: string,
-    onProgress?: DownloadProgressCallback
-  ): Promise<void>;
+  downloadPackage(version: Version, cachePath: string, onProgress?: DownloadProgressCallback): Promise<void>
 
-  validateConfig?(): Promise<PackageSourceValidationResult>;
+  validateConfig?(): Promise<PackageSourceValidationResult>
 }

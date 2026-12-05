@@ -1,25 +1,25 @@
-import { electron } from '../../../electron-api.js';
-import type { BrowserWindow } from 'electron';
-import fs from 'node:fs/promises';
-import log from 'electron-log';
-import { DistributionModeError, VersionManager } from '../../version-manager.js';
-import { VersionUpdateManager } from '../../version-update-manager.js';
-import { PCodeWebServiceManager } from '../../web-service-manager.js';
-import { ConfigManager } from '../../config.js';
-import { createEmptyVersionUpdateSnapshot } from '../../state-manager.js';
-import { installWebServicePackageWithAutoSwitch } from '../../install-web-service-package.js';
-import { setServerStatus, setServiceUrl } from '../../tray.js';
-import type { InstallWebServicePackageOptions } from '../../../types/version-install.js';
+import { electron } from "../../../electron-api.js"
+import type { BrowserWindow } from "electron"
+import fs from "node:fs/promises"
+import log from "electron-log"
+import { DistributionModeError, VersionManager } from "../../version-manager.js"
+import { VersionUpdateManager } from "../../version-update-manager.js"
+import { PCodeWebServiceManager } from "../../web-service-manager.js"
+import { ConfigManager } from "../../config.js"
+import { createEmptyVersionUpdateSnapshot } from "../../state-manager.js"
+import { installWebServicePackageWithAutoSwitch } from "../../install-web-service-package.js"
+import { setServerStatus, setServiceUrl } from "../../tray.js"
+import type { InstallWebServicePackageOptions } from "../../../types/version-install.js"
 
-const { ipcMain, shell } = electron;
+const { ipcMain, shell } = electron
 
 // Module state
 interface VersionHandlerState {
-  versionManager: VersionManager | null;
-  webServiceManager: PCodeWebServiceManager | null;
-  mainWindow: BrowserWindow | null;
-  configManager: ConfigManager | null;
-  versionUpdateManager: VersionUpdateManager | null;
+  versionManager: VersionManager | null
+  webServiceManager: PCodeWebServiceManager | null
+  mainWindow: BrowserWindow | null
+  configManager: ConfigManager | null
+  versionUpdateManager: VersionUpdateManager | null
 }
 
 const state: VersionHandlerState = {
@@ -28,7 +28,7 @@ const state: VersionHandlerState = {
   mainWindow: null,
   configManager: null,
   versionUpdateManager: null,
-};
+}
 
 /**
  * Initialize version handlers with dependencies
@@ -40,322 +40,322 @@ export function initVersionHandlers(
   configManager: ConfigManager | null,
   versionUpdateManager: VersionUpdateManager | null,
 ): void {
-  state.versionManager = versionManager;
-  state.webServiceManager = webServiceManager;
-  state.mainWindow = mainWindow;
-  state.configManager = configManager;
-  state.versionUpdateManager = versionUpdateManager;
+  state.versionManager = versionManager
+  state.webServiceManager = webServiceManager
+  state.mainWindow = mainWindow
+  state.configManager = configManager
+  state.versionUpdateManager = versionUpdateManager
 }
 
 /**
  * Register version management IPC handlers
  */
 export function registerVersionHandlers(deps: {
-  versionManager: VersionManager | null;
-  webServiceManager: PCodeWebServiceManager | null;
-  mainWindow: BrowserWindow | null;
-  configManager: ConfigManager | null;
-  versionUpdateManager: VersionUpdateManager | null;
+  versionManager: VersionManager | null
+  webServiceManager: PCodeWebServiceManager | null
+  mainWindow: BrowserWindow | null
+  configManager: ConfigManager | null
+  versionUpdateManager: VersionUpdateManager | null
 }): void {
-  state.versionManager = deps.versionManager;
-  state.webServiceManager = deps.webServiceManager;
-  state.mainWindow = deps.mainWindow;
-  state.configManager = deps.configManager;
-  state.versionUpdateManager = deps.versionUpdateManager;
+  state.versionManager = deps.versionManager
+  state.webServiceManager = deps.webServiceManager
+  state.mainWindow = deps.mainWindow
+  state.configManager = deps.configManager
+  state.versionUpdateManager = deps.versionUpdateManager
 
   // Version list handler
-  ipcMain.handle('version:list', async () => {
+  ipcMain.handle("version:list", async () => {
     if (!state.versionManager) {
-      return [];
+      return []
     }
     try {
-      return await state.versionManager.listVersions();
+      return await state.versionManager.listVersions()
     } catch (error) {
-      console.error('Failed to list versions:', error);
-      return [];
+      console.error("Failed to list versions:", error)
+      return []
     }
-  });
+  })
 
   // Version getInstalled handler
-  ipcMain.handle('version:getInstalled', async () => {
+  ipcMain.handle("version:getInstalled", async () => {
     if (!state.versionManager) {
-      return [];
+      return []
     }
     try {
-      return await state.versionManager.getInstalledVersions();
+      return await state.versionManager.getInstalledVersions()
     } catch (error) {
-      console.error('Failed to get installed versions:', error);
-      return [];
+      console.error("Failed to get installed versions:", error)
+      return []
     }
-  });
+  })
 
   // Version getActive handler
-  ipcMain.handle('version:getActive', async () => {
+  ipcMain.handle("version:getActive", async () => {
     if (!state.versionManager) {
-      return null;
+      return null
     }
     try {
-      return await state.versionManager.getActiveVersion();
+      return await state.versionManager.getActiveVersion()
     } catch (error) {
-      console.error('Failed to get active version:', error);
-      return null;
+      console.error("Failed to get active version:", error)
+      return null
     }
-  });
+  })
 
-  ipcMain.handle('version:getUpdateSnapshot', async () => {
+  ipcMain.handle("version:getUpdateSnapshot", async () => {
     if (!state.versionUpdateManager) {
-      return createEmptyVersionUpdateSnapshot();
+      return createEmptyVersionUpdateSnapshot()
     }
     try {
-      return await state.versionUpdateManager.getSnapshot();
+      return await state.versionUpdateManager.getSnapshot()
     } catch (error) {
-      console.error('Failed to get version update snapshot:', error);
-      return createEmptyVersionUpdateSnapshot();
+      console.error("Failed to get version update snapshot:", error)
+      return createEmptyVersionUpdateSnapshot()
     }
-  });
+  })
 
-  ipcMain.handle('version:getAutoUpdateSettings', async () => {
+  ipcMain.handle("version:getAutoUpdateSettings", async () => {
     try {
-      return state.versionUpdateManager?.getSettings() ?? state.configManager?.getVersionAutoUpdateSettings();
+      return state.versionUpdateManager?.getSettings() ?? state.configManager?.getVersionAutoUpdateSettings()
     } catch (error) {
-      console.error('Failed to get version auto-update settings:', error);
-      return state.configManager?.getVersionAutoUpdateSettings();
+      console.error("Failed to get version auto-update settings:", error)
+      return state.configManager?.getVersionAutoUpdateSettings()
     }
-  });
+  })
 
-  ipcMain.handle('version:setAutoUpdateSettings', async (_, settings) => {
+  ipcMain.handle("version:setAutoUpdateSettings", async (_, settings) => {
     if (state.versionUpdateManager) {
-      return state.versionUpdateManager.updateSettings(settings);
+      return state.versionUpdateManager.updateSettings(settings)
     }
     if (state.configManager) {
-      return state.configManager.setVersionAutoUpdateSettings(settings);
+      return state.configManager.setVersionAutoUpdateSettings(settings)
     }
-    throw new Error('Version update manager not initialized');
-  });
+    throw new Error("Version update manager not initialized")
+  })
 
   // Version install handler
-  ipcMain.handle('version:install', async (_, versionId: string) => {
+  ipcMain.handle("version:install", async (_, versionId: string) => {
     if (!state.versionManager || !state.mainWindow || !state.webServiceManager) {
-      return { success: false, error: 'Version manager not initialized' };
+      return { success: false, error: "Version manager not initialized" }
     }
     try {
       const result = await state.versionManager.installVersion(versionId, (progress) => {
-        state.mainWindow?.webContents.send('version:install-progress', progress);
-        state.mainWindow?.webContents.send('package-install-progress', progress);
-      });
+        state.mainWindow?.webContents.send("version:install-progress", progress)
+        state.mainWindow?.webContents.send("package-install-progress", progress)
+      })
 
       if (result.success) {
-        const activeRuntime = await state.versionManager.getActiveRuntimeDescriptor();
+        const activeRuntime = await state.versionManager.getActiveRuntimeDescriptor()
         if (activeRuntime) {
-          state.webServiceManager.setActiveRuntime(activeRuntime);
+          state.webServiceManager.setActiveRuntime(activeRuntime)
         }
       }
 
-      const installedVersions = await state.versionManager.getInstalledVersions();
-      state.mainWindow?.webContents.send('version:installedVersionsChanged', installedVersions);
+      const installedVersions = await state.versionManager.getInstalledVersions()
+      state.mainWindow?.webContents.send("version:installedVersionsChanged", installedVersions)
 
-      return result;
+      return result
     } catch (error) {
-      console.error('Failed to install version:', error);
+      console.error("Failed to install version:", error)
       return {
         success: false,
         error: error instanceof Error ? error.message : String(error),
-        errorCode: error instanceof DistributionModeError ? error.code : 'unknown',
-      };
+        errorCode: error instanceof DistributionModeError ? error.code : "unknown",
+      }
     }
-  });
+  })
 
   // Version uninstall handler
-  ipcMain.handle('version:uninstall', async (_, versionId: string) => {
+  ipcMain.handle("version:uninstall", async (_, versionId: string) => {
     if (!state.versionManager || !state.mainWindow || !state.webServiceManager) {
-      return false;
+      return false
     }
     try {
       if (state.versionManager.isFusionMode()) {
-        throw new DistributionModeError();
+        throw new DistributionModeError()
       }
 
-      const activeVersion = await state.versionManager.getActiveVersion();
-      const isActive = activeVersion?.id === versionId;
+      const activeVersion = await state.versionManager.getActiveVersion()
+      const isActive = activeVersion?.id === versionId
 
-      const result = await state.versionManager.uninstallVersion(versionId);
+      const result = await state.versionManager.uninstallVersion(versionId)
 
       if (result && isActive) {
-        state.webServiceManager.clearActiveVersion();
+        state.webServiceManager.clearActiveVersion()
       }
 
-      const installedVersions = await state.versionManager.getInstalledVersions();
-      state.mainWindow?.webContents.send('version:installedVersionsChanged', installedVersions);
+      const installedVersions = await state.versionManager.getInstalledVersions()
+      state.mainWindow?.webContents.send("version:installedVersionsChanged", installedVersions)
 
-      return result;
+      return result
     } catch (error) {
-      console.error('Failed to uninstall version:', error);
-      throw error;
+      console.error("Failed to uninstall version:", error)
+      throw error
     }
-  });
+  })
 
   // Version reinstall handler
-  ipcMain.handle('version:reinstall', async (_, versionId: string) => {
+  ipcMain.handle("version:reinstall", async (_, versionId: string) => {
     if (!state.versionManager || !state.mainWindow || !state.webServiceManager) {
-      return false;
+      return false
     }
     try {
       if (state.versionManager.isFusionMode()) {
-        throw new DistributionModeError();
+        throw new DistributionModeError()
       }
 
-      const result = await state.versionManager.reinstallVersion(versionId);
+      const result = await state.versionManager.reinstallVersion(versionId)
 
-      const installedVersions = await state.versionManager.getInstalledVersions();
-      state.mainWindow?.webContents.send('version:installedVersionsChanged', installedVersions);
+      const installedVersions = await state.versionManager.getInstalledVersions()
+      state.mainWindow?.webContents.send("version:installedVersionsChanged", installedVersions)
 
-      const activeVersion = await state.versionManager.getActiveVersion();
-      state.mainWindow?.webContents.send('version:activeVersionChanged', activeVersion);
+      const activeVersion = await state.versionManager.getActiveVersion()
+      state.mainWindow?.webContents.send("version:activeVersionChanged", activeVersion)
 
-      return result.success;
+      return result.success
     } catch (error) {
-      console.error('Failed to reinstall version:', error);
-      throw error;
+      console.error("Failed to reinstall version:", error)
+      throw error
     }
-  });
+  })
 
   // Version switch handler
-  ipcMain.handle('version:switch', async (_, versionId: string) => {
+  ipcMain.handle("version:switch", async (_, versionId: string) => {
     if (!state.versionManager || !state.mainWindow || !state.webServiceManager) {
       return {
         success: false,
-        error: 'Version manager not initialized',
-        errorCode: 'unknown',
-      };
+        error: "Version manager not initialized",
+        errorCode: "unknown",
+      }
     }
     try {
-      const statusBeforeSwitch = await state.webServiceManager.getStatus();
-      if (statusBeforeSwitch.status === 'running' || statusBeforeSwitch.status === 'starting') {
-        log.info('[VersionHandlers] Stopping running web service before switching active version:', {
+      const statusBeforeSwitch = await state.webServiceManager.getStatus()
+      if (statusBeforeSwitch.status === "running" || statusBeforeSwitch.status === "starting") {
+        log.info("[VersionHandlers] Stopping running web service before switching active version:", {
           versionId,
           currentUrl: statusBeforeSwitch.url,
-        });
-        const stopped = await state.webServiceManager.stop();
-        const stoppedStatus = await state.webServiceManager.getStatus();
-        state.mainWindow?.webContents.send('web-service-status-changed', stoppedStatus);
-        setServerStatus(stoppedStatus.status, stoppedStatus.url);
-        setServiceUrl(stoppedStatus.url);
+        })
+        const stopped = await state.webServiceManager.stop()
+        const stoppedStatus = await state.webServiceManager.getStatus()
+        state.mainWindow?.webContents.send("web-service-status-changed", stoppedStatus)
+        setServerStatus(stoppedStatus.status, stoppedStatus.url)
+        setServiceUrl(stoppedStatus.url)
 
         if (!stopped) {
           return {
             success: false,
-            error: 'Failed to stop running web service before switching version',
-            errorCode: 'stop-running-service-failed',
-          };
+            error: "Failed to stop running web service before switching version",
+            errorCode: "stop-running-service-failed",
+          }
         }
       }
 
-      const result = await state.versionManager.switchVersion(versionId);
+      const result = await state.versionManager.switchVersion(versionId)
 
       if (result.success) {
-        const activeRuntime = await state.versionManager.getActiveRuntimeDescriptor();
+        const activeRuntime = await state.versionManager.getActiveRuntimeDescriptor()
         if (activeRuntime) {
-          state.webServiceManager.setActiveRuntime(activeRuntime);
+          state.webServiceManager.setActiveRuntime(activeRuntime)
         }
 
-        const activeVersion = await state.versionManager.getActiveVersion();
-        state.mainWindow?.webContents.send('version:activeVersionChanged', activeVersion);
+        const activeVersion = await state.versionManager.getActiveVersion()
+        state.mainWindow?.webContents.send("version:activeVersionChanged", activeVersion)
       }
 
-      return result;
+      return result
     } catch (error) {
-      console.error('Failed to switch version:', error);
+      console.error("Failed to switch version:", error)
       return {
         success: false,
         error: error instanceof Error ? error.message : String(error),
-        errorCode: error instanceof DistributionModeError ? error.code : 'unknown',
-      };
+        errorCode: error instanceof DistributionModeError ? error.code : "unknown",
+      }
     }
-  });
+  })
 
   // Version openLogs handler
-  ipcMain.handle('version:openLogs', async (_, versionId: string) => {
+  ipcMain.handle("version:openLogs", async (_, versionId: string) => {
     if (!state.versionManager) {
       return {
         success: false,
-        error: 'Version manager not initialized'
-      };
+        error: "Version manager not initialized",
+      }
     }
 
     try {
-      const logsPath = state.versionManager.getLogsPath(versionId);
+      const logsPath = state.versionManager.getLogsPath(versionId)
 
       try {
-        await fs.access(logsPath);
+        await fs.access(logsPath)
       } catch {
-        log.warn('[VersionHandlers] Logs directory not found:', logsPath);
+        log.warn("[VersionHandlers] Logs directory not found:", logsPath)
         return {
           success: false,
-          error: 'logs_not_found'
-        };
+          error: "logs_not_found",
+        }
       }
 
-      await shell.openPath(logsPath);
-      log.info('[VersionHandlers] Opened logs folder:', logsPath);
+      await shell.openPath(logsPath)
+      log.info("[VersionHandlers] Opened logs folder:", logsPath)
 
-      return { success: true };
+      return { success: true }
     } catch (error) {
-      log.error('[VersionHandlers] Failed to open logs folder:', error);
+      log.error("[VersionHandlers] Failed to open logs folder:", error)
       return {
         success: false,
-        error: error instanceof Error ? error.message : String(error)
-      };
+        error: error instanceof Error ? error.message : String(error),
+      }
     }
-  });
+  })
 
   // Version setChannel handler
-  ipcMain.handle('version:setChannel', async (_, channel: string) => {
+  ipcMain.handle("version:setChannel", async (_, channel: string) => {
     if (!state.versionManager) {
       return {
         success: false,
-        error: 'Version manager not initialized'
-      };
+        error: "Version manager not initialized",
+      }
     }
     try {
-      const currentConfig = state.versionManager.getCurrentSourceConfig();
+      const currentConfig = state.versionManager.getCurrentSourceConfig()
       if (!currentConfig) {
         return {
           success: false,
-          error: 'No active package source'
-        };
+          error: "No active package source",
+        }
       }
 
-      const packageSourceConfigManager = (state.versionManager as any).packageSourceConfigManager;
+      const packageSourceConfigManager = (state.versionManager as any).packageSourceConfigManager
       packageSourceConfigManager.updateSource(currentConfig.id, {
-        defaultChannel: channel
-      });
+        defaultChannel: channel,
+      })
 
-      log.info('[VersionHandlers] Channel preference saved:', channel);
-      return { success: true };
+      log.info("[VersionHandlers] Channel preference saved:", channel)
+      return { success: true }
     } catch (error) {
-      log.error('[VersionHandlers] Failed to set channel preference:', error);
+      log.error("[VersionHandlers] Failed to set channel preference:", error)
       return {
         success: false,
-        error: error instanceof Error ? error.message : String(error)
-      };
+        error: error instanceof Error ? error.message : String(error),
+      }
     }
-  });
+  })
 
   // Install web service package handler
-  ipcMain.handle('install-web-service-package', async (_, version: string, options?: InstallWebServicePackageOptions) => {
+  ipcMain.handle("install-web-service-package", async (_, version: string, options?: InstallWebServicePackageOptions) => {
     if (!state.versionManager || !state.mainWindow || !state.webServiceManager) {
       return {
         success: false,
         autoSwitched: false,
         activeVersionId: null,
-      };
+      }
     }
     try {
       if (state.versionManager.isFusionMode()) {
-        throw new DistributionModeError();
+        throw new DistributionModeError()
       }
 
-      console.log('[VersionHandlers] Installing/reinstalling web service package:', version);
+      console.log("[VersionHandlers] Installing/reinstalling web service package:", version)
       return await installWebServicePackageWithAutoSwitch(
         {
           versionManager: state.versionManager,
@@ -365,32 +365,32 @@ export function registerVersionHandlers(deps: {
         },
         version,
         options,
-      );
+      )
     } catch (error) {
-      console.error('Failed to install/reinstall web service package:', error);
-      throw error;
+      console.error("Failed to install/reinstall web service package:", error)
+      throw error
     }
-  });
+  })
 
   // Check package installation handler
-  ipcMain.handle('check-package-installation', async () => {
+  ipcMain.handle("check-package-installation", async () => {
     if (!state.versionManager) {
       return {
-        version: 'none',
-        platform: 'unknown',
-        installedPath: '',
+        version: "none",
+        platform: "unknown",
+        installedPath: "",
         isInstalled: false,
-      };
+      }
     }
     try {
-      const activeVersion = await state.versionManager.getActiveVersion();
+      const activeVersion = await state.versionManager.getActiveVersion()
       if (!activeVersion) {
         return {
-          version: 'none',
-          platform: 'unknown',
-          installedPath: '',
+          version: "none",
+          platform: "unknown",
+          installedPath: "",
           isInstalled: false,
-        };
+        }
       }
 
       return {
@@ -398,46 +398,46 @@ export function registerVersionHandlers(deps: {
         platform: activeVersion.platform,
         installedPath: activeVersion.installedPath,
         isInstalled: true,
-      };
+      }
     } catch (error) {
-      console.error('Failed to check package installation:', error);
+      console.error("Failed to check package installation:", error)
       return {
-        version: 'none',
-        platform: 'unknown',
-        installedPath: '',
+        version: "none",
+        platform: "unknown",
+        installedPath: "",
         isInstalled: false,
-      };
+      }
     }
-  });
+  })
 
   // Get available versions handler
-  ipcMain.handle('get-available-versions', async () => {
+  ipcMain.handle("get-available-versions", async () => {
     if (!state.versionManager) {
-      return [];
+      return []
     }
     try {
-      const versions = await state.versionManager.listVersions();
-      return versions.map(v => v.id);
+      const versions = await state.versionManager.listVersions()
+      return versions.map((v) => v.id)
     } catch (error) {
-      console.error('Failed to get available versions:', error);
-      return [];
+      console.error("Failed to get available versions:", error)
+      return []
     }
-  });
+  })
 
   // Get platform handler
-  ipcMain.handle('get-platform', async () => {
-    const platform = process.platform;
+  ipcMain.handle("get-platform", async () => {
+    const platform = process.platform
     switch (platform) {
-      case 'linux':
-        return 'linux';
-      case 'darwin':
-        return 'osx';
-      case 'win32':
-        return 'windows';
+      case "linux":
+        return "linux"
+      case "darwin":
+        return "osx"
+      case "win32":
+        return "windows"
       default:
-        return platform;
+        return platform
     }
-  });
+  })
 
-  console.log('[IPC] Version handlers registered');
+  console.log("[IPC] Version handlers registered")
 }

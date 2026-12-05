@@ -1,43 +1,43 @@
-import { Languages } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { LanguageSelector } from '@/components/settings';
-import { DebugOptionsSettings } from '@/components/settings/DebugOptionsSettings';
-import { OnboardingSettings } from '@/components/settings/OnboardingSettings';
-import { RuntimeDataPathSettings } from '@/components/settings/RuntimeDataPathSettings';
-import { VersionUpdateSettings } from '@/components/settings/VersionUpdateSettings';
-import type { SettingsTabComponentProps } from '../../types';
+import { Languages } from "lucide-react"
+import { useTranslation } from "react-i18next"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { LanguageSelector } from "@/components/settings"
+import { DebugOptionsSettings } from "@/components/settings/DebugOptionsSettings"
+import { OnboardingSettings } from "@/components/settings/OnboardingSettings"
+import { RuntimeDataPathSettings } from "@/components/settings/RuntimeDataPathSettings"
+import { VersionUpdateSettings } from "@/components/settings/VersionUpdateSettings"
+import type { SettingsTabComponentProps } from "../../types"
 
 export function OnboardingSettingsTab() {
-  return <OnboardingSettings />;
+  return <OnboardingSettings />
 }
 
 export function VersionUpdateSettingsTab({ distributionState }: SettingsTabComponentProps) {
-  return <VersionUpdateSettings distributionState={distributionState} />;
+  return <VersionUpdateSettings distributionState={distributionState} />
 }
 
 export function RuntimeDataSettingsTab() {
-  return <RuntimeDataPathSettings />;
+  return <RuntimeDataPathSettings />
 }
 
 export function DebugOptionsSettingsTab() {
-  return <DebugOptionsSettings />;
+  return <DebugOptionsSettings />
 }
 
 export function LanguageSettingsTab() {
-  const { t } = useTranslation('pages');
+  const { t } = useTranslation("pages")
 
   return (
     <Card className="max-w-3xl">
       <CardHeader>
         <div className="flex items-center gap-2">
           <Languages className="h-5 w-5" />
-          <CardTitle>{t('settings.languageSettings.title')}</CardTitle>
+          <CardTitle>{t("settings.languageSettings.title")}</CardTitle>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
         <LanguageSelector />
       </CardContent>
     </Card>
-  );
+  )
 }

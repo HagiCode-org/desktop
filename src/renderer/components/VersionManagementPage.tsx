@@ -1,96 +1,62 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
-import { useDispatch, useSelector } from 'react-redux';
-import {
-  Package,
-  Download,
-  RefreshCw,
-  CheckCircle,
-  AlertCircle,
-  HardDrive,
-  Loader2,
-  type LucideIcon,
-} from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from './ui/dialog';
-import { Button } from './ui/button';
-import {
-  selectWebServiceOperating,
-  selectIsInstallingFromState,
-  selectInstallProgress,
-  selectInstallingVersionId,
-} from '../store/slices/webServiceSlice';
-import {
-  installWebServicePackage,
-} from '../store/thunks/webServiceThunks';
-import type { RootState } from '../store';
-import type { DistributionModeState } from '../../types/distribution-mode';
-import { resolveDesktopLanguageCode } from '../../shared/desktop-languages';
-import { Tabs, TabsList, TabsTrigger } from './ui/tabs';
-import { VersionManagementTabContent } from '../features/version-management/VersionManagementTabContent';
-import { useVersionManagementTab } from '../features/version-management/useVersionManagementTab';
-import type { InstalledVersion, Version } from '../features/version-management/types';
-import { areVersionManagementDataEquivalent } from '../features/version-management/versionManagementData';
-import { PageHeader } from './ui/page-header';
-import { PageShell } from './ui/page-shell';
-
+import { useState, useEffect, useCallback, useRef } from "react"
+import { useTranslation } from "react-i18next"
+import { toast } from "sonner"
+import { useDispatch, useSelector } from "react-redux"
+import { Package, Download, RefreshCw, CheckCircle, AlertCircle, HardDrive, Loader2, type LucideIcon } from "lucide-react"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./ui/dialog"
+import { Button } from "./ui/button"
+import { selectWebServiceOperating, selectIsInstallingFromState, selectInstallProgress, selectInstallingVersionId } from "../store/slices/webServiceSlice"
+import { installWebServicePackage } from "../store/thunks/webServiceThunks"
+import type { RootState } from "../store"
+import type { DistributionModeState } from "../../types/distribution-mode"
+import { resolveDesktopLanguageCode } from "../../shared/desktop-languages"
+import { Tabs, TabsList, TabsTrigger } from "./ui/tabs"
+import { VersionManagementTabContent } from "../features/version-management/VersionManagementTabContent"
+import { useVersionManagementTab } from "../features/version-management/useVersionManagementTab"
+import type { InstalledVersion, Version } from "../features/version-management/types"
+import { areVersionManagementDataEquivalent } from "../features/version-management/versionManagementData"
+import { PageHeader } from "./ui/page-header"
+import { PageShell } from "./ui/page-shell"
 
 interface VersionSwitchResult {
-  success: boolean;
-  error?: string;
-  errorCode?: 'not-installed' | 'desktop-incompatible' | 'portable-version-mode' | 'unknown';
+  success: boolean
+  error?: string
+  errorCode?: "not-installed" | "desktop-incompatible" | "portable-version-mode" | "unknown"
   desktopCompatibility?: {
-    declared: boolean;
-    compatible: boolean;
-    requiredVersion?: string;
-    currentVersion: string;
-    message?: string;
-    reason?: string;
-  };
+    declared: boolean
+    compatible: boolean
+    requiredVersion?: string
+    currentVersion: string
+    message?: string
+    reason?: string
+  }
 }
 
 declare global {
   interface Window {
     electronAPI: {
-      versionList: () => Promise<Version[]>;
-      versionGetInstalled: () => Promise<InstalledVersion[]>;
-      versionGetActive: () => Promise<InstalledVersion | null>;
-      versionInstall: (versionId: string) => Promise<{ success: boolean; error?: string }>;
-      versionUninstall: (versionId: string) => Promise<boolean>;
-      versionSwitch: (versionId: string) => Promise<VersionSwitchResult>;
-      versionReinstall: (versionId: string) => Promise<boolean>;
-      versionOpenLogs: (versionId: string) => Promise<{ success: boolean; error?: string }>;
-      onInstalledVersionsChanged: (callback: (versions: InstalledVersion[]) => void) => () => void;
-      onActiveVersionChanged: (callback: (version: InstalledVersion | null) => void) => () => void;
-      onVersionListChanged: (callback: () => void) => () => void;
-      resetOnboarding: () => Promise<{ success: boolean; error?: string }>;
-      checkTriggerCondition: () => Promise<{ shouldShow: boolean; reason?: string }>;
-    };
+      versionList: () => Promise<Version[]>
+      versionGetInstalled: () => Promise<InstalledVersion[]>
+      versionGetActive: () => Promise<InstalledVersion | null>
+      versionInstall: (versionId: string) => Promise<{ success: boolean; error?: string }>
+      versionUninstall: (versionId: string) => Promise<boolean>
+      versionSwitch: (versionId: string) => Promise<VersionSwitchResult>
+      versionReinstall: (versionId: string) => Promise<boolean>
+      versionOpenLogs: (versionId: string) => Promise<{ success: boolean; error?: string }>
+      onInstalledVersionsChanged: (callback: (versions: InstalledVersion[]) => void) => () => void
+      onActiveVersionChanged: (callback: (version: InstalledVersion | null) => void) => () => void
+      onVersionListChanged: (callback: () => void) => () => void
+      resetOnboarding: () => Promise<{ success: boolean; error?: string }>
+      checkTriggerCondition: () => Promise<{ shouldShow: boolean; reason?: string }>
+    }
   }
 }
 
 interface VersionManagementPageProps {
-  distributionState: DistributionModeState;
+  distributionState: DistributionModeState
 }
 
-function SummaryTile({
-  icon: Icon,
-  label,
-  value,
-  description,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: string;
-  description?: string;
-}) {
+function SummaryTile({ icon: Icon, label, value, description }: { icon: LucideIcon; label: string; value: string; description?: string }) {
   return (
     <section className="min-w-0 rounded-xl border border-border/70 bg-background/75 p-3.5">
       <div className="flex items-start justify-between gap-3">
@@ -104,385 +70,370 @@ function SummaryTile({
       </div>
       {description ? <p className="mt-2 break-words text-sm text-muted-foreground">{description}</p> : null}
     </section>
-  );
+  )
 }
 
 export default function VersionManagementPage({ distributionState }: VersionManagementPageProps) {
-  const { t, i18n } = useTranslation(['pages', 'common']);
-  const { activeTab, setActiveTab, tabs } = useVersionManagementTab();
-  const dispatch = useDispatch();
-  const webServiceOperating = useSelector((state: RootState) => selectWebServiceOperating(state));
-  const isInstallingFromState = useSelector((state: RootState) => selectIsInstallingFromState(state));
-  const webServiceInstallProgress = useSelector((state: RootState) => selectInstallProgress(state));
-  const installingVersionId = useSelector((state: RootState) => selectInstallingVersionId(state));
-  const [availableVersions, setAvailableVersions] = useState<Version[]>([]);
-  const [installedVersions, setInstalledVersions] = useState<InstalledVersion[]>([]);
-  const [activeVersion, setActiveVersion] = useState<InstalledVersion | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [switching, setSwitching] = useState<string | null>(null);
-  const [uninstalling, setUninstalling] = useState<string | null>(null);
+  const { t, i18n } = useTranslation(["pages", "common"])
+  const { activeTab, setActiveTab, tabs } = useVersionManagementTab()
+  const dispatch = useDispatch()
+  const webServiceOperating = useSelector((state: RootState) => selectWebServiceOperating(state))
+  const isInstallingFromState = useSelector((state: RootState) => selectIsInstallingFromState(state))
+  const webServiceInstallProgress = useSelector((state: RootState) => selectInstallProgress(state))
+  const installingVersionId = useSelector((state: RootState) => selectInstallingVersionId(state))
+  const [availableVersions, setAvailableVersions] = useState<Version[]>([])
+  const [installedVersions, setInstalledVersions] = useState<InstalledVersion[]>([])
+  const [activeVersion, setActiveVersion] = useState<InstalledVersion | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [switching, setSwitching] = useState<string | null>(null)
+  const [uninstalling, setUninstalling] = useState<string | null>(null)
 
   // Dialog states
-  const [reinstallDialogOpen, setReinstallDialogOpen] = useState(false);
-  const [uninstallDialogOpen, setUninstallDialogOpen] = useState(false);
-  const [pendingVersionId, setPendingVersionId] = useState<string | null>(null);
-  const hasLoadedData = useRef(false);
-  const fetchRequestId = useRef(0);
+  const [reinstallDialogOpen, setReinstallDialogOpen] = useState(false)
+  const [uninstallDialogOpen, setUninstallDialogOpen] = useState(false)
+  const [pendingVersionId, setPendingVersionId] = useState<string | null>(null)
+  const hasLoadedData = useRef(false)
+  const fetchRequestId = useRef(0)
 
   const fetchAllData = useCallback(async () => {
-    const requestId = ++fetchRequestId.current;
+    const requestId = ++fetchRequestId.current
     if (!hasLoadedData.current) {
-      setLoading(true);
+      setLoading(true)
     }
 
     try {
-      const [available, installed, active] = await Promise.all([
-        window.electronAPI.versionList(),
-        window.electronAPI.versionGetInstalled(),
-        window.electronAPI.versionGetActive(),
-      ]);
+      const [available, installed, active] = await Promise.all([window.electronAPI.versionList(), window.electronAPI.versionGetInstalled(), window.electronAPI.versionGetActive()])
       if (requestId !== fetchRequestId.current) {
-        return;
+        return
       }
 
-      setAvailableVersions(current => (
-        areVersionManagementDataEquivalent(current, available) ? current : available
-      ));
-      setInstalledVersions(current => (
-        areVersionManagementDataEquivalent(current, installed) ? current : installed
-      ));
-      setActiveVersion(current => (
-        areVersionManagementDataEquivalent(current, active) ? current : active
-      ));
-      hasLoadedData.current = true;
+      setAvailableVersions((current) => (areVersionManagementDataEquivalent(current, available) ? current : available))
+      setInstalledVersions((current) => (areVersionManagementDataEquivalent(current, installed) ? current : installed))
+      setActiveVersion((current) => (areVersionManagementDataEquivalent(current, active) ? current : active))
+      hasLoadedData.current = true
     } catch (error) {
-      console.error('Failed to fetch version data:', error);
+      console.error("Failed to fetch version data:", error)
     } finally {
       if (requestId === fetchRequestId.current) {
-        setLoading(false);
+        setLoading(false)
       }
     }
-  }, []);
+  }, [])
 
   useEffect(() => {
-    void fetchAllData();
+    void fetchAllData()
 
     const unsubscribeInstalled = window.electronAPI.onInstalledVersionsChanged((versions) => {
-      setInstalledVersions(current => (
-        areVersionManagementDataEquivalent(current, versions) ? current : versions
-      ));
-    });
+      setInstalledVersions((current) => (areVersionManagementDataEquivalent(current, versions) ? current : versions))
+    })
 
     const unsubscribeActive = window.electronAPI.onActiveVersionChanged((version) => {
-      setActiveVersion(current => (
-        areVersionManagementDataEquivalent(current, version) ? current : version
-      ));
-    });
+      setActiveVersion((current) => (areVersionManagementDataEquivalent(current, version) ? current : version))
+    })
 
     const unsubscribeVersionListChanged = window.electronAPI.onVersionListChanged(() => {
       // Refresh available versions when package source changes
-      void fetchAllData();
-    });
+      void fetchAllData()
+    })
 
     return () => {
-      fetchRequestId.current++;
-      if (typeof unsubscribeInstalled === 'function') {
-        unsubscribeInstalled();
+      fetchRequestId.current++
+      if (typeof unsubscribeInstalled === "function") {
+        unsubscribeInstalled()
       }
-      if (typeof unsubscribeActive === 'function') {
-        unsubscribeActive();
+      if (typeof unsubscribeActive === "function") {
+        unsubscribeActive()
       }
-      if (typeof unsubscribeVersionListChanged === 'function') {
-        unsubscribeVersionListChanged();
+      if (typeof unsubscribeVersionListChanged === "function") {
+        unsubscribeVersionListChanged()
       }
-    };
-  }, [fetchAllData]);
+    }
+  }, [fetchAllData])
 
   const handleUninstall = async (versionId: string) => {
-    if (uninstalling) return;
+    if (uninstalling) return
 
     // Open confirmation dialog instead of using native confirm
-    setPendingVersionId(versionId);
-    setUninstallDialogOpen(true);
-  };
+    setPendingVersionId(versionId)
+    setUninstallDialogOpen(true)
+  }
 
   const confirmUninstall = async () => {
     if (!pendingVersionId || uninstalling) {
-      setUninstallDialogOpen(false);
-      setPendingVersionId(null);
-      return;
+      setUninstallDialogOpen(false)
+      setPendingVersionId(null)
+      return
     }
 
     try {
-      setUninstalling(pendingVersionId);
-      setUninstallDialogOpen(false);
-      const success = await window.electronAPI.versionUninstall(pendingVersionId);
+      setUninstalling(pendingVersionId)
+      setUninstallDialogOpen(false)
+      const success = await window.electronAPI.versionUninstall(pendingVersionId)
 
       if (success) {
-        toast.success(t('versionManagement.toast.uninstallSuccess'));
-        await fetchAllData();
+        toast.success(t("versionManagement.toast.uninstallSuccess"))
+        await fetchAllData()
       } else {
-        toast.error(t('versionManagement.toast.uninstallFailed'));
+        toast.error(t("versionManagement.toast.uninstallFailed"))
       }
     } catch (error) {
-      console.error('Error uninstalling version:', error);
-      toast.error(t('versionManagement.toast.uninstallFailed'));
+      console.error("Error uninstalling version:", error)
+      toast.error(t("versionManagement.toast.uninstallFailed"))
     } finally {
-      setUninstalling(null);
-      setPendingVersionId(null);
+      setUninstalling(null)
+      setPendingVersionId(null)
     }
-  };
+  }
 
   const handleSwitch = async (versionId: string) => {
-    if (switching) return;
+    if (switching) return
 
     try {
-      setSwitching(versionId);
-      const result = await window.electronAPI.versionSwitch(versionId);
+      setSwitching(versionId)
+      const result = await window.electronAPI.versionSwitch(versionId)
 
       if (result.success) {
-        await fetchAllData();
-      } else if (result.errorCode === 'desktop-incompatible') {
-        toast.error(result.error || t('versionManagement.toast.switchBlocked'));
+        await fetchAllData()
+      } else if (result.errorCode === "desktop-incompatible") {
+        toast.error(result.error || t("versionManagement.toast.switchBlocked"))
       } else if (result.error) {
-        toast.error(result.error);
+        toast.error(result.error)
       }
     } catch (error) {
-      console.error('Error switching version:', error);
-      toast.error(t('versionManagement.toast.switchFailed'));
+      console.error("Error switching version:", error)
+      toast.error(t("versionManagement.toast.switchFailed"))
     } finally {
-      setSwitching(null);
+      setSwitching(null)
     }
-  };
+  }
 
   const handleReinstall = async (versionId: string) => {
-    if (isInstallingFromState || webServiceOperating) return;
+    if (isInstallingFromState || webServiceOperating) return
 
     // Use Redux thunk which will check service status and show confirmation dialog if needed
-    dispatch(installWebServicePackage(versionId));
-  };
+    dispatch(installWebServicePackage(versionId))
+  }
 
   const confirmReinstall = async () => {
     if (!pendingVersionId || isInstallingFromState) {
-      setReinstallDialogOpen(false);
-      setPendingVersionId(null);
-      return;
+      setReinstallDialogOpen(false)
+      setPendingVersionId(null)
+      return
     }
 
     // Use Redux thunk which will check service status and show confirmation dialog
-    dispatch(installWebServicePackage(pendingVersionId));
-    setReinstallDialogOpen(false);
-    setPendingVersionId(null);
-  };
+    dispatch(installWebServicePackage(pendingVersionId))
+    setReinstallDialogOpen(false)
+    setPendingVersionId(null)
+  }
 
   const handleOpenLogs = async (versionId: string) => {
     try {
-      const result = await window.electronAPI.versionOpenLogs(versionId);
+      const result = await window.electronAPI.versionOpenLogs(versionId)
 
       if (result.success) {
-        toast.success(t('versionManagement.toast.openLogsSuccess'));
+        toast.success(t("versionManagement.toast.openLogsSuccess"))
       } else {
-        if (result.error === 'logs_not_found') {
-          toast.error(t('versionManagement.toast.logsNotFound'));
+        if (result.error === "logs_not_found") {
+          toast.error(t("versionManagement.toast.logsNotFound"))
         } else {
-          toast.error(t('versionManagement.toast.openLogsError'));
+          toast.error(t("versionManagement.toast.openLogsError"))
         }
       }
     } catch (error) {
-      console.error('Error opening logs folder:', error);
-      toast.error(t('versionManagement.toast.openLogsError'));
+      console.error("Error opening logs folder:", error)
+      toast.error(t("versionManagement.toast.openLogsError"))
     }
-  };
+  }
 
   const handleStartOnboarding = async () => {
     try {
       // Reset onboarding state to allow it to show again
-      await window.electronAPI.resetOnboarding();
+      await window.electronAPI.resetOnboarding()
       // Check trigger condition to activate onboarding
-      const result = await window.electronAPI.checkTriggerCondition();
+      const result = await window.electronAPI.checkTriggerCondition()
       if (result.shouldShow) {
-        toast.success(t('versionManagement.toast.onboardingStarted'));
+        toast.success(t("versionManagement.toast.onboardingStarted"))
       } else {
-        toast.error(t('versionManagement.toast.onboardingFailed') + `: ${result.reason || t('common:common.unknownError')}`);
+        toast.error(t("versionManagement.toast.onboardingFailed") + `: ${result.reason || t("common:common.unknownError")}`)
       }
     } catch (error) {
-      console.error('Failed to start onboarding:', error);
-      toast.error(t('versionManagement.toast.onboardingFailed'));
+      console.error("Failed to start onboarding:", error)
+      toast.error(t("versionManagement.toast.onboardingFailed"))
     }
-  };
+  }
 
   const getInstallProgressText = () => {
-    if (!webServiceInstallProgress) return t('versionManagement.installing');
+    if (!webServiceInstallProgress) return t("versionManagement.installing")
 
     const stageTexts: Record<string, string> = {
-      'queued': t('versionManagement.downloadStage.queued'),
-      'downloading': t('versionManagement.downloadStage.downloading'),
-      'extracting': t('versionManagement.extracting'),
-      'verifying': t('versionManagement.verifying'),
-      'switching': t('versionManagement.switching'),
-      'completed': t('versionManagement.completed'),
-      'error': t('versionManagement.toast.installFailed'),
-    };
+      queued: t("versionManagement.downloadStage.queued"),
+      downloading: t("versionManagement.downloadStage.downloading"),
+      extracting: t("versionManagement.extracting"),
+      verifying: t("versionManagement.verifying"),
+      switching: t("versionManagement.switching"),
+      completed: t("versionManagement.completed"),
+      error: t("versionManagement.toast.installFailed"),
+    }
 
-    const messageKey = webServiceInstallProgress.message;
+    const messageKey = webServiceInstallProgress.message
     if (messageKey) {
-      const translated = t(`versionManagement.progressMessage.${messageKey}`, { defaultValue: '' });
+      const translated = t(`versionManagement.progressMessage.${messageKey}`, { defaultValue: "" })
       if (translated) {
-        return translated;
+        return translated
       }
     }
 
-    return stageTexts[webServiceInstallProgress.stage] || t('versionManagement.installing');
-  };
+    return stageTexts[webServiceInstallProgress.stage] || t("versionManagement.installing")
+  }
 
   const getDownloadModeLabel = (mode?: string) => {
-    if (mode === 'source-fallback') return t('versionManagement.downloadMode.fallback');
-    return t('versionManagement.downloadMode.direct');
-  };
+    if (mode === "source-fallback") return t("versionManagement.downloadMode.fallback")
+    return t("versionManagement.downloadMode.direct")
+  }
 
   const getInstallStageFlow = () => {
     if (!webServiceInstallProgress) {
-      return t('versionManagement.installTelemetry.flow');
+      return t("versionManagement.installTelemetry.flow")
     }
 
     const stageTexts: Record<string, string> = {
-      'downloading': t('versionManagement.downloadStage.downloading'),
-      'verifying': t('versionManagement.verifying'),
-      'extracting': t('versionManagement.extracting'),
-      'switching': t('versionManagement.switching'),
-      'completed': t('versionManagement.completed'),
-    };
+      downloading: t("versionManagement.downloadStage.downloading"),
+      verifying: t("versionManagement.verifying"),
+      extracting: t("versionManagement.extracting"),
+      switching: t("versionManagement.switching"),
+      completed: t("versionManagement.completed"),
+    }
 
-    return t('versionManagement.installTelemetry.flowActive', {
+    return t("versionManagement.installTelemetry.flowActive", {
       stage: stageTexts[webServiceInstallProgress.stage] ?? getInstallProgressText(),
-    });
-  };
+    })
+  }
 
   const renderInstallTelemetry = (versionId: string) => {
     if (!isInstallingFromState || !webServiceInstallProgress || installingVersionId !== versionId) {
-      return null;
+      return null
     }
 
     return (
       <div className="mt-3 rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
         <div className="mb-2 text-foreground">{getInstallStageFlow()}</div>
         <div className="flex flex-wrap items-center gap-3">
-          <span>{t('versionManagement.installTelemetry.mode')}: {getDownloadModeLabel(webServiceInstallProgress.mode)}</span>
-          <span>{t('versionManagement.installTelemetry.stage')}: {getInstallProgressText()}</span>
-          {webServiceInstallProgress.stage === 'downloading' && (
-            <span>{webServiceInstallProgress.percentage}%</span>
-          )}
-          {webServiceInstallProgress.verified && (
-            <span className="text-primary">{t('versionManagement.installTelemetry.verified')}</span>
-          )}
+          <span>
+            {t("versionManagement.installTelemetry.mode")}: {getDownloadModeLabel(webServiceInstallProgress.mode)}
+          </span>
+          <span>
+            {t("versionManagement.installTelemetry.stage")}: {getInstallProgressText()}
+          </span>
+          {webServiceInstallProgress.stage === "downloading" && <span>{webServiceInstallProgress.percentage}%</span>}
+          {webServiceInstallProgress.verified && <span className="text-primary">{t("versionManagement.installTelemetry.verified")}</span>}
         </div>
       </div>
-    );
-  };
+    )
+  }
 
-  const getDesktopCompatibility = (version: InstalledVersion) => version.validation?.desktopCompatibility;
+  const getDesktopCompatibility = (version: InstalledVersion) => version.validation?.desktopCompatibility
 
-  const isDesktopIncompatible = (version: InstalledVersion) =>
-    version.status === 'desktop-incompatible' && !getDesktopCompatibility(version)?.compatible;
+  const isDesktopIncompatible = (version: InstalledVersion) => version.status === "desktop-incompatible" && !getDesktopCompatibility(version)?.compatible
 
   const getVersionStatus = (version: InstalledVersion) => {
-    if (version.status === 'desktop-incompatible') {
+    if (version.status === "desktop-incompatible") {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-warning-soft text-warning border border-warning/20">
           <AlertCircle className="w-3 h-3" />
-          {t('versionManagement.status.desktopIncompatible')}
+          {t("versionManagement.status.desktopIncompatible")}
         </span>
-      );
+      )
     }
 
-    if (version.status === 'runtime-incompatible') {
+    if (version.status === "runtime-incompatible") {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-destructive/10 text-destructive border border-destructive/20">
           <AlertCircle className="w-3 h-3" />
-          {t('versionManagement.status.runtimeIncompatible')}
+          {t("versionManagement.status.runtimeIncompatible")}
         </span>
-      );
+      )
     }
 
-    if (version.status === 'payload-invalid') {
+    if (version.status === "payload-invalid") {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-destructive/10 text-destructive border border-destructive/20">
           <AlertCircle className="w-3 h-3" />
-          {t('versionManagement.status.payloadInvalid')}
+          {t("versionManagement.status.payloadInvalid")}
         </span>
-      );
+      )
     }
 
     if (version.isActive) {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
           <CheckCircle className="w-3 h-3" />
-          {t('versionManagement.status.active')}
+          {t("versionManagement.status.active")}
         </span>
-      );
+      )
     }
 
     return (
       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
         <CheckCircle className="w-3 h-3" />
-        {t('versionManagement.status.installed')}
+        {t("versionManagement.status.installed")}
       </span>
-    );
-  };
+    )
+  }
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString(resolveDesktopLanguageCode(i18n.resolvedLanguage ?? i18n.language), {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    });
-  };
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    })
+  }
 
   const getPlatformLabel = (platform: string) => {
     // Simplified platform labels - only 3 types: linux, windows, osx
     const labels: Record<string, string> = {
-      'linux': 'Linux',
-      'windows': 'Windows',
-      'osx': 'macOS',
-    };
+      linux: "Linux",
+      windows: "Windows",
+      osx: "macOS",
+    }
 
     // Direct match
     if (labels[platform]) {
-      return labels[platform];
+      return labels[platform]
     }
 
     // Case-insensitive match
-    const lowerPlatform = platform.toLowerCase();
+    const lowerPlatform = platform.toLowerCase()
     for (const [key, label] of Object.entries(labels)) {
       if (key.toLowerCase() === lowerPlatform) {
-        return label;
+        return label
       }
     }
 
     // Partial match for backwards compatibility with old platform names
-    if (lowerPlatform.includes('linux') || lowerPlatform.includes('ubuntu') || lowerPlatform.includes('debian')) {
-      return 'Linux';
+    if (lowerPlatform.includes("linux") || lowerPlatform.includes("ubuntu") || lowerPlatform.includes("debian")) {
+      return "Linux"
     }
-    if (lowerPlatform.includes('darwin') || lowerPlatform.includes('mac') || lowerPlatform.includes('osx')) {
-      return 'macOS';
+    if (lowerPlatform.includes("darwin") || lowerPlatform.includes("mac") || lowerPlatform.includes("osx")) {
+      return "macOS"
     }
-    if (lowerPlatform.includes('win') || lowerPlatform.includes('msys') || lowerPlatform.includes('cygwin')) {
-      return 'Windows';
+    if (lowerPlatform.includes("win") || lowerPlatform.includes("msys") || lowerPlatform.includes("cygwin")) {
+      return "Windows"
     }
 
     // Return original if no match
-    return platform;
-  };
+    return platform
+  }
 
   if (loading) {
     return (
       <PageShell>
         <div className="flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-6 text-muted-foreground">
           <Loader2 className="h-5 w-5 animate-spin text-primary" />
-          <span>{t('status.loading', { ns: 'common', defaultValue: 'Loading...' })}</span>
+          <span>{t("status.loading", { ns: "common", defaultValue: "Loading..." })}</span>
         </div>
       </PageShell>
-    );
+    )
   }
 
   if (distributionState.fusionMode) {
@@ -494,26 +445,20 @@ export default function VersionManagementPage({ distributionState }: VersionMana
               <Package className="w-6 h-6" />
             </div>
             <div className="space-y-3">
-              <h1 className="text-2xl font-semibold text-foreground">
-                {t('versionManagement.portableMode.title')}
-              </h1>
-              <p className="text-muted-foreground">
-                {t('versionManagement.portableMode.description')}
-              </p>
+              <h1 className="text-2xl font-semibold text-foreground">{t("versionManagement.portableMode.title")}</h1>
+              <p className="text-muted-foreground">{t("versionManagement.portableMode.description")}</p>
               {activeVersion && (
                 <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
                   <CheckCircle className="w-4 h-4 text-primary" />
-                  <span>{t('versionManagement.portableMode.activeRuntime', { version: activeVersion.packageFilename })}</span>
+                  <span>{t("versionManagement.portableMode.activeRuntime", { version: activeVersion.packageFilename })}</span>
                 </div>
               )}
-              <p className="text-sm text-muted-foreground">
-                {t('versionManagement.portableMode.updates')}
-              </p>
+              <p className="text-sm text-muted-foreground">{t("versionManagement.portableMode.updates")}</p>
             </div>
           </div>
         </div>
       </PageShell>
-    );
+    )
   }
 
   return (
@@ -522,45 +467,42 @@ export default function VersionManagementPage({ distributionState }: VersionMana
         <PageHeader
           icon={Package}
           titleKey="versionManagement.title"
-          actions={<Button type="button" variant="outline" onClick={fetchAllData}><RefreshCw className="h-4 w-4" />{t('versionManagement.actions.refresh')}</Button>}
-          summaryTiles={(
+          actions={
+            <Button type="button" variant="outline" onClick={fetchAllData}>
+              <RefreshCw className="h-4 w-4" />
+              {t("versionManagement.actions.refresh")}
+            </Button>
+          }
+          summaryTiles={
             <>
               <SummaryTile
-              icon={Package}
-              label={t('common.version', { ns: 'common' })}
-              value={activeVersion?.version ?? t('versionManagement.notInstalled')}
-              description={activeVersion?.packageFilename}
+                icon={Package}
+                label={t("common.version", { ns: "common" })}
+                value={activeVersion?.version ?? t("versionManagement.notInstalled")}
+                description={activeVersion?.packageFilename}
               />
+              <SummaryTile icon={HardDrive} label={t("versionManagement.installedVersions")} value={installedVersions.length.toString()} />
+              <SummaryTile icon={Download} label={t("versionManagement.availableVersions")} value={availableVersions.length.toString()} />
               <SummaryTile
-              icon={HardDrive}
-              label={t('versionManagement.installedVersions')}
-              value={installedVersions.length.toString()}
-              />
-              <SummaryTile
-              icon={Download}
-              label={t('versionManagement.availableVersions')}
-              value={availableVersions.length.toString()}
-              />
-              <SummaryTile
-              icon={isInstallingFromState ? Loader2 : RefreshCw}
-              label={t('versionManagement.actions.refresh')}
-              value={isInstallingFromState ? getInstallProgressText() : t('versionManagement.status.ready')}
-              description={isInstallingFromState ? getInstallStageFlow() : undefined}
+                icon={isInstallingFromState ? Loader2 : RefreshCw}
+                label={t("versionManagement.actions.refresh")}
+                value={isInstallingFromState ? getInstallProgressText() : t("versionManagement.status.ready")}
+                description={isInstallingFromState ? getInstallStageFlow() : undefined}
               />
             </>
-          )}
+          }
         />
 
         <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as typeof activeTab)} className="w-full">
           <TabsList className="mb-4 flex h-auto w-full flex-wrap justify-start gap-1 rounded-xl border border-border/70 bg-muted/25 p-1.5">
             {tabs.map((tab) => {
-              const Icon = tab.icon;
+              const Icon = tab.icon
               return (
                 <TabsTrigger key={tab.id} value={tab.id} className="gap-2 rounded-lg px-3 py-2">
                   <Icon className="h-4 w-4" />
                   <span>{t(tab.labelKey)}</span>
                 </TabsTrigger>
-              );
+              )
             })}
           </TabsList>
           <VersionManagementTabContent
@@ -593,27 +535,22 @@ export default function VersionManagementPage({ distributionState }: VersionMana
       <Dialog open={reinstallDialogOpen} onOpenChange={setReinstallDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t('versionManagement.dialog.reinstallTitle')}</DialogTitle>
-            <DialogDescription>
-              {t('versionManagement.dialog.reinstallDescription')}
-            </DialogDescription>
+            <DialogTitle>{t("versionManagement.dialog.reinstallTitle")}</DialogTitle>
+            <DialogDescription>{t("versionManagement.dialog.reinstallDescription")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button
               variant="outline"
               onClick={() => {
-                setReinstallDialogOpen(false);
-                setPendingVersionId(null);
+                setReinstallDialogOpen(false)
+                setPendingVersionId(null)
               }}
               disabled={isInstallingFromState}
             >
-              {t('versionManagement.dialog.cancel')}
+              {t("versionManagement.dialog.cancel")}
             </Button>
-            <Button
-              onClick={confirmReinstall}
-              disabled={isInstallingFromState}
-            >
-              {isInstallingFromState ? t('versionManagement.reinstalling') : t('versionManagement.dialog.confirm')}
+            <Button onClick={confirmReinstall} disabled={isInstallingFromState}>
+              {isInstallingFromState ? t("versionManagement.reinstalling") : t("versionManagement.dialog.confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -623,33 +560,26 @@ export default function VersionManagementPage({ distributionState }: VersionMana
       <Dialog open={uninstallDialogOpen} onOpenChange={setUninstallDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t('versionManagement.dialog.uninstallTitle')}</DialogTitle>
-            <DialogDescription>
-              {t('versionManagement.dialog.uninstallDescription')}
-            </DialogDescription>
+            <DialogTitle>{t("versionManagement.dialog.uninstallTitle")}</DialogTitle>
+            <DialogDescription>{t("versionManagement.dialog.uninstallDescription")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button
               variant="outline"
               onClick={() => {
-                setUninstallDialogOpen(false);
-                setPendingVersionId(null);
+                setUninstallDialogOpen(false)
+                setPendingVersionId(null)
               }}
               disabled={uninstalling !== null}
             >
-              {t('versionManagement.dialog.cancel')}
+              {t("versionManagement.dialog.cancel")}
             </Button>
-            <Button
-              onClick={confirmUninstall}
-              disabled={uninstalling !== null}
-              variant="destructive"
-            >
-              {uninstalling ? t('versionManagement.switching') : t('versionManagement.dialog.confirm')}
+            <Button onClick={confirmUninstall} disabled={uninstalling !== null} variant="destructive">
+              {uninstalling ? t("versionManagement.switching") : t("versionManagement.dialog.confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
     </>
-  );
+  )
 }

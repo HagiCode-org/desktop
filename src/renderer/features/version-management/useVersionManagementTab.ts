@@ -1,30 +1,30 @@
-import { Download, HardDrive, Settings2 } from 'lucide-react';
-import { useState } from 'react';
-import type { VersionManagementTabConfig, VersionManagementTabId } from './types';
+import { Download, HardDrive, Settings2 } from "lucide-react"
+import { useState } from "react"
+import type { VersionManagementTabConfig, VersionManagementTabId } from "./types"
 
 export const VERSION_MANAGEMENT_TABS: VersionManagementTabConfig[] = [
   {
-    id: 'newVersions',
-    labelKey: 'versionManagement.tabs.newVersions',
+    id: "newVersions",
+    labelKey: "versionManagement.tabs.newVersions",
     icon: Download,
-    loader: () => import('./components/NewVersionsTab'),
+    loader: () => import("./components/NewVersionsTab"),
   },
   {
-    id: 'downloadedVersions',
-    labelKey: 'versionManagement.tabs.downloadedVersions',
+    id: "downloadedVersions",
+    labelKey: "versionManagement.tabs.downloadedVersions",
     icon: HardDrive,
-    loader: () => import('./components/DownloadedVersionsTab'),
+    loader: () => import("./components/DownloadedVersionsTab"),
   },
   {
-    id: 'sourceManagement',
-    labelKey: 'versionManagement.tabs.sourceManagement',
+    id: "sourceManagement",
+    labelKey: "versionManagement.tabs.sourceManagement",
     icon: Settings2,
-    loader: () => import('./components/SourceManagementTab'),
+    loader: () => import("./components/SourceManagementTab"),
   },
-];
+]
 
 export function useVersionManagementTab() {
-  const [activeTab, setActiveTab] = useState<VersionManagementTabId>('newVersions');
+  const [activeTab, setActiveTab] = useState<VersionManagementTabId>("newVersions")
 
-  return { activeTab, setActiveTab, tabs: VERSION_MANAGEMENT_TABS };
+  return { activeTab, setActiveTab, tabs: VERSION_MANAGEMENT_TABS }
 }

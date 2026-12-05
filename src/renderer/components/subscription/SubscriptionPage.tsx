@@ -1,189 +1,163 @@
-import { useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
-import { useDispatch, useSelector } from 'react-redux';
-import { toast } from 'sonner';
-import {
-  AlertCircle,
-  ArrowRight,
-  BadgeCheck,
-  CalendarClock,
-  CreditCard,
-  Loader2,
-  RefreshCcw,
-} from 'lucide-react';
+import { useEffect } from "react"
+import { useTranslation } from "react-i18next"
+import { useDispatch, useSelector } from "react-redux"
+import { toast } from "sonner"
+import { AlertCircle, ArrowRight, BadgeCheck, CalendarClock, CreditCard, Loader2, RefreshCcw } from "lucide-react"
 import {
   createDefaultSubscriptionSnapshot,
   HAGICODE_DESKTOP_WINDOWS_STORE_WEB_URL,
   subscriptionEntitlementNames,
   type SubscriptionPurchaseOutcome,
   type SubscriptionSnapshot,
-} from '../../../types/subscription.js';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import {
-  CommercePreviewDebugDialog,
-  getCommercePreviewScenarioLabel,
-  useCommercePreviewDebug,
-} from '@/components/commerce/CommercePreviewDebug';
-import type { AppDispatch, RootState } from '@/store';
-import {
-  clearSubscriptionPurchaseResult,
-  loadSubscriptionSnapshot,
-  purchaseSubscription,
-  refreshSubscriptionSnapshot,
-  selectSubscriptionState,
-} from '@/store/slices/subscriptionSlice';
-import { PageShell } from '../ui/page-shell';
-import { BANNER_IMAGES } from '@/assets/illustrations';
+} from "../../../types/subscription.js"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
+import { CommercePreviewDebugDialog, getCommercePreviewScenarioLabel, useCommercePreviewDebug } from "@/components/commerce/CommercePreviewDebug"
+import type { AppDispatch, RootState } from "@/store"
+import { clearSubscriptionPurchaseResult, loadSubscriptionSnapshot, purchaseSubscription, refreshSubscriptionSnapshot, selectSubscriptionState } from "@/store/slices/subscriptionSlice"
+import { PageShell } from "../ui/page-shell"
+import { BANNER_IMAGES } from "@/assets/illustrations"
 
 function getStatusKey(snapshot: SubscriptionSnapshot | null): string {
   if (!snapshot) {
-    return 'loading';
+    return "loading"
   }
 
-  if (snapshot.availability !== 'supported') {
-    return 'unsupported';
+  if (snapshot.availability !== "supported") {
+    return "unsupported"
   }
 
   if (snapshot.isStale) {
-    return 'stale';
+    return "stale"
   }
 
-  return snapshot.status;
+  return snapshot.status
 }
 
-function getPurchaseToastKind(outcome: SubscriptionPurchaseOutcome): 'success' | 'error' | 'message' {
+function getPurchaseToastKind(outcome: SubscriptionPurchaseOutcome): "success" | "error" | "message" {
   switch (outcome) {
-    case 'succeeded':
-    case 'already-purchased':
-      return 'success';
-    case 'canceled':
-    case 'not-purchased':
-      return 'message';
+    case "succeeded":
+    case "already-purchased":
+      return "success"
+    case "canceled":
+    case "not-purchased":
+      return "message"
     default:
-      return 'error';
+      return "error"
   }
 }
 
-const missionPointKeys = ['evolution', 'investment', 'rewards'] as const;
+const missionPointKeys = ["evolution", "investment", "rewards"] as const
 
 export default function SubscriptionPage() {
-  const { t } = useTranslation(['pages', 'common']);
-  const dispatch = useDispatch<AppDispatch>();
-  const previewDebug = useCommercePreviewDebug();
-  const subscriptionBridgeAvailable = typeof window.electronAPI.subscription?.getSnapshot === 'function';
-  const {
-    snapshot,
-    lastPurchase,
-    isLoading,
-    isRefreshing,
-    isPurchasing,
-    error,
-  } = useSelector((state: RootState) => selectSubscriptionState(state));
+  const { t } = useTranslation(["pages", "common"])
+  const dispatch = useDispatch<AppDispatch>()
+  const previewDebug = useCommercePreviewDebug()
+  const subscriptionBridgeAvailable = typeof window.electronAPI.subscription?.getSnapshot === "function"
+  const { snapshot, lastPurchase, isLoading, isRefreshing, isPurchasing, error } = useSelector((state: RootState) => selectSubscriptionState(state))
 
   useEffect(() => {
     if (subscriptionBridgeAvailable && !snapshot && !isLoading) {
-      void dispatch(loadSubscriptionSnapshot());
+      void dispatch(loadSubscriptionSnapshot())
     }
-  }, [dispatch, isLoading, snapshot, subscriptionBridgeAvailable]);
+  }, [dispatch, isLoading, snapshot, subscriptionBridgeAvailable])
 
-  useEffect(() => () => {
-    dispatch(clearSubscriptionPurchaseResult());
-  }, [dispatch]);
+  useEffect(
+    () => () => {
+      dispatch(clearSubscriptionPurchaseResult())
+    },
+    [dispatch],
+  )
 
   const handleRefresh = async () => {
     if (!subscriptionBridgeAvailable) {
-      return;
+      return
     }
 
-    const resultAction = await dispatch(refreshSubscriptionSnapshot());
+    const resultAction = await dispatch(refreshSubscriptionSnapshot())
     if (refreshSubscriptionSnapshot.fulfilled.match(resultAction)) {
-      const nextSnapshot = resultAction.payload;
-      if (nextSnapshot.isStale || nextSnapshot.availability !== 'supported') {
-        toast.error(t('subscription.messages.refreshStale'));
-        return;
+      const nextSnapshot = resultAction.payload
+      if (nextSnapshot.isStale || nextSnapshot.availability !== "supported") {
+        toast.error(t("subscription.messages.refreshStale"))
+        return
       }
 
-      toast.success(t('subscription.messages.refreshSuccess'));
-      return;
+      toast.success(t("subscription.messages.refreshSuccess"))
+      return
     }
 
-    const message = typeof resultAction.payload === 'string'
-      ? resultAction.payload
-      : resultAction.error.message ?? t('subscription.messages.refreshFailedFallback');
-    toast.error(t('subscription.messages.refreshFailed', { error: message }));
-  };
+    const message = typeof resultAction.payload === "string" ? resultAction.payload : (resultAction.error.message ?? t("subscription.messages.refreshFailedFallback"))
+    toast.error(t("subscription.messages.refreshFailed", { error: message }))
+  }
 
   const handlePurchase = async () => {
     if (!subscriptionBridgeAvailable) {
-      return;
+      return
     }
 
-    const resultAction = await dispatch(purchaseSubscription());
+    const resultAction = await dispatch(purchaseSubscription())
     if (!purchaseSubscription.fulfilled.match(resultAction)) {
-      const message = typeof resultAction.payload === 'string'
-        ? resultAction.payload
-        : resultAction.error.message ?? t('subscription.messages.purchaseFailedFallback');
-      toast.error(t('subscription.messages.purchaseFailed', { error: message }));
-      return;
+      const message = typeof resultAction.payload === "string" ? resultAction.payload : (resultAction.error.message ?? t("subscription.messages.purchaseFailedFallback"))
+      toast.error(t("subscription.messages.purchaseFailed", { error: message }))
+      return
     }
 
-    const toastKey = `subscription.purchaseOutcome.${resultAction.payload.outcome}`;
-    const toastMessage = t(toastKey);
+    const toastKey = `subscription.purchaseOutcome.${resultAction.payload.outcome}`
+    const toastMessage = t(toastKey)
 
     switch (getPurchaseToastKind(resultAction.payload.outcome)) {
-      case 'success':
-        toast.success(toastMessage);
-        break;
-      case 'error':
-        toast.error(toastMessage);
-        break;
+      case "success":
+        toast.success(toastMessage)
+        break
+      case "error":
+        toast.error(toastMessage)
+        break
       default:
-        toast(toastMessage);
-        break;
+        toast(toastMessage)
+        break
     }
-  };
+  }
 
   const openStorePage = async (url: string) => {
-    const result = await window.electronAPI.openExternal(url);
+    const result = await window.electronAPI.openExternal(url)
     if (!result.success) {
-      toast.error(t('subscription.messages.openStoreFailed', {
-        error: result.error || t('subscription.messages.openStoreFailedFallback'),
-      }));
+      toast.error(
+        t("subscription.messages.openStoreFailed", {
+          error: result.error || t("subscription.messages.openStoreFailedFallback"),
+        }),
+      )
     }
-  };
+  }
 
-  const isPreviewing = previewDebug.isPreviewing;
-  const effectiveBridgeAvailable = previewDebug.scenario === 'live'
-    ? subscriptionBridgeAvailable
-    : previewDebug.scenario !== 'non-store';
-  const effectiveSnapshot = previewDebug.scenario === 'live'
-    ? snapshot
-    : (previewDebug.scenario === 'non-store'
-      ? null
-      : createDefaultSubscriptionSnapshot({
-        entitlements: previewDebug.scenario === 'active' ? [...subscriptionEntitlementNames] : [],
-        source: 'store',
-        status: previewDebug.scenario === 'active' ? 'active' : 'inactive',
-      }));
-  const effectiveLastPurchase = previewDebug.scenario === 'live' ? lastPurchase : null;
-  const effectiveError = previewDebug.scenario === 'live' ? error : null;
-  const effectiveIsLoading = previewDebug.scenario === 'live' ? isLoading : false;
-  const effectiveIsRefreshing = previewDebug.scenario === 'live' ? isRefreshing : false;
-  const effectiveIsPurchasing = previewDebug.scenario === 'live' ? isPurchasing : false;
+  const isPreviewing = previewDebug.isPreviewing
+  const effectiveBridgeAvailable = previewDebug.scenario === "live" ? subscriptionBridgeAvailable : previewDebug.scenario !== "non-store"
+  const effectiveSnapshot =
+    previewDebug.scenario === "live"
+      ? snapshot
+      : previewDebug.scenario === "non-store"
+        ? null
+        : createDefaultSubscriptionSnapshot({
+            entitlements: previewDebug.scenario === "active" ? [...subscriptionEntitlementNames] : [],
+            source: "store",
+            status: previewDebug.scenario === "active" ? "active" : "inactive",
+          })
+  const effectiveLastPurchase = previewDebug.scenario === "live" ? lastPurchase : null
+  const effectiveError = previewDebug.scenario === "live" ? error : null
+  const effectiveIsLoading = previewDebug.scenario === "live" ? isLoading : false
+  const effectiveIsRefreshing = previewDebug.scenario === "live" ? isRefreshing : false
+  const effectiveIsPurchasing = previewDebug.scenario === "live" ? isPurchasing : false
 
-  const statusKey = effectiveBridgeAvailable ? getStatusKey(effectiveSnapshot) : 'unsupported';
-  const isActive = effectiveSnapshot?.status === 'active';
-  const canPurchase = effectiveBridgeAvailable && effectiveSnapshot?.availability === 'supported' && !isActive;
-  const canRefresh = effectiveBridgeAvailable && !effectiveIsRefreshing && !effectiveIsLoading;
-  const articleTitle = isActive
-    ? t('subscription.hero.active.title')
-    : t('subscription.hero.inactive.title');
-  const statusSummary = effectiveIsLoading && !effectiveSnapshot
-    ? t('subscription.status.loading')
-    : (effectiveBridgeAvailable && effectiveSnapshot?.availability === 'supported'
-      ? t(`subscription.status.${statusKey}`)
-      : t('subscription.unsupported.title'));
+  const statusKey = effectiveBridgeAvailable ? getStatusKey(effectiveSnapshot) : "unsupported"
+  const isActive = effectiveSnapshot?.status === "active"
+  const canPurchase = effectiveBridgeAvailable && effectiveSnapshot?.availability === "supported" && !isActive
+  const canRefresh = effectiveBridgeAvailable && !effectiveIsRefreshing && !effectiveIsLoading
+  const articleTitle = isActive ? t("subscription.hero.active.title") : t("subscription.hero.inactive.title")
+  const statusSummary =
+    effectiveIsLoading && !effectiveSnapshot
+      ? t("subscription.status.loading")
+      : effectiveBridgeAvailable && effectiveSnapshot?.availability === "supported"
+        ? t(`subscription.status.${statusKey}`)
+        : t("subscription.unsupported.title")
 
   return (
     <PageShell className="space-y-6 pb-8">
@@ -193,51 +167,34 @@ export default function SubscriptionPage() {
           className="cursor-default bg-transparent p-0 text-left text-2xl font-semibold tracking-tight text-foreground [text-wrap:balance]"
           onClick={previewDebug.handleDebugTitleClick}
         >
-          {t('subscription.summary.planName')}
+          {t("subscription.summary.planName")}
         </button>
         {isPreviewing ? (
           <p className="mt-2 text-xs uppercase tracking-[0.16em] text-muted-foreground">
-            {t('common:system.commercePanel.debug.previewBadge', {
+            {t("common:system.commercePanel.debug.previewBadge", {
               mode: getCommercePreviewScenarioLabel(t, previewDebug.scenario),
             })}
           </p>
         ) : null}
       </header>
 
-      <img
-        src={BANNER_IMAGES.subscription}
-        alt=""
-        aria-hidden="true"
-        width={960}
-        height={288}
-        decoding="async"
-        className="h-24 w-full rounded-2xl object-cover object-right sm:h-32"
-      />
+      <img src={BANNER_IMAGES.subscription} alt="" aria-hidden="true" width={960} height={288} decoding="async" className="h-24 w-full rounded-2xl object-cover object-right sm:h-32" />
 
       <section className="commerce-premium-shell rounded-3xl px-5 py-8 sm:px-8 sm:py-10">
         <div className="relative z-10">
           <div className="grid gap-5 @4xl:grid-cols-[minmax(0,1fr)_22rem]">
             <article className="commerce-premium-panel rounded-3xl p-6 sm:p-8">
               <div className="max-w-3xl">
-                <h2 className="commerce-premium-heading text-3xl font-semibold tracking-[-0.02em] [text-wrap:balance] sm:text-4xl">
-                  {articleTitle}
-                </h2>
+                <h2 className="commerce-premium-heading text-3xl font-semibold tracking-[-0.02em] [text-wrap:balance] sm:text-4xl">{articleTitle}</h2>
               </div>
 
               <div className="mt-8">
-                <h3 className="commerce-premium-heading text-xl font-semibold">
-                  {t('subscription.mission.title')}
-                </h3>
+                <h3 className="commerce-premium-heading text-xl font-semibold">{t("subscription.mission.title")}</h3>
                 <ol className="mt-5 space-y-5">
                   {missionPointKeys.map((pointKey, index) => (
-                    <li
-                      key={pointKey}
-                      className="border-t border-border/50 pt-5 first:border-t-0 first:pt-0"
-                    >
+                    <li key={pointKey} className="border-t border-border/50 pt-5 first:border-t-0 first:pt-0">
                       <p className="commerce-premium-heading flex items-center gap-3 text-base font-semibold sm:text-lg">
-                        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm text-primary">
-                          {index + 1}
-                        </span>
+                        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm text-primary">{index + 1}</span>
                         <span>{t(`subscription.mission.points.${pointKey}.title`)}</span>
                       </p>
                     </li>
@@ -246,31 +203,25 @@ export default function SubscriptionPage() {
               </div>
 
               <div className="commerce-premium-soft mt-10 rounded-3xl p-5">
-                <p className="commerce-premium-kicker text-[11px] font-semibold uppercase tracking-[0.14em]">
-                  {t('subscription.message.unlockNoticeTitle')}
-                </p>
-                <p className="commerce-premium-copy mt-3 text-sm leading-7 sm:text-base">
-                  {t('subscription.message.unlockNoticeDescription')}
-                </p>
+                <p className="commerce-premium-kicker text-[11px] font-semibold uppercase tracking-[0.14em]">{t("subscription.message.unlockNoticeTitle")}</p>
+                <p className="commerce-premium-copy mt-3 text-sm leading-7 sm:text-base">{t("subscription.message.unlockNoticeDescription")}</p>
               </div>
             </article>
 
             <aside className="space-y-4">
               <div className="commerce-premium-panel rounded-3xl p-5 sm:p-6">
-                <h2 className="commerce-premium-heading text-xl font-semibold">
-                  {t('subscription.actions.panelEyebrow')}
-                </h2>
+                <h2 className="commerce-premium-heading text-xl font-semibold">{t("subscription.actions.panelEyebrow")}</h2>
 
                 {effectiveIsLoading && !effectiveSnapshot ? (
                   <div className="mt-6 flex items-center gap-3 rounded-2xl border border-border/50 bg-background/55 px-4 py-4">
                     <Loader2 className="h-5 w-5 animate-spin text-primary" />
-                    <p className="commerce-premium-copy text-sm leading-6">{t('subscription.loading')}</p>
+                    <p className="commerce-premium-copy text-sm leading-6">{t("subscription.loading")}</p>
                   </div>
                 ) : null}
 
                 <dl className="mt-6 space-y-3 text-sm leading-6">
                   <div className="flex items-start justify-between gap-4 border-b border-border/40 pb-3">
-                    <dt className="text-muted-foreground">{t('subscription.snapshot.fields.status')}</dt>
+                    <dt className="text-muted-foreground">{t("subscription.snapshot.fields.status")}</dt>
                     <dd className="commerce-premium-heading text-right font-medium">{statusSummary}</dd>
                   </div>
                 </dl>
@@ -281,9 +232,7 @@ export default function SubscriptionPage() {
                       <Button className="commerce-premium-button justify-between" onClick={() => void handlePurchase()} disabled={effectiveIsPurchasing || isPreviewing}>
                         <span className="inline-flex items-center gap-2">
                           {effectiveIsPurchasing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
-                          {effectiveIsPurchasing
-                            ? t('subscription.actions.processing')
-                            : t('subscription.actions.buy')}
+                          {effectiveIsPurchasing ? t("subscription.actions.processing") : t("subscription.actions.buy")}
                         </span>
                         {!effectiveIsPurchasing ? <ArrowRight className="h-4 w-4" /> : null}
                       </Button>
@@ -291,7 +240,7 @@ export default function SubscriptionPage() {
                     <Button variant="outline" className="commerce-premium-button-secondary justify-between" onClick={() => void handleRefresh()} disabled={!canRefresh || isPreviewing}>
                       <span className="inline-flex items-center gap-2">
                         {canRefresh ? <RefreshCcw className="h-4 w-4" /> : <Loader2 className="h-4 w-4 animate-spin" />}
-                        {canRefresh ? t('subscription.actions.refresh') : t('subscription.actions.refreshing')}
+                        {canRefresh ? t("subscription.actions.refresh") : t("subscription.actions.refreshing")}
                       </span>
                       {canRefresh ? <ArrowRight className="h-4 w-4" /> : null}
                     </Button>
@@ -301,7 +250,7 @@ export default function SubscriptionPage() {
                     <Button className="commerce-premium-button justify-between" onClick={() => void openStorePage(HAGICODE_DESKTOP_WINDOWS_STORE_WEB_URL)} disabled={isPreviewing}>
                       <span className="inline-flex items-center gap-2">
                         <BadgeCheck className="h-4 w-4" />
-                        {t('subscription.actions.installStoreApp')}
+                        {t("subscription.actions.installStoreApp")}
                       </span>
                       <ArrowRight className="h-4 w-4" />
                     </Button>
@@ -317,34 +266,29 @@ export default function SubscriptionPage() {
         {!effectiveSnapshot && effectiveError ? (
           <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />
-            <AlertTitle>{t('subscription.errorTitle')}</AlertTitle>
-            <AlertDescription>{t('subscription.errorDescription', { error: effectiveError })}</AlertDescription>
+            <AlertTitle>{t("subscription.errorTitle")}</AlertTitle>
+            <AlertDescription>{t("subscription.errorDescription", { error: effectiveError })}</AlertDescription>
           </Alert>
         ) : null}
 
         {effectiveSnapshot?.isStale ? (
           <Alert className="commerce-premium-alert">
             <CalendarClock className="h-4 w-4" />
-            <AlertTitle>{t('subscription.stale.title')}</AlertTitle>
-            <AlertDescription>{t('subscription.stale.description')}</AlertDescription>
+            <AlertTitle>{t("subscription.stale.title")}</AlertTitle>
+            <AlertDescription>{t("subscription.stale.description")}</AlertDescription>
           </Alert>
         ) : null}
 
         {effectiveLastPurchase ? (
           <Alert className="commerce-premium-alert">
             <BadgeCheck className="h-4 w-4" />
-            <AlertTitle>{t('subscription.purchaseOutcome.title')}</AlertTitle>
+            <AlertTitle>{t("subscription.purchaseOutcome.title")}</AlertTitle>
             <AlertDescription>{t(`subscription.purchaseOutcome.${effectiveLastPurchase.outcome}`)}</AlertDescription>
           </Alert>
         ) : null}
       </div>
 
-      <CommercePreviewDebugDialog
-        open={previewDebug.dialogOpen}
-        onOpenChange={previewDebug.setDialogOpen}
-        scenario={previewDebug.scenario}
-        onScenarioChange={previewDebug.setScenario}
-      />
+      <CommercePreviewDebugDialog open={previewDebug.dialogOpen} onOpenChange={previewDebug.setDialogOpen} scenario={previewDebug.scenario} onScenarioChange={previewDebug.setScenario} />
     </PageShell>
-  );
+  )
 }

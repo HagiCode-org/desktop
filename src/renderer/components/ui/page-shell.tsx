@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react';
-import { cn } from '@/lib/utils';
+import type { ReactNode } from "react"
+import { cn } from "@/lib/utils"
 
 interface PageShellProps {
-  children: ReactNode;
-  className?: string;
+  children: ReactNode
+  className?: string
 }
 
 /**
@@ -12,5 +12,5 @@ interface PageShellProps {
  * layout on the space the sidebar leaves them (`@4xl:`) instead of the window.
  */
 export function PageShell({ children, className }: PageShellProps) {
-  return <div className={cn('@container mx-auto w-full max-w-7xl space-y-4', className)}>{children}</div>;
+  return <div className={cn("@container mx-auto w-full max-w-7xl space-y-4", className)}>{children}</div>
 }

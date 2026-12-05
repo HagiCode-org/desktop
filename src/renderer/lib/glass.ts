@@ -47,7 +47,7 @@ export const glassCard = {
     before:to-transparent
     before:pointer-events-none
   `,
-};
+}
 
 /**
  * Glass button variants
@@ -97,7 +97,7 @@ export const glassButton = {
     after:via-white/10 after:to-transparent
     after:-translate-x-full after:animate-shimmer
   `,
-};
+}
 
 /**
  * Glass input variants
@@ -119,7 +119,7 @@ export const glassInput = {
     peer
     pt-6
   `,
-};
+}
 
 /**
  * Glass badge styles
@@ -162,7 +162,7 @@ export const glassBadge = {
     bg-blue-500/20 border-blue-500/30
     text-blue-500 dark:text-blue-400
   `,
-};
+}
 
 /**
  * Glass sidebar styles
@@ -195,7 +195,7 @@ export const glassSidebar = {
     hover:bg-accent/50 hover:backdrop-blur-sm
     hover:border-accent/30
   `,
-};
+}
 
 /**
  * Glass status indicator styles
@@ -236,7 +236,7 @@ export const glassStatus = {
     text-destructive
     after:bg-destructive/20
   `,
-};
+}
 
 /**
  * Glass overlay/backdrop styles
@@ -263,7 +263,7 @@ export const glassOverlay = {
     z-50
     flex items-center justify-center
   `,
-};
+}
 
 /**
  * Animation easing presets
@@ -277,7 +277,7 @@ export const easing = {
 
   /** Sharp ease for quick transitions */
   sharp: [0.4, 0, 0.2, 1],
-};
+}
 
 /**
  * Animation duration presets (in seconds)
@@ -287,7 +287,7 @@ export const duration = {
   normal: 0.2,
   slow: 0.3,
   slower: 0.5,
-};
+}
 
 /**
  * Combine multiple glass classes with conditional logic
@@ -303,5 +303,5 @@ export const duration = {
  * );
  */
 export function glass(...classes: (string | false | undefined | null)[]): string {
-  return classes.filter(Boolean).join(' ');
+  return classes.filter(Boolean).join(" ")
 }

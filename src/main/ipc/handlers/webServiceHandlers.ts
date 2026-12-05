@@ -1,41 +1,41 @@
-import { electron } from '../../../electron-api.js';
-import type { BrowserWindow } from 'electron';
-import log from 'electron-log';
-import { PCodeWebServiceManager, StartupPhase, type ProcessInfo, type WebServiceConfig } from '../../web-service-manager.js';
-import { VersionManager } from '../../version-manager.js';
-import { ConfigManager } from '../../config.js';
-import { manifestReader } from '../../manifest-reader.js';
-import { buildStartupFailurePayload, type StartupFailurePayload } from '../../startup-failure-payload.js';
-import { setServerStatus, setServiceUrl } from '../../tray.js';
-import { DEFAULT_WEB_SERVICE_HOST, DEFAULT_WEB_SERVICE_PORT } from '../../../types/web-service-network.js';
+import { electron } from "../../../electron-api.js"
+import type { BrowserWindow } from "electron"
+import log from "electron-log"
+import { PCodeWebServiceManager, StartupPhase, type ProcessInfo, type WebServiceConfig } from "../../web-service-manager.js"
+import { VersionManager } from "../../version-manager.js"
+import { ConfigManager } from "../../config.js"
+import { manifestReader } from "../../manifest-reader.js"
+import { buildStartupFailurePayload, type StartupFailurePayload } from "../../startup-failure-payload.js"
+import { setServerStatus, setServiceUrl } from "../../tray.js"
+import { DEFAULT_WEB_SERVICE_HOST, DEFAULT_WEB_SERVICE_PORT } from "../../../types/web-service-network.js"
 
-const { ipcMain } = electron;
+const { ipcMain } = electron
 
 interface StartServiceError {
-  type: string;
-  details: string;
+  type: string
+  details: string
 }
 
 export interface StartWebServiceResponse {
-  success: boolean;
-  error?: StartServiceError;
-  startupFailure?: StartupFailurePayload;
+  success: boolean
+  error?: StartServiceError
+  startupFailure?: StartupFailurePayload
 }
 
 export interface WebServiceConfigUpdateResponse {
-  success: boolean;
-  error: string | null;
-  errorCode?: 'invalid-listen-host' | 'invalid-port' | 'unknown';
+  success: boolean
+  error: string | null
+  errorCode?: "invalid-listen-host" | "invalid-port" | "unknown"
 }
 
 // Module state
 interface WebServiceHandlerState {
-  webServiceManager: PCodeWebServiceManager | null;
-  versionManager: VersionManager | null;
-  mainWindow: BrowserWindow | null;
-  configManager: ConfigManager | null;
-  setServerStatusFn?: (status: string, url?: string | null) => void;
-  setServiceUrlFn?: (url: string | null) => void;
+  webServiceManager: PCodeWebServiceManager | null
+  versionManager: VersionManager | null
+  mainWindow: BrowserWindow | null
+  configManager: ConfigManager | null
+  setServerStatusFn?: (status: string, url?: string | null) => void
+  setServiceUrlFn?: (url: string | null) => void
 }
 
 const state: WebServiceHandlerState = {
@@ -43,7 +43,7 @@ const state: WebServiceHandlerState = {
   versionManager: null,
   mainWindow: null,
   configManager: null,
-};
+}
 
 /**
  * Initialize web service handlers with dependencies
@@ -54,39 +54,39 @@ export function initWebServiceHandlers(
   mainWindow: BrowserWindow | null,
   configManager: ConfigManager | null,
   setServerStatusFn?: (status: string, url?: string | null) => void,
-  setServiceUrlFn?: (url: string | null) => void
+  setServiceUrlFn?: (url: string | null) => void,
 ): void {
-  state.webServiceManager = webServiceManager;
-  state.versionManager = versionManager;
-  state.mainWindow = mainWindow;
-  state.configManager = configManager;
-  state.setServerStatusFn = setServerStatusFn;
-  state.setServiceUrlFn = setServiceUrlFn;
+  state.webServiceManager = webServiceManager
+  state.versionManager = versionManager
+  state.mainWindow = mainWindow
+  state.configManager = configManager
+  state.setServerStatusFn = setServerStatusFn
+  state.setServiceUrlFn = setServiceUrlFn
 }
 
 /**
  * Register web service control IPC handlers
  */
 export function registerWebServiceHandlers(deps: {
-  webServiceManager: PCodeWebServiceManager | null;
-  versionManager: VersionManager | null;
-  mainWindow: BrowserWindow | null;
-  configManager: ConfigManager | null;
-  setServerStatus?: (status: string, url?: string | null) => void;
-  setServiceUrl?: (url: string | null) => void;
+  webServiceManager: PCodeWebServiceManager | null
+  versionManager: VersionManager | null
+  mainWindow: BrowserWindow | null
+  configManager: ConfigManager | null
+  setServerStatus?: (status: string, url?: string | null) => void
+  setServiceUrl?: (url: string | null) => void
 }): void {
-  state.webServiceManager = deps.webServiceManager;
-  state.versionManager = deps.versionManager;
-  state.mainWindow = deps.mainWindow;
-  state.configManager = deps.configManager;
-  state.setServerStatusFn = deps.setServerStatus;
-  state.setServiceUrlFn = deps.setServiceUrl;
+  state.webServiceManager = deps.webServiceManager
+  state.versionManager = deps.versionManager
+  state.mainWindow = deps.mainWindow
+  state.configManager = deps.configManager
+  state.setServerStatusFn = deps.setServerStatus
+  state.setServiceUrlFn = deps.setServiceUrl
 
   // Get web service status handler
-  ipcMain.handle('get-web-service-status', async () => {
+  ipcMain.handle("get-web-service-status", async () => {
     if (!state.webServiceManager) {
       return {
-        status: 'stopped',
+        status: "stopped",
         uptime: 0,
         startTime: null,
         pid: null,
@@ -95,14 +95,14 @@ export function registerWebServiceHandlers(deps: {
         phase: StartupPhase.Idle,
         host: DEFAULT_WEB_SERVICE_HOST,
         port: DEFAULT_WEB_SERVICE_PORT,
-      } as ProcessInfo;
+      } as ProcessInfo
     }
     try {
-      return await state.webServiceManager.getStatus();
+      return await state.webServiceManager.getStatus()
     } catch (error) {
-      console.error('Failed to get web service status:', error);
+      console.error("Failed to get web service status:", error)
       return {
-        status: 'error',
+        status: "error",
         uptime: 0,
         startTime: null,
         pid: null,
@@ -111,226 +111,222 @@ export function registerWebServiceHandlers(deps: {
         phase: StartupPhase.Error,
         host: DEFAULT_WEB_SERVICE_HOST,
         port: DEFAULT_WEB_SERVICE_PORT,
-      } as ProcessInfo;
+      } as ProcessInfo
     }
-  });
+  })
 
   // Start web service handler
-  ipcMain.handle('start-web-service', async (_, force?: boolean) => {
+  ipcMain.handle("start-web-service", async (_, force?: boolean) => {
     if (!state.webServiceManager) {
       return {
         success: false,
-        error: { type: 'manager-not-initialized', details: 'Web service manager not initialized' }
-      } as StartWebServiceResponse;
+        error: { type: "manager-not-initialized", details: "Web service manager not initialized" },
+      } as StartWebServiceResponse
     }
 
     if (!state.versionManager) {
       return {
         success: false,
-        error: { type: 'version-manager-not-initialized', details: 'Version manager not initialized' }
-      } as StartWebServiceResponse;
+        error: { type: "version-manager-not-initialized", details: "Version manager not initialized" },
+      } as StartWebServiceResponse
     }
 
     try {
-      const activeVersion = await state.versionManager.getActiveVersion();
-      const activeRuntime = await state.versionManager.getActiveRuntimeDescriptor();
+      const activeVersion = await state.versionManager.getActiveVersion()
+      const activeRuntime = await state.versionManager.getActiveRuntimeDescriptor()
 
       if (!activeVersion || !activeRuntime) {
-        log.warn('[WebServiceHandlers] No active version found, cannot start web service');
+        log.warn("[WebServiceHandlers] No active version found, cannot start web service")
         return {
           success: false,
-          error: { type: 'no-active-version', details: 'No active version found. Please install and activate a version first.' }
-        } as StartWebServiceResponse;
+          error: { type: "no-active-version", details: "No active version found. Please install and activate a version first." },
+        } as StartWebServiceResponse
       }
 
-      state.webServiceManager.setActiveRuntime(activeRuntime);
+      state.webServiceManager.setActiveRuntime(activeRuntime)
 
-      const manifest = await manifestReader.readManifest(activeRuntime.rootPath);
+      const manifest = await manifestReader.readManifest(activeRuntime.rootPath)
       if (manifest) {
-        const entryPoint = manifestReader.parseEntryPoint(manifest);
-        state.webServiceManager.setEntryPoint(entryPoint);
+        const entryPoint = manifestReader.parseEntryPoint(manifest)
+        state.webServiceManager.setEntryPoint(entryPoint)
       } else {
-        log.warn('[WebServiceHandlers] No manifest found, startup metadata may be limited');
-        state.webServiceManager.setEntryPoint(null);
+        log.warn("[WebServiceHandlers] No manifest found, startup metadata may be limited")
+        state.webServiceManager.setEntryPoint(null)
       }
 
-      log.info('[WebServiceHandlers] Starting web service with version:', activeVersion.id, 'at path:', activeVersion.installedPath);
+      log.info("[WebServiceHandlers] Starting web service with version:", activeVersion.id, "at path:", activeVersion.installedPath)
 
-      const result = await state.webServiceManager.start();
+      const result = await state.webServiceManager.start()
 
-      const status = await state.webServiceManager.getStatus();
-      state.mainWindow?.webContents.send('web-service-status-changed', status);
+      const status = await state.webServiceManager.getStatus()
+      state.mainWindow?.webContents.send("web-service-status-changed", status)
 
       if (state.setServerStatusFn) {
-        state.setServerStatusFn(status.status, status.url);
+        state.setServerStatusFn(status.status, status.url)
       } else {
-        setServerStatus(status.status, status.url);
+        setServerStatus(status.status, status.url)
       }
       if (state.setServiceUrlFn) {
-        state.setServiceUrlFn(status.url);
+        state.setServiceUrlFn(status.url)
       } else {
-        setServiceUrl(status.url);
+        setServiceUrl(status.url)
       }
 
       if (!result.success) {
-        const startupFailure = buildStartupFailurePayload(result, status.port);
+        const startupFailure = buildStartupFailurePayload(result, status.port)
         return {
           success: false,
-          error: { type: 'startup-failed', details: startupFailure.summary },
+          error: { type: "startup-failed", details: startupFailure.summary },
           startupFailure,
-        } as StartWebServiceResponse;
+        } as StartWebServiceResponse
       }
 
-      return { success: true } as StartWebServiceResponse;
+      return { success: true } as StartWebServiceResponse
     } catch (error) {
-      log.error('Failed to start web service:', error);
+      log.error("Failed to start web service:", error)
       return {
         success: false,
         error: {
-          type: 'unknown',
-          details: error instanceof Error ? error.message : String(error)
-        }
-      } as StartWebServiceResponse;
+          type: "unknown",
+          details: error instanceof Error ? error.message : String(error),
+        },
+      } as StartWebServiceResponse
     }
-  });
+  })
 
   // Stop web service handler
-  ipcMain.handle('stop-web-service', async () => {
+  ipcMain.handle("stop-web-service", async () => {
     if (!state.webServiceManager) {
-      return false;
+      return false
     }
     try {
-      const result = await state.webServiceManager.stop();
-      const status = await state.webServiceManager.getStatus();
-      state.mainWindow?.webContents.send('web-service-status-changed', status);
+      const result = await state.webServiceManager.stop()
+      const status = await state.webServiceManager.getStatus()
+      state.mainWindow?.webContents.send("web-service-status-changed", status)
 
       if (state.setServerStatusFn) {
-        state.setServerStatusFn(status.status);
+        state.setServerStatusFn(status.status)
       } else {
-        setServerStatus(status.status);
+        setServerStatus(status.status)
       }
       if (state.setServiceUrlFn) {
-        state.setServiceUrlFn(null);
+        state.setServiceUrlFn(null)
       } else {
-        setServiceUrl(null);
+        setServiceUrl(null)
       }
 
-      return result;
+      return result
     } catch (error) {
-      console.error('Failed to stop web service:', error);
-      return false;
+      console.error("Failed to stop web service:", error)
+      return false
     }
-  });
+  })
 
   // Restart web service handler
-  ipcMain.handle('restart-web-service', async () => {
+  ipcMain.handle("restart-web-service", async () => {
     if (!state.webServiceManager) {
-      return false;
+      return false
     }
     try {
-      const result = await state.webServiceManager.restart();
-      const status = await state.webServiceManager.getStatus();
-      state.mainWindow?.webContents.send('web-service-status-changed', status);
+      const result = await state.webServiceManager.restart()
+      const status = await state.webServiceManager.getStatus()
+      state.mainWindow?.webContents.send("web-service-status-changed", status)
 
       if (state.setServerStatusFn) {
-        state.setServerStatusFn(status.status, status.url);
+        state.setServerStatusFn(status.status, status.url)
       } else {
-        setServerStatus(status.status, status.url);
+        setServerStatus(status.status, status.url)
       }
       if (state.setServiceUrlFn) {
-        state.setServiceUrlFn(status.url);
+        state.setServiceUrlFn(status.url)
       } else {
-        setServiceUrl(status.url);
+        setServiceUrl(status.url)
       }
 
-      return result;
+      return result
     } catch (error) {
-      console.error('Failed to restart web service:', error);
-      return false;
+      console.error("Failed to restart web service:", error)
+      return false
     }
-  });
+  })
 
   // Get web service version handler
-  ipcMain.handle('get-web-service-version', async () => {
+  ipcMain.handle("get-web-service-version", async () => {
     if (!state.webServiceManager) {
-      return 'unknown';
+      return "unknown"
     }
     try {
-      return await state.webServiceManager.getVersion();
+      return await state.webServiceManager.getVersion()
     } catch (error) {
-      console.error('Failed to get web service version:', error);
-      return 'unknown';
+      console.error("Failed to get web service version:", error)
+      return "unknown"
     }
-  });
+  })
 
   // Get web service URL handler
-  ipcMain.handle('get-web-service-url', async () => {
+  ipcMain.handle("get-web-service-url", async () => {
     if (!state.webServiceManager) {
-      return null;
+      return null
     }
     try {
-      const status = await state.webServiceManager.getStatus();
-      return status.url;
+      const status = await state.webServiceManager.getStatus()
+      return status.url
     } catch (error) {
-      console.error('Failed to get web service URL:', error);
-      return null;
+      console.error("Failed to get web service URL:", error)
+      return null
     }
-  });
+  })
 
   // Check web service port handler
-  ipcMain.handle('check-web-service-port', async () => {
+  ipcMain.handle("check-web-service-port", async () => {
     if (!state.webServiceManager) {
       return {
         port: 5000,
         available: false,
-        error: 'Web service manager not initialized'
-      };
+        error: "Web service manager not initialized",
+      }
     }
     try {
-      const status = await state.webServiceManager.getStatus();
-      const available = await state.webServiceManager.checkPortAvailable(status.port);
+      const status = await state.webServiceManager.getStatus()
+      const available = await state.webServiceManager.checkPortAvailable(status.port)
       return {
         host: status.host,
         port: status.port,
         available,
-        error: null
-      };
+        error: null,
+      }
     } catch (error) {
-      console.error('Failed to check port:', error);
+      console.error("Failed to check port:", error)
       return {
         host: DEFAULT_WEB_SERVICE_HOST,
         port: 5000,
         available: false,
-        error: error instanceof Error ? error.message : String(error)
-      };
+        error: error instanceof Error ? error.message : String(error),
+      }
     }
-  });
+  })
 
   // Set web service config handler
-  ipcMain.handle('set-web-service-config', async (_, config: Partial<WebServiceConfig>) => {
+  ipcMain.handle("set-web-service-config", async (_, config: Partial<WebServiceConfig>) => {
     if (!state.webServiceManager) {
-      return { success: false, error: 'Web service manager not initialized', errorCode: 'unknown' } satisfies WebServiceConfigUpdateResponse;
+      return { success: false, error: "Web service manager not initialized", errorCode: "unknown" } satisfies WebServiceConfigUpdateResponse
     }
     try {
-      await state.webServiceManager.updateConfig(config);
-      const status = await state.webServiceManager.getStatus();
-      state.mainWindow?.webContents.send('web-service-status-changed', status);
-      return { success: true, error: null } satisfies WebServiceConfigUpdateResponse;
+      await state.webServiceManager.updateConfig(config)
+      const status = await state.webServiceManager.getStatus()
+      state.mainWindow?.webContents.send("web-service-status-changed", status)
+      return { success: true, error: null } satisfies WebServiceConfigUpdateResponse
     } catch (error) {
-      console.error('Failed to update web service config:', error);
-      const message = error instanceof Error ? error.message : String(error);
-      const errorCode = message.includes('listen host')
-        ? 'invalid-listen-host'
-        : message.includes('Port must be between')
-          ? 'invalid-port'
-          : 'unknown';
+      console.error("Failed to update web service config:", error)
+      const message = error instanceof Error ? error.message : String(error)
+      const errorCode = message.includes("listen host") ? "invalid-listen-host" : message.includes("Port must be between") ? "invalid-port" : "unknown"
       return {
         success: false,
         error: message,
         errorCode,
-      } satisfies WebServiceConfigUpdateResponse;
+      } satisfies WebServiceConfigUpdateResponse
     }
-  });
+  })
 
-  console.log('[IPC] Web service handlers registered');
+  console.log("[IPC] Web service handlers registered")
 }

@@ -1,15 +1,15 @@
-import { Progress } from '../ui/progress';
+import { Progress } from "../ui/progress"
 
 interface OnboardingProgressProps {
-  currentStepNumber: number;
-  totalSteps: number;
-  currentStepLabel: string;
+  currentStepNumber: number
+  totalSteps: number
+  currentStepLabel: string
 }
 
 function OnboardingProgress({ currentStepNumber, totalSteps, currentStepLabel }: OnboardingProgressProps) {
-  const normalizedTotalSteps = Math.max(totalSteps, 1);
-  const steps = Array.from({ length: normalizedTotalSteps }, (_, i) => i + 1);
-  const progressValue = Math.min(100, Math.max(0, (currentStepNumber / normalizedTotalSteps) * 100));
+  const normalizedTotalSteps = Math.max(totalSteps, 1)
+  const steps = Array.from({ length: normalizedTotalSteps }, (_, i) => i + 1)
+  const progressValue = Math.min(100, Math.max(0, (currentStepNumber / normalizedTotalSteps) * 100))
 
   return (
     <div className="min-w-[220px] rounded-xl border bg-muted/30 px-4 py-3">
@@ -27,7 +27,7 @@ function OnboardingProgress({ currentStepNumber, totalSteps, currentStepLabel }:
               key={step}
               className={`
                 h-2.5 w-2.5 rounded-full transition-colors duration-200
-                ${step <= currentStepNumber ? 'bg-primary' : 'bg-muted-foreground/30'}
+                ${step <= currentStepNumber ? "bg-primary" : "bg-muted-foreground/30"}
               `}
             />
           ))}
@@ -36,7 +36,7 @@ function OnboardingProgress({ currentStepNumber, totalSteps, currentStepLabel }:
 
       <Progress value={progressValue} aria-label={`${currentStepNumber}/${normalizedTotalSteps}`} className="mt-3 h-1.5 bg-muted" />
     </div>
-  );
+  )
 }
 
-export default OnboardingProgress;
+export default OnboardingProgress
