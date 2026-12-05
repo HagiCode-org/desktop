@@ -14,6 +14,7 @@ import {
   findManagedNpmPackage,
 } from '../shared/npm-managed-packages.js';
 import { readAgentCliMetadata } from './agent-cli-metadata-reader.js';
+import { detectBundledServerTools } from './bundled-server-tools.js';
 import type { AgentCliMetadataReadResult } from '../types/agent-cli-metadata.js';
 import {
   onVendoredRuntimeActivationProgress,
@@ -211,6 +212,8 @@ export class DependencyManagementService {
     const mirrorSettings = this.getMirrorSettings();
     // A failed probe must never block the snapshot; the notice is informational only.
     const existingNpmHagi = await this.probeExistingNpmHagi().catch(() => null);
+    // Read-only and never throws; the tools it reports are information only and never affect readiness.
+    const bundledTools = detectBundledServerTools(this.resolveServerPackageRoot());
 
     return {
       environment,
@@ -220,6 +223,7 @@ export class DependencyManagementService {
       mirrorSettings,
       activeRuntimeActivation: null,
       existingNpmHagi,
+      bundledTools,
       generatedAt: new Date().toISOString(),
     };
   }
@@ -351,6 +355,11 @@ export class DependencyManagementService {
   }
 
 
+  /**
+   * PATH audit (bundled OpenSpec and Skills): this environment inherits `PATH` unchanged and never prepends the managed
+   * npm bin directory, so a managed copy cannot precede the Server package's `bin/`. The managed npm bin is only used to
+   * locate executables (see `resolveManagedCliExecutablePath`), never to build a `PATH`.
+   */
   private buildExternalCommandEnv(): NodeJS.ProcessEnv {
     const env: NodeJS.ProcessEnv = { ...process.env };
 

@@ -35,14 +35,12 @@ function requiredEntry(id: string, packageName: string, version: string) {
   };
 }
 
-/** Mirrors the seed shape: the two required tools, one npm Agent CLI and the Oh My Pi installer. */
+/** Mirrors the seed shape: one npm Agent CLI and the Oh My Pi installer. The seed has no openspec or skills entry. */
 function validDocument(): Record<string, unknown> {
   return {
     $schema: '../schemas/agent-cli-metadata-v1.json',
     schemaVersion: 1,
     clis: [
-      requiredEntry('openspec', '@fission-ai/openspec', '1.3.1'),
-      requiredEntry('skills', 'skills', '1.5.1'),
       {
         ...npm('@openai/codex', '0.135.0'),
         id: 'codex',
@@ -121,7 +119,7 @@ describe('readAgentCliMetadata from the installed Server package', () => {
     assert.equal(result.status, 'ready');
     if (result.status !== 'ready') return;
     assert.equal(result.path, path.join(dir, FILE_NAME));
-    assert.deepEqual(result.clis.map((entry) => entry.id), ['openspec', 'skills', 'codex', 'omp']);
+    assert.deepEqual(result.clis.map((entry) => entry.id), ['codex', 'omp']);
     const codex = result.clis.find((entry) => entry.id === 'codex');
     assert.deepEqual(codex?.install, { kind: 'npm', spec: '@openai/codex@0.135.0', args: [] });
     const omp = result.clis.find((entry) => entry.id === 'omp');
@@ -219,15 +217,13 @@ describe('readAgentCliMetadata from the installed Server package', () => {
     assertUnavailable(parse(document), 'invalid-metadata');
   });
 
-  it('rejects a required tool that is missing or not marked required', () => {
-    const missing = {
-      ...validDocument(),
-      clis: (validDocument().clis as Array<Record<string, unknown>>).filter((entry) => entry.id !== 'skills'),
-    };
-    assertUnavailable(parse(missing), 'invalid-metadata');
+  it('reads a file without openspec or skills as ready, because no entry is a required tool', () => {
+    const result = parse(validDocument());
 
-    const notRequired = withEntry(validDocument(), 'skills', { required: false });
-    assertUnavailable(parse(notRequired), 'invalid-metadata');
+    assert.equal(result.status, 'ready');
+    if (result.status !== 'ready') return;
+    assert.equal(result.clis.some((entry) => entry.id === 'openspec'), false);
+    assert.equal(result.clis.some((entry) => entry.id === 'skills'), false);
   });
 
   it('rejects an Agent CLI that is marked required', () => {
@@ -237,7 +233,7 @@ describe('readAgentCliMetadata from the installed Server package', () => {
 
   it('rejects duplicate entry ids and an empty clis list', () => {
     const clis = validDocument().clis as Array<Record<string, unknown>>;
-    assertUnavailable(parse({ ...validDocument(), clis: [...clis, clis[3]] }), 'invalid-metadata');
+    assertUnavailable(parse({ ...validDocument(), clis: [...clis, clis[1]] }), 'invalid-metadata');
     assertUnavailable(parse({ ...validDocument(), clis: [] }), 'invalid-metadata');
   });
 
@@ -261,22 +257,22 @@ describe('readAgentCliMetadata from the installed Server package', () => {
   });
 });
 
-describe('a stale hagi-cli entry from an older Server package', () => {
+describe('stale retired entries from an older Server package', () => {
   const staleHagiCli = requiredEntry('hagi-cli', '@hagicode/cli', '0.12.0');
+  const staleOpenspec = requiredEntry('openspec', '@fission-ai/openspec', '1.3.1');
+  const staleSkills = requiredEntry('skills', 'skills', '1.5.1');
+  const clisOf = () => validDocument().clis as Array<Record<string, unknown>>;
 
-  it('is ignored and does not make an otherwise valid file unavailable', () => {
-    const result = parse({
-      ...validDocument(),
-      clis: [...(validDocument().clis as Array<Record<string, unknown>>), staleHagiCli],
-    });
+  it('hagi-cli is ignored and does not make an otherwise valid file unavailable', () => {
+    const result = parse({ ...validDocument(), clis: [...clisOf(), staleHagiCli] });
 
     assert.equal(result.status, 'ready');
     if (result.status !== 'ready') return;
-    assert.deepEqual(result.clis.map((entry) => entry.id), ['openspec', 'skills', 'codex', 'omp']);
+    assert.deepEqual(result.clis.map((entry) => entry.id), ['codex', 'omp']);
     assert.equal(result.clis.some((entry) => entry.id === 'hagi-cli'), false);
   });
 
-  it('is ignored whatever its required flag or fields say', () => {
+  it('hagi-cli is ignored whatever its required flag or fields say', () => {
     const cases = [
       { ...staleHagiCli, required: false },
       { ...staleHagiCli, extraPin: '9.9.9' },
@@ -284,26 +280,45 @@ describe('a stale hagi-cli entry from an older Server package', () => {
       { ...staleHagiCli, install: { npm: { spec: '@evil/other@1.0.0', args: [] } } },
     ];
     for (const stale of cases) {
-      const result = parse({
-        ...validDocument(),
-        clis: [...(validDocument().clis as Array<Record<string, unknown>>), stale],
-      });
+      const result = parse({ ...validDocument(), clis: [...clisOf(), stale] });
       assert.equal(result.status, 'ready', `stale entry ${JSON.stringify(stale)} must not make the file invalid`);
     }
   });
 
-  it('is ignored in the middle of the list without shifting the other entries', () => {
-    const clis = validDocument().clis as Array<Record<string, unknown>>;
-    const result = parse({ ...validDocument(), clis: [clis[0], clis[1], staleHagiCli, ...clis.slice(2)] });
+  it('openspec and skills entries are ignored as retired, whatever their required flag or fields say', () => {
+    const cases: Array<Record<string, unknown>> = [
+      staleOpenspec,
+      staleSkills,
+      { ...staleOpenspec, required: false },
+      { ...staleSkills, extraPin: '9.9.9' },
+      { id: 'openspec', required: true },
+      { id: 'skills', required: false, minimumVersion: 'not-a-version' },
+      { ...staleSkills, install: { npm: { spec: '@evil/other@1.0.0', args: [] } } },
+    ];
+    for (const stale of cases) {
+      const result = parse({ ...validDocument(), clis: [...clisOf(), stale] });
+      assert.equal(result.status, 'ready', `stale entry ${JSON.stringify(stale)} must not make the file invalid`);
+      if (result.status !== 'ready') continue;
+      assert.deepEqual(result.clis.map((entry) => entry.id), ['codex', 'omp']);
+    }
+  });
+
+  it('stale entries in the middle of the list do not shift the other entries', () => {
+    const clis = clisOf();
+    const result = parse({
+      ...validDocument(),
+      clis: [clis[0], staleOpenspec, staleHagiCli, staleSkills, ...clis.slice(1)],
+    });
 
     assert.equal(result.status, 'ready');
     if (result.status !== 'ready') return;
-    assert.deepEqual(result.clis.map((entry) => entry.id), ['openspec', 'skills', 'codex', 'omp']);
+    assert.deepEqual(result.clis.map((entry) => entry.id), ['codex', 'omp']);
   });
 
-  it('does not relax the required set: a missing OpenSpec still makes the file unavailable', () => {
-    const clis = (validDocument().clis as Array<Record<string, unknown>>).filter((entry) => entry.id !== 'openspec');
-    assertUnavailable(parse({ ...validDocument(), clis: [...clis, staleHagiCli] }), 'invalid-metadata');
+  it('a non-retired entry marked required: true is still rejected, even with stale openspec and skills present', () => {
+    const clis = [...clisOf(), staleOpenspec, staleSkills];
+    const withRequiredCodex = clis.map((entry) => (entry.id === 'codex' ? { ...entry, required: true } : entry));
+    assertUnavailable(parse({ ...validDocument(), clis: withRequiredCodex }), 'invalid-metadata');
   });
 });
 
@@ -331,7 +346,7 @@ describe('the optional tools list', () => {
     assert.deepEqual(result.tools.map((entry) => entry.id), ['tokscale']);
     assert.equal(result.tools[0].required, false);
     assert.deepEqual(result.tools[0].install, { kind: 'npm', spec: '@tokscale/cli@4.23.1', args: [] });
-    assert.deepEqual(result.clis.map((entry) => entry.id), ['openspec', 'skills', 'codex', 'omp']);
+    assert.deepEqual(result.clis.map((entry) => entry.id), ['codex', 'omp']);
   });
 
   it('reads an absent tools key as an empty list', () => {

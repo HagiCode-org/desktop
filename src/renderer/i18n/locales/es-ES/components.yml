@@ -209,7 +209,11 @@ dependencyManagement:
     cmdShell: Símbolo del sistema (cmd)
     powershellShell: "Terminal de Windows PowerShell"
     destinationHint: "Copia este comando y ejecútalo en {{shell}}. Desktop no ejecuta los comandos copiados."
-    requiredLabel: Obligatorio
+  bundledTools:
+    title: "Incluido con tu paquete Server"
+    caption: "Solo lectura, proporcionado por el paquete Server"
+    versionUnknown: "versión desconocida"
+    notBundled: "El paquete Server instalado no incluye {{tool}}."
   status:
     installed: Instalado
     bundled: Incluido con el escritorio

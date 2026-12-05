@@ -241,10 +241,6 @@ dependencyManagement:
     title: "發現既有的 hagi 安裝"
     description: "本機發現透過 npm 安裝的 hagi。HagiCode 工作階段使用內建的 hagi 版本。既有安裝保持不變,您在自己的終端機中輸入的指令仍可能執行它。"
   packages:
-    openspec:
-      description: OpenSpec 提案、規格與任務流程 CLI。
-    skills:
-      description: Codex/Agent 技能管理 CLI。
     claudeCode:
       description: 用於 AI 輔助編碼會話的 Claude Code Agent CLI。
     codex:
@@ -289,8 +285,6 @@ dependencyManagement:
     groups:
       base:
         title: 基礎相依性
-      required:
-        title: "必要工具"
       agentCli:
         title: "可選 Agent CLI"
     tool: 工具
@@ -299,7 +293,6 @@ dependencyManagement:
   requirements:
     bannerTitle: "Server 套件中繼資料不可用"
     bannerDescription: "Desktop 無法讀取已安裝 Server 套件中的 agent-cli-metadata.json。在可讀取之前,安裝與更新操作保持停用;修復 Server 套件後請重新整理。"
-    requiredUnavailable: "Server 套件中繼資料無法讀取"
     optionalUnavailable: "在可讀取 Server 套件中繼資料之前,安裝與更新操作保持停用。"
   batchLog:
     title: 批量安裝日誌

@@ -209,7 +209,11 @@ dependencyManagement:
     cmdShell: Invite de commandes (cmd)
     powershellShell: "Terminal Windows PowerShell"
     destinationHint: "Copiez cette commande et exécutez-la dans {{shell}}. Desktop n'exécute pas les commandes copiées."
-    requiredLabel: Requis
+  bundledTools:
+    title: "Inclus avec votre paquet Server"
+    caption: "Lecture seule, fourni par le paquet Server"
+    versionUnknown: "version inconnue"
+    notBundled: "Le paquet Server installé n'inclut pas {{tool}}."
   status:
     installed: Installé
     bundled: Livré avec le bureau

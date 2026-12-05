@@ -4,7 +4,6 @@ import {
   AGENT_CLI_METADATA_FILE_NAME,
   AGENT_CLI_METADATA_SUPPORTED_SCHEMA_VERSION,
   OPTIONAL_MANAGED_TOOL_METADATA_IDS,
-  REQUIRED_MANAGED_CLI_METADATA_IDS,
   RETIRED_MANAGED_CLI_METADATA_IDS,
   type AgentCliMetadataEntry,
   type AgentCliMetadataInstallerPlatform,
@@ -148,19 +147,10 @@ function validateAgentCliMetadataDocument(value: unknown): {
     return [entry];
   });
 
-  // The required set is exactly the required tools, and only those entries may be required.
-  for (const requiredId of REQUIRED_MANAGED_CLI_METADATA_IDS) {
-    const entry = clis.find((item) => item.id === requiredId);
-    if (!entry || !entry.required) {
-      fail('invalid-metadata', `required tool "${requiredId}" must be present with required: true`);
-    }
-  }
+  // No entry is a required tool: Desktop manages Agent CLIs only, and every `clis` entry must read `required: false`.
   for (const entry of clis) {
-    if (entry.required && !(REQUIRED_MANAGED_CLI_METADATA_IDS as readonly string[]).includes(entry.id)) {
+    if (entry.required) {
       fail('invalid-metadata', `entry "${entry.id}" may not be required: true`);
-    }
-    if (!entry.required && (REQUIRED_MANAGED_CLI_METADATA_IDS as readonly string[]).includes(entry.id)) {
-      fail('invalid-metadata', `required tool "${entry.id}" must be required: true`);
     }
   }
 

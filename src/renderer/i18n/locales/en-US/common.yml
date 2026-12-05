@@ -241,10 +241,6 @@ dependencyManagement:
     title: "Existing hagi install found"
     description: "An npm-installed hagi was found on this computer. HagiCode sessions use the bundled hagi version. The existing install was left unchanged, so commands you type in your own terminal may still run it."
   packages:
-    openspec:
-      description: OpenSpec proposal, spec, and task workflow CLI.
-    skills:
-      description: Codex/Agent skill management CLI.
     claudeCode:
       description: Claude Code Agent CLI for AI-assisted coding sessions.
     codex:
@@ -289,8 +285,6 @@ dependencyManagement:
     groups:
       base:
         title: Base dependencies
-      required:
-        title: "Required tools"
       agentCli:
         title: "Optional Agent CLIs"
     tool: Tool
@@ -299,7 +293,6 @@ dependencyManagement:
   requirements:
     bannerTitle: "Server package metadata unavailable"
     bannerDescription: "Desktop cannot read agent-cli-metadata.json from the installed Server package. Install and update actions stay disabled until it can be read; refresh after repairing the Server package."
-    requiredUnavailable: "Server package metadata unreadable"
     optionalUnavailable: "Install and update are disabled until the Server package metadata can be read."
   batchLog:
     title: Batch install log

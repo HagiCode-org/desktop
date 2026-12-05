@@ -267,8 +267,6 @@ export class DependencyManager {
       'dotnet': DependencyType.DotNetRuntime,
       'node': DependencyType.NodeJs,
       'npm': DependencyType.NodeJs, // Treat npm as Node.js dependency
-      'openspec': DependencyType.CliTool,
-      'skills': DependencyType.CliTool,
     };
 
     if (keyMapping[key]) {

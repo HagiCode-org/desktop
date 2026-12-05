@@ -241,10 +241,6 @@ dependencyManagement:
     title: "기존 hagi 설치 발견"
     description: "이 컴퓨터에서 npm으로 설치된 hagi가 발견되었습니다. HagiCode 세션은 번들된 hagi 버전을 사용합니다. 기존 설치는 변경되지 않았으므로, 직접 연 터미널에서 입력한 명령은 여전히 이 버전을 실행할 수 있습니다."
   packages:
-    openspec:
-      description: OpenSpec 제안서, 사양, 작업 흐름 CLI.
-    skills:
-      description: Codex/상담원 스킬 관리 CLI.
     claudeCode:
       description: Claude Code 에이전트 CLI는 AI 지원 코딩 세션을 위한 것입니다.
     codex:
@@ -289,8 +285,6 @@ dependencyManagement:
     groups:
       base:
         title: 기본 의존성
-      required:
-        title: "필수 도구"
       agentCli:
         title: "선택 Agent CLI"
     tool: 도구
@@ -299,7 +293,6 @@ dependencyManagement:
   requirements:
     bannerTitle: "Server 패키지 메타데이터를 사용할 수 없음"
     bannerDescription: "Desktop이 설치된 Server 패키지의 agent-cli-metadata.json을 읽을 수 없습니다. 읽을 수 있을 때까지 설치와 업데이트가 비활성화됩니다. Server 패키지를 복구한 뒤 새로고침하세요."
-    requiredUnavailable: "Server 패키지 메타데이터를 읽을 수 없음"
     optionalUnavailable: "Server 패키지 메타데이터를 읽을 수 있을 때까지 설치와 업데이트가 비활성화됩니다."
   batchLog:
     title: 일괄 설치 로그

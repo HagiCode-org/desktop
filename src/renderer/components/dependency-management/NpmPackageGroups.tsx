@@ -91,7 +91,6 @@ export function NpmPackageTable({ titleKey = 'dependencyManagement.packageTable.
                   <TableCell className="align-top">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{item.definition.displayName}</span>
-                      {item.definition.required === true ? <Badge variant="outline">★ {t('dependencyManagement.batch.requiredLabel', { ns: 'components' })}</Badge> : null}
                       {selectable
                         ? <Badge variant={packageBadgeVariant(item)}>{t(`dependencyManagement.packageStatus.${status}`)}</Badge>
                         : <Badge variant="destructive">{t('dependencyManagement.packageStatus.requirementsUnavailable')}</Badge>}

@@ -241,10 +241,6 @@ dependencyManagement:
     title: "Instalação existente do hagi encontrada"
     description: "Foi encontrado um hagi instalado via npm neste computador. As sessões do HagiCode usam a versão do hagi incluída. A instalação existente não foi alterada, então os comandos digitados no seu próprio terminal ainda podem executá-la."
   packages:
-    openspec:
-      description: OpenSpec proposta, especificações e fluxo de trabalho de tarefas CLI.
-    skills:
-      description: Codex/Gerenciamento de habilidades do agente CLI.
     claudeCode:
       description: Claude Code Agente CLI para sessões de codificação assistidas por AI.
     codex:
@@ -289,8 +285,6 @@ dependencyManagement:
     groups:
       base:
         title: Dependências básicas
-      required:
-        title: "Ferramentas obrigatórias"
       agentCli:
         title: "Agent CLIs opcionais"
     tool: Ferramenta
@@ -299,7 +293,6 @@ dependencyManagement:
   requirements:
     bannerTitle: "Metadados do pacote Server indisponíveis"
     bannerDescription: "O Desktop não consegue ler o agent-cli-metadata.json no pacote Server instalado. Instalação e atualização permanecem desativadas até que o arquivo possa ser lido; atualize após reparar o pacote Server."
-    requiredUnavailable: "Metadados do pacote Server ilegíveis"
     optionalUnavailable: "Instalação e atualização ficam desativadas até que os metadados do pacote Server possam ser lidos."
   batchLog:
     title: Registro de instalação em lote

@@ -163,29 +163,27 @@ describe('missing start dependency classification', () => {
     });
   });
 
-  it('maps unsatisfied required managed packages to cli-tool with their count', () => {
-    assert.deepEqual(classifyMissingStartDependencies({ reason: 'required-packages', unsatisfiedCount: 3 }), {
-      missingDependency: 'cli-tool',
-      missingCount: 3,
-    });
-  });
-
-  it('falls back to unknown when the dependency service is uninitialized or no package is unsatisfied', () => {
+  it('falls back to unknown when the dependency service is uninitialized', () => {
     assert.deepEqual(classifyMissingStartDependencies({ reason: 'service-uninitialized' }), {
       missingDependency: 'unknown',
       missingCount: 1,
     });
-    assert.deepEqual(classifyMissingStartDependencies({ reason: 'required-packages', unsatisfiedCount: 0 }), {
-      missingDependency: 'unknown',
-      missingCount: 1,
-    });
+  });
+
+  it('never classifies a start failure as cli-tool, because no managed npm package is required to start', () => {
+    const inputs = [
+      { reason: 'environment-unavailable' as const },
+      { reason: 'service-uninitialized' as const },
+    ];
+    for (const input of inputs) {
+      assert.notEqual(classifyMissingStartDependencies(input).missingDependency, 'cli-tool');
+    }
   });
 
   it('produces values the catalog accepts for web_service_start_finished', () => {
     const spec = TELEMETRY_EVENT_CATALOG.web_service_start_finished.properties;
     for (const input of [
       { reason: 'environment-unavailable' as const },
-      { reason: 'required-packages' as const, unsatisfiedCount: 2 },
       { reason: 'service-uninitialized' as const },
     ]) {
       const detail = classifyMissingStartDependencies(input);

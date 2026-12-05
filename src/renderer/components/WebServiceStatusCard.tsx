@@ -150,9 +150,8 @@ const WebServiceStatusCard: React.FC = () => {
     : null;
   const effectiveNetworkConfigError = networkConfigError || customListenHostError || portValidationError;
   const normalizedCurrentHost = normalizeListenHost(webServiceInfo.host) || DEFAULT_WEB_SERVICE_HOST;
-  const hasBlockingDependencyReadiness = dependencyReadiness !== null && (
-    !dependencyReadiness.environmentAvailable || !dependencyReadiness.requiredReady
-  );
+  // Only the managed environment blocks start; OpenSpec and Skills ship with the Server package.
+  const hasBlockingDependencyReadiness = dependencyReadiness !== null && !dependencyReadiness.environmentAvailable;
   const isNetworkConfigDirty = (
     (normalizedPendingHost ?? pendingHostValue) !== normalizedCurrentHost ||
     (!Number.isNaN(pendingPort) && pendingPort !== webServiceInfo.port)

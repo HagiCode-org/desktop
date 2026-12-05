@@ -3,8 +3,14 @@ import {
   getManagedPackageInstallArgs,
   isManagedPackageVersionSatisfied,
 } from '../../../shared/npm-managed-packages.js';
+import {
+  BUNDLED_SERVER_TOOL_IDS,
+} from '../../../types/dependency-management.js';
 import type {
+  BundledServerToolId,
+  BundledServerToolInfo,
   ExistingNpmHagiInstall,
+  ManagedCliRequirementsStatus,
   ManagedNpmPackageDefinition,
   ManagedNpmPackageId,
   ManagedNpmPackageStatusSnapshot,
@@ -126,10 +132,6 @@ export function managedPackageRowClassName(item: ManagedNpmPackageStatusSnapshot
     return 'bg-amber-500/10 hover:bg-amber-500/15';
   }
 
-  if (item.definition.required === true && displayStatus === 'not-installed') {
-    return 'bg-red-500/10 hover:bg-red-500/15';
-  }
-
   return 'hover:bg-muted/50';
 }
 
@@ -183,7 +185,7 @@ export function evaluateDependencyRepairIntent(
   };
 }
 
-export type DependencyManagementSelectionGroup = 'required' | 'base' | 'agent-cli';
+export type DependencyManagementSelectionGroup = 'base' | 'agent-cli';
 
 export interface ManagedPackageLink {
   kind: 'homepage' | 'docs';
@@ -220,17 +222,24 @@ function isHttpsUrl(value: string): boolean {
 }
 
 /** Translation key for the explanatory note on a row whose requirements cannot be read. */
-export function getRequirementsUnavailableNoticeKey(definition: ManagedNpmPackageDefinition): string {
-  return definition.required === true
-    ? 'dependencyManagement.requirements.requiredUnavailable'
-    : 'dependencyManagement.requirements.optionalUnavailable';
+export function getRequirementsUnavailableNoticeKey(_definition: ManagedNpmPackageDefinition): string {
+  return 'dependencyManagement.requirements.optionalUnavailable';
 }
 
 export function splitManagedPackageGroups(packages: readonly ManagedNpmPackageStatusSnapshot[]) {
-  const requiredPackages = packages.filter((item) => item.definition.required === true);
-  const agentCliPackages = packages.filter((item) => item.definition.required !== true && item.definition.category === 'agent-cli');
-  const basePackages = packages.filter((item) => item.definition.required !== true && item.definition.category !== 'agent-cli');
-  return { requiredPackages, basePackages, agentCliPackages };
+  const agentCliPackages = packages.filter((item) => item.definition.category === 'agent-cli');
+  const basePackages = packages.filter((item) => item.definition.category !== 'agent-cli');
+  return { basePackages, agentCliPackages };
+}
+
+/** Bundled tool ids that the snapshot does not list, in display order. */
+export function getAbsentBundledToolIds(bundledTools: readonly BundledServerToolInfo[]): BundledServerToolId[] {
+  return BUNDLED_SERVER_TOOL_IDS.filter((id) => !bundledTools.some((tool) => tool.id === id));
+}
+
+/** A Server package is installed unless the metadata reader found no package root at all. */
+export function isServerPackageInstalled(requirements: ManagedCliRequirementsStatus): boolean {
+  return !(requirements.status === 'unavailable' && requirements.reason === 'no-server-package');
 }
 
 /** Definitions whose metadata is unavailable never reach the batch install command. */

@@ -241,10 +241,6 @@ dependencyManagement:
     title: "既存の hagi インストールが見つかりました"
     description: "npm でインストールされた hagi がこのコンピューターで見つかりました。HagiCode のセッションは同梱の hagi を使用します。既存のインストールは変更されていないため、ご自身のターミナルで入力したコマンドでは引き続きこちらが実行される場合があります。"
   packages:
-    openspec:
-      description: OpenSpec 提案書、仕様書、およびタスクのワークフロー CLI。
-    skills:
-      description: Codex/エージェントのスキル管理 CLI。
     claudeCode:
       description: Claude Code エージェント CLI（AI 支援コーディング セッション用）。
     codex:
@@ -289,8 +285,6 @@ dependencyManagement:
     groups:
       base:
         title: 基本依存関係
-      required:
-        title: "必須ツール"
       agentCli:
         title: "オプションの Agent CLI"
     tool: ツール
@@ -299,7 +293,6 @@ dependencyManagement:
   requirements:
     bannerTitle: "Server パッケージのメタデータを利用できません"
     bannerDescription: "Desktop はインストール済みの Server パッケージにある agent-cli-metadata.json を読み取れません。読み取れるようになるまで、インストールと更新は無効のままです。Server パッケージを修復してから再読み込みしてください。"
-    requiredUnavailable: "Server パッケージのメタデータを読み取れません"
     optionalUnavailable: "Server パッケージのメタデータを読み取れるまで、インストールと更新は無効です。"
   batchLog:
     title: バッチインストールログ

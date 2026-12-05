@@ -4,18 +4,22 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { NpmPackageTable } from '@/components/dependency-management/NpmPackageGroups';
+import { BUNDLED_SERVER_TOOL_DISPLAY_NAMES } from '../../../../types/dependency-management.js';
+import { getAbsentBundledToolIds, isServerPackageInstalled } from '../../../components/dependency-management/dependencyManagementPageModel';
 import type { DependencyManagementTabProps } from '../types';
 
 export default function CliPackagesTab({
-  requiredPackages, basePackages, agentCliPackages, requiredHighlightedPackageIds, baseHighlightedPackageIds, agentCliHighlightedPackageIds,
+  bundledTools, basePackages, agentCliPackages, baseHighlightedPackageIds, agentCliHighlightedPackageIds,
   selectedPackageIds, onSelectionChange, onGenerateBatchCommand, onRefresh, isRefreshing,
   snapshot, onUpdateMirrorSettings, isSavingMirrorSettings, mirrorSaveError,
 }: DependencyManagementTabProps) {
   const { t } = useTranslation(['common', 'components']);
-  const requiredIds = new Set(requiredPackages.map((item) => item.id));
   const baseIds = new Set(basePackages.map((item) => item.id));
   const agentIds = new Set(agentCliPackages.map((item) => item.id));
   const requirementsUnavailable = snapshot.requirements.status === 'unavailable';
+  const serverPackageInstalled = isServerPackageInstalled(snapshot.requirements);
+  const absentBundledToolIds = getAbsentBundledToolIds(bundledTools);
+  const showBundledBlock = serverPackageInstalled || bundledTools.length > 0;
   return (
     <div className="space-y-5">
       <Card><CardContent className="flex flex-wrap items-center justify-between gap-3 pt-6">
@@ -38,7 +42,27 @@ export default function CliPackagesTab({
         </div>
         {mirrorSaveError ? <p className="basis-full text-sm text-destructive">{mirrorSaveError}</p> : null}
       </CardContent></Card>
-      <NpmPackageTable titleKey="dependencyManagement.packageTable.groups.required.title" packages={requiredPackages} highlightedPackageIds={requiredHighlightedPackageIds} selectedIds={[...selectedPackageIds].filter((id) => requiredIds.has(id))} onSelectionChange={(ids) => onSelectionChange(ids, 'required')} />
+      {showBundledBlock ? (
+        <Card data-testid="bundled-server-tools"><CardContent className="space-y-3 pt-6">
+          <h3 className="text-sm font-medium">{t('dependencyManagement.bundledTools.title', { ns: 'components' })}</h3>
+          {bundledTools.length > 0 ? (
+            <ul className="divide-y divide-border/60">
+              {bundledTools.map((tool) => (
+                <li key={tool.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                  <span className="font-medium">{tool.displayName}</span>
+                  <span className="text-xs text-muted-foreground">{t('dependencyManagement.bundledTools.caption', { ns: 'components' })}</span>
+                  <span className="font-mono text-xs">{tool.version ?? t('dependencyManagement.bundledTools.versionUnknown', { ns: 'components' })}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {serverPackageInstalled ? absentBundledToolIds.map((id) => (
+            <p key={id} className="text-xs text-muted-foreground">
+              {t('dependencyManagement.bundledTools.notBundled', { ns: 'components', tool: BUNDLED_SERVER_TOOL_DISPLAY_NAMES[id] })}
+            </p>
+          )) : null}
+        </CardContent></Card>
+      ) : null}
       {basePackages.length > 0 ? <NpmPackageTable titleKey="dependencyManagement.packageTable.groups.base.title" packages={basePackages} highlightedPackageIds={baseHighlightedPackageIds} selectedIds={[...selectedPackageIds].filter((id) => baseIds.has(id))} onSelectionChange={(ids) => onSelectionChange(ids, 'base')} /> : null}
       <NpmPackageTable titleKey="dependencyManagement.packageTable.groups.agentCli.title" packages={agentCliPackages} highlightedPackageIds={agentCliHighlightedPackageIds} selectedIds={[...selectedPackageIds].filter((id) => agentIds.has(id))} onSelectionChange={(ids) => onSelectionChange(ids, 'agent-cli')} />
     </div>

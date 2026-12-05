@@ -23,8 +23,8 @@ import {
 /**
  * Desktop presentation data for the managed npm packages.
  *
- * Install specs, minimum and recommended versions, installers and website links for the required
- * tools (OpenSpec, Skills) and the Agent CLIs are NOT stored here. They come from
+ * Install specs, minimum and recommended versions, installers and website links for the Agent CLIs
+ * and the optional developer tools are NOT stored here. They come from
  * `agent-cli-metadata.json` in the installed Server package (see `buildManagedNpmPackageDefinitions`).
  * `packageName` and `binName` are identity used to display a row while the metadata is unavailable.
  */
@@ -38,33 +38,11 @@ export interface ManagedNpmPackagePresentation {
   descriptionKey: string;
   category: ManagedNpmPackageCategory;
   agentCliId?: AgentCliId;
-  /** Grouping: required tools are the "Required tools" group. */
-  required?: boolean;
   /** External CLIs are probed through their installed executable instead of an npm package.json. */
   externalVersionProbe?: string[];
 }
 
 export const managedNpmPackagePresentations: readonly ManagedNpmPackagePresentation[] = [
-  {
-    id: 'openspec',
-    metadataId: 'openspec',
-    packageName: '@fission-ai/openspec',
-    binName: 'openspec',
-    displayName: 'OpenSpec',
-    descriptionKey: 'dependencyManagement.packages.openspec.description',
-    category: 'workflow',
-    required: true,
-  },
-  {
-    id: 'skills',
-    metadataId: 'skills',
-    packageName: 'skills',
-    binName: 'skills',
-    displayName: 'Skills',
-    descriptionKey: 'dependencyManagement.packages.skills.description',
-    category: 'workflow',
-    required: true,
-  },
   {
     id: 'claude-code',
     metadataId: 'claude-code',
@@ -147,7 +125,7 @@ export const managedNpmPackagePresentations: readonly ManagedNpmPackagePresentat
     externalVersionProbe: ['--version'],
   },
   {
-    // Optional developer tool: listed in the metadata "tools" list, never in "clis", never required.
+    // Optional developer tool: listed in the metadata "tools" list, never in "clis".
     id: 'tokscale',
     metadataId: 'tokscale',
     packageName: '@tokscale/cli',
@@ -254,7 +232,6 @@ function buildScopedDefinition(
     installSpec: '',
     category: presentation.category,
     ...(presentation.agentCliId ? { agentCliId: presentation.agentCliId } : {}),
-    required: presentation.required === true,
     requirementsAvailable: false,
   };
 
@@ -262,7 +239,7 @@ function buildScopedDefinition(
     return unavailable;
   }
 
-  // Agent CLIs and required tools are in "clis"; optional developer tools are in "tools" (searched after "clis").
+  // Agent CLIs are in "clis"; optional developer tools are in "tools" (searched after "clis").
   const entry: AgentCliMetadataEntry | undefined =
     requirements.clis.find((item) => item.id === presentation.metadataId)
     ?? requirements.tools.find((item) => item.id === presentation.metadataId);
@@ -274,7 +251,6 @@ function buildScopedDefinition(
     ...unavailable,
     packageName: entry.packageName,
     binName: entry.binName,
-    required: entry.required,
     requiredVersionRange: entry.minimumVersion,
     recommendedVersion: entry.recommendedVersion,
     website: { homepage: entry.website.homepage, docs: entry.website.docs },
@@ -498,12 +474,8 @@ export function evaluateDependencyReadiness(
 ): DependencyReadinessSummary {
   const requirementsAvailable = snapshot.requirements.status === 'ready';
   const definitions = resolveReadinessDefinitions(snapshot);
-  const isRequiredDefinition = (definition: ManagedNpmPackageDefinition) => definition.required === true;
-  const requiredPackages = definitions
-    .filter(isRequiredDefinition)
-    .map((definition) => toReadinessPackageSummary(definition, snapshot));
   const optionalPackages = definitions
-    .filter((definition) => !isRequiredDefinition(definition) && definition.category !== 'agent-cli')
+    .filter((definition) => definition.category !== 'agent-cli')
     .map((definition) => toReadinessPackageSummary(definition, snapshot));
   const agentCliPackages = definitions
     .filter((definition) => definition.category === 'agent-cli' && Boolean(definition.agentCliId))
@@ -525,18 +497,6 @@ export function evaluateDependencyReadiness(
     const item = agentCliPackageById.get(id);
     return item?.status === 'installed' && item.versionSatisfied;
   });
-  const missingRequiredPackageIds = requiredPackages
-    .filter((item) => item.status !== 'installed')
-    .map((item) => item.id);
-  const versionMismatchRequiredPackageIds = requiredPackages
-    .filter((item) => item.status === 'installed' && !item.versionSatisfied)
-    .map((item) => item.id);
-  const unsatisfiedRequiredPackageIds = Array.from(new Set([
-    ...missingRequiredPackageIds,
-    ...versionMismatchRequiredPackageIds,
-  ]));
-  // Without metadata the required tools cannot be checked against a version, so they block as a whole.
-  const requiredReady = requirementsAvailable && unsatisfiedRequiredPackageIds.length === 0;
   const missingSelectedAgentCliPackageIds = agentCliPackages
     .filter((item) => selectedSupportedSet.has(item.id) && item.status !== 'installed')
     .map((item) => item.id);
@@ -563,20 +523,6 @@ export function evaluateDependencyReadiness(
     });
   }
 
-  if (!requirementsAvailable) {
-    blockingReasons.push({
-      code: 'server-metadata-unavailable',
-      message: 'Server package metadata unreadable',
-      packageIds: requiredPackages.map((item) => item.id),
-    });
-  } else if (!requiredReady) {
-    blockingReasons.push({
-      code: 'required-packages-missing',
-      message: 'Required managed npm packages are missing, outdated, or unknown.',
-      packageIds: unsatisfiedRequiredPackageIds,
-    });
-  }
-
   if (selectedAgentCliPackageIds.length > 0 && selectedSupportedIds.length === 0) {
     blockingReasons.push({
       code: 'agent-cli-not-selected',
@@ -600,14 +546,10 @@ export function evaluateDependencyReadiness(
   return {
     environmentAvailable: snapshot.environment.available,
     requirementsAvailable,
-    requiredReady,
     agentCliReady,
-    ready: snapshot.environment.available && requiredReady && agentCliReady && missingSelectedDeveloperToolPackageIds.length === 0,
-    requiredPackages,
+    ready: snapshot.environment.available && agentCliReady && missingSelectedDeveloperToolPackageIds.length === 0,
     optionalPackages,
     agentCliPackages,
-    missingRequiredPackageIds,
-    versionMismatchRequiredPackageIds,
     missingSelectedAgentCliPackageIds,
     versionMismatchSelectedAgentCliPackageIds,
     selectedAgentCliPackageIds: selectedSupportedIds,

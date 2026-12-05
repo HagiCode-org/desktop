@@ -18,10 +18,10 @@ function createExecutable(filePath: string): void {
 
 describe('resolveManagedCliExecutablePath', () => {
   it('returns an existing static path without probing npm or PATH', async (t) => {
-    const staticExecutablePath = path.join(temporaryDirectory(t), 'openspec');
+    const staticExecutablePath = path.join(temporaryDirectory(t), 'codex');
     createExecutable(staticExecutablePath);
     const result = await resolveManagedCliExecutablePath({
-      binName: 'openspec',
+      binName: 'codex',
       platform: 'linux',
       staticExecutablePath,
       runCommand: async () => { throw new Error('npm should not be probed'); },
@@ -32,13 +32,13 @@ describe('resolveManagedCliExecutablePath', () => {
 
   it('discovers a Windows .cmd shim before .ps1 and the unprobed static path', async (t) => {
     const prefix = temporaryDirectory(t);
-    const cmdPath = path.join(prefix, 'openspec.cmd');
+    const cmdPath = path.join(prefix, 'codex.cmd');
     createExecutable(cmdPath);
-    createExecutable(path.join(prefix, 'openspec.ps1'));
+    createExecutable(path.join(prefix, 'codex.ps1'));
     const result = await resolveManagedCliExecutablePath({
-      binName: 'openspec',
+      binName: 'codex',
       platform: 'win32',
-      staticExecutablePath: path.join(prefix, 'missing', 'openspec.cmd'),
+      staticExecutablePath: path.join(prefix, 'missing', 'codex.cmd'),
       runCommand: async (command, args) => {
         assert.equal(command, 'npm');
         assert.deepEqual(args, ['prefix', '-g']);
@@ -51,10 +51,10 @@ describe('resolveManagedCliExecutablePath', () => {
 
   it('discovers a Windows .ps1 shim when .cmd is absent', async (t) => {
     const prefix = temporaryDirectory(t);
-    const ps1Path = path.join(prefix, 'openspec.ps1');
+    const ps1Path = path.join(prefix, 'codex.ps1');
     createExecutable(ps1Path);
     const result = await resolveManagedCliExecutablePath({
-      binName: 'openspec',
+      binName: 'codex',
       platform: 'win32',
       staticExecutablePath: path.join(prefix, 'missing.cmd'),
       runCommand: async () => ({ exitCode: 0, stdout: prefix }),
@@ -65,10 +65,10 @@ describe('resolveManagedCliExecutablePath', () => {
 
   it('discovers an extensionless Windows shim when other shims are absent', async (t) => {
     const prefix = temporaryDirectory(t);
-    const shimPath = path.join(prefix, 'openspec');
+    const shimPath = path.join(prefix, 'codex');
     createExecutable(shimPath);
     const result = await resolveManagedCliExecutablePath({
-      binName: 'openspec',
+      binName: 'codex',
       platform: 'win32',
       staticExecutablePath: path.join(prefix, 'missing.cmd'),
       runCommand: async () => ({ exitCode: 0, stdout: prefix }),
@@ -82,11 +82,11 @@ describe('resolveManagedCliExecutablePath', () => {
       const prefix = temporaryDirectory(t);
       const binDirectory = path.join(prefix, 'bin');
       mkdirSync(binDirectory);
-      const executablePath = path.join(binDirectory, 'openspec');
+      const executablePath = path.join(binDirectory, 'codex');
       createExecutable(executablePath);
 
       const result = await resolveManagedCliExecutablePath({
-        binName: 'openspec',
+        binName: 'codex',
         platform,
         staticExecutablePath: path.join(prefix, 'missing'),
         runCommand: async () => ({ exitCode: 0, stdout: prefix }),
@@ -97,11 +97,11 @@ describe('resolveManagedCliExecutablePath', () => {
 
     it(`falls back to PATH via which on ${platform}`, async (t) => {
       const directory = temporaryDirectory(t);
-      const executablePath = path.join(directory, process.platform === 'win32' ? 'openspec.cmd' : 'openspec');
+      const executablePath = path.join(directory, process.platform === 'win32' ? 'codex.cmd' : 'codex');
       createExecutable(executablePath);
 
       const result = await resolveManagedCliExecutablePath({
-        binName: 'openspec',
+        binName: 'codex',
         platform,
         staticExecutablePath: path.join(directory, 'missing'),
         runCommand: async () => ({ exitCode: 1, stdout: '' }),
@@ -114,11 +114,11 @@ describe('resolveManagedCliExecutablePath', () => {
 
   it('falls back to PATH on Windows when the npm global bin has no shim', async (t) => {
     const directory = temporaryDirectory(t);
-    const executablePath = path.join(directory, process.platform === 'win32' ? 'openspec.cmd' : 'openspec');
+    const executablePath = path.join(directory, process.platform === 'win32' ? 'codex.cmd' : 'codex');
     createExecutable(executablePath);
 
     const result = await resolveManagedCliExecutablePath({
-      binName: 'openspec',
+      binName: 'codex',
       platform: 'win32',
       staticExecutablePath: path.join(directory, 'missing.cmd'),
       runCommand: async () => ({ exitCode: 0, stdout: path.join(directory, 'other') }),
@@ -133,7 +133,7 @@ describe('resolveManagedCliExecutablePath', () => {
     const staticExecutablePath = path.join(directory, 'missing');
 
     const result = await resolveManagedCliExecutablePath({
-      binName: 'openspec',
+      binName: 'codex',
       platform: 'linux',
       staticExecutablePath,
       runCommand: async () => ({ exitCode: 1, stdout: 'ignored' }),

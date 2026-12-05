@@ -209,7 +209,11 @@ dependencyManagement:
     cmdShell: Eingabeaufforderung (cmd)
     powershellShell: "Windows PowerShell-Terminal"
     destinationHint: "Kopieren Sie diesen Befehl und führen Sie ihn in {{shell}} aus. Desktop führt kopierte Befehle nicht aus."
-    requiredLabel: Erforderlich
+  bundledTools:
+    title: "Im Server-Paket enthalten"
+    caption: "Nur lesbar, vom Server-Paket bereitgestellt"
+    versionUnknown: "Version unbekannt"
+    notBundled: "Das installierte Server-Paket enthält {{tool}} nicht."
   status:
     installed: Installiert
     bundled: Im Lieferumfang des Desktops enthalten

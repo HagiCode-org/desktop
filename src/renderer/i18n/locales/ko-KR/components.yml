@@ -209,7 +209,11 @@ dependencyManagement:
     cmdShell: 명령 프롬프트(cmd)
     powershellShell: "Windows PowerShell 터미널"
     destinationHint: "이 명령을 복사한 후 {{shell}}에서 실행하세요. Desktop은 복사한 명령을 실행하지 않습니다."
-    requiredLabel: 필수
+  bundledTools:
+    title: "Server 패키지에 포함됨"
+    caption: "읽기 전용, Server 패키지가 제공"
+    versionUnknown: "버전 알 수 없음"
+    notBundled: "설치된 Server 패키지에는 {{tool}}이(가) 포함되어 있지 않습니다."
   status:
     installed: 설치됨
     bundled: 데스크탑과 함께 번들로 제공

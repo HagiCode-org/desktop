@@ -209,7 +209,11 @@ dependencyManagement:
     cmdShell: コマンド プロンプト (cmd)
     powershellShell: "Windows PowerShell（ターミナル）"
     destinationHint: "このコマンドをコピーし、{{shell}} で実行してください。Desktop はコピーしたコマンドを実行しません。"
-    requiredLabel: 必須
+  bundledTools:
+    title: "Server パッケージに同梱"
+    caption: "読み取り専用、Server パッケージが提供"
+    versionUnknown: "バージョン不明"
+    notBundled: "インストール済みの Server パッケージには {{tool}} が含まれていません。"
   status:
     installed: インストール済み
     bundled: デスクトップにバンドルされている

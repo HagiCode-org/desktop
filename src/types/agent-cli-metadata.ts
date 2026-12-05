@@ -8,21 +8,17 @@ export const AGENT_CLI_METADATA_FILE_NAME = 'agent-cli-metadata.json';
 export const AGENT_CLI_METADATA_SUPPORTED_SCHEMA_VERSION = 1;
 
 /**
- * Entries that must be installed. Their `required` flag in the file is `true`; every other entry is an
- * optional Agent CLI with `required: false`. Kept here so the reader and the presentation catalog agree.
- */
-export const REQUIRED_MANAGED_CLI_METADATA_IDS = ['openspec', 'skills'] as const;
-
-/**
  * Entries Desktop no longer manages. An older Server package may still list them; the reader drops them before
- * validation, so a stale entry (with any field values) never makes the whole file unavailable.
+ * validation, so a stale entry (with any field values) never makes the whole file unavailable. `openspec` and
+ * `skills` ship in the Server package's `bin/` and are no longer managed by Desktop, so their entries are retired
+ * and no entry is a required tool.
  */
-export const RETIRED_MANAGED_CLI_METADATA_IDS = ['hagi-cli'] as const;
+export const RETIRED_MANAGED_CLI_METADATA_IDS = ['hagi-cli', 'openspec', 'skills'] as const;
 
 /**
  * Optional developer tools that may appear in the file's top-level `tools` list. Each has `required: false`,
- * is never an Agent CLI, and is never in `clis`. This list is the reader's whitelist, the same way
- * REQUIRED_MANAGED_CLI_METADATA_IDS is the required set; the Server checkers hold the matching whitelist.
+ * is never an Agent CLI, and is never in `clis`. This list is the reader's whitelist; the Server checkers hold
+ * the matching whitelist.
  */
 export const OPTIONAL_MANAGED_TOOL_METADATA_IDS = ['tokscale'] as const;
 

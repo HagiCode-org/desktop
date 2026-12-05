@@ -599,6 +599,11 @@ export class PCodeWebServiceManager {
     return executablePath;
   }
 
+  /**
+   * PATH audit (bundled OpenSpec and Skills): Desktop does not compose `PATH` for the Server process. It inherits the
+   * base env (process env, console env, config env) and never prepends the managed npm bin directory, so a managed
+   * copy cannot shadow the Server package's `bin/`.
+   */
   private buildHagiscriptServiceEnvironment(baseEnv: NodeJS.ProcessEnv | undefined): NodeJS.ProcessEnv {
     return {
       ...(this.config.env ?? {}),

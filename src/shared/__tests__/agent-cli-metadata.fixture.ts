@@ -5,20 +5,21 @@ import type {
 
 /**
  * Test fixture mirroring the seed `repos/hagicode-core/metadata/agent-cli-metadata.json` (schemaVersion 1).
- * It is a copy for tests only; Desktop never reads these values from source.
+ * It is a copy for tests only; Desktop never reads these values from source. The seed has no `openspec` or `skills`
+ * entry: both ship in the Server package's `bin/` and are not managed by Desktop.
  */
 function npmEntry(
   id: string,
   packageName: string,
   binName: string,
   version: string,
-  options: { required?: boolean; args?: string[]; homepage: string; docs: string },
+  options: { args?: string[]; homepage: string; docs: string },
 ): AgentCliMetadataEntry {
   return {
     id,
     packageName,
     binName,
-    required: options.required === true,
+    required: false,
     minimumVersion: version,
     recommendedVersion: version,
     progression: [{ version, introducedInServer: '0.1.0-beta.0' }],
@@ -28,16 +29,6 @@ function npmEntry(
 }
 
 export const seedAgentCliMetadataEntries: AgentCliMetadataEntry[] = [
-  npmEntry('openspec', '@fission-ai/openspec', 'openspec', '1.3.1', {
-    required: true,
-    homepage: 'https://openspec.dev',
-    docs: 'https://github.com/Fission-AI/OpenSpec',
-  }),
-  npmEntry('skills', 'skills', 'skills', '1.5.1', {
-    required: true,
-    homepage: 'https://skills.sh',
-    docs: 'https://github.com/vercel-labs/skills',
-  }),
   npmEntry('claude-code', '@anthropic-ai/claude-code', 'claude', '2.1.159', {
     homepage: 'https://docs.anthropic.com/en/docs/claude-code/overview',
     docs: 'https://docs.hagicode.com/related-software-installation/claude-code/setup-claude-code-with-domestic-providers/',

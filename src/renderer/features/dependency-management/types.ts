@@ -1,16 +1,21 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ComponentType } from 'react';
-import type { DependencyManagementSnapshot, ManagedNpmPackageId, ManagedNpmPackageStatusSnapshot } from '../../../types/dependency-management.js';
+import type {
+  BundledServerToolInfo,
+  DependencyManagementSnapshot,
+  ManagedNpmPackageId,
+  ManagedNpmPackageStatusSnapshot,
+} from '../../../types/dependency-management.js';
 import type { DependencyManagementSelectionGroup } from '../../components/dependency-management/dependencyManagementPageModel';
 
 export type DependencyManagementTabId = 'cliPackages' | 'environment';
 
 export interface DependencyManagementTabProps {
   snapshot: DependencyManagementSnapshot;
-  requiredPackages: ManagedNpmPackageStatusSnapshot[];
+  /** Tools the active Server package bundles; read-only information. Empty when none are detected. */
+  bundledTools: BundledServerToolInfo[];
   basePackages: ManagedNpmPackageStatusSnapshot[];
   agentCliPackages: ManagedNpmPackageStatusSnapshot[];
-  requiredHighlightedPackageIds: string[];
   baseHighlightedPackageIds: string[];
   agentCliHighlightedPackageIds: string[];
   selectedPackageIds: Set<ManagedNpmPackageId>;

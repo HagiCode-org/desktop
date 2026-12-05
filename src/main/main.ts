@@ -642,9 +642,13 @@ async function applyActiveRuntimeToWebServiceManager(): Promise<InstalledVersion
 }
 
 function buildDependencyReadinessFailureMessage(): string {
-  return 'Desktop managed dependencies are not ready. Open Dependency Management and repair the required packages before starting the service.';
+  return 'Desktop managed dependencies are not ready. Open Dependency Management and repair the managed environment before starting the service.';
 }
 
+/**
+ * The start guard checks only the managed Node/npm environment. OpenSpec and Skills ship in the Server package's
+ * `bin/`, so neither they nor the Server metadata can block Server start.
+ */
 async function validateRequiredManagedDependenciesForWebServiceStart(): Promise<{
   ok: boolean;
   details?: string;
@@ -659,9 +663,7 @@ async function validateRequiredManagedDependenciesForWebServiceStart(): Promise<
   }
 
   const snapshot = await dependencyManagementService.getSnapshot();
-  const readiness = evaluateDependencyReadiness(snapshot, []);
-
-  if (!readiness.environmentAvailable) {
+  if (!snapshot.environment.available) {
     return {
       ok: false,
       details: snapshot.environment.error ?? buildDependencyReadinessFailureMessage(),
@@ -670,47 +672,7 @@ async function validateRequiredManagedDependenciesForWebServiceStart(): Promise<
     };
   }
 
-  if (!readiness.requirementsAvailable) {
-    // Required tools cannot be checked without the Server package metadata. Agent CLIs never reach this check.
-    const metadataReason = readiness.blockingReasons.find((item) => item.code === 'server-metadata-unavailable');
-    return {
-      ok: false,
-      details: `${metadataReason?.message ?? 'Server package metadata unreadable'}. Install or update the Server package, then try again.`,
-      missing: classifyMissingStartDependencies({
-        reason: 'required-packages',
-        unsatisfiedCount: readiness.requiredPackages.length,
-      }),
-    };
-  }
-
-  if (readiness.requiredReady) {
-    return { ok: true };
-  }
-
-  const unsatisfiedRequiredPackages = readiness.requiredPackages.filter((item) => (
-    item.status !== 'installed' || !item.versionSatisfied
-  ));
-  const packageDetails = unsatisfiedRequiredPackages.map((item) => {
-    if (item.status !== 'installed') {
-      return `${item.definition.displayName} is ${item.status}`;
-    }
-
-    const installedVersion = item.installedVersion ?? 'unknown';
-    const requiredVersionRange = item.requiredVersionRange ?? item.installSpec;
-    return `${item.definition.displayName} ${installedVersion} does not satisfy ${requiredVersionRange}`;
-  });
-
-  return {
-    ok: false,
-    details: packageDetails.length > 0
-      ? `${buildDependencyReadinessFailureMessage()} ${packageDetails.join('; ')}.`
-      : buildDependencyReadinessFailureMessage(),
-    // Required managed npm packages are CLI tools; no category is inferred from message text.
-    missing: classifyMissingStartDependencies({
-      reason: 'required-packages',
-      unsatisfiedCount: unsatisfiedRequiredPackages.length,
-    }),
-  };
+  return { ok: true };
 }
 
 function emitWebServiceStartupPhase(phase: StartupPhase, message?: string): void {

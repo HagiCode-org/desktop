@@ -437,7 +437,7 @@ export class ManifestReader {
   /**
    * Get NPM package metadata by key from manifest
    * @param manifest - The manifest object
-   * @param key - Package key (e.g., "claudeCode", "openspec")
+   * @param key - Package key (e.g., "claudeCode", "codex")
    * @returns NPM package info or null if not found
    */
   getNpmPackageInfo(manifest: Manifest | null, key: string): NpmPackageInfo | null {

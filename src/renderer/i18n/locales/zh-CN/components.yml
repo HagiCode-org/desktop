@@ -209,7 +209,11 @@ dependencyManagement:
     cmdShell: 命令提示符（cmd）
     powershellShell: "Windows PowerShell 终端"
     destinationHint: "复制此命令并在 {{shell}} 中运行。Desktop 不会执行复制的命令。"
-    requiredLabel: 必需
+  bundledTools:
+    title: "随 Server 包提供"
+    caption: "只读，由 Server 包提供"
+    versionUnknown: "版本未知"
+    notBundled: "已安装的 Server 包未包含 {{tool}}。"
   status:
     installed: 已安装
     bundled: 随 Desktop 内置

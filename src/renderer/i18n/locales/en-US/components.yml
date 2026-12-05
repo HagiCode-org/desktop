@@ -209,7 +209,11 @@ dependencyManagement:
     cmdShell: Command Prompt (cmd)
     powershellShell: Windows PowerShell
     destinationHint: "Copy this command and run it in {{shell}}. Desktop does not execute copied commands."
-    requiredLabel: Required
+  bundledTools:
+    title: "Included with your Server package"
+    caption: "Read-only, provided by the Server package"
+    versionUnknown: "version unknown"
+    notBundled: "The installed Server package does not bundle {{tool}}."
   status:
     installed: Installed
     bundled: Bundled with Desktop

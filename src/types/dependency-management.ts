@@ -2,8 +2,6 @@ import type { AgentCliId } from './agent-cli-catalog.js';
 import type { AgentCliMetadataUnavailableReason } from './agent-cli-metadata.js';
 
 export type ManagedNpmPackageId =
-  | 'openspec'
-  | 'skills'
   | 'claude-code'
   | 'codex'
   | 'pi'
@@ -56,8 +54,6 @@ export interface ManagedNpmPackageDefinition {
   category: ManagedNpmPackageCategory;
   externalCli?: ManagedExternalCliMetadata;
   agentCliId?: AgentCliId;
-  /** Required tools (OpenSpec, Skills) block readiness; Agent CLIs never do. */
-  required?: boolean;
   /** False when the Server package metadata cannot be read, so install and update actions are disabled. */
   requirementsAvailable: boolean;
 }
@@ -222,6 +218,24 @@ export interface ExistingNpmHagiInstall {
   packageRoot: string;
 }
 
+/**
+ * Tools that the Server release package ships in its `bin/` directory, next to `hagi`. Desktop reports them as
+ * information only: it never installs, updates, uninstalls or selects them, and they never affect readiness.
+ */
+export const BUNDLED_SERVER_TOOL_IDS = ['openspec', 'skills'] as const;
+export type BundledServerToolId = (typeof BUNDLED_SERVER_TOOL_IDS)[number];
+export const BUNDLED_SERVER_TOOL_DISPLAY_NAMES: Record<BundledServerToolId, string> = {
+  openspec: 'OpenSpec',
+  skills: 'Skills',
+};
+
+export interface BundledServerToolInfo {
+  id: BundledServerToolId;
+  displayName: string;
+  /** Version read from the `<tool>.version` file beside the artifact, or null when it cannot be read. */
+  version: string | null;
+}
+
 export interface DependencyManagementSnapshot {
   environment: DependencyManagementEnvironmentStatus;
   requirements: ManagedCliRequirementsStatus;
@@ -231,13 +245,13 @@ export interface DependencyManagementSnapshot {
   activeRuntimeActivation: VendoredRuntimeActivationProgress | null;
   /** Null or absent when no npm-installed `hagi` is detected. */
   existingNpmHagi?: ExistingNpmHagiInstall | null;
+  /** Tools bundled in the active Server package's `bin/`; absent or empty when none are detected. */
+  bundledTools?: BundledServerToolInfo[];
   generatedAt: string;
 }
 
 export type DependencyReadinessBlockingReasonCode =
   | 'environment-unavailable'
-  | 'server-metadata-unavailable'
-  | 'required-packages-missing'
   | 'agent-cli-not-selected'
   | 'agent-cli-not-installed'
   | 'external-cli-not-ready';
@@ -263,14 +277,10 @@ export interface DependencyReadinessBlockingReason {
 export interface DependencyReadinessSummary {
   environmentAvailable: boolean;
   requirementsAvailable: boolean;
-  requiredReady: boolean;
   agentCliReady: boolean;
   ready: boolean;
-  requiredPackages: DependencyReadinessPackageSummary[];
   optionalPackages: DependencyReadinessPackageSummary[];
   agentCliPackages: DependencyReadinessPackageSummary[];
-  missingRequiredPackageIds: ManagedNpmPackageId[];
-  versionMismatchRequiredPackageIds: ManagedNpmPackageId[];
   missingSelectedAgentCliPackageIds: ManagedNpmPackageId[];
   versionMismatchSelectedAgentCliPackageIds: ManagedNpmPackageId[];
   selectedAgentCliPackageIds: ManagedNpmPackageId[];

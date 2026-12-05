@@ -17,20 +17,16 @@ export interface WebServiceStartDependencyMissing {
 /**
  * Maps a failed start-readiness check to the telemetry dependency category and count.
  * - the Node/npm toolchain (the readiness environment) is unavailable: `nodejs`
- * - required managed npm packages are unsatisfied: `cli-tool`, counted
  * - anything else, including an uninitialized dependency service: `unknown`
+ * The `cli-tool` value stays in the telemetry enumeration for continuity; no start check produces it any more,
+ * because no managed npm package is required to start the Server.
  */
 export function classifyMissingStartDependencies(input:
   | { reason: 'service-uninitialized' }
-  | { reason: 'environment-unavailable' }
-  | { reason: 'required-packages'; unsatisfiedCount: number }): WebServiceStartDependencyMissing {
+  | { reason: 'environment-unavailable' }): WebServiceStartDependencyMissing {
   switch (input.reason) {
     case 'environment-unavailable':
       return { missingDependency: 'nodejs', missingCount: 1 };
-    case 'required-packages':
-      return input.unsatisfiedCount > 0
-        ? { missingDependency: 'cli-tool', missingCount: input.unsatisfiedCount }
-        : { missingDependency: 'unknown', missingCount: 1 };
     default:
       return { missingDependency: 'unknown', missingCount: 1 };
   }

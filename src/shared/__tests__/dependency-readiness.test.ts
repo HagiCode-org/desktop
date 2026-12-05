@@ -23,10 +23,7 @@ import {
 } from './agent-cli-metadata.fixture.js';
 
 const managedNpmPackages = buildManagedNpmPackageDefinitions(readyAgentCliRequirements());
-const requiredManagedNpmPackages = managedNpmPackages.filter((item) => item.required === true);
-const optionalManagedNpmPackages = managedNpmPackages.filter(
-  (item) => item.required !== true && item.category !== 'agent-cli',
-);
+const optionalManagedNpmPackages = managedNpmPackages.filter((item) => item.category !== 'agent-cli');
 const npmInstallableAgentCliPackages = managedNpmPackages.filter(
   (item) => item.category === 'agent-cli' && Boolean(item.agentCliId),
 );
@@ -71,8 +68,6 @@ function createSnapshot(
       available: true,
       toolchainRoot: '/managed',
       nodeRuntimeRoot: '/managed/node',
-      toolchainRoot: '/managed',
-      nodeRuntimeRoot: '/managed/node',
       nodeVersion: 'v24.0.0',
       nodeMajorVersion: '24',
       npmGlobalPrefix: '/managed/node',
@@ -102,13 +97,11 @@ function createSnapshot(
 }
 
 describe('dependency readiness evaluation', () => {
-  it('groups required, optional, and npm-installable Agent CLI packages from the managed catalog', () => {
+  it('groups optional and npm-installable Agent CLI packages from the managed catalog, with no required group', () => {
     const summary = evaluateDependencyReadiness(createSnapshot({}), ['codex']);
 
-    assert.deepEqual(
-      summary.requiredPackages.map((item) => item.id),
-      ['openspec', 'skills'],
-    );
+    assert.equal('requiredPackages' in summary, false);
+    assert.equal('requiredReady' in summary, false);
     assert.deepEqual(
       summary.optionalPackages.map((item) => item.id),
       ['tokscale', 'impeccable'],
@@ -119,62 +112,72 @@ describe('dependency readiness evaluation', () => {
     );
   });
 
-  it('blocks readiness when a required package is missing', () => {
-    const summary = evaluateDependencyReadiness(createSnapshot({ openspec: 'not-installed' }), ['codex']);
+  it('is ready with neither OpenSpec nor Skills in the catalog or the snapshot', () => {
+    const ids = managedNpmPackages.map((item) => item.id as string);
+    assert.equal(ids.includes('openspec'), false);
+    assert.equal(ids.includes('skills'), false);
 
-    assert.equal(summary.requiredReady, false);
-    assert.equal(summary.ready, false);
-    assert.deepEqual(summary.missingRequiredPackageIds, ['openspec']);
-    assert.deepEqual(summary.versionMismatchRequiredPackageIds, []);
-    assert.equal(summary.blockingReasons.some((reason) => reason.code === 'required-packages-missing'), true);
-  });
+    const summary = evaluateDependencyReadiness(createSnapshot({}), ['codex']);
 
-  it('treats catalog-pinned managed package versions as minimum supported versions', () => {
-    const summary = evaluateDependencyReadiness(createSnapshot({}, { openspec: '1.3.1' }), ['codex']);
-    const openspec = summary.requiredPackages.find((item) => item.id === 'openspec');
-
-    assert.equal(openspec?.requiredVersionRange, '1.3.1');
-    assert.equal(openspec?.versionSatisfied, true);
-    assert.equal(summary.requiredReady, true);
-  });
-
-  it('keeps openspec ready when a newer version than the pinned minimum is installed', () => {
-    const summary = evaluateDependencyReadiness(createSnapshot({}, { openspec: '1.13.2' }), ['codex']);
-    const openspec = summary.requiredPackages.find((item) => item.id === 'openspec');
-
-    assert.equal(openspec?.requiredVersionRange, '1.3.1');
-    assert.equal(openspec?.versionSatisfied, true);
-    assert.deepEqual(summary.versionMismatchRequiredPackageIds, []);
-    assert.equal(summary.requiredReady, true);
+    assert.equal(summary.environmentAvailable, true);
+    assert.equal(summary.agentCliReady, true);
     assert.equal(summary.ready, true);
+    assert.deepEqual(summary.blockingReasons, []);
   });
 
-  it('rejects installed versions below a pinned minimum when a snapshot definition explicitly requires one', () => {
-    const openspecDefinition = managedNpmPackages.find((definition) => definition.id === 'openspec');
-    if (!openspecDefinition) {
-      throw new Error('openspec definition missing from managed catalog');
-    }
-
-    assert.equal(
-      isManagedPackageVersionSatisfied(
-        {
-          ...openspecDefinition,
-          installSpec: '@fission-ai/openspec@1.3.1',
-          requiredVersionRange: '1.3.1',
-        },
-        '1.3.0',
-      ),
-      false,
+  it('is ready with unreadable Server metadata, because readiness no longer depends on it', () => {
+    const unavailableDefinitions = buildManagedNpmPackageDefinitions(unavailableAgentCliRequirements());
+    const summary = evaluateDependencyReadiness(
+      createSnapshot({}, {}, {}, unavailableRequirements(), unavailableDefinitions),
+      [],
     );
+
+    assert.equal(summary.requirementsAvailable, false);
+    assert.equal(summary.ready, true);
+    assert.deepEqual(summary.blockingReasons, []);
+  });
+
+  it('blocks readiness on the environment only, never on a bundled tool', () => {
+    const snapshot = createSnapshot({});
+    const blocked = evaluateDependencyReadiness(
+      { ...snapshot, environment: { ...snapshot.environment, available: false, error: 'Node missing' } },
+      [],
+    );
+
+    assert.equal(blocked.ready, false);
+    assert.equal(blocked.blockingReasons.some((reason) => reason.code === 'environment-unavailable'), true);
+    assert.equal(blocked.blockingReasons.some((reason) => reason.code === 'server-metadata-unavailable'), false);
+  });
+
+  it('keeps Agent CLI readiness unchanged when a selected Agent CLI is installed', () => {
+    const summary = evaluateDependencyReadiness(createSnapshot({}), ['codex', 'claude-code']);
+
+    assert.equal(summary.agentCliReady, true);
+    assert.equal(summary.ready, true);
+    assert.deepEqual(summary.selectedAgentCliPackageIds, ['codex', 'claude-code']);
+    assert.deepEqual(summary.installedSelectedAgentCliPackageIds, ['codex', 'claude-code']);
+  });
+
+  it('keeps developer tool readiness unchanged: a selected executable developer tool that is missing blocks', () => {
+    const developerToolDefinition: Partial<ManagedNpmPackageDefinition> = {
+      externalCli: { installers: {}, versionProbe: ['--version'] },
+    };
+    const summary = evaluateDependencyReadiness(
+      createSnapshot({ tokscale: 'not-installed' }, {}, { tokscale: developerToolDefinition }),
+      ['codex'],
+      ['tokscale'],
+    );
+
+    assert.equal(summary.missingSelectedDeveloperToolPackageIds.includes('tokscale'), true);
+    assert.equal(summary.ready, false);
+    assert.equal(summary.blockingReasons.some((reason) => reason.code === 'external-cli-not-ready'), true);
   });
 
   it('does not require PM2 for dependency readiness', () => {
     const summary = evaluateDependencyReadiness(createSnapshot({}), ['codex']);
 
-    assert.equal(summary.optionalPackages.every((item) => item.definition.required !== true), true);
+    assert.equal(summary.optionalPackages.every((item) => item.definition.category !== 'agent-cli'), true);
     assert.equal(managedNpmPackages.some((item) => item.id === 'pm2'), false);
-    assert.equal(summary.requiredPackages.some((item) => item.packageName === 'pm2'), false);
-    assert.equal(summary.requiredReady, true);
     assert.equal(summary.agentCliReady, true);
     assert.equal(summary.ready, true);
   });
@@ -189,7 +192,6 @@ describe('dependency readiness evaluation', () => {
 
     const summary = evaluateDependencyReadiness(createSnapshot({ [optionalPackageId]: 'not-installed' }), ['codex']);
 
-    assert.equal(summary.requiredReady, true);
     assert.equal(summary.agentCliReady, true);
     assert.equal(summary.ready, true);
     assert.equal(summary.optionalPackages.some((item) => item.id === optionalPackageId && item.status === 'not-installed'), true);
@@ -206,7 +208,6 @@ describe('dependency readiness evaluation', () => {
     assert.equal(summary.blockingReasons.some((reason) => reason.code === 'agent-cli-not-installed'), true);
   });
 
-
   it('ignores unknown Agent CLI ids and does not let them satisfy readiness', () => {
     const summary = evaluateDependencyReadiness(createSnapshot({}), ['unknown-cli']);
 
@@ -215,15 +216,6 @@ describe('dependency readiness evaluation', () => {
     assert.deepEqual(summary.selectedAgentCliPackageIds, []);
     assert.deepEqual(summary.ignoredSelectedAgentCliPackageIds, ['unknown-cli']);
     assert.equal(summary.blockingReasons.some((reason) => reason.code === 'agent-cli-not-selected'), true);
-  });
-
-  it('satisfies Agent CLI readiness when a selected supported Agent CLI is installed', () => {
-    const summary = evaluateDependencyReadiness(createSnapshot({}), ['codex', 'claude-code']);
-
-    assert.equal(summary.agentCliReady, true);
-    assert.equal(summary.ready, true);
-    assert.deepEqual(summary.selectedAgentCliPackageIds, ['codex', 'claude-code']);
-    assert.deepEqual(summary.installedSelectedAgentCliPackageIds, ['codex', 'claude-code']);
   });
 
   it('blocks Agent CLI readiness when selected packages are supported but not installed', () => {
@@ -238,17 +230,18 @@ describe('dependency readiness evaluation', () => {
 });
 
 describe('managed package minimum version satisfaction', () => {
-  function openspecWithRange(requiredVersionRange: string): ManagedNpmPackageDefinition {
-    const definition = managedNpmPackages.find((item) => item.id === 'openspec');
+  // The rule is generic: any definition with a pinned range. The codex definition stands in for it here.
+  function pinnedWithRange(requiredVersionRange: string): ManagedNpmPackageDefinition {
+    const definition = managedNpmPackages.find((item) => item.id === 'codex');
     if (!definition) {
-      throw new Error('openspec definition missing from managed catalog');
+      throw new Error('codex definition missing from managed catalog');
     }
 
-    return { ...definition, installSpec: `@fission-ai/openspec@${requiredVersionRange}`, requiredVersionRange };
+    return { ...definition, installSpec: `@openai/codex@${requiredVersionRange}`, requiredVersionRange };
   }
 
   it('treats a bare pinned version as a minimum', () => {
-    const definition = openspecWithRange('1.3.1');
+    const definition = pinnedWithRange('1.3.1');
     const cases: Array<[string, boolean]> = [
       ['1.13.2', true],
       ['1.3.2', true],
@@ -272,18 +265,18 @@ describe('managed package minimum version satisfaction', () => {
   });
 
   it('keeps authored range expressions bounded as written', () => {
-    assert.equal(isManagedPackageVersionSatisfied(openspecWithRange('^1.2.0'), '1.13.2'), true);
-    assert.equal(isManagedPackageVersionSatisfied(openspecWithRange('^1.2.0'), '2.0.0'), false);
-    assert.equal(isManagedPackageVersionSatisfied(openspecWithRange('>=1.0.0 <2.0.0'), '2.0.0'), false);
-    assert.equal(isManagedPackageVersionSatisfied(openspecWithRange('>=1.0.0 <3.0.0'), '1.3.1'), true);
-    assert.equal(isManagedPackageVersionSatisfied(openspecWithRange('>=1.0.0 <3.0.0'), '2.1.0'), true);
-    assert.equal(isManagedPackageVersionSatisfied(openspecWithRange('>=1.0.0 <3.0.0'), '3.0.0'), false);
-    assert.equal(isManagedPackageVersionSatisfied(openspecWithRange('=1.3.1'), '1.13.2'), false);
-    assert.equal(isManagedPackageVersionSatisfied(openspecWithRange('=1.3.1'), '1.3.1'), true);
+    assert.equal(isManagedPackageVersionSatisfied(pinnedWithRange('^1.2.0'), '1.13.2'), true);
+    assert.equal(isManagedPackageVersionSatisfied(pinnedWithRange('^1.2.0'), '2.0.0'), false);
+    assert.equal(isManagedPackageVersionSatisfied(pinnedWithRange('>=1.0.0 <2.0.0'), '2.0.0'), false);
+    assert.equal(isManagedPackageVersionSatisfied(pinnedWithRange('>=1.0.0 <3.0.0'), '1.3.1'), true);
+    assert.equal(isManagedPackageVersionSatisfied(pinnedWithRange('>=1.0.0 <3.0.0'), '2.1.0'), true);
+    assert.equal(isManagedPackageVersionSatisfied(pinnedWithRange('>=1.0.0 <3.0.0'), '3.0.0'), false);
+    assert.equal(isManagedPackageVersionSatisfied(pinnedWithRange('=1.3.1'), '1.13.2'), false);
+    assert.equal(isManagedPackageVersionSatisfied(pinnedWithRange('=1.3.1'), '1.3.1'), true);
   });
 
   it('rejects missing or unparseable installed versions and accepts coercible ones', () => {
-    const definition = openspecWithRange('1.3.1');
+    const definition = pinnedWithRange('1.3.1');
 
     assert.equal(isManagedPackageVersionSatisfied(definition, null), false);
     assert.equal(isManagedPackageVersionSatisfied(definition, undefined), false);
@@ -306,7 +299,6 @@ describe('impeccable optional, unpinned managed package', () => {
   it('resolves impeccable as optional with a bare install spec and no required version range', () => {
     const definition = resolveImpeccableDefinition();
 
-    assert.equal(requiredManagedNpmPackages.some((item) => item.id === 'impeccable'), false);
     assert.equal(optionalManagedNpmPackages.some((item) => item.id === 'impeccable'), true);
     assert.equal(definition.installSpec, 'impeccable');
     assert.equal(definition.requiredVersionRange, undefined);
@@ -321,22 +313,19 @@ describe('impeccable optional, unpinned managed package', () => {
     assert.equal(isManagedPackageVersionSatisfied(definition, null), true);
   });
 
-  it('never blocks required readiness when impeccable is not installed', () => {
+  it('never blocks readiness when impeccable is not installed', () => {
     const summary = evaluateDependencyReadiness(createSnapshot({ impeccable: 'not-installed' }), ['codex']);
 
-    assert.equal(summary.requiredReady, true);
     assert.equal(summary.ready, true);
-    assert.equal(summary.missingRequiredPackageIds.includes('impeccable'), false);
-    assert.equal(summary.versionMismatchRequiredPackageIds.includes('impeccable'), false);
+    assert.equal(summary.optionalPackages.some((item) => item.id === 'impeccable' && item.status === 'not-installed'), true);
   });
 
   it('never reports a version mismatch for impeccable at an arbitrary installed version', () => {
     const summary = evaluateDependencyReadiness(createSnapshot({}, { impeccable: '1.0.0' }), ['codex']);
+    const impeccable = summary.optionalPackages.find((item) => item.id === 'impeccable');
 
-    assert.equal(summary.requiredReady, true);
     assert.equal(summary.ready, true);
-    assert.equal(summary.missingRequiredPackageIds.includes('impeccable'), false);
-    assert.equal(summary.versionMismatchRequiredPackageIds.includes('impeccable'), false);
+    assert.equal(impeccable?.versionSatisfied, true);
   });
 });
 
@@ -346,38 +335,35 @@ describe('HAGI CLI is not a managed package', () => {
   it('is absent from the managed catalog and from every readiness group', () => {
     assert.equal(hasId(managedNpmPackages, 'hagi-cli'), false);
     assert.equal(managedNpmPackages.some((item) => item.packageName === '@hagicode/cli'), false);
-    assert.equal(hasId(requiredManagedNpmPackages, 'hagi-cli'), false);
     assert.equal(hasId(optionalManagedNpmPackages, 'hagi-cli'), false);
     assert.equal(hasId(npmInstallableAgentCliPackages, 'hagi-cli'), false);
 
     const summary = evaluateDependencyReadiness(createSnapshot({}), ['codex']);
-    assert.equal(hasId(summary.requiredPackages, 'hagi-cli'), false);
     assert.equal(hasId(summary.optionalPackages, 'hagi-cli'), false);
     assert.equal(hasId(summary.agentCliPackages, 'hagi-cli'), false);
   });
 
-  it('is ready when every remaining required package is installed and the HAGI CLI is not installed', () => {
+  it('is ready when the managed environment and selected Agent CLI are available and the HAGI CLI is not installed', () => {
     const summary = evaluateDependencyReadiness(createSnapshot({}), ['codex']);
 
-    assert.deepEqual(summary.missingRequiredPackageIds, []);
-    assert.equal(summary.requiredReady, true);
     assert.equal(summary.ready, true);
     assert.equal(summary.blockingReasons.some((reason) => (reason.packageIds as readonly string[] | undefined)?.includes('hagi-cli')), false);
   });
 });
 
-describe('required tools read their versions from the metadata only', () => {
-  it('follows a higher minimum for OpenSpec from a newer Server package without a Desktop change', () => {
-    const newer = readyAgentCliRequirementsWith('openspec', { minimumVersion: '1.4.0', recommendedVersion: '1.4.0' });
+describe('Agent CLI minimum versions come from the metadata only', () => {
+  it('follows a higher minimum for an Agent CLI from a newer Server package without a Desktop change', () => {
+    const newer = readyAgentCliRequirementsWith('codex', { minimumVersion: '0.200.0', recommendedVersion: '0.200.0' });
     const definitions = buildManagedNpmPackageDefinitions(newer);
     const summary = evaluateDependencyReadiness(
-      createSnapshot({}, { openspec: '1.3.1' }, {}, READY_REQUIREMENTS, definitions),
+      createSnapshot({}, { codex: '0.135.0' }, {}, READY_REQUIREMENTS, definitions),
       ['codex'],
     );
 
-    assert.equal(summary.requiredPackages.find((item) => item.id === 'openspec')?.requiredVersionRange, '1.4.0');
-    assert.deepEqual(summary.versionMismatchRequiredPackageIds, ['openspec']);
-    assert.equal(summary.requiredReady, false);
+    assert.equal(summary.agentCliPackages.find((item) => item.id === 'codex')?.requiredVersionRange, '0.200.0');
+    assert.deepEqual(summary.versionMismatchSelectedAgentCliPackageIds, ['codex']);
+    assert.equal(summary.agentCliReady, false);
+    assert.equal(summary.ready, false);
   });
 });
 
@@ -386,75 +372,72 @@ describe('managed CLI metadata unavailable', () => {
   const unknownStatuses = Object.fromEntries(
     unavailableDefinitions.map((item) => [item.id, 'unknown']),
   ) as Partial<Record<ManagedNpmPackageId, ManagedNpmPackageStatus>>;
-  const unavailableRequirements: ManagedCliRequirementsStatus = {
-    status: 'unavailable',
-    reason: 'file-missing',
-    message: 'agent-cli-metadata.json is missing from the Server package.',
-    path: '/server/agent-cli-metadata.json',
-  };
 
   it('keeps presentation rows and leaves install specs empty while unavailable', () => {
     const definitions = buildUnavailableManagedNpmPackageDefinitions();
     const codex = definitions.find((item) => item.id === 'codex');
-    const openspec = definitions.find((item) => item.id === 'openspec');
 
     assert.equal(codex?.requirementsAvailable, false);
     assert.equal(codex?.installSpec, '');
     assert.equal(codex?.requiredVersionRange, undefined);
-    assert.equal(openspec?.required, true);
-    assert.equal(openspec?.requirementsAvailable, false);
+    assert.equal(definitions.some((item) => (item.id as string) === 'openspec'), false);
     assert.equal(definitions.some((item) => (item.id as string) === 'hagi-cli'), false);
     assert.equal(unavailableDefinitions.length, managedNpmPackages.length);
   });
 
-  it('blocks readiness for required tools with the metadata reason, not a version mismatch', () => {
+  it('does not block readiness because of unavailable metadata', () => {
     const summary = evaluateDependencyReadiness(
-      createSnapshot(unknownStatuses, {}, {}, unavailableRequirements, unavailableDefinitions),
+      createSnapshot(unknownStatuses, {}, {}, unavailableRequirements(), unavailableDefinitions),
       [],
     );
 
     assert.equal(summary.requirementsAvailable, false);
-    assert.equal(summary.requiredReady, false);
-    assert.equal(summary.ready, false);
-    const blocking = summary.blockingReasons.find((reason) => reason.code === 'server-metadata-unavailable');
-    assert.equal(blocking?.message, 'Server package metadata unreadable');
-    assert.deepEqual(blocking?.packageIds, ['openspec', 'skills']);
-    assert.equal(summary.blockingReasons.some((reason) => reason.code === 'required-packages-missing'), false);
+    assert.equal(summary.ready, true);
+    assert.deepEqual(summary.blockingReasons, []);
   });
 
   it('never blocks on Agent CLI rows when metadata is unavailable, even with a selected Agent CLI', () => {
     const summary = evaluateDependencyReadiness(
-      createSnapshot(unknownStatuses, {}, {}, unavailableRequirements, unavailableDefinitions),
+      createSnapshot(unknownStatuses, {}, {}, unavailableRequirements(), unavailableDefinitions),
       ['codex', 'claude-code'],
     );
 
     assert.equal(summary.agentCliReady, true);
     assert.equal(summary.blockingReasons.some((reason) => reason.code === 'agent-cli-not-installed'), false);
-    assert.deepEqual(summary.blockingReasons.map((reason) => reason.code), ['server-metadata-unavailable']);
-    assert.equal(summary.requiredReady, false);
+    assert.deepEqual(summary.blockingReasons, []);
+    assert.equal(summary.ready, true);
   });
 
   it('reports unavailable rows as unknown rather than outdated', () => {
     const summary = evaluateDependencyReadiness(
-      createSnapshot(unknownStatuses, {}, {}, unavailableRequirements, unavailableDefinitions),
+      createSnapshot(unknownStatuses, {}, {}, unavailableRequirements(), unavailableDefinitions),
       ['codex'],
     );
 
-    assert.equal(summary.versionMismatchRequiredPackageIds.length, 0);
     assert.equal(summary.versionMismatchSelectedAgentCliPackageIds.length, 0);
-    assert.equal(summary.requiredPackages.every((item) => item.status === 'unknown'), true);
+    assert.equal(summary.agentCliPackages.every((item) => item.status === 'unknown'), true);
   });
 
-  it('treats a required package missing from the snapshot as unavailable instead of ready', () => {
+  it('treats a managed package missing from the snapshot as unavailable instead of ready', () => {
     const summary = evaluateDependencyReadiness(
-      createSnapshot({}, {}, {}, READY_REQUIREMENTS, managedNpmPackages.filter((item) => item.id !== 'skills')),
-      ['codex'],
+      createSnapshot({}, {}, {}, READY_REQUIREMENTS, managedNpmPackages.filter((item) => item.id !== 'claude-code')),
+      ['claude-code'],
     );
 
-    assert.equal(summary.missingRequiredPackageIds.includes('skills'), true);
-    assert.equal(summary.requiredReady, false);
+    assert.equal(summary.missingSelectedAgentCliPackageIds.includes('claude-code'), true);
+    assert.equal(summary.agentCliReady, false);
+    assert.equal(summary.ready, false);
   });
 });
+
+function unavailableRequirements(): ManagedCliRequirementsStatus {
+  return {
+    status: 'unavailable',
+    reason: 'file-missing',
+    message: 'agent-cli-metadata.json is missing from the Server package.',
+    path: '/server/agent-cli-metadata.json',
+  };
+}
 
 function readyAgentCliRequirementsWith(
   id: string,
@@ -499,13 +482,11 @@ describe('tokscale optional developer tool from the metadata tools list', () => 
     assert.equal(definition.installSpec, '@tokscale/cli@4.23.1');
     assert.equal(definition.requiredVersionRange, '4.23.0');
     assert.equal(definition.recommendedVersion, '4.23.1');
-    assert.equal(definition.required, false);
     assert.equal(definition.requirementsAvailable, true);
   });
 
-  it('is in the optional set and never in the required or Agent CLI sets', () => {
+  it('is in the optional set and never in the Agent CLI set', () => {
     assert.equal(optionalManagedNpmPackages.some((item) => item.id === 'tokscale'), true);
-    assert.equal(requiredManagedNpmPackages.some((item) => item.id === 'tokscale'), false);
     assert.equal(npmInstallableAgentCliPackages.some((item) => item.id === 'tokscale'), false);
     assert.equal(managedNpmPackages.some((item) => item.id === 'tokscale' && item.category === 'agent-cli'), false);
   });
@@ -513,10 +494,8 @@ describe('tokscale optional developer tool from the metadata tools list', () => 
   it('never blocks readiness when tokscale is not installed', () => {
     const summary = evaluateDependencyReadiness(createSnapshot({ tokscale: 'not-installed' }), ['codex']);
 
-    assert.equal(summary.requiredReady, true);
     assert.equal(summary.agentCliReady, true);
     assert.equal(summary.ready, true);
-    assert.equal(summary.missingRequiredPackageIds.includes('tokscale'), false);
     assert.equal(
       summary.optionalPackages.some((item) => item.id === 'tokscale' && item.status === 'not-installed'),
       true,
@@ -532,6 +511,5 @@ describe('tokscale optional developer tool from the metadata tools list', () => 
     assert.equal(definition.installSpec, '');
     assert.equal(definition.packageName, '@tokscale/cli');
     assert.equal(definition.category, 'developer-tool');
-    assert.equal(definition.required, false);
   });
 });

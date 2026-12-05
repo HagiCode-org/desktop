@@ -77,11 +77,10 @@ export default function DependencyManagementPage() {
   const managedPackages = snapshot?.packages ?? [];
   const highlightedPackageIds = repairIntent?.targetPackageIds ?? [];
   const prioritizedPackages = prioritizePackagesForRepair(managedPackages, highlightedPackageIds);
-  const { requiredPackages, basePackages, agentCliPackages } = splitManagedPackageGroups(prioritizedPackages);
-  const requiredIds = new Set(requiredPackages.map((item) => item.id));
+  const { basePackages, agentCliPackages } = splitManagedPackageGroups(prioritizedPackages);
   const baseIds = new Set(basePackages.map((item) => item.id));
   const agentIds = new Set(agentCliPackages.map((item) => item.id));
-  const groupIdSets: Record<DependencyManagementSelectionGroup, Set<string>> = { required: requiredIds, base: baseIds, 'agent-cli': agentIds };
+  const groupIdSets: Record<DependencyManagementSelectionGroup, Set<string>> = { base: baseIds, 'agent-cli': agentIds };
   const updateSelectedIds = (ids: string[], group: DependencyManagementSelectionGroup) => {
     const groupIds = groupIdSets[group];
     setSelectedPackageIds((current) => {
@@ -127,7 +126,7 @@ export default function DependencyManagementPage() {
     {shouldShowExistingNpmHagiNotice(snapshot) ? <Alert role="status"><Info className="h-4 w-4" /><AlertTitle>{t('dependencyManagement.existingNpmHagi.title')}</AlertTitle><AlertDescription><p>{t('dependencyManagement.existingNpmHagi.description')}</p></AlertDescription></Alert> : null}
     {pageStatus === 'ready' && snapshot ? <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as typeof activeTab)} className="w-full">
       <TabsList className="mb-4 flex h-auto w-full flex-wrap justify-start gap-1 rounded-xl border border-border/70 bg-muted/25 p-1.5">{tabs.map((tab) => { const Icon = tab.icon; return <TabsTrigger key={tab.id} value={tab.id} className="gap-2 rounded-lg px-3 py-2"><Icon className="h-4 w-4" />{t(tab.labelKey, { ns: 'pages' })}</TabsTrigger>; })}</TabsList>
-      <DependencyManagementTabContent activeTab={activeConfig} snapshot={snapshot} requiredPackages={requiredPackages} basePackages={basePackages} agentCliPackages={agentCliPackages} requiredHighlightedPackageIds={highlightedPackageIds.filter((id) => requiredIds.has(id))} baseHighlightedPackageIds={highlightedPackageIds.filter((id) => baseIds.has(id))} agentCliHighlightedPackageIds={highlightedPackageIds.filter((id) => agentIds.has(id))} selectedPackageIds={selectedPackageIds} onSelectionChange={updateSelectedIds} onGenerateBatchCommand={generateBatchCommand} onRefresh={() => void refreshSnapshot()} isRefreshing={isRefreshingSnapshot} onOpenNodeEnvironmentFaq={() => void window.electronAPI.openExternal(t('dependencyManagement.environment.faqUrl'))} onUpdateMirrorSettings={updateMirrorSettings} isSavingMirrorSettings={isSavingMirrorSettings} mirrorRegistryUrl={mirrorRegistryUrl} mirrorSaveError={mirrorSaveError} />
+      <DependencyManagementTabContent activeTab={activeConfig} snapshot={snapshot} bundledTools={snapshot.bundledTools ?? []} basePackages={basePackages} agentCliPackages={agentCliPackages} baseHighlightedPackageIds={highlightedPackageIds.filter((id) => baseIds.has(id))} agentCliHighlightedPackageIds={highlightedPackageIds.filter((id) => agentIds.has(id))} selectedPackageIds={selectedPackageIds} onSelectionChange={updateSelectedIds} onGenerateBatchCommand={generateBatchCommand} onRefresh={() => void refreshSnapshot()} isRefreshing={isRefreshingSnapshot} onOpenNodeEnvironmentFaq={() => void window.electronAPI.openExternal(t('dependencyManagement.environment.faqUrl'))} onUpdateMirrorSettings={updateMirrorSettings} isSavingMirrorSettings={isSavingMirrorSettings} mirrorRegistryUrl={mirrorRegistryUrl} mirrorSaveError={mirrorSaveError} />
     </Tabs> : null}
     <BatchCommandDialog
       open={isBatchCommandDialogOpen}

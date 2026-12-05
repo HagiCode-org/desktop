@@ -3,11 +3,13 @@ import { describe, it } from 'node:test';
 import {
   buildBatchInstallCommand,
   filterBatchDefinitions,
+  getAbsentBundledToolIds,
   getManagedPackageDisplayStatus,
   getPackageWebsiteLinks,
   getRequirementsUnavailableNoticeKey,
   isManagedPackageOutdated,
   isPackageSelectable,
+  isServerPackageInstalled,
   shouldShowExistingNpmHagiNotice,
   splitManagedPackageGroups,
 } from './dependencyManagementPageModel.js';
@@ -18,14 +20,13 @@ import type {
 
 const definitions: ManagedNpmPackageDefinition[] = [
   {
-    id: 'openspec',
-    packageName: '@fission-ai/openspec',
-    displayName: 'OpenSpec',
-    descriptionKey: 'dependencyManagement.packages.openspec.description',
-    binName: 'openspec',
-    installSpec: '@fission-ai/openspec',
-    category: 'workflow',
-    required: true,
+    id: 'example-tool',
+    packageName: '@example/tool',
+    displayName: 'Example tool',
+    descriptionKey: 'dependencyManagement.packages.tokscale.description',
+    binName: 'example-tool',
+    installSpec: '@example/tool',
+    category: 'developer-tool',
     requirementsAvailable: true,
   },
   {
@@ -47,14 +48,14 @@ describe('buildBatchInstallCommand', () => {
     assert.equal(
       buildBatchInstallCommand(definitions, 'https://registry.example.test/'),
       [
-        'npm install -g --registry https://registry.example.test/ @fission-ai/openspec',
+        'npm install -g --registry https://registry.example.test/ @example/tool',
         'npm install -g --ignore-scripts --registry https://registry.example.test/ @earendil-works/pi-coding-agent@0.78.1',
       ].join(' && \\\n'),
     );
   });
 
   it('uses Windows command continuation syntax', () => {
-    assert.match(buildBatchInstallCommand(definitions, null, 'win32'), /openspec\s+&& \^\n/);
+    assert.match(buildBatchInstallCommand(definitions, null, 'win32'), /tool\s+&& \^\n/);
   });
 
   it('generates Windows PowerShell 5.1 commands with quoted arguments and failure guards', () => {
@@ -66,7 +67,7 @@ describe('buildBatchInstallCommand', () => {
     );
 
     assert.equal(command.split('\n').length, definitions.length * 2);
-    assert.match(command, /npm 'install' '-g' '--registry' 'https:\/\/registry\.example\.test\/with''quote' '@fission-ai\/openspec'/);
+    assert.match(command, /npm 'install' '-g' '--registry' 'https:\/\/registry\.example\.test\/with''quote' '@example\/tool'/);
     assert.equal((command.match(/if \(\$LASTEXITCODE -ne 0\) \{ exit \$LASTEXITCODE \}/gu) ?? []).length, definitions.length);
     assert.doesNotMatch(command, /&&/u);
   });
@@ -75,7 +76,7 @@ describe('buildBatchInstallCommand', () => {
     assert.equal(
       buildBatchInstallCommand(definitions, null, 'linux', 'powershell'),
       [
-        'npm install -g @fission-ai/openspec',
+        'npm install -g @example/tool',
         'npm install -g --ignore-scripts @earendil-works/pi-coding-agent@0.78.1',
       ].join(' && \\\n'),
     );
@@ -106,7 +107,7 @@ describe('buildBatchInstallCommand for installer-kind CLIs', () => {
       versionProbe: ['--version'],
     },
   };
-  const openspec = definitions[0];
+  const exampleTool = definitions[0];
 
   it('emits the sh -c installer pipeline on linux instead of the npm line', () => {
     assert.equal(
@@ -143,46 +144,46 @@ describe('buildBatchInstallCommand for installer-kind CLIs', () => {
 
   it('keeps the npm line for a package without an installer and mixes both kinds in one copy', () => {
     assert.equal(
-      buildBatchInstallCommand([openspec], null, 'linux'),
-      'npm install -g @fission-ai/openspec',
+      buildBatchInstallCommand([exampleTool], null, 'linux'),
+      'npm install -g @example/tool',
     );
     assert.equal(
-      buildBatchInstallCommand([ohMyPi, openspec], null, 'linux'),
+      buildBatchInstallCommand([ohMyPi, exampleTool], null, 'linux'),
       [
         "sh -c 'curl -fsSL https://omp.sh/install | sh'",
-        'npm install -g @fission-ai/openspec',
+        'npm install -g @example/tool',
       ].join(' && \\\n'),
     );
   });
 });
 
 describe('managed package outdated status against a pinned minimum', () => {
-  const pinnedOpenspec: ManagedNpmPackageDefinition = {
+  const pinnedExampleTool: ManagedNpmPackageDefinition = {
     ...definitions[0],
-    installSpec: '@fission-ai/openspec@1.3.1',
+    installSpec: '@example/tool@1.3.1',
     requiredVersionRange: '1.3.1',
   };
 
-  function createInstalledOpenspecStatus(version: string): ManagedNpmPackageStatusSnapshot {
+  function createInstalledExampleToolStatus(version: string): ManagedNpmPackageStatusSnapshot {
     return {
-      id: 'openspec',
-      definition: pinnedOpenspec,
+      id: 'example-tool',
+      definition: pinnedExampleTool,
       status: 'installed',
       version,
-      packageRoot: '/managed/openspec',
-      executablePath: '/managed/bin/openspec',
+      packageRoot: '/managed/example-tool',
+      executablePath: '/managed/bin/example-tool',
     };
   }
 
   it('does not mark a version above the pinned minimum as outdated', () => {
-    const item = createInstalledOpenspecStatus('1.13.2');
+    const item = createInstalledExampleToolStatus('1.13.2');
 
     assert.equal(isManagedPackageOutdated(item), false);
     assert.equal(getManagedPackageDisplayStatus(item), 'installed');
   });
 
   it('marks a version below the pinned minimum as outdated', () => {
-    const item = createInstalledOpenspecStatus('1.3.0');
+    const item = createInstalledExampleToolStatus('1.3.0');
 
     assert.equal(isManagedPackageOutdated(item), true);
     assert.equal(getManagedPackageDisplayStatus(item), 'outdated');
@@ -201,7 +202,7 @@ function statusOf(definition: ManagedNpmPackageDefinition): ManagedNpmPackageSta
 }
 
 describe('requirements unavailable state', () => {
-  const unavailableRequired: ManagedNpmPackageDefinition = {
+  const unavailableBase: ManagedNpmPackageDefinition = {
     ...definitions[0],
     installSpec: '',
     requirementsAvailable: false,
@@ -213,18 +214,18 @@ describe('requirements unavailable state', () => {
   };
 
   it('blocks selection only for packages whose metadata is unavailable', () => {
-    assert.equal(isPackageSelectable(statusOf(unavailableRequired)), false);
+    assert.equal(isPackageSelectable(statusOf(unavailableBase)), false);
     assert.equal(isPackageSelectable(statusOf(definitions[0])), true);
   });
 
-  it('explains the blocked row with the required-tool or optional-tool note', () => {
-    assert.equal(getRequirementsUnavailableNoticeKey(unavailableRequired), 'dependencyManagement.requirements.requiredUnavailable');
+  it('explains every blocked row with the single unavailable-requirements note, with no required-tool variant', () => {
+    assert.equal(getRequirementsUnavailableNoticeKey(unavailableBase), 'dependencyManagement.requirements.optionalUnavailable');
     assert.equal(getRequirementsUnavailableNoticeKey(unavailableAgent), 'dependencyManagement.requirements.optionalUnavailable');
   });
 
   it('keeps unavailable definitions out of the batch command', () => {
-    const filtered = filterBatchDefinitions([definitions[0], unavailableRequired, definitions[1], unavailableAgent]);
-    assert.deepEqual(filtered.map((definition) => definition.id), ['openspec', 'pi']);
+    const filtered = filterBatchDefinitions([definitions[0], unavailableBase, definitions[1], unavailableAgent]);
+    assert.deepEqual(filtered.map((definition) => definition.id), ['example-tool', 'pi']);
   });
 });
 
@@ -243,18 +244,17 @@ describe('managed package links and grouping', () => {
     assert.deepEqual(mixed, [{ kind: 'docs', url: 'https://example.test/docs' }]);
   });
 
-  it('splits required tools, base dependencies and optional Agent CLIs', () => {
+  it('splits base dependencies and optional Agent CLIs, with no required group', () => {
     const developerTool = statusOf({
       ...definitions[0],
       id: 'impeccable',
       packageName: 'impeccable',
       displayName: 'Impeccable',
-      required: false,
       category: 'developer-tool',
     });
     const groups = splitManagedPackageGroups([statusOf(definitions[0]), developerTool, statusOf(definitions[1])]);
-    assert.deepEqual(groups.requiredPackages.map((item) => item.id), ['openspec']);
-    assert.deepEqual(groups.basePackages.map((item) => item.id), ['impeccable']);
+    assert.equal('requiredPackages' in groups, false);
+    assert.deepEqual(groups.basePackages.map((item) => item.id), ['example-tool', 'impeccable']);
     assert.deepEqual(groups.agentCliPackages.map((item) => item.id), ['pi']);
   });
 });
@@ -270,14 +270,13 @@ describe('tokscale in the dependency management page model', () => {
     requiredVersionRange: '4.23.0',
     recommendedVersion: '4.23.1',
     category: 'developer-tool',
-    required: false,
     requirementsAvailable: true,
   };
 
-  it('lands in the base developer-tool group and never in the required or Agent CLI groups', () => {
+  it('lands in the base developer-tool group and never in the Agent CLI group', () => {
     const groups = splitManagedPackageGroups([statusOf(definitions[0]), statusOf(tokscale), statusOf(definitions[1])]);
-    assert.deepEqual(groups.basePackages.map((item) => item.id), ['tokscale']);
-    assert.deepEqual(groups.requiredPackages.map((item) => item.id), ['openspec']);
+    assert.equal(groups.basePackages.some((item) => item.id === 'tokscale'), true);
+    assert.equal('requiredPackages' in groups, false);
     assert.deepEqual(groups.agentCliPackages.map((item) => item.id), ['pi']);
   });
 
@@ -297,5 +296,34 @@ describe('existing npm hagi notice', () => {
     assert.equal(shouldShowExistingNpmHagiNotice({}), false);
     assert.equal(shouldShowExistingNpmHagiNotice(null), false);
     assert.equal(shouldShowExistingNpmHagiNotice(undefined), false);
+  });
+});
+
+describe('bundled Server tools block helpers', () => {
+  it('lists the bundled tool ids that the snapshot does not carry, in display order', () => {
+    assert.deepEqual(getAbsentBundledToolIds([]), ['openspec', 'skills']);
+    assert.deepEqual(
+      getAbsentBundledToolIds([{ id: 'openspec', displayName: 'OpenSpec', version: '2.3.0' }]),
+      ['skills'],
+    );
+    assert.deepEqual(
+      getAbsentBundledToolIds([
+        { id: 'skills', displayName: 'Skills', version: null },
+        { id: 'openspec', displayName: 'OpenSpec', version: '2.3.0' },
+      ]),
+      [],
+    );
+  });
+
+  it('treats a Server package as installed unless the metadata reader found no package root', () => {
+    assert.equal(isServerPackageInstalled({ status: 'ready', path: '/server/agent-cli-metadata.json', clis: [], tools: [] }), true);
+    assert.equal(
+      isServerPackageInstalled({ status: 'unavailable', path: '/server/agent-cli-metadata.json', reason: 'file-missing', message: '' }),
+      true,
+    );
+    assert.equal(
+      isServerPackageInstalled({ status: 'unavailable', path: null, reason: 'no-server-package', message: '' }),
+      false,
+    );
   });
 });
