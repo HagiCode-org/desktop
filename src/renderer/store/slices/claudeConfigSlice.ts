@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit"
+import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 interface ClaudeConfigState {
   isValid: boolean
@@ -18,7 +18,7 @@ const initialState: ClaudeConfigState = {
  * This slice can be removed after all LLM entry points rely on AgentCliSlice
  */
 const claudeConfigSlice = createSlice({
-  name: "claudeConfig",
+  name: 'claudeConfig',
   initialState,
   reducers: {
     setClaudeConfig: (state, action: PayloadAction<{ isValid: boolean; provider?: string | null; source?: string | null }>) => {

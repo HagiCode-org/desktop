@@ -1,6 +1,6 @@
-import assert from "node:assert/strict"
-import { describe, it } from "node:test"
-import type { DriveStep } from "driver.js"
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import type { DriveStep } from 'driver.js'
 import {
   buildHomepageTourSteps,
   HOMEPAGE_TOUR_SELECTORS,
@@ -11,7 +11,7 @@ import {
   resetHomepageTourState,
   shouldAutoStartHomepageTour,
   startHomepageTour,
-} from "../homepageInteractiveTour.js"
+} from '../homepageInteractiveTour.js'
 
 type StorageRecord = Record<string, string>
 const translate = ((key: string) => key) as any
@@ -58,10 +58,10 @@ function createDocument(selectors: Record<string, Element | null>) {
   }
 }
 
-describe("homepageInteractiveTour", () => {
-  it("falls back safely when the stored snapshot is invalid JSON", () => {
+describe('homepageInteractiveTour', () => {
+  it('falls back safely when the stored snapshot is invalid JSON', () => {
     const storageRef = createStorage({
-      [HOMEPAGE_TOUR_STORAGE_KEY]: "{broken-json",
+      [HOMEPAGE_TOUR_STORAGE_KEY]: '{broken-json',
     })
 
     const snapshot = readHomepageTourSnapshot(storageRef.storage)
@@ -75,29 +75,29 @@ describe("homepageInteractiveTour", () => {
     assert.equal(storageRef.getRemoveCount(), 1)
   })
 
-  it("persists completion and reset state in local storage", () => {
+  it('persists completion and reset state in local storage', () => {
     const storageRef = createStorage()
 
     const markResult = markHomepageTourCompleted(storageRef.storage)
     assert.equal(markResult.success, true)
 
-    const storedSnapshot = JSON.parse(storageRef.getRaw(HOMEPAGE_TOUR_STORAGE_KEY) ?? "null")
+    const storedSnapshot = JSON.parse(storageRef.getRaw(HOMEPAGE_TOUR_STORAGE_KEY) ?? 'null')
     assert.equal(storedSnapshot.completed, true)
-    assert.equal(typeof storedSnapshot.completedAt, "string")
+    assert.equal(typeof storedSnapshot.completedAt, 'string')
 
     const resetResult = resetHomepageTourState(storageRef.storage)
     assert.equal(resetResult.success, true)
     assert.equal(storageRef.getRaw(HOMEPAGE_TOUR_STORAGE_KEY), null)
   })
 
-  it("filters missing steps and selects the active version branch when available", () => {
+  it('filters missing steps and selects the active version branch when available', () => {
     const documentRef = createDocument({
       [HOMEPAGE_TOUR_SELECTORS.hero]: createElement(),
       [HOMEPAGE_TOUR_SELECTORS.updateReminder]: createElement(),
       [HOMEPAGE_TOUR_SELECTORS.serviceCard]: createElement(),
       [HOMEPAGE_TOUR_SELECTORS.logAccess]: createElement(),
       [HOMEPAGE_TOUR_SELECTORS.versionSection]: createElement({
-        "data-homepage-tour-variant": HOMEPAGE_TOUR_VARIANTS.activeVersion,
+        'data-homepage-tour-variant': HOMEPAGE_TOUR_VARIANTS.activeVersion,
       }),
     })
 
@@ -110,10 +110,10 @@ describe("homepageInteractiveTour", () => {
     assert.equal(steps[0]?.element, HOMEPAGE_TOUR_SELECTORS.hero)
     assert.equal(steps[1]?.element, HOMEPAGE_TOUR_SELECTORS.updateReminder)
     assert.equal(steps[2]?.element, HOMEPAGE_TOUR_SELECTORS.serviceCard)
-    assert.equal(steps[4]?.popover?.title, "system.homepageTour.steps.activeVersion.title")
+    assert.equal(steps[4]?.popover?.title, 'system.homepageTour.steps.activeVersion.title')
   })
 
-  it("suppresses auto-start after completion and marks close/finish flows as completed", () => {
+  it('suppresses auto-start after completion and marks close/finish flows as completed', () => {
     const storageRef = createStorage()
     const steps: DriveStep[] = [{ element: HOMEPAGE_TOUR_SELECTORS.hero }]
     let destroyedHandler: (() => void) | undefined
@@ -182,6 +182,6 @@ describe("homepageInteractiveTour", () => {
     assert.equal(readHomepageTourSnapshot(storageRef.storage).completed, true)
     session?.driver.destroy()
     assert.equal(readHomepageTourSnapshot(storageRef.storage).completed, true)
-    assert.equal(shouldAutoStartHomepageTour({ currentView: "system", onboardingActive: false, steps, storage: storageRef.storage }), false)
+    assert.equal(shouldAutoStartHomepageTour({ currentView: 'system', onboardingActive: false, steps, storage: storageRef.storage }), false)
   })
 })

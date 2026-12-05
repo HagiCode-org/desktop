@@ -1,7 +1,7 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit"
-import type { Version } from "../../../main/version-manager"
-import type { StoredPackageSourceConfig } from "../../../main/package-source-config-manager"
-import { OFFICIAL_SERVER_HTTP_INDEX_URL } from "../../../shared/package-source-defaults.js"
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
+import type { Version } from '../../../main/version-manager'
+import type { StoredPackageSourceConfig } from '../../../main/package-source-config-manager'
+import { OFFICIAL_SERVER_HTTP_INDEX_URL } from '../../../shared/package-source-defaults.js'
 
 export interface PackageSourceState {
   currentConfig: StoredPackageSourceConfig | null
@@ -12,7 +12,7 @@ export interface PackageSourceState {
   fetchingVersions: boolean
   error: string | null
   validationError: string | null
-  selectedSourceType: "local-folder" | "http-index"
+  selectedSourceType: 'local-folder' | 'http-index'
   folderPath: string
   httpIndexUrl: string
   scanResult: {
@@ -31,8 +31,8 @@ const initialState: PackageSourceState = {
   fetchingVersions: false,
   error: null,
   validationError: null,
-  selectedSourceType: "http-index",
-  folderPath: process.env.NODE_ENV === "development" ? "/home/newbe36524/repos/newbe36524/hagicode-mono/repos/hagibuild/Release/release-packages" : "",
+  selectedSourceType: 'http-index',
+  folderPath: process.env.NODE_ENV === 'development' ? '/home/newbe36524/repos/newbe36524/hagicode-mono/repos/hagibuild/Release/release-packages' : '',
   httpIndexUrl: OFFICIAL_SERVER_HTTP_INDEX_URL,
   scanResult: null,
   selectedChannel: null,
@@ -40,7 +40,7 @@ const initialState: PackageSourceState = {
 
 function syncDraftFromCurrentConfig(state: PackageSourceState, config: StoredPackageSourceConfig | null): void {
   if (!config) {
-    state.selectedSourceType = "http-index"
+    state.selectedSourceType = 'http-index'
     return
   }
 
@@ -48,8 +48,8 @@ function syncDraftFromCurrentConfig(state: PackageSourceState, config: StoredPac
   state.validationError = null
   state.scanResult = null
 
-  if (config.type === "local-folder") {
-    state.folderPath = config.path || ""
+  if (config.type === 'local-folder') {
+    state.folderPath = config.path || ''
     return
   }
 
@@ -57,7 +57,7 @@ function syncDraftFromCurrentConfig(state: PackageSourceState, config: StoredPac
 }
 
 const packageSourceSlice = createSlice({
-  name: "packageSource",
+  name: 'packageSource',
   initialState,
   reducers: {
     setCurrentConfig: (state, action: PayloadAction<StoredPackageSourceConfig | null>) => {
@@ -98,7 +98,7 @@ const packageSourceSlice = createSlice({
       state.error = null
       state.validationError = null
     },
-    setSelectedSourceType: (state, action: PayloadAction<"local-folder" | "http-index">) => {
+    setSelectedSourceType: (state, action: PayloadAction<'local-folder' | 'http-index'>) => {
       state.selectedSourceType = action.payload
       state.validationError = null
       state.scanResult = null
@@ -116,9 +116,9 @@ const packageSourceSlice = createSlice({
       state.selectedChannel = action.payload
     },
     resetForm: (state) => {
-      state.folderPath = ""
-      state.httpIndexUrl = ""
-      state.selectedSourceType = state.currentConfig?.type ?? "http-index"
+      state.folderPath = ''
+      state.httpIndexUrl = ''
+      state.selectedSourceType = state.currentConfig?.type ?? 'http-index'
       state.validationError = null
       state.scanResult = null
     },

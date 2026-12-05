@@ -1,5 +1,5 @@
-import { useCallback, useSyncExternalStore } from "react"
-import { SIDEBAR_AUTO_COLLAPSE_BELOW_PX, SIDEBAR_COLLAPSE_STORAGE_KEY, parseSidebarCollapsePreference, resolveSidebarCollapsed, type SidebarCollapsePreference } from "../lib/sidebar-layout"
+import { useCallback, useSyncExternalStore } from 'react'
+import { SIDEBAR_AUTO_COLLAPSE_BELOW_PX, SIDEBAR_COLLAPSE_STORAGE_KEY, parseSidebarCollapsePreference, resolveSidebarCollapsed, type SidebarCollapsePreference } from '../lib/sidebar-layout'
 
 const listeners = new Set<() => void>()
 
@@ -11,7 +11,7 @@ function readStoredPreference(): SidebarCollapsePreference {
   }
 }
 
-let preference: SidebarCollapsePreference = typeof window === "undefined" ? null : readStoredPreference()
+let preference: SidebarCollapsePreference = typeof window === 'undefined' ? null : readStoredPreference()
 
 function getSnapshot(): boolean {
   return resolveSidebarCollapsed(preference, window.innerWidth)
@@ -26,11 +26,11 @@ function subscribe(listener: () => void): () => void {
 
   // Re-evaluate when the window crosses the auto-collapse width.
   const narrowWindow = window.matchMedia?.(`(max-width: ${SIDEBAR_AUTO_COLLAPSE_BELOW_PX - 1}px)`)
-  narrowWindow?.addEventListener("change", listener)
+  narrowWindow?.addEventListener('change', listener)
 
   return () => {
     listeners.delete(listener)
-    narrowWindow?.removeEventListener("change", listener)
+    narrowWindow?.removeEventListener('change', listener)
   }
 }
 

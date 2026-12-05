@@ -1,5 +1,5 @@
-import { createAsyncThunk } from "@reduxjs/toolkit"
-import { toast } from "sonner"
+import { createAsyncThunk } from '@reduxjs/toolkit'
+import { toast } from 'sonner'
 import {
   fetchDependenciesStart,
   fetchDependenciesSuccess,
@@ -12,9 +12,9 @@ import {
   completeInstall,
   DependencyType,
   type DependencyItem,
-} from "../slices/dependencySlice.js"
-import { setDependencyCheckResults } from "../slices/onboardingSlice.js"
-import i18n from "i18next"
+} from '../slices/dependencySlice.js'
+import { setDependencyCheckResults } from '../slices/onboardingSlice.js'
+import i18n from 'i18next'
 
 const tToast = (key: string, options?: Record<string, unknown>): string => i18n.t(`components:dependencyManagement.installToast.${key}`, options) as string
 
@@ -27,9 +27,9 @@ interface DependencyManualActionPlan {
 
 interface DependencyInstallRequestResult {
   success: boolean
-  status?: "manual-action-required"
+  status?: 'manual-action-required'
   error?: string
-  manualAction?: DependencyManualActionPlan | DependencyItem["manualAction"]
+  manualAction?: DependencyManualActionPlan | DependencyItem['manualAction']
   result?: {
     success: string[]
     failed: Array<{ dependency: string; error: string }>
@@ -51,7 +51,7 @@ declare global {
  * Fetch dependencies status
  * Replaces dependencySaga/fetchDependenciesStatus
  */
-export const fetchDependencies = createAsyncThunk("dependency/fetchDependencies", async (_, { dispatch }) => {
+export const fetchDependencies = createAsyncThunk('dependency/fetchDependencies', async (_, { dispatch }) => {
   try {
     dispatch(fetchDependenciesStart())
 
@@ -60,7 +60,7 @@ export const fetchDependencies = createAsyncThunk("dependency/fetchDependencies"
     dispatch(fetchDependenciesSuccess(dependencies))
     return dependencies
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : "Failed to fetch dependencies"
+    const errorMessage = error instanceof Error ? error.message : 'Failed to fetch dependencies'
     dispatch(fetchDependenciesFailure(errorMessage))
     throw error
   }
@@ -70,7 +70,7 @@ export const fetchDependencies = createAsyncThunk("dependency/fetchDependencies"
  * Install dependency
  * Replaces dependencySaga/installDependency
  */
-export const installDependency = createAsyncThunk("dependency/installDependency", async (dependencyType: DependencyType, { dispatch }) => {
+export const installDependency = createAsyncThunk('dependency/installDependency', async (dependencyType: DependencyType, { dispatch }) => {
   try {
     dispatch(installDependencyStart(dependencyType))
 
@@ -81,12 +81,12 @@ export const installDependency = createAsyncThunk("dependency/installDependency"
       // Refresh dependencies after installation
       await dispatch(fetchDependencies())
     } else {
-      dispatch(installDependencyFailure("Installation failed"))
+      dispatch(installDependencyFailure('Installation failed'))
     }
 
     return success
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : "Failed to install dependency"
+    const errorMessage = error instanceof Error ? error.message : 'Failed to install dependency'
     dispatch(installDependencyFailure(errorMessage))
     throw error
   }
@@ -96,16 +96,16 @@ export const installDependency = createAsyncThunk("dependency/installDependency"
  * Check dependencies after package installation
  * Replaces dependencySaga/checkDependenciesAfterInstall
  */
-export const checkDependenciesAfterInstall = createAsyncThunk("dependency/checkAfterInstall", async (params: { versionId: string; context?: "version-management" | "onboarding" }, { dispatch }) => {
+export const checkDependenciesAfterInstall = createAsyncThunk('dependency/checkAfterInstall', async (params: { versionId: string; context?: 'version-management' | 'onboarding' }, { dispatch }) => {
   try {
-    const { versionId, context = "version-management" } = params
-    console.log("[checkDependenciesAfterInstall] Starting with versionId:", versionId, "context:", context)
+    const { versionId, context = 'version-management' } = params
+    console.log('[checkDependenciesAfterInstall] Starting with versionId:', versionId, 'context:', context)
 
     // Step 1: Quickly get dependency list from manifest (shows "checking" state)
-    if (context === "onboarding") {
-      console.log("[checkDependenciesAfterInstall] Getting dependency list...")
+    if (context === 'onboarding') {
+      console.log('[checkDependenciesAfterInstall] Getting dependency list...')
       const depList = await window.electronAPI.getDependencyList(versionId)
-      console.log("[checkDependenciesAfterInstall] Got dependency list:", depList.length, "items")
+      console.log('[checkDependenciesAfterInstall] Got dependency list:', depList.length, 'items')
 
       // Store initial list with "checking" state
       dispatch(
@@ -130,19 +130,19 @@ export const checkDependenciesAfterInstall = createAsyncThunk("dependency/checkA
 
     // Step 2: Execute actual dependency check (this takes time)
     // Get ALL dependencies (including installed ones) in a single check
-    console.log("[checkDependenciesAfterInstall] Getting all dependencies...")
+    console.log('[checkDependenciesAfterInstall] Getting all dependencies...')
     const allDeps: DependencyItem[] = await window.electronAPI.getAllDependencies(versionId)
-    console.log("[checkDependenciesAfterInstall] Got all deps:", allDeps.length, "items")
+    console.log('[checkDependenciesAfterInstall] Got all deps:', allDeps.length, 'items')
 
     // Filter missing dependencies from all dependencies
     const missingDeps = allDeps.filter((dep) => !dep.installed || dep.versionMismatch)
-    console.log("[checkDependenciesAfterInstall] Missing deps:", missingDeps.length, "items")
+    console.log('[checkDependenciesAfterInstall] Missing deps:', missingDeps.length, 'items')
 
     // Store missing dependencies in state for the UI to display
     dispatch(fetchDependenciesSuccess(missingDeps))
 
     // For onboarding context, store ALL dependencies in onboardingSlice
-    if (context === "onboarding") {
+    if (context === 'onboarding') {
       // Store the results in onboarding state for detailed display
       dispatch(
         setDependencyCheckResults(
@@ -166,14 +166,14 @@ export const checkDependenciesAfterInstall = createAsyncThunk("dependency/checkA
 
     // Don't show confirmation dialog - the UI now has direct install buttons
     // Just store the dependencies in state for the UI to display
-    if (missingDeps.length > 0 && context === "onboarding") {
+    if (missingDeps.length > 0 && context === 'onboarding') {
       // For onboarding, we already display dependencies with install buttons
       // No need to show a separate confirmation dialog
     }
 
     return missingDeps
   } catch (error) {
-    console.error("Failed to check dependencies after install:", error)
+    console.error('Failed to check dependencies after install:', error)
     throw error
   }
 })
@@ -184,9 +184,9 @@ export const checkDependenciesAfterInstall = createAsyncThunk("dependency/checkA
  * Now accepts dependencies as parameter instead of reading from state
  */
 export const installFromManifest = createAsyncThunk(
-  "dependency/installFromManifest",
-  async (params: { versionId: string; dependencies?: DependencyItem[]; context?: "version-management" | "onboarding" }, { dispatch }) => {
-    const { versionId, dependencies, context = "version-management" } = params
+  'dependency/installFromManifest',
+  async (params: { versionId: string; dependencies?: DependencyItem[]; context?: 'version-management' | 'onboarding' }, { dispatch }) => {
+    const { versionId, dependencies, context = 'version-management' } = params
 
     try {
       // Get dependencies from parameter or fetch from API
@@ -202,21 +202,21 @@ export const installFromManifest = createAsyncThunk(
       // Execute installation
       const result: DependencyInstallRequestResult = await window.electronAPI.installFromManifest(versionId)
 
-      if (!result.success && result.status === "manual-action-required") {
+      if (!result.success && result.status === 'manual-action-required') {
         dispatch(
           completeInstall({
-            status: "error",
+            status: 'error',
             errors:
               result.result?.failed ??
               depsToInstall.map((dep) => ({
                 dependency: dep.name,
-                error: result.error ?? "Manual action required",
+                error: result.error ?? 'Manual action required',
               })),
           }),
         )
 
-        toast.error(tToast("manualDisabledTitle"), {
-          description: result.error || tToast("manualDisabledDescription"),
+        toast.error(tToast('manualDisabledTitle'), {
+          description: result.error || tToast('manualDisabledDescription'),
         })
 
         return false
@@ -225,7 +225,7 @@ export const installFromManifest = createAsyncThunk(
       if (result.success) {
         dispatch(
           completeInstall({
-            status: result.result?.failed && result.result.failed.length > 0 ? "error" : "success",
+            status: result.result?.failed && result.result.failed.length > 0 ? 'error' : 'success',
             errors: result.result?.failed,
           }),
         )
@@ -239,34 +239,34 @@ export const installFromManifest = createAsyncThunk(
           const success = result.result.success.length
 
           if (success > 0) {
-            toast.success(tToast("completedTitle"), {
-              description: tToast("completedDescription", { success, failed }),
+            toast.success(tToast('completedTitle'), {
+              description: tToast('completedDescription', { success, failed }),
             })
           } else {
-            toast.error(tToast("failedTitle"), {
-              description: tToast("allFailedDescription", { count: failed }),
+            toast.error(tToast('failedTitle'), {
+              description: tToast('allFailedDescription', { count: failed }),
             })
           }
         } else {
-          toast.success(tToast("successTitle"), {
-            description: tToast("successDescription"),
+          toast.success(tToast('successTitle'), {
+            description: tToast('successDescription'),
           })
         }
 
         // Trigger onboarding next step if in onboarding context and all dependencies installed successfully
-        if (context === "onboarding" && (!result.result?.failed || result.result.failed.length === 0)) {
-          dispatch({ type: "dependency/triggerOnboardingNext" })
+        if (context === 'onboarding' && (!result.result?.failed || result.result.failed.length === 0)) {
+          dispatch({ type: 'dependency/triggerOnboardingNext' })
         }
       } else {
         dispatch(
           completeInstall({
-            status: "error",
-            errors: [{ dependency: "unknown", error: "Installation failed" }],
+            status: 'error',
+            errors: [{ dependency: 'unknown', error: 'Installation failed' }],
           }),
         )
 
-        toast.error(tToast("failedTitle"), {
-          description: tToast("genericErrorDescription"),
+        toast.error(tToast('failedTitle'), {
+          description: tToast('genericErrorDescription'),
         })
       }
 
@@ -274,16 +274,16 @@ export const installFromManifest = createAsyncThunk(
     } catch (error) {
       dispatch(
         completeInstall({
-          status: "error",
-          errors: [{ dependency: "unknown", error: error instanceof Error ? error.message : String(error) }],
+          status: 'error',
+          errors: [{ dependency: 'unknown', error: error instanceof Error ? error.message : String(error) }],
         }),
       )
 
-      toast.error(tToast("failedTitle"), {
-        description: error instanceof Error ? error.message : tToast("unknownError"),
+      toast.error(tToast('failedTitle'), {
+        description: error instanceof Error ? error.message : tToast('unknownError'),
       })
 
-      console.error("Failed to install from manifest:", error)
+      console.error('Failed to install from manifest:', error)
       throw error
     }
   },
@@ -293,28 +293,28 @@ export const installFromManifest = createAsyncThunk(
  * Install single dependency
  * Simplified version - directly calls IPC without progress dialog
  */
-export const installSingleDependency = createAsyncThunk("dependency/installSingleDependency", async (params: { dependencyKey: string; versionId: string }, { dispatch }) => {
+export const installSingleDependency = createAsyncThunk('dependency/installSingleDependency', async (params: { dependencyKey: string; versionId: string }, { dispatch }) => {
   try {
     // Directly call IPC without progress dialog
     const result: DependencyInstallRequestResult = await window.electronAPI.installSingleDependency(params.dependencyKey, params.versionId)
 
     if (!result.success) {
-      toast.error(result.status === "manual-action-required" ? tToast("manualDisabledTitle") : tToast("failedTitle"), {
-        description: result.error || tToast("singleFailedDescription", { name: params.dependencyKey }),
+      toast.error(result.status === 'manual-action-required' ? tToast('manualDisabledTitle') : tToast('failedTitle'), {
+        description: result.error || tToast('singleFailedDescription', { name: params.dependencyKey }),
       })
       return { success: false, status: result.status }
     }
 
-    toast.success(tToast("successTitle"), {
-      description: tToast("singleSuccessDescription", { name: params.dependencyKey }),
+    toast.success(tToast('successTitle'), {
+      description: tToast('singleSuccessDescription', { name: params.dependencyKey }),
     })
 
     return { success: true }
   } catch (error) {
-    console.error("Failed to install single dependency:", error)
+    console.error('Failed to install single dependency:', error)
 
-    toast.error(tToast("failedTitle"), {
-      description: error instanceof Error ? error.message : tToast("unknownError"),
+    toast.error(tToast('failedTitle'), {
+      description: error instanceof Error ? error.message : tToast('unknownError'),
     })
 
     throw error

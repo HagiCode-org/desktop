@@ -1,11 +1,11 @@
-import { useMemo } from "react"
-import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { Play, Monitor, Loader2, ExternalLink } from "lucide-react"
-import { useTranslation } from "react-i18next"
-import { CatHead } from "@/components/ui/cat-head"
-import { shuffleCatOrder } from "@/lib/cat-sprite"
-import StartupProgressTrack from "./StartupProgressTrack"
-import { StartupPhase } from "../store/slices/webServiceSlice"
+import { useMemo } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { Play, Monitor, Loader2, ExternalLink } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { CatHead } from '@/components/ui/cat-head'
+import { shuffleCatOrder } from '@/lib/cat-sprite'
+import StartupProgressTrack from './StartupProgressTrack'
+import { StartupPhase } from '../store/slices/webServiceSlice'
 
 interface HagicodeActionButtonProps {
   isRunning: boolean
@@ -37,13 +37,13 @@ export default function HagicodeActionButton({
   waitingPort,
   waitingPhaseMessage,
 }: HagicodeActionButtonProps) {
-  const { t } = useTranslation("components")
+  const { t } = useTranslation('components')
   const reduceMotion = useReducedMotion()
   // One shuffle per mount: the idle avatar is the first cat and the startup track walks on from it.
   const cats = useMemo(() => shuffleCatOrder(), [])
 
-  const isStarting = status === "starting"
-  const isStopping = status === "stopping"
+  const isStarting = status === 'starting'
+  const isStopping = status === 'stopping'
   const isTransitioning = isStarting || isStopping
 
   // Stopped state - Start button
@@ -68,8 +68,8 @@ export default function HagicodeActionButton({
           font-semibold text-base
           transition-all duration-300
           disabled:opacity-50 disabled:cursor-not-allowed
-          ${isTransitioning ? "disabled:opacity-100 disabled:cursor-progress" : ""}
-          ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}
+          ${isTransitioning ? 'disabled:opacity-100 disabled:cursor-progress' : ''}
+          ${isDisabled ? 'cursor-not-allowed' : 'cursor-pointer'}
         `}
       >
         {/* Animated gradient background */}
@@ -77,22 +77,22 @@ export default function HagicodeActionButton({
           className="absolute inset-0 bg-linear-to-r from-primary via-primary to-primary/80"
           animate={{
             background: isDisabled
-              ? "linear-gradient(to right, var(--primary), var(--primary))"
+              ? 'linear-gradient(to right, var(--primary), var(--primary))'
               : [
-                  "linear-gradient(to right, var(--primary), var(--primary))",
-                  "linear-gradient(to right, var(--primary), oklch(from var(--primary) l(+5%)))",
-                  "linear-gradient(to right, var(--primary), var(--primary))",
+                  'linear-gradient(to right, var(--primary), var(--primary))',
+                  'linear-gradient(to right, var(--primary), oklch(from var(--primary) l(+5%)))',
+                  'linear-gradient(to right, var(--primary), var(--primary))',
                 ],
           }}
-          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+          transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
         />
 
         {/* Animated shimmer effect */}
         {!isDisabled && (
           <motion.div
             className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
-            animate={{ x: ["-100%", "100%"] }}
-            transition={{ duration: 2, repeat: Infinity, repeatDelay: 1, ease: "easeInOut" }}
+            animate={{ x: ['-100%', '100%'] }}
+            transition={{ duration: 2, repeat: Infinity, repeatDelay: 1, ease: 'easeInOut' }}
           />
         )}
 
@@ -103,7 +103,7 @@ export default function HagicodeActionButton({
             animate={{ opacity: [0.3, 0.6, 0.3] }}
             transition={{ duration: 2, repeat: Infinity }}
             style={{
-              background: "radial-gradient(circle at center, var(--primary) 0%, transparent 70%)",
+              background: 'radial-gradient(circle at center, var(--primary) 0%, transparent 70%)',
             }}
           />
         )}
@@ -111,7 +111,7 @@ export default function HagicodeActionButton({
         <AnimatePresence mode="wait">
           {isTransitioning ? (
             <motion.div key="progress" className="absolute inset-0 z-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-              <StartupProgressTrack status={isStopping ? "stopping" : "starting"} phase={phase} cats={cats} />
+              <StartupProgressTrack status={isStopping ? 'stopping' : 'starting'} phase={phase} cats={cats} />
             </motion.div>
           ) : (
             <motion.div
@@ -122,7 +122,7 @@ export default function HagicodeActionButton({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
             >
-              <motion.div animate={reduceMotion ? undefined : { scale: [1, 1.08, 1] }} transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}>
+              <motion.div animate={reduceMotion ? undefined : { scale: [1, 1.08, 1] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}>
                 <CatHead index={cats[0]} className="h-10 w-10 rounded-xl ring-2 ring-primary-foreground/70" />
               </motion.div>
 
@@ -130,7 +130,7 @@ export default function HagicodeActionButton({
                 <motion.div animate={{ x: [0, 6, 0] }} transition={{ duration: 1.2, repeat: Infinity, repeatDelay: 0.3 }}>
                   <Play className="w-5 h-5" fill="currentColor" />
                 </motion.div>
-                <span className="text-lg">{startLabel ?? t("webServiceStatus.startButton")}</span>
+                <span className="text-lg">{startLabel ?? t('webServiceStatus.startButton')}</span>
               </div>
             </motion.div>
           )}
@@ -155,8 +155,8 @@ export default function HagicodeActionButton({
         <div className="absolute inset-0 bg-linear-to-r from-muted/30 via-primary/5 to-muted/30" />
         <Loader2 className="relative z-10 h-5 w-5 animate-spin text-primary" />
         <div className="relative z-10 space-y-1 text-center sm:text-left">
-          <div className="font-semibold text-foreground">{t("webServiceStatus.portWaiting.title")}</div>
-          <div className="text-xs">{waitingPort ? t("webServiceStatus.portWaiting.detailWithPort", { port: waitingPort }) : t("webServiceStatus.portWaiting.detail")}</div>
+          <div className="font-semibold text-foreground">{t('webServiceStatus.portWaiting.title')}</div>
+          <div className="text-xs">{waitingPort ? t('webServiceStatus.portWaiting.detailWithPort', { port: waitingPort }) : t('webServiceStatus.portWaiting.detail')}</div>
           {waitingPhaseMessage && <div className="text-xs text-muted-foreground/80">{waitingPhaseMessage}</div>}
         </div>
       </motion.div>
@@ -181,7 +181,7 @@ export default function HagicodeActionButton({
           font-semibold text-sm
           transition-all duration-300
           disabled:opacity-50 disabled:cursor-not-allowed
-          ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}
+          ${isDisabled ? 'cursor-not-allowed' : 'cursor-pointer'}
         `}
       >
         {/* Background with gradient */}
@@ -193,14 +193,14 @@ export default function HagicodeActionButton({
             className="absolute inset-0 blur-xl"
             animate={{ opacity: [0.2, 0.5, 0.2] }}
             transition={{ duration: 2, repeat: Infinity }}
-            style={{ background: "radial-gradient(circle at center, var(--primary) 0%, transparent 70%)" }}
+            style={{ background: 'radial-gradient(circle at center, var(--primary) 0%, transparent 70%)' }}
           />
         )}
 
         {/* Content */}
         <div className="relative z-10 flex flex-col items-center justify-center gap-1 h-full text-primary-foreground">
           <Monitor className="w-6 h-6" />
-          <span className="font-medium">{t("webServiceStatus.openInApp")}</span>
+          <span className="font-medium">{t('webServiceStatus.openInApp')}</span>
         </div>
 
         {/* Border */}
@@ -224,13 +224,13 @@ export default function HagicodeActionButton({
           hover:border-primary/50
           transition-all duration-300
           disabled:opacity-50 disabled:cursor-not-allowed
-          ${isDisabled ? "cursor-not-allowed" : "cursor-pointer"}
+          ${isDisabled ? 'cursor-not-allowed' : 'cursor-pointer'}
         `}
       >
         {/* Content */}
         <div className="relative z-10 flex flex-col items-center justify-center gap-1 h-full">
           <ExternalLink className="w-6 h-6 text-primary" />
-          <span className="font-medium text-foreground">{t("webServiceStatus.openInBrowser")}</span>
+          <span className="font-medium text-foreground">{t('webServiceStatus.openInBrowser')}</span>
         </div>
 
         {/* Hover glow */}

@@ -1,9 +1,9 @@
-import { createAsyncThunk } from "@reduxjs/toolkit"
-import type { ServiceRegion, ServiceRegionState, SetServiceRegionResult } from "../../../types/service-region.js"
-import { setServiceRegionError, setServiceRegionLoading, setServiceRegionSaving, setServiceRegionState } from "../slices/serviceRegionSlice.js"
-import { loadAllSourceConfigs, loadSourceConfig } from "./packageSourceThunks.js"
-import { setAvailableVersions } from "../slices/packageSourceSlice.js"
-import { fetchVersionUpdateSnapshot } from "../slices/versionUpdateSlice.js"
+import { createAsyncThunk } from '@reduxjs/toolkit'
+import type { ServiceRegion, ServiceRegionState, SetServiceRegionResult } from '../../../types/service-region.js'
+import { setServiceRegionError, setServiceRegionLoading, setServiceRegionSaving, setServiceRegionState } from '../slices/serviceRegionSlice.js'
+import { loadAllSourceConfigs, loadSourceConfig } from './packageSourceThunks.js'
+import { setAvailableVersions } from '../slices/packageSourceSlice.js'
+import { fetchVersionUpdateSnapshot } from '../slices/versionUpdateSlice.js'
 
 declare global {
   interface Window {
@@ -17,7 +17,7 @@ declare global {
   }
 }
 
-export const loadServiceRegion = createAsyncThunk("serviceRegion/load", async (_, { dispatch }) => {
+export const loadServiceRegion = createAsyncThunk('serviceRegion/load', async (_, { dispatch }) => {
   dispatch(setServiceRegionLoading(true))
   dispatch(setServiceRegionError(null))
   try {
@@ -25,7 +25,7 @@ export const loadServiceRegion = createAsyncThunk("serviceRegion/load", async (_
     dispatch(setServiceRegionState(state))
     return state
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to load service region"
+    const message = error instanceof Error ? error.message : 'Failed to load service region'
     dispatch(setServiceRegionError(message))
     throw error
   } finally {
@@ -33,7 +33,7 @@ export const loadServiceRegion = createAsyncThunk("serviceRegion/load", async (_
   }
 })
 
-export const setServiceRegion = createAsyncThunk("serviceRegion/set", async (region: ServiceRegion, { dispatch }) => {
+export const setServiceRegion = createAsyncThunk('serviceRegion/set', async (region: ServiceRegion, { dispatch }) => {
   dispatch(setServiceRegionSaving(true))
   dispatch(setServiceRegionError(null))
   try {
@@ -42,7 +42,7 @@ export const setServiceRegion = createAsyncThunk("serviceRegion/set", async (reg
       if (result.state) {
         dispatch(setServiceRegionState(result.state))
       }
-      dispatch(setServiceRegionError(result.error ?? "Failed to change service region"))
+      dispatch(setServiceRegionError(result.error ?? 'Failed to change service region'))
       dispatch(setServiceRegionSaving(false))
       return result
     }
@@ -52,7 +52,7 @@ export const setServiceRegion = createAsyncThunk("serviceRegion/set", async (reg
     dispatch(setAvailableVersions([]))
     return result
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to change service region"
+    const message = error instanceof Error ? error.message : 'Failed to change service region'
     dispatch(setServiceRegionError(message))
     throw error
   } finally {
@@ -60,7 +60,7 @@ export const setServiceRegion = createAsyncThunk("serviceRegion/set", async (reg
   }
 })
 
-export const resetServiceRegionPreference = createAsyncThunk("serviceRegion/resetPreference", async (_, { dispatch }) => {
+export const resetServiceRegionPreference = createAsyncThunk('serviceRegion/resetPreference', async (_, { dispatch }) => {
   dispatch(setServiceRegionSaving(true))
   dispatch(setServiceRegionError(null))
   try {
@@ -69,11 +69,11 @@ export const resetServiceRegionPreference = createAsyncThunk("serviceRegion/rese
       dispatch(setServiceRegionState(result.state))
     }
     if (!result.success) {
-      dispatch(setServiceRegionError(result.error ?? "Failed to reset service region"))
+      dispatch(setServiceRegionError(result.error ?? 'Failed to reset service region'))
     }
     return result
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to reset service region"
+    const message = error instanceof Error ? error.message : 'Failed to reset service region'
     dispatch(setServiceRegionError(message))
     throw error
   } finally {

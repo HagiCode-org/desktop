@@ -1,4 +1,4 @@
-import { createAsyncThunk } from "@reduxjs/toolkit"
+import { createAsyncThunk } from '@reduxjs/toolkit'
 import type {
   AcceptLegalDocumentsPayload,
   LegalDocumentType,
@@ -9,9 +9,9 @@ import type {
   OnboardingDependencyInstallResult,
   OnboardingStartServiceResult,
   ResolvedLegalDocumentsPayload,
-} from "../../../types/onboarding.js"
-import { OnboardingStep } from "../../../types/onboarding.js"
-import type { DependencyManagementBridge } from "../../../types/dependency-management.js"
+} from '../../../types/onboarding.js'
+import { OnboardingStep } from '../../../types/onboarding.js'
+import type { DependencyManagementBridge } from '../../../types/dependency-management.js'
 
 declare global {
   interface Window {
@@ -48,12 +48,12 @@ declare global {
 }
 
 // Action types
-export const CHECK_ONBOARDING_TRIGGER = "onboarding/checkTrigger"
-export const RESET_ONBOARDING = "onboarding/reset"
-export const GO_TO_NEXT_STEP = "onboarding/nextStep"
-export const GO_TO_PREVIOUS_STEP = "onboarding/previousStep"
-export const SKIP_ONBOARDING = "onboarding/skip"
-export const TRIGGER_ONBOARDING_NEXT = "dependency/triggerOnboardingNext"
+export const CHECK_ONBOARDING_TRIGGER = 'onboarding/checkTrigger'
+export const RESET_ONBOARDING = 'onboarding/reset'
+export const GO_TO_NEXT_STEP = 'onboarding/nextStep'
+export const GO_TO_PREVIOUS_STEP = 'onboarding/previousStep'
+export const SKIP_ONBOARDING = 'onboarding/skip'
+export const TRIGGER_ONBOARDING_NEXT = 'dependency/triggerOnboardingNext'
 
 // Async thunks
 export const checkOnboardingTrigger = createAsyncThunk(CHECK_ONBOARDING_TRIGGER, async (_, { rejectWithValue }) => {
@@ -64,7 +64,7 @@ export const checkOnboardingTrigger = createAsyncThunk(CHECK_ONBOARDING_TRIGGER,
   }
 })
 
-export const loadLegalDocuments = createAsyncThunk("onboarding/loadLegalDocuments", async ({ locale, refresh = false }: { locale: string; refresh?: boolean }, { rejectWithValue }) => {
+export const loadLegalDocuments = createAsyncThunk('onboarding/loadLegalDocuments', async ({ locale, refresh = false }: { locale: string; refresh?: boolean }, { rejectWithValue }) => {
   try {
     return await window.electronAPI.getLegalDocuments(locale, refresh)
   } catch (error: unknown) {
@@ -72,11 +72,11 @@ export const loadLegalDocuments = createAsyncThunk("onboarding/loadLegalDocument
   }
 })
 
-export const openLegalDocument = createAsyncThunk("onboarding/openLegalDocument", async ({ documentType, locale }: { documentType: LegalDocumentType; locale: string }, { rejectWithValue }) => {
+export const openLegalDocument = createAsyncThunk('onboarding/openLegalDocument', async ({ documentType, locale }: { documentType: LegalDocumentType; locale: string }, { rejectWithValue }) => {
   try {
     const result = await window.electronAPI.openLegalDocument(documentType, locale)
     if (!result.success) {
-      return rejectWithValue(result.error || "Failed to open legal document")
+      return rejectWithValue(result.error || 'Failed to open legal document')
     }
     return { documentType }
   } catch (error: unknown) {
@@ -84,11 +84,11 @@ export const openLegalDocument = createAsyncThunk("onboarding/openLegalDocument"
   }
 })
 
-export const acceptLegalDocuments = createAsyncThunk("onboarding/acceptLegalDocuments", async (payload: AcceptLegalDocumentsPayload, { rejectWithValue }) => {
+export const acceptLegalDocuments = createAsyncThunk('onboarding/acceptLegalDocuments', async (payload: AcceptLegalDocumentsPayload, { rejectWithValue }) => {
   try {
     const result = await window.electronAPI.acceptLegalDocuments(payload)
     if (!result.success) {
-      return rejectWithValue(result.error || "Failed to accept legal documents")
+      return rejectWithValue(result.error || 'Failed to accept legal documents')
     }
     return payload
   } catch (error: unknown) {
@@ -96,11 +96,11 @@ export const acceptLegalDocuments = createAsyncThunk("onboarding/acceptLegalDocu
   }
 })
 
-export const declineLegalDocuments = createAsyncThunk("onboarding/declineLegalDocuments", async (_, { rejectWithValue }) => {
+export const declineLegalDocuments = createAsyncThunk('onboarding/declineLegalDocuments', async (_, { rejectWithValue }) => {
   try {
     const result = await window.electronAPI.declineLegalDocuments()
     if (!result.success) {
-      return rejectWithValue(result.error || "Failed to decline legal documents")
+      return rejectWithValue(result.error || 'Failed to decline legal documents')
     }
     return { success: true }
   } catch (error: unknown) {
@@ -117,16 +117,16 @@ export const skipOnboarding = createAsyncThunk(SKIP_ONBOARDING, async (_, { reje
   }
 })
 
-export const downloadPackage = createAsyncThunk("onboarding/downloadPackage", async (_, { rejectWithValue, dispatch }) => {
+export const downloadPackage = createAsyncThunk('onboarding/downloadPackage', async (_, { rejectWithValue, dispatch }) => {
   try {
-    console.log("[OnboardingThunks] Starting download...")
+    console.log('[OnboardingThunks] Starting download...')
 
-    dispatch({ type: "onboarding/setCurrentStep", payload: OnboardingStep.Download })
+    dispatch({ type: 'onboarding/setCurrentStep', payload: OnboardingStep.Download })
 
     const result = await window.electronAPI.downloadPackage()
 
     if (!result.success) {
-      return rejectWithValue(result.error || "Download failed")
+      return rejectWithValue(result.error || 'Download failed')
     }
 
     return result
@@ -135,9 +135,9 @@ export const downloadPackage = createAsyncThunk("onboarding/downloadPackage", as
   }
 })
 
-export const startService = createAsyncThunk("onboarding/startService", async (versionId: string, { rejectWithValue }) => {
+export const startService = createAsyncThunk('onboarding/startService', async (versionId: string, { rejectWithValue }) => {
   try {
-    console.log("[OnboardingThunks] Starting service for version:", versionId)
+    console.log('[OnboardingThunks] Starting service for version:', versionId)
 
     const result = await window.electronAPI.startService(versionId)
 
@@ -154,9 +154,9 @@ export const startService = createAsyncThunk("onboarding/startService", async (v
   }
 })
 
-export const recoverFromStartupFailure = createAsyncThunk("onboarding/recoverFromStartupFailure", async (versionId: string, { rejectWithValue }) => {
+export const recoverFromStartupFailure = createAsyncThunk('onboarding/recoverFromStartupFailure', async (versionId: string, { rejectWithValue }) => {
   try {
-    console.log("[OnboardingThunks] Recovering from startup failure for version:", versionId)
+    console.log('[OnboardingThunks] Recovering from startup failure for version:', versionId)
 
     const result = await window.electronAPI.recoverServiceStartup(versionId)
 
@@ -173,7 +173,7 @@ export const recoverFromStartupFailure = createAsyncThunk("onboarding/recoverFro
   }
 })
 
-export const completeOnboarding = createAsyncThunk("onboarding/complete", async (versionId: string, { rejectWithValue }) => {
+export const completeOnboarding = createAsyncThunk('onboarding/complete', async (versionId: string, { rejectWithValue }) => {
   try {
     await window.electronAPI.completeOnboarding(versionId)
     return { success: true }
@@ -195,7 +195,7 @@ export const resetOnboarding = createAsyncThunk(RESET_ONBOARDING, async (_, { re
 export const goToNextStep = () => ({ type: GO_TO_NEXT_STEP })
 export const goToPreviousStep = () => ({ type: GO_TO_PREVIOUS_STEP })
 
-export function buildAcceptLegalDocumentsPayload(mode: Exclude<OnboardingMode, "none">, locale: string, documents: ResolvedLegalDocumentsPayload["documents"]): AcceptLegalDocumentsPayload {
+export function buildAcceptLegalDocumentsPayload(mode: Exclude<OnboardingMode, 'none'>, locale: string, documents: ResolvedLegalDocumentsPayload['documents']): AcceptLegalDocumentsPayload {
   return {
     mode,
     locale,

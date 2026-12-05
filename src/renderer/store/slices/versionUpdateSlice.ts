@@ -1,4 +1,4 @@
-import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit"
+import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit'
 
 export interface VersionAutoUpdateSettings {
   enabled: boolean
@@ -25,13 +25,13 @@ export interface VersionUpdateCachedArchive {
 }
 
 export interface VersionUpdateSnapshot {
-  status: "idle" | "checking" | "downloading" | "ready" | "failed" | "disabled"
+  status: 'idle' | 'checking' | 'downloading' | 'ready' | 'failed' | 'disabled'
   currentVersion: VersionUpdateVersion | null
   latestVersion: VersionUpdateVersion | null
   downloadedVersionId: string | null
   lastCheckedAt: string | null
   lastUpdatedAt: string | null
-  disabledReason: "settings-disabled" | "portable-mode" | "steam-mode" | "no-package-source" | null
+  disabledReason: 'settings-disabled' | 'portable-mode' | 'steam-mode' | 'no-package-source' | null
   cachedArchives: VersionUpdateCachedArchive[]
   failure: { message: string; at: string } | null
 }
@@ -68,7 +68,7 @@ const initialState: VersionUpdateState = {
   saveError: null,
 }
 
-export const fetchVersionUpdateSnapshot = createAsyncThunk("versionUpdate/fetchSnapshot", async (_, { rejectWithValue }) => {
+export const fetchVersionUpdateSnapshot = createAsyncThunk('versionUpdate/fetchSnapshot', async (_, { rejectWithValue }) => {
   try {
     return await window.electronAPI.versionGetUpdateSnapshot()
   } catch (error) {
@@ -76,7 +76,7 @@ export const fetchVersionUpdateSnapshot = createAsyncThunk("versionUpdate/fetchS
   }
 })
 
-export const fetchVersionAutoUpdateSettings = createAsyncThunk("versionUpdate/fetchSettings", async (_, { rejectWithValue }) => {
+export const fetchVersionAutoUpdateSettings = createAsyncThunk('versionUpdate/fetchSettings', async (_, { rejectWithValue }) => {
   try {
     return await window.electronAPI.versionGetAutoUpdateSettings()
   } catch (error) {
@@ -84,10 +84,10 @@ export const fetchVersionAutoUpdateSettings = createAsyncThunk("versionUpdate/fe
   }
 })
 
-export const saveVersionAutoUpdateSettings = createAsyncThunk("versionUpdate/saveSettings", async (settings: VersionAutoUpdateSettings, { rejectWithValue }) => {
+export const saveVersionAutoUpdateSettings = createAsyncThunk('versionUpdate/saveSettings', async (settings: VersionAutoUpdateSettings, { rejectWithValue }) => {
   const retainedArchiveCount = Number.parseInt(String(settings.retainedArchiveCount), 10)
   if (!Number.isInteger(retainedArchiveCount) || retainedArchiveCount <= 0) {
-    return rejectWithValue("retained-archive-count-must-be-positive")
+    return rejectWithValue('retained-archive-count-must-be-positive')
   }
 
   try {
@@ -101,7 +101,7 @@ export const saveVersionAutoUpdateSettings = createAsyncThunk("versionUpdate/sav
 })
 
 const versionUpdateSlice = createSlice({
-  name: "versionUpdate",
+  name: 'versionUpdate',
   initialState,
   reducers: {
     setVersionUpdateSnapshotFromEvent(state, action: PayloadAction<VersionUpdateSnapshot>) {
@@ -143,7 +143,7 @@ const versionUpdateSlice = createSlice({
       })
       .addCase(saveVersionAutoUpdateSettings.rejected, (state, action) => {
         state.isSavingSettings = false
-        state.saveError = typeof action.payload === "string" ? action.payload : "save-failed"
+        state.saveError = typeof action.payload === 'string' ? action.payload : 'save-failed'
       })
   },
 })
@@ -163,7 +163,7 @@ export const selectVisibleVersionUpdateReminder = (state: { versionUpdate: Versi
     return null
   }
 
-  if (snapshot.status === "idle") {
+  if (snapshot.status === 'idle') {
     return null
   }
 

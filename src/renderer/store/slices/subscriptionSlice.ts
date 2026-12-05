@@ -1,5 +1,5 @@
-import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit"
-import type { SubscriptionBridge, SubscriptionEntitlementName, SubscriptionPurchaseResult, SubscriptionSnapshot } from "../../../types/subscription.js"
+import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit'
+import type { SubscriptionBridge, SubscriptionEntitlementName, SubscriptionPurchaseResult, SubscriptionSnapshot } from '../../../types/subscription.js'
 
 declare global {
   interface Window {
@@ -22,13 +22,13 @@ export interface SubscriptionState {
 function getSubscriptionBridge(): SubscriptionBridge {
   const bridge = window.electronAPI?.subscription
   if (!bridge) {
-    throw new Error("Subscription feature is unavailable in this Desktop runtime.")
+    throw new Error('Subscription feature is unavailable in this Desktop runtime.')
   }
 
   return bridge
 }
 
-export const loadSubscriptionSnapshot = createAsyncThunk("subscription/loadSnapshot", async (_, { rejectWithValue }) => {
+export const loadSubscriptionSnapshot = createAsyncThunk('subscription/loadSnapshot', async (_, { rejectWithValue }) => {
   try {
     return await getSubscriptionBridge().getSnapshot()
   } catch (error) {
@@ -36,7 +36,7 @@ export const loadSubscriptionSnapshot = createAsyncThunk("subscription/loadSnaps
   }
 })
 
-export const verifySubscriptionStartup = createAsyncThunk("subscription/verifyStartup", async (_, { rejectWithValue }) => {
+export const verifySubscriptionStartup = createAsyncThunk('subscription/verifyStartup', async (_, { rejectWithValue }) => {
   try {
     return await getSubscriptionBridge().verifyStartup()
   } catch (error) {
@@ -44,7 +44,7 @@ export const verifySubscriptionStartup = createAsyncThunk("subscription/verifySt
   }
 })
 
-export const refreshSubscriptionSnapshot = createAsyncThunk("subscription/refreshSnapshot", async (_, { rejectWithValue }) => {
+export const refreshSubscriptionSnapshot = createAsyncThunk('subscription/refreshSnapshot', async (_, { rejectWithValue }) => {
   try {
     return await getSubscriptionBridge().refresh()
   } catch (error) {
@@ -52,7 +52,7 @@ export const refreshSubscriptionSnapshot = createAsyncThunk("subscription/refres
   }
 })
 
-export const purchaseSubscription = createAsyncThunk("subscription/purchase", async (_, { rejectWithValue }) => {
+export const purchaseSubscription = createAsyncThunk('subscription/purchase', async (_, { rejectWithValue }) => {
   try {
     return await getSubscriptionBridge().purchase()
   } catch (error) {
@@ -71,7 +71,7 @@ const initialState: SubscriptionState = {
 }
 
 const subscriptionSlice = createSlice({
-  name: "subscription",
+  name: 'subscription',
   initialState,
   reducers: {
     setSubscriptionSnapshotFromEvent(state, action: PayloadAction<SubscriptionSnapshot>) {
@@ -94,7 +94,7 @@ const subscriptionSlice = createSlice({
       })
       .addCase(loadSubscriptionSnapshot.rejected, (state, action) => {
         state.isLoading = false
-        state.error = typeof action.payload === "string" ? action.payload : "load-failed"
+        state.error = typeof action.payload === 'string' ? action.payload : 'load-failed'
       })
       .addCase(verifySubscriptionStartup.pending, (state) => {
         state.isStartupVerifying = true
@@ -106,7 +106,7 @@ const subscriptionSlice = createSlice({
       })
       .addCase(verifySubscriptionStartup.rejected, (state, action) => {
         state.isStartupVerifying = false
-        state.error = typeof action.payload === "string" ? action.payload : "verify-startup-failed"
+        state.error = typeof action.payload === 'string' ? action.payload : 'verify-startup-failed'
       })
       .addCase(refreshSubscriptionSnapshot.pending, (state) => {
         state.isRefreshing = true
@@ -118,7 +118,7 @@ const subscriptionSlice = createSlice({
       })
       .addCase(refreshSubscriptionSnapshot.rejected, (state, action) => {
         state.isRefreshing = false
-        state.error = typeof action.payload === "string" ? action.payload : "refresh-failed"
+        state.error = typeof action.payload === 'string' ? action.payload : 'refresh-failed'
       })
       .addCase(purchaseSubscription.pending, (state) => {
         state.isPurchasing = true
@@ -131,7 +131,7 @@ const subscriptionSlice = createSlice({
       })
       .addCase(purchaseSubscription.rejected, (state, action) => {
         state.isPurchasing = false
-        state.error = typeof action.payload === "string" ? action.payload : "purchase-failed"
+        state.error = typeof action.payload === 'string' ? action.payload : 'purchase-failed'
       })
   },
 })

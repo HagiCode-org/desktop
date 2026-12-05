@@ -1,9 +1,9 @@
-import assert from "node:assert/strict"
-import test from "node:test"
-import { StartupPhase } from "../store/slices/webServiceSlice.js"
-import { getStartupProgressIndex, getStartupProgressRange } from "./startup-progress-track.js"
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { StartupPhase } from '../store/slices/webServiceSlice.js'
+import { getStartupProgressIndex, getStartupProgressRange } from './startup-progress-track.js'
 
-test("numbers the startup steps in order, reading idle and error as the first", () => {
+test('numbers the startup steps in order, reading idle and error as the first', () => {
   assert.equal(getStartupProgressIndex(StartupPhase.CheckingVersion), 0)
   assert.equal(getStartupProgressIndex(StartupPhase.HealthCheck), 4)
   assert.equal(getStartupProgressIndex(StartupPhase.Running), 5)
@@ -11,7 +11,7 @@ test("numbers the startup steps in order, reading idle and error as the first", 
   assert.equal(getStartupProgressIndex(StartupPhase.Error), 0)
 })
 
-test("each phase starts on its tick and creeps short of the next one", () => {
+test('each phase starts on its tick and creeps short of the next one', () => {
   const phases = [StartupPhase.CheckingVersion, StartupPhase.CheckingDependencies, StartupPhase.Spawning, StartupPhase.WaitingListening, StartupPhase.HealthCheck]
 
   phases.forEach((phase, index) => {
@@ -21,6 +21,6 @@ test("each phase starts on its tick and creeps short of the next one", () => {
   })
 })
 
-test("running fills the track", () => {
+test('running fills the track', () => {
   assert.deepEqual(getStartupProgressRange(StartupPhase.Running), { from: 1, to: 1 })
 })

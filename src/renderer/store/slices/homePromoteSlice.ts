@@ -1,6 +1,6 @@
-import { createSlice } from "@reduxjs/toolkit"
-import type { PromoteItem } from "../../../types/promote.js"
-import { loadHomePromoteItems } from "../thunks/homePromoteThunks.js"
+import { createSlice } from '@reduxjs/toolkit'
+import type { PromoteItem } from '../../../types/promote.js'
+import { loadHomePromoteItems } from '../thunks/homePromoteThunks.js'
 
 export interface HomePromoteSliceState {
   items: PromoteItem[]
@@ -19,7 +19,7 @@ const initialState: HomePromoteSliceState = {
 }
 
 const homePromoteSlice = createSlice({
-  name: "homePromote",
+  name: 'homePromote',
   initialState,
   reducers: {},
   extraReducers: (builder) => {

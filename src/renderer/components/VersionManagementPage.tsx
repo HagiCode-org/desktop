@@ -1,27 +1,27 @@
-import { useState, useEffect, useCallback, useRef } from "react"
-import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
-import { useDispatch, useSelector } from "react-redux"
-import { Package, Download, RefreshCw, CheckCircle, AlertCircle, HardDrive, Loader2, type LucideIcon } from "lucide-react"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./ui/dialog"
-import { Button } from "./ui/button"
-import { selectWebServiceOperating, selectIsInstallingFromState, selectInstallProgress, selectInstallingVersionId } from "../store/slices/webServiceSlice"
-import { installWebServicePackage } from "../store/thunks/webServiceThunks"
-import type { RootState } from "../store"
-import type { DistributionModeState } from "../../types/distribution-mode"
-import { resolveDesktopLanguageCode } from "../../shared/desktop-languages"
-import { Tabs, TabsList, TabsTrigger } from "./ui/tabs"
-import { VersionManagementTabContent } from "../features/version-management/VersionManagementTabContent"
-import { useVersionManagementTab } from "../features/version-management/useVersionManagementTab"
-import type { InstalledVersion, Version } from "../features/version-management/types"
-import { areVersionManagementDataEquivalent } from "../features/version-management/versionManagementData"
-import { PageHeader } from "./ui/page-header"
-import { PageShell } from "./ui/page-shell"
+import { useState, useEffect, useCallback, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { useDispatch, useSelector } from 'react-redux'
+import { Package, Download, RefreshCw, CheckCircle, AlertCircle, HardDrive, Loader2, type LucideIcon } from 'lucide-react'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog'
+import { Button } from './ui/button'
+import { selectWebServiceOperating, selectIsInstallingFromState, selectInstallProgress, selectInstallingVersionId } from '../store/slices/webServiceSlice'
+import { installWebServicePackage } from '../store/thunks/webServiceThunks'
+import type { RootState } from '../store'
+import type { DistributionModeState } from '../../types/distribution-mode'
+import { resolveDesktopLanguageCode } from '../../shared/desktop-languages'
+import { Tabs, TabsList, TabsTrigger } from './ui/tabs'
+import { VersionManagementTabContent } from '../features/version-management/VersionManagementTabContent'
+import { useVersionManagementTab } from '../features/version-management/useVersionManagementTab'
+import type { InstalledVersion, Version } from '../features/version-management/types'
+import { areVersionManagementDataEquivalent } from '../features/version-management/versionManagementData'
+import { PageHeader } from './ui/page-header'
+import { PageShell } from './ui/page-shell'
 
 interface VersionSwitchResult {
   success: boolean
   error?: string
-  errorCode?: "not-installed" | "desktop-incompatible" | "portable-version-mode" | "unknown"
+  errorCode?: 'not-installed' | 'desktop-incompatible' | 'portable-version-mode' | 'unknown'
   desktopCompatibility?: {
     declared: boolean
     compatible: boolean
@@ -74,7 +74,7 @@ function SummaryTile({ icon: Icon, label, value, description }: { icon: LucideIc
 }
 
 export default function VersionManagementPage({ distributionState }: VersionManagementPageProps) {
-  const { t, i18n } = useTranslation(["pages", "common"])
+  const { t, i18n } = useTranslation(['pages', 'common'])
   const { activeTab, setActiveTab, tabs } = useVersionManagementTab()
   const dispatch = useDispatch()
   const webServiceOperating = useSelector((state: RootState) => selectWebServiceOperating(state))
@@ -112,7 +112,7 @@ export default function VersionManagementPage({ distributionState }: VersionMana
       setActiveVersion((current) => (areVersionManagementDataEquivalent(current, active) ? current : active))
       hasLoadedData.current = true
     } catch (error) {
-      console.error("Failed to fetch version data:", error)
+      console.error('Failed to fetch version data:', error)
     } finally {
       if (requestId === fetchRequestId.current) {
         setLoading(false)
@@ -138,13 +138,13 @@ export default function VersionManagementPage({ distributionState }: VersionMana
 
     return () => {
       fetchRequestId.current++
-      if (typeof unsubscribeInstalled === "function") {
+      if (typeof unsubscribeInstalled === 'function') {
         unsubscribeInstalled()
       }
-      if (typeof unsubscribeActive === "function") {
+      if (typeof unsubscribeActive === 'function') {
         unsubscribeActive()
       }
-      if (typeof unsubscribeVersionListChanged === "function") {
+      if (typeof unsubscribeVersionListChanged === 'function') {
         unsubscribeVersionListChanged()
       }
     }
@@ -171,14 +171,14 @@ export default function VersionManagementPage({ distributionState }: VersionMana
       const success = await window.electronAPI.versionUninstall(pendingVersionId)
 
       if (success) {
-        toast.success(t("versionManagement.toast.uninstallSuccess"))
+        toast.success(t('versionManagement.toast.uninstallSuccess'))
         await fetchAllData()
       } else {
-        toast.error(t("versionManagement.toast.uninstallFailed"))
+        toast.error(t('versionManagement.toast.uninstallFailed'))
       }
     } catch (error) {
-      console.error("Error uninstalling version:", error)
-      toast.error(t("versionManagement.toast.uninstallFailed"))
+      console.error('Error uninstalling version:', error)
+      toast.error(t('versionManagement.toast.uninstallFailed'))
     } finally {
       setUninstalling(null)
       setPendingVersionId(null)
@@ -194,14 +194,14 @@ export default function VersionManagementPage({ distributionState }: VersionMana
 
       if (result.success) {
         await fetchAllData()
-      } else if (result.errorCode === "desktop-incompatible") {
-        toast.error(result.error || t("versionManagement.toast.switchBlocked"))
+      } else if (result.errorCode === 'desktop-incompatible') {
+        toast.error(result.error || t('versionManagement.toast.switchBlocked'))
       } else if (result.error) {
         toast.error(result.error)
       }
     } catch (error) {
-      console.error("Error switching version:", error)
-      toast.error(t("versionManagement.toast.switchFailed"))
+      console.error('Error switching version:', error)
+      toast.error(t('versionManagement.toast.switchFailed'))
     } finally {
       setSwitching(null)
     }
@@ -232,17 +232,17 @@ export default function VersionManagementPage({ distributionState }: VersionMana
       const result = await window.electronAPI.versionOpenLogs(versionId)
 
       if (result.success) {
-        toast.success(t("versionManagement.toast.openLogsSuccess"))
+        toast.success(t('versionManagement.toast.openLogsSuccess'))
       } else {
-        if (result.error === "logs_not_found") {
-          toast.error(t("versionManagement.toast.logsNotFound"))
+        if (result.error === 'logs_not_found') {
+          toast.error(t('versionManagement.toast.logsNotFound'))
         } else {
-          toast.error(t("versionManagement.toast.openLogsError"))
+          toast.error(t('versionManagement.toast.openLogsError'))
         }
       }
     } catch (error) {
-      console.error("Error opening logs folder:", error)
-      toast.error(t("versionManagement.toast.openLogsError"))
+      console.error('Error opening logs folder:', error)
+      toast.error(t('versionManagement.toast.openLogsError'))
     }
   }
 
@@ -253,59 +253,59 @@ export default function VersionManagementPage({ distributionState }: VersionMana
       // Check trigger condition to activate onboarding
       const result = await window.electronAPI.checkTriggerCondition()
       if (result.shouldShow) {
-        toast.success(t("versionManagement.toast.onboardingStarted"))
+        toast.success(t('versionManagement.toast.onboardingStarted'))
       } else {
-        toast.error(t("versionManagement.toast.onboardingFailed") + `: ${result.reason || t("common:common.unknownError")}`)
+        toast.error(t('versionManagement.toast.onboardingFailed') + `: ${result.reason || t('common:common.unknownError')}`)
       }
     } catch (error) {
-      console.error("Failed to start onboarding:", error)
-      toast.error(t("versionManagement.toast.onboardingFailed"))
+      console.error('Failed to start onboarding:', error)
+      toast.error(t('versionManagement.toast.onboardingFailed'))
     }
   }
 
   const getInstallProgressText = () => {
-    if (!webServiceInstallProgress) return t("versionManagement.installing")
+    if (!webServiceInstallProgress) return t('versionManagement.installing')
 
     const stageTexts: Record<string, string> = {
-      queued: t("versionManagement.downloadStage.queued"),
-      downloading: t("versionManagement.downloadStage.downloading"),
-      extracting: t("versionManagement.extracting"),
-      verifying: t("versionManagement.verifying"),
-      switching: t("versionManagement.switching"),
-      completed: t("versionManagement.completed"),
-      error: t("versionManagement.toast.installFailed"),
+      queued: t('versionManagement.downloadStage.queued'),
+      downloading: t('versionManagement.downloadStage.downloading'),
+      extracting: t('versionManagement.extracting'),
+      verifying: t('versionManagement.verifying'),
+      switching: t('versionManagement.switching'),
+      completed: t('versionManagement.completed'),
+      error: t('versionManagement.toast.installFailed'),
     }
 
     const messageKey = webServiceInstallProgress.message
     if (messageKey) {
-      const translated = t(`versionManagement.progressMessage.${messageKey}`, { defaultValue: "" })
+      const translated = t(`versionManagement.progressMessage.${messageKey}`, { defaultValue: '' })
       if (translated) {
         return translated
       }
     }
 
-    return stageTexts[webServiceInstallProgress.stage] || t("versionManagement.installing")
+    return stageTexts[webServiceInstallProgress.stage] || t('versionManagement.installing')
   }
 
   const getDownloadModeLabel = (mode?: string) => {
-    if (mode === "source-fallback") return t("versionManagement.downloadMode.fallback")
-    return t("versionManagement.downloadMode.direct")
+    if (mode === 'source-fallback') return t('versionManagement.downloadMode.fallback')
+    return t('versionManagement.downloadMode.direct')
   }
 
   const getInstallStageFlow = () => {
     if (!webServiceInstallProgress) {
-      return t("versionManagement.installTelemetry.flow")
+      return t('versionManagement.installTelemetry.flow')
     }
 
     const stageTexts: Record<string, string> = {
-      downloading: t("versionManagement.downloadStage.downloading"),
-      verifying: t("versionManagement.verifying"),
-      extracting: t("versionManagement.extracting"),
-      switching: t("versionManagement.switching"),
-      completed: t("versionManagement.completed"),
+      downloading: t('versionManagement.downloadStage.downloading'),
+      verifying: t('versionManagement.verifying'),
+      extracting: t('versionManagement.extracting'),
+      switching: t('versionManagement.switching'),
+      completed: t('versionManagement.completed'),
     }
 
-    return t("versionManagement.installTelemetry.flowActive", {
+    return t('versionManagement.installTelemetry.flowActive', {
       stage: stageTexts[webServiceInstallProgress.stage] ?? getInstallProgressText(),
     })
   }
@@ -320,13 +320,13 @@ export default function VersionManagementPage({ distributionState }: VersionMana
         <div className="mb-2 text-foreground">{getInstallStageFlow()}</div>
         <div className="flex flex-wrap items-center gap-3">
           <span>
-            {t("versionManagement.installTelemetry.mode")}: {getDownloadModeLabel(webServiceInstallProgress.mode)}
+            {t('versionManagement.installTelemetry.mode')}: {getDownloadModeLabel(webServiceInstallProgress.mode)}
           </span>
           <span>
-            {t("versionManagement.installTelemetry.stage")}: {getInstallProgressText()}
+            {t('versionManagement.installTelemetry.stage')}: {getInstallProgressText()}
           </span>
-          {webServiceInstallProgress.stage === "downloading" && <span>{webServiceInstallProgress.percentage}%</span>}
-          {webServiceInstallProgress.verified && <span className="text-primary">{t("versionManagement.installTelemetry.verified")}</span>}
+          {webServiceInstallProgress.stage === 'downloading' && <span>{webServiceInstallProgress.percentage}%</span>}
+          {webServiceInstallProgress.verified && <span className="text-primary">{t('versionManagement.installTelemetry.verified')}</span>}
         </div>
       </div>
     )
@@ -334,32 +334,32 @@ export default function VersionManagementPage({ distributionState }: VersionMana
 
   const getDesktopCompatibility = (version: InstalledVersion) => version.validation?.desktopCompatibility
 
-  const isDesktopIncompatible = (version: InstalledVersion) => version.status === "desktop-incompatible" && !getDesktopCompatibility(version)?.compatible
+  const isDesktopIncompatible = (version: InstalledVersion) => version.status === 'desktop-incompatible' && !getDesktopCompatibility(version)?.compatible
 
   const getVersionStatus = (version: InstalledVersion) => {
-    if (version.status === "desktop-incompatible") {
+    if (version.status === 'desktop-incompatible') {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-warning-soft text-warning border border-warning/20">
           <AlertCircle className="w-3 h-3" />
-          {t("versionManagement.status.desktopIncompatible")}
+          {t('versionManagement.status.desktopIncompatible')}
         </span>
       )
     }
 
-    if (version.status === "runtime-incompatible") {
+    if (version.status === 'runtime-incompatible') {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-destructive/10 text-destructive border border-destructive/20">
           <AlertCircle className="w-3 h-3" />
-          {t("versionManagement.status.runtimeIncompatible")}
+          {t('versionManagement.status.runtimeIncompatible')}
         </span>
       )
     }
 
-    if (version.status === "payload-invalid") {
+    if (version.status === 'payload-invalid') {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-destructive/10 text-destructive border border-destructive/20">
           <AlertCircle className="w-3 h-3" />
-          {t("versionManagement.status.payloadInvalid")}
+          {t('versionManagement.status.payloadInvalid')}
         </span>
       )
     }
@@ -368,7 +368,7 @@ export default function VersionManagementPage({ distributionState }: VersionMana
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
           <CheckCircle className="w-3 h-3" />
-          {t("versionManagement.status.active")}
+          {t('versionManagement.status.active')}
         </span>
       )
     }
@@ -376,25 +376,25 @@ export default function VersionManagementPage({ distributionState }: VersionMana
     return (
       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20">
         <CheckCircle className="w-3 h-3" />
-        {t("versionManagement.status.installed")}
+        {t('versionManagement.status.installed')}
       </span>
     )
   }
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString(resolveDesktopLanguageCode(i18n.resolvedLanguage ?? i18n.language), {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
     })
   }
 
   const getPlatformLabel = (platform: string) => {
     // Simplified platform labels - only 3 types: linux, windows, osx
     const labels: Record<string, string> = {
-      linux: "Linux",
-      windows: "Windows",
-      osx: "macOS",
+      linux: 'Linux',
+      windows: 'Windows',
+      osx: 'macOS',
     }
 
     // Direct match
@@ -411,14 +411,14 @@ export default function VersionManagementPage({ distributionState }: VersionMana
     }
 
     // Partial match for backwards compatibility with old platform names
-    if (lowerPlatform.includes("linux") || lowerPlatform.includes("ubuntu") || lowerPlatform.includes("debian")) {
-      return "Linux"
+    if (lowerPlatform.includes('linux') || lowerPlatform.includes('ubuntu') || lowerPlatform.includes('debian')) {
+      return 'Linux'
     }
-    if (lowerPlatform.includes("darwin") || lowerPlatform.includes("mac") || lowerPlatform.includes("osx")) {
-      return "macOS"
+    if (lowerPlatform.includes('darwin') || lowerPlatform.includes('mac') || lowerPlatform.includes('osx')) {
+      return 'macOS'
     }
-    if (lowerPlatform.includes("win") || lowerPlatform.includes("msys") || lowerPlatform.includes("cygwin")) {
-      return "Windows"
+    if (lowerPlatform.includes('win') || lowerPlatform.includes('msys') || lowerPlatform.includes('cygwin')) {
+      return 'Windows'
     }
 
     // Return original if no match
@@ -430,7 +430,7 @@ export default function VersionManagementPage({ distributionState }: VersionMana
       <PageShell>
         <div className="flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-6 text-muted-foreground">
           <Loader2 className="h-5 w-5 animate-spin text-primary" />
-          <span>{t("status.loading", { ns: "common", defaultValue: "Loading..." })}</span>
+          <span>{t('status.loading', { ns: 'common', defaultValue: 'Loading...' })}</span>
         </div>
       </PageShell>
     )
@@ -445,15 +445,15 @@ export default function VersionManagementPage({ distributionState }: VersionMana
               <Package className="w-6 h-6" />
             </div>
             <div className="space-y-3">
-              <h1 className="text-2xl font-semibold text-foreground">{t("versionManagement.portableMode.title")}</h1>
-              <p className="text-muted-foreground">{t("versionManagement.portableMode.description")}</p>
+              <h1 className="text-2xl font-semibold text-foreground">{t('versionManagement.portableMode.title')}</h1>
+              <p className="text-muted-foreground">{t('versionManagement.portableMode.description')}</p>
               {activeVersion && (
                 <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
                   <CheckCircle className="w-4 h-4 text-primary" />
-                  <span>{t("versionManagement.portableMode.activeRuntime", { version: activeVersion.packageFilename })}</span>
+                  <span>{t('versionManagement.portableMode.activeRuntime', { version: activeVersion.packageFilename })}</span>
                 </div>
               )}
-              <p className="text-sm text-muted-foreground">{t("versionManagement.portableMode.updates")}</p>
+              <p className="text-sm text-muted-foreground">{t('versionManagement.portableMode.updates')}</p>
             </div>
           </div>
         </div>
@@ -470,23 +470,23 @@ export default function VersionManagementPage({ distributionState }: VersionMana
           actions={
             <Button type="button" variant="outline" onClick={fetchAllData}>
               <RefreshCw className="h-4 w-4" />
-              {t("versionManagement.actions.refresh")}
+              {t('versionManagement.actions.refresh')}
             </Button>
           }
           summaryTiles={
             <>
               <SummaryTile
                 icon={Package}
-                label={t("common.version", { ns: "common" })}
-                value={activeVersion?.version ?? t("versionManagement.notInstalled")}
+                label={t('common.version', { ns: 'common' })}
+                value={activeVersion?.version ?? t('versionManagement.notInstalled')}
                 description={activeVersion?.packageFilename}
               />
-              <SummaryTile icon={HardDrive} label={t("versionManagement.installedVersions")} value={installedVersions.length.toString()} />
-              <SummaryTile icon={Download} label={t("versionManagement.availableVersions")} value={availableVersions.length.toString()} />
+              <SummaryTile icon={HardDrive} label={t('versionManagement.installedVersions')} value={installedVersions.length.toString()} />
+              <SummaryTile icon={Download} label={t('versionManagement.availableVersions')} value={availableVersions.length.toString()} />
               <SummaryTile
                 icon={isInstallingFromState ? Loader2 : RefreshCw}
-                label={t("versionManagement.actions.refresh")}
-                value={isInstallingFromState ? getInstallProgressText() : t("versionManagement.status.ready")}
+                label={t('versionManagement.actions.refresh')}
+                value={isInstallingFromState ? getInstallProgressText() : t('versionManagement.status.ready')}
                 description={isInstallingFromState ? getInstallStageFlow() : undefined}
               />
             </>
@@ -535,8 +535,8 @@ export default function VersionManagementPage({ distributionState }: VersionMana
       <Dialog open={reinstallDialogOpen} onOpenChange={setReinstallDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("versionManagement.dialog.reinstallTitle")}</DialogTitle>
-            <DialogDescription>{t("versionManagement.dialog.reinstallDescription")}</DialogDescription>
+            <DialogTitle>{t('versionManagement.dialog.reinstallTitle')}</DialogTitle>
+            <DialogDescription>{t('versionManagement.dialog.reinstallDescription')}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button
@@ -547,10 +547,10 @@ export default function VersionManagementPage({ distributionState }: VersionMana
               }}
               disabled={isInstallingFromState}
             >
-              {t("versionManagement.dialog.cancel")}
+              {t('versionManagement.dialog.cancel')}
             </Button>
             <Button onClick={confirmReinstall} disabled={isInstallingFromState}>
-              {isInstallingFromState ? t("versionManagement.reinstalling") : t("versionManagement.dialog.confirm")}
+              {isInstallingFromState ? t('versionManagement.reinstalling') : t('versionManagement.dialog.confirm')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -560,8 +560,8 @@ export default function VersionManagementPage({ distributionState }: VersionMana
       <Dialog open={uninstallDialogOpen} onOpenChange={setUninstallDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("versionManagement.dialog.uninstallTitle")}</DialogTitle>
-            <DialogDescription>{t("versionManagement.dialog.uninstallDescription")}</DialogDescription>
+            <DialogTitle>{t('versionManagement.dialog.uninstallTitle')}</DialogTitle>
+            <DialogDescription>{t('versionManagement.dialog.uninstallDescription')}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button
@@ -572,10 +572,10 @@ export default function VersionManagementPage({ distributionState }: VersionMana
               }}
               disabled={uninstalling !== null}
             >
-              {t("versionManagement.dialog.cancel")}
+              {t('versionManagement.dialog.cancel')}
             </Button>
             <Button onClick={confirmUninstall} disabled={uninstalling !== null} variant="destructive">
-              {uninstalling ? t("versionManagement.switching") : t("versionManagement.dialog.confirm")}
+              {uninstalling ? t('versionManagement.switching') : t('versionManagement.dialog.confirm')}
             </Button>
           </DialogFooter>
         </DialogContent>

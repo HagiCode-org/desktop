@@ -1,14 +1,14 @@
-import assert from "node:assert/strict"
-import fs from "node:fs/promises"
-import path from "node:path"
-import { describe, it } from "node:test"
+import assert from 'node:assert/strict'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { describe, it } from 'node:test'
 
-const pagePath = path.resolve(process.cwd(), "src/renderer/components/subscription/SubscriptionPage.tsx")
-const slicePath = path.resolve(process.cwd(), "src/renderer/store/slices/subscriptionSlice.ts")
+const pagePath = path.resolve(process.cwd(), 'src/renderer/components/subscription/SubscriptionPage.tsx')
+const slicePath = path.resolve(process.cwd(), 'src/renderer/store/slices/subscriptionSlice.ts')
 
-describe("subscription workspace renderer", () => {
-  it("renders an article-first subscription workspace with thunk-driven actions", async () => {
-    const [pageSource, sliceSource] = await Promise.all([fs.readFile(pagePath, "utf8"), fs.readFile(slicePath, "utf8")])
+describe('subscription workspace renderer', () => {
+  it('renders an article-first subscription workspace with thunk-driven actions', async () => {
+    const [pageSource, sliceSource] = await Promise.all([fs.readFile(pagePath, 'utf8'), fs.readFile(slicePath, 'utf8')])
 
     assert.match(pageSource, /effectiveIsLoading && !effectiveSnapshot/)
     assert.match(pageSource, /snapshot\.availability !== 'supported'/)

@@ -1,10 +1,10 @@
-import type { MsstoreDonationTipTierId } from "../../types/msstore-donation-item.js"
+import type { MsstoreDonationTipTierId } from '../../types/msstore-donation-item.js'
 
 export const THANK_YOU_VARIANT_COUNT = 5
 
 export type ThankYouVariantId = 0 | 1 | 2 | 3 | 4
 
-export type ThankYouIntensity = "light" | "medium" | "strong"
+export type ThankYouIntensity = 'light' | 'medium' | 'strong'
 
 export interface ThankYouTierTokens {
   intensity: ThankYouIntensity
@@ -18,28 +18,28 @@ export interface ThankYouTierTokens {
 
 export const THANK_YOU_TIER_TOKENS: Record<MsstoreDonationTipTierId, ThankYouTierTokens> = {
   coffee: {
-    intensity: "light",
+    intensity: 'light',
     durationMs: 3200,
     reducedMotionDurationMs: 1600,
     particleCount: 8,
-    className: "from-amber-900/90 via-stone-900/95 to-background",
-    accentClassName: "bg-amber-400/80",
+    className: 'from-amber-900/90 via-stone-900/95 to-background',
+    accentClassName: 'bg-amber-400/80',
   },
   dinner: {
-    intensity: "medium",
+    intensity: 'medium',
     durationMs: 4800,
     reducedMotionDurationMs: 2000,
     particleCount: 18,
-    className: "from-rose-900/90 via-orange-950/95 to-background",
-    accentClassName: "bg-rose-400/80",
+    className: 'from-rose-900/90 via-orange-950/95 to-background',
+    accentClassName: 'bg-rose-400/80',
   },
   candy: {
-    intensity: "strong",
+    intensity: 'strong',
     durationMs: 7000,
     reducedMotionDurationMs: 2400,
     particleCount: 36,
-    className: "from-fuchsia-900/95 via-violet-950/95 to-background",
-    accentClassName: "bg-fuchsia-400/90",
+    className: 'from-fuchsia-900/95 via-violet-950/95 to-background',
+    accentClassName: 'bg-fuchsia-400/90',
   },
 }
 
@@ -70,17 +70,17 @@ export interface ThankYouVariantMeta {
 /** Stable registry: five variants per tier (15 total). */
 export const THANK_YOU_VARIANT_REGISTRY: Record<MsstoreDonationTipTierId, readonly ThankYouVariantMeta[]> = {
   coffee: [0, 1, 2, 3, 4].map((variantId) => ({
-    tier: "coffee" as const,
+    tier: 'coffee' as const,
     variantId: variantId as ThankYouVariantId,
     label: `coffee-${variantId}`,
   })),
   dinner: [0, 1, 2, 3, 4].map((variantId) => ({
-    tier: "dinner" as const,
+    tier: 'dinner' as const,
     variantId: variantId as ThankYouVariantId,
     label: `dinner-${variantId}`,
   })),
   candy: [0, 1, 2, 3, 4].map((variantId) => ({
-    tier: "candy" as const,
+    tier: 'candy' as const,
     variantId: variantId as ThankYouVariantId,
     label: `candy-${variantId}`,
   })),

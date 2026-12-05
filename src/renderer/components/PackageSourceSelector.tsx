@@ -1,19 +1,19 @@
-import { useMemo } from "react"
-import { useTranslation } from "react-i18next"
-import { Folder, Globe, Package } from "lucide-react"
-import { useDispatch, useSelector } from "react-redux"
-import type { RootState, AppDispatch } from "../store"
-import { selectAllConfigs, selectCurrentConfig, selectFolderPath, selectHttpIndexUrl, selectSelectedSourceType, setFolderPath, setSelectedSourceType } from "../store/slices/packageSourceSlice"
-import { setSourceConfig, switchSource } from "../store/thunks/packageSourceThunks"
-import { buildDraftSourceConfig, getSelectedSourceChoice, hasPackageSourceDraftChanges, officialIndexUrls, resolveSourceChoice } from "./packageSourceSelectorState"
-import { Button } from "./ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card"
-import { Input } from "./ui/input"
-import { Label } from "./ui/label"
-import { RadioGroup, RadioGroupItem } from "./ui/radio-group"
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Folder, Globe, Package } from 'lucide-react'
+import { useDispatch, useSelector } from 'react-redux'
+import type { RootState, AppDispatch } from '../store'
+import { selectAllConfigs, selectCurrentConfig, selectFolderPath, selectHttpIndexUrl, selectSelectedSourceType, setFolderPath, setSelectedSourceType } from '../store/slices/packageSourceSlice'
+import { setSourceConfig, switchSource } from '../store/thunks/packageSourceThunks'
+import { buildDraftSourceConfig, getSelectedSourceChoice, hasPackageSourceDraftChanges, officialIndexUrls, resolveSourceChoice } from './packageSourceSelectorState'
+import { Button } from './ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
+import { Input } from './ui/input'
+import { Label } from './ui/label'
+import { RadioGroup, RadioGroupItem } from './ui/radio-group'
 
 export function PackageSourceSelector() {
-  const { t } = useTranslation("components")
+  const { t } = useTranslation('components')
   const dispatch = useDispatch<AppDispatch>()
   const currentConfig = useSelector((state: RootState) => selectCurrentConfig(state))
   const allConfigs = useSelector((state: RootState) => selectAllConfigs(state))
@@ -21,7 +21,7 @@ export function PackageSourceSelector() {
   const httpIndexUrl = useSelector((state: RootState) => selectHttpIndexUrl(state))
   const sourceType = useSelector((state: RootState) => selectSelectedSourceType(state))
   const selectedChoice = getSelectedSourceChoice(currentConfig, sourceType)
-  const savedCustomSources = allConfigs.filter((source) => source.type === "http-index" && source.indexUrl !== officialIndexUrls.mainland && source.indexUrl !== officialIndexUrls.international)
+  const savedCustomSources = allConfigs.filter((source) => source.type === 'http-index' && source.indexUrl !== officialIndexUrls.mainland && source.indexUrl !== officialIndexUrls.international)
   const selectedCustomSourceId = savedCustomSources.find((source) => source.id === currentConfig?.id)?.id
 
   const draftConfig = useMemo(
@@ -30,8 +30,8 @@ export function PackageSourceSelector() {
         sourceType,
         folderPath,
         httpIndexUrl,
-        folderSourceName: t("packageSource.sourceType.folder"),
-        httpIndexSourceName: t("packageSource.sourceType.httpIndex"),
+        folderSourceName: t('packageSource.sourceType.folder'),
+        httpIndexSourceName: t('packageSource.sourceType.httpIndex'),
       }),
     [folderPath, httpIndexUrl, sourceType, t],
   )
@@ -49,21 +49,21 @@ export function PackageSourceSelector() {
 
   const handleSourceChoiceChange = (value: string) => {
     const nextAction = resolveSourceChoice(allConfigs, value)
-    if (nextAction.kind === "switch-saved-source") {
+    if (nextAction.kind === 'switch-saved-source') {
       if (nextAction.sourceId !== currentConfig?.id) {
         dispatch(switchSource(nextAction.sourceId))
-      } else if (value !== "local-folder" && sourceType === "local-folder") {
-        dispatch(setSelectedSourceType("http-index"))
+      } else if (value !== 'local-folder' && sourceType === 'local-folder') {
+        dispatch(setSelectedSourceType('http-index'))
       }
       return
     }
 
-    if (nextAction.kind === "edit-draft") {
+    if (nextAction.kind === 'edit-draft') {
       dispatch(setSelectedSourceType(nextAction.sourceType))
     } else {
       dispatch(
         setSourceConfig({
-          type: "http-index",
+          type: 'http-index',
           name: t(`packageSource.officialSource.${value}`),
           indexUrl: nextAction.indexUrl,
         }),
@@ -80,27 +80,27 @@ export function PackageSourceSelector() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Package className="h-5 w-5" />
-          {t("packageSource.cardTitle")}
+          {t('packageSource.cardTitle')}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
-          <Label id="package-source-choice-label">{t("packageSource.sourceType.label")}</Label>
+          <Label id="package-source-choice-label">{t('packageSource.sourceType.label')}</Label>
           <RadioGroup
             aria-labelledby="package-source-choice-label"
-            value={selectedChoice ?? ""}
+            value={selectedChoice ?? ''}
             onValueChange={handleSourceChoiceChange}
             className="grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-3"
           >
-            {(["mainland", "international", "local-folder"] as const).map((choice) => (
+            {(['mainland', 'international', 'local-folder'] as const).map((choice) => (
               <Label
                 key={choice}
                 htmlFor={`package-source-${choice}`}
                 className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-muted/20 p-4 has-[[data-state=checked]]:border-primary"
               >
                 <RadioGroupItem id={`package-source-${choice}`} value={choice} />
-                {choice === "local-folder" ? <Folder className="h-4 w-4 shrink-0" /> : <Globe className="h-4 w-4 shrink-0" />}
-                <span>{t(choice === "local-folder" ? "packageSource.sourceType.folder" : `packageSource.officialSource.${choice}`)}</span>
+                {choice === 'local-folder' ? <Folder className="h-4 w-4 shrink-0" /> : <Globe className="h-4 w-4 shrink-0" />}
+                <span>{t(choice === 'local-folder' ? 'packageSource.sourceType.folder' : `packageSource.officialSource.${choice}`)}</span>
               </Label>
             ))}
           </RadioGroup>
@@ -108,10 +108,10 @@ export function PackageSourceSelector() {
 
         {savedCustomSources.length > 0 ? (
           <div className="space-y-2">
-            <Label id="saved-custom-package-source-label">{t("packageSource.availableSources")}</Label>
+            <Label id="saved-custom-package-source-label">{t('packageSource.availableSources')}</Label>
             <RadioGroup
               aria-labelledby="saved-custom-package-source-label"
-              value={selectedCustomSourceId ? `saved:${selectedCustomSourceId}` : ""}
+              value={selectedCustomSourceId ? `saved:${selectedCustomSourceId}` : ''}
               onValueChange={handleSourceChoiceChange}
               className="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-3"
             >
@@ -122,46 +122,46 @@ export function PackageSourceSelector() {
                   className="flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-muted/20 p-4 has-[[data-state=checked]]:border-primary"
                 >
                   <RadioGroupItem id={`saved-package-source-${source.id}`} value={`saved:${source.id}`} />
-                  <span>{source.name || source.indexUrl || t("packageSource.notSet")}</span>
+                  <span>{source.name || source.indexUrl || t('packageSource.notSet')}</span>
                 </Label>
               ))}
             </RadioGroup>
           </div>
         ) : null}
 
-        {sourceType === "local-folder" && (
+        {sourceType === 'local-folder' && (
           <div className="space-y-2">
-            <Label htmlFor="folder-path">{t("packageSource.folder.path.label")}</Label>
+            <Label htmlFor="folder-path">{t('packageSource.folder.path.label')}</Label>
             <Input
               id="folder-path"
               type="text"
               value={folderPath}
               onChange={(event) => dispatch(setFolderPath(event.target.value))}
-              placeholder={t("packageSource.folder.path.placeholder")}
+              placeholder={t('packageSource.folder.path.placeholder')}
               className="font-mono text-sm"
             />
-            {currentConfig?.type === "local-folder" && (
-              <p className="text-xs text-muted-foreground">{t("packageSource.folder.currentPath", { path: currentConfig.path || t("packageSource.notSet") })}</p>
+            {currentConfig?.type === 'local-folder' && (
+              <p className="text-xs text-muted-foreground">{t('packageSource.folder.currentPath', { path: currentConfig.path || t('packageSource.notSet') })}</p>
             )}
           </div>
         )}
 
-        {sourceType === "http-index" && currentConfig?.type === "http-index" && (
+        {sourceType === 'http-index' && currentConfig?.type === 'http-index' && (
           <div className="space-y-2">
-            <Label htmlFor="http-index-url">{t("packageSource.httpIndex.indexUrl.label")}</Label>
+            <Label htmlFor="http-index-url">{t('packageSource.httpIndex.indexUrl.label')}</Label>
             <Input
               id="http-index-url"
               type="url"
-              value={selectedChoice === "mainland" || selectedChoice === "international" ? officialIndexUrls[selectedChoice] : currentConfig.indexUrl || httpIndexUrl}
+              value={selectedChoice === 'mainland' || selectedChoice === 'international' ? officialIndexUrls[selectedChoice] : currentConfig.indexUrl || httpIndexUrl}
               readOnly
               className="font-mono text-sm"
             />
           </div>
         )}
 
-        {sourceType === "local-folder" && hasChanges && (
+        {sourceType === 'local-folder' && hasChanges && (
           <Button onClick={handleSave} className="w-full">
-            {t("packageSource.applyButton")}
+            {t('packageSource.applyButton')}
           </Button>
         )}
       </CardContent>

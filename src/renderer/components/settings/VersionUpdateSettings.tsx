@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useState } from "react"
-import { useTranslation } from "react-i18next"
-import { BellRing } from "lucide-react"
-import { toast } from "sonner"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Label } from "@/components/ui/label"
-import { Input } from "@/components/ui/input"
-import { Switch } from "@/components/ui/switch"
-import { Button } from "@/components/ui/button"
-import { useDispatch, useSelector } from "react-redux"
-import type { AppDispatch, RootState } from "@/store"
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { BellRing } from 'lucide-react'
+import { toast } from 'sonner'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+import { Switch } from '@/components/ui/switch'
+import { Button } from '@/components/ui/button'
+import { useDispatch, useSelector } from 'react-redux'
+import type { AppDispatch, RootState } from '@/store'
 import {
   clearVersionUpdateSaveError,
   fetchVersionAutoUpdateSettings,
@@ -17,15 +17,15 @@ import {
   selectVersionUpdateSaveError,
   selectVersionUpdateSaving,
   selectVersionUpdateSettingsLoading,
-} from "@/store/slices/versionUpdateSlice"
-import type { DistributionModeState } from "../../../types/distribution-mode"
+} from '@/store/slices/versionUpdateSlice'
+import type { DistributionModeState } from '../../../types/distribution-mode'
 
 interface VersionUpdateSettingsProps {
   distributionState: DistributionModeState
 }
 
 export function VersionUpdateSettings({ distributionState }: VersionUpdateSettingsProps) {
-  const { t } = useTranslation("pages")
+  const { t } = useTranslation('pages')
   const dispatch = useDispatch<AppDispatch>()
   const settings = useSelector((state: RootState) => selectVersionAutoUpdateSettings(state))
   const isLoading = useSelector((state: RootState) => selectVersionUpdateSettingsLoading(state))
@@ -51,7 +51,7 @@ export function VersionUpdateSettings({ distributionState }: VersionUpdateSettin
   const validationMessage = useMemo(() => {
     const parsed = Number.parseInt(localRetainedArchiveCount, 10)
     if (!Number.isInteger(parsed) || parsed <= 0) {
-      return t("settings.updates.errors.retainedArchiveCountPositive")
+      return t('settings.updates.errors.retainedArchiveCountPositive')
     }
 
     return null
@@ -71,9 +71,9 @@ export function VersionUpdateSettings({ distributionState }: VersionUpdateSettin
         }),
       ).unwrap()
       dispatch(clearVersionUpdateSaveError())
-      toast.success(t("settings.updates.messages.saveSuccess"))
+      toast.success(t('settings.updates.messages.saveSuccess'))
     } catch (error) {
-      toast.error(t("settings.updates.messages.saveFailed"))
+      toast.error(t('settings.updates.messages.saveFailed'))
     }
   }
 
@@ -89,13 +89,13 @@ export function VersionUpdateSettings({ distributionState }: VersionUpdateSettin
         <CardHeader>
           <div className="flex items-center gap-2">
             <BellRing className="h-5 w-5" />
-            <CardTitle>{t("settings.updates.title")}</CardTitle>
+            <CardTitle>{t('settings.updates.title')}</CardTitle>
           </div>
         </CardHeader>
         <CardContent>
           <div className="rounded-xl border border-border bg-muted/30 p-4">
-            <h3 className="font-medium text-foreground">{t("settings.updates.managedInstall.title")}</h3>
-            <p className="mt-1 text-sm text-muted-foreground">{t("settings.updates.managedInstall.description")}</p>
+            <h3 className="font-medium text-foreground">{t('settings.updates.managedInstall.title')}</h3>
+            <p className="mt-1 text-sm text-muted-foreground">{t('settings.updates.managedInstall.description')}</p>
           </div>
         </CardContent>
       </Card>
@@ -107,19 +107,19 @@ export function VersionUpdateSettings({ distributionState }: VersionUpdateSettin
       <CardHeader>
         <div className="flex items-center gap-2">
           <BellRing className="h-5 w-5" />
-          <CardTitle>{t("settings.updates.title")}</CardTitle>
+          <CardTitle>{t('settings.updates.title')}</CardTitle>
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="rounded-xl border border-border bg-muted/30 p-4">
           <div className="flex items-start justify-between gap-4">
-            <h3 className="font-medium text-foreground">{t("settings.updates.enabled.label")}</h3>
+            <h3 className="font-medium text-foreground">{t('settings.updates.enabled.label')}</h3>
             <Switch checked={localEnabled} onCheckedChange={setLocalEnabled} disabled={isLoading || isSaving} />
           </div>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="retained-archive-count">{t("settings.updates.retainedArchiveCount.label")}</Label>
+          <Label htmlFor="retained-archive-count">{t('settings.updates.retainedArchiveCount.label')}</Label>
           <Input
             id="retained-archive-count"
             type="number"
@@ -129,15 +129,15 @@ export function VersionUpdateSettings({ distributionState }: VersionUpdateSettin
             disabled={isLoading || isSaving}
           />
           {validationMessage ? <p className="text-sm text-destructive">{validationMessage}</p> : null}
-          {saveError ? <p className="text-sm text-destructive">{t("settings.updates.errors.saveErrorDetail", { error: saveError })}</p> : null}
+          {saveError ? <p className="text-sm text-destructive">{t('settings.updates.errors.saveErrorDetail', { error: saveError })}</p> : null}
         </div>
 
         <div className="flex gap-3 pt-2">
           <Button type="button" variant="outline" onClick={handleReset} disabled={isLoading || isSaving}>
-            {t("settings.updates.actions.cancel")}
+            {t('settings.updates.actions.cancel')}
           </Button>
           <Button type="button" onClick={() => void handleSave()} disabled={Boolean(validationMessage) || isLoading || isSaving}>
-            {isSaving ? t("settings.updates.actions.saving") : t("settings.updates.actions.save")}
+            {isSaving ? t('settings.updates.actions.saving') : t('settings.updates.actions.save')}
           </Button>
         </div>
       </CardContent>

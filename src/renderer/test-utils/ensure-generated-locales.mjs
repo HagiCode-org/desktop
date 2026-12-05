@@ -1,10 +1,10 @@
-import fs from "node:fs/promises"
-import path from "node:path"
-import { generateI18nResources } from "../../../scripts/generate-i18n-resources.mjs"
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { generateI18nResources } from '../../../scripts/generate-i18n-resources.mjs'
 
-const generatedRoot = path.resolve(process.cwd(), "src/renderer/i18n/generated-locales")
-const sentinelFile = path.join(generatedRoot, "en-US", "common.json")
-const lockDirectory = path.resolve(process.cwd(), ".generated-i18n-resources.lock")
+const generatedRoot = path.resolve(process.cwd(), 'src/renderer/i18n/generated-locales')
+const sentinelFile = path.join(generatedRoot, 'en-US', 'common.json')
+const lockDirectory = path.resolve(process.cwd(), '.generated-i18n-resources.lock')
 
 let generationPromise = null
 
@@ -37,7 +37,7 @@ async function generateWithLock() {
   try {
     await fs.mkdir(lockDirectory)
   } catch (error) {
-    if (error && typeof error === "object" && error.code === "EEXIST") {
+    if (error && typeof error === 'object' && error.code === 'EEXIST') {
       await waitForUnlock()
       if (await exists(sentinelFile)) {
         return

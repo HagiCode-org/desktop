@@ -9,9 +9,9 @@
  *   user never sees a purchase prompt flash by.
  */
 
-export type HomeEntitlementTier = "free" | "paid" | "unknown"
+export type HomeEntitlementTier = 'free' | 'paid' | 'unknown'
 
-export type HomeCommercePreviewScenario = "live" | "non-store" | "inactive" | "active"
+export type HomeCommercePreviewScenario = 'live' | 'non-store' | 'inactive' | 'active'
 
 export interface HomeEntitlementSource {
   /** The preload bridge for this entitlement exists in this runtime. */
@@ -33,19 +33,19 @@ export interface HomeEntitlementInput {
  * purchase panel is also where those users are pointed at the Store edition.
  */
 export function resolveHomeEntitlementTier(input: HomeEntitlementInput): HomeEntitlementTier {
-  if (input.scenario === "active") return "paid"
-  if (input.scenario !== "live") return "free"
+  if (input.scenario === 'active') return 'paid'
+  if (input.scenario !== 'live') return 'free'
 
   const sources = [input.subscription, input.turboEngine]
-  if (sources.some((source) => source.bridgeAvailable && source.snapshotStatus === "active")) {
-    return "paid"
+  if (sources.some((source) => source.bridgeAvailable && source.snapshotStatus === 'active')) {
+    return 'paid'
   }
 
   const pending = sources.some((source) => source.bridgeAvailable && !source.snapshotStatus && !source.hasError)
-  return pending ? "unknown" : "free"
+  return pending ? 'unknown' : 'free'
 }
 
-export type HomeRailSlot = "highlights" | "offer" | "donation" | "rating"
+export type HomeRailSlot = 'highlights' | 'offer' | 'donation' | 'rating'
 
 export interface HomeRailPlan {
   /** Slots in the side rail that sits beside the daily-operations column. */
@@ -76,13 +76,13 @@ export interface HomeRailPlanOptions {
  * - unknown: Highlights only, so a paying user never sees a purchase prompt flash by.
  */
 export function planHomeRail(tier: HomeEntitlementTier, { hasHighlights }: HomeRailPlanOptions): HomeRailPlan {
-  const highlights: HomeRailSlot[] = hasHighlights ? ["highlights"] : []
+  const highlights: HomeRailSlot[] = hasHighlights ? ['highlights'] : []
 
   switch (tier) {
-    case "free":
-      return { side: ["offer", "donation"], band: [...highlights, "rating"], offerCompact: false }
-    case "paid":
-      return { side: ["donation"], band: [...highlights, "offer", "rating"], offerCompact: true }
+    case 'free':
+      return { side: ['offer', 'donation'], band: [...highlights, 'rating'], offerCompact: false }
+    case 'paid':
+      return { side: ['donation'], band: [...highlights, 'offer', 'rating'], offerCompact: true }
     default:
       return { side: [], band: highlights, offerCompact: false }
   }

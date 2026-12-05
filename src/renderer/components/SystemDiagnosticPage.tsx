@@ -1,17 +1,17 @@
-import { useEffect, useState } from "react"
-import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
-import { AlertCircle, Clipboard, Cpu, Loader2, RefreshCw, Stethoscope, TerminalSquare } from "lucide-react"
-import type { SystemDiagnosticBridge, SystemDiagnosticResult } from "../../types/system-diagnostic.js"
-import { writeTextToClipboard } from "../lib/clipboard.js"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { PageShell } from "@/components/ui/page-shell"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { ScrollArea } from "@/components/ui/scroll-area"
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { AlertCircle, Clipboard, Cpu, Loader2, RefreshCw, Stethoscope, TerminalSquare } from 'lucide-react'
+import type { SystemDiagnosticBridge, SystemDiagnosticResult } from '../../types/system-diagnostic.js'
+import { writeTextToClipboard } from '../lib/clipboard.js'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { PageShell } from '@/components/ui/page-shell'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ScrollArea } from '@/components/ui/scroll-area'
 
-type DiagnosticPageStatus = "idle" | "loading" | "ready" | "error"
+type DiagnosticPageStatus = 'idle' | 'loading' | 'ready' | 'error'
 
 function getSystemDiagnosticBridge(): SystemDiagnosticBridge {
   return (
@@ -32,22 +32,22 @@ function formatCompletedAt(timestamp: string): string {
   return date.toLocaleString()
 }
 
-function getRuntimeBadgeVariant(status: string): "default" | "secondary" | "destructive" | "outline" {
-  if (status === "healthy") {
-    return "default"
+function getRuntimeBadgeVariant(status: string): 'default' | 'secondary' | 'destructive' | 'outline' {
+  if (status === 'healthy') {
+    return 'default'
   }
-  if (status === "missing" || status === "invalid") {
-    return "destructive"
+  if (status === 'missing' || status === 'invalid') {
+    return 'destructive'
   }
-  if (status === "warning" || status === "unknown") {
-    return "secondary"
+  if (status === 'warning' || status === 'unknown') {
+    return 'secondary'
   }
-  return "outline"
+  return 'outline'
 }
 
 export default function SystemDiagnosticPage() {
-  const { t } = useTranslation("common")
-  const [pageStatus, setPageStatus] = useState<DiagnosticPageStatus>("idle")
+  const { t } = useTranslation('common')
+  const [pageStatus, setPageStatus] = useState<DiagnosticPageStatus>('idle')
   const [result, setResult] = useState<SystemDiagnosticResult | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [isCopying, setIsCopying] = useState(false)
@@ -60,10 +60,10 @@ export default function SystemDiagnosticPage() {
         const cached = await getSystemDiagnosticBridge().getLast()
         if (!disposed && cached) {
           setResult(cached)
-          setPageStatus("ready")
+          setPageStatus('ready')
         }
       } catch (error) {
-        console.warn("[SystemDiagnosticPage] Failed to load cached diagnostic result:", error)
+        console.warn('[SystemDiagnosticPage] Failed to load cached diagnostic result:', error)
       }
     }
 
@@ -75,30 +75,30 @@ export default function SystemDiagnosticPage() {
   }, [])
 
   const runDiagnostic = async () => {
-    setPageStatus("loading")
+    setPageStatus('loading')
     setErrorMessage(null)
     setResult(null)
 
     try {
       const nextResult = await getSystemDiagnosticBridge().run()
       setResult(nextResult)
-      setPageStatus("ready")
+      setPageStatus('ready')
 
-      if (nextResult.summary.status === "partial-failure") {
+      if (nextResult.summary.status === 'partial-failure') {
         toast.error(
-          t("systemDiagnostic.toast.partialFailure", {
+          t('systemDiagnostic.toast.partialFailure', {
             count: nextResult.summary.errorCount,
           }),
         )
         return
       }
 
-      toast.success(t("systemDiagnostic.toast.success"))
+      toast.success(t('systemDiagnostic.toast.success'))
     } catch (error) {
       const nextMessage = error instanceof Error ? error.message : String(error)
       setErrorMessage(nextMessage)
-      setPageStatus("error")
-      toast.error(t("systemDiagnostic.toast.runFailed", { error: nextMessage }))
+      setPageStatus('error')
+      toast.error(t('systemDiagnostic.toast.runFailed', { error: nextMessage }))
     }
   }
 
@@ -110,17 +110,17 @@ export default function SystemDiagnosticPage() {
     setIsCopying(true)
     try {
       await writeTextToClipboard(result.report)
-      toast.success(t("systemDiagnostic.toast.copySuccess"))
+      toast.success(t('systemDiagnostic.toast.copySuccess'))
     } catch (error) {
       const nextMessage = error instanceof Error ? error.message : String(error)
-      toast.error(t("systemDiagnostic.toast.copyFailed", { error: nextMessage }))
+      toast.error(t('systemDiagnostic.toast.copyFailed', { error: nextMessage }))
     } finally {
       setIsCopying(false)
     }
   }
 
-  const showResult = pageStatus === "ready" && result
-  const showPartialFailure = result?.summary.status === "partial-failure"
+  const showResult = pageStatus === 'ready' && result
+  const showPartialFailure = result?.summary.status === 'partial-failure'
 
   return (
     <PageShell>
@@ -130,38 +130,38 @@ export default function SystemDiagnosticPage() {
             <div className="space-y-2">
               <CardTitle className="flex items-center gap-2">
                 <Stethoscope className="h-5 w-5 text-primary" />
-                {t("systemDiagnostic.title")}
+                {t('systemDiagnostic.title')}
               </CardTitle>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button onClick={() => void runDiagnostic()} disabled={pageStatus === "loading"}>
-                {pageStatus === "loading" ? (
+              <Button onClick={() => void runDiagnostic()} disabled={pageStatus === 'loading'}>
+                {pageStatus === 'loading' ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    {t("systemDiagnostic.actions.running")}
+                    {t('systemDiagnostic.actions.running')}
                   </>
                 ) : result ? (
                   <>
                     <RefreshCw className="mr-2 h-4 w-4" />
-                    {t("systemDiagnostic.actions.rerun")}
+                    {t('systemDiagnostic.actions.rerun')}
                   </>
                 ) : (
                   <>
                     <Stethoscope className="mr-2 h-4 w-4" />
-                    {t("systemDiagnostic.actions.run")}
+                    {t('systemDiagnostic.actions.run')}
                   </>
                 )}
               </Button>
-              <Button variant="outline" onClick={() => void handleCopy()} disabled={!result || pageStatus === "loading" || isCopying}>
+              <Button variant="outline" onClick={() => void handleCopy()} disabled={!result || pageStatus === 'loading' || isCopying}>
                 {isCopying ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    {t("systemDiagnostic.actions.copying")}
+                    {t('systemDiagnostic.actions.copying')}
                   </>
                 ) : (
                   <>
                     <Clipboard className="mr-2 h-4 w-4" />
-                    {t("systemDiagnostic.actions.copy")}
+                    {t('systemDiagnostic.actions.copy')}
                   </>
                 )}
               </Button>
@@ -170,49 +170,49 @@ export default function SystemDiagnosticPage() {
 
           <Alert>
             <AlertCircle className="h-4 w-4" />
-            <AlertTitle>{t("systemDiagnostic.boundary.title")}</AlertTitle>
-            <AlertDescription>{t("systemDiagnostic.boundary.description")}</AlertDescription>
+            <AlertTitle>{t('systemDiagnostic.boundary.title')}</AlertTitle>
+            <AlertDescription>{t('systemDiagnostic.boundary.description')}</AlertDescription>
           </Alert>
         </CardHeader>
 
         <CardContent className="space-y-4">
           {showResult && (
             <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border/70 bg-muted/20 px-4 py-3">
-              <Badge variant={showPartialFailure ? "secondary" : "default"}>{showPartialFailure ? t("systemDiagnostic.status.partialFailure") : t("systemDiagnostic.status.success")}</Badge>
+              <Badge variant={showPartialFailure ? 'secondary' : 'default'}>{showPartialFailure ? t('systemDiagnostic.status.partialFailure') : t('systemDiagnostic.status.success')}</Badge>
               <span className="text-sm text-muted-foreground">
-                {t("systemDiagnostic.summary.completedAt", {
+                {t('systemDiagnostic.summary.completedAt', {
                   value: formatCompletedAt(result.summary.completedAt),
                 })}
               </span>
               <span className="text-sm text-muted-foreground">
-                {t("systemDiagnostic.summary.issueCount", {
+                {t('systemDiagnostic.summary.issueCount', {
                   count: result.summary.errorCount,
                 })}
               </span>
             </div>
           )}
 
-          {pageStatus === "loading" && (
+          {pageStatus === 'loading' && (
             <div className="flex min-h-72 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-muted/20">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              <p className="text-sm text-muted-foreground">{t("systemDiagnostic.loading")}</p>
+              <p className="text-sm text-muted-foreground">{t('systemDiagnostic.loading')}</p>
             </div>
           )}
 
-          {pageStatus === "error" && errorMessage && (
+          {pageStatus === 'error' && errorMessage && (
             <Alert variant="destructive">
               <AlertCircle className="h-4 w-4" />
-              <AlertTitle>{t("systemDiagnostic.error.title")}</AlertTitle>
-              <AlertDescription>{t("systemDiagnostic.error.description", { error: errorMessage })}</AlertDescription>
+              <AlertTitle>{t('systemDiagnostic.error.title')}</AlertTitle>
+              <AlertDescription>{t('systemDiagnostic.error.description', { error: errorMessage })}</AlertDescription>
             </Alert>
           )}
 
           {showPartialFailure && result && (
             <Alert>
               <AlertCircle className="h-4 w-4" />
-              <AlertTitle>{t("systemDiagnostic.partialFailure.title")}</AlertTitle>
+              <AlertTitle>{t('systemDiagnostic.partialFailure.title')}</AlertTitle>
               <AlertDescription>
-                {t("systemDiagnostic.partialFailure.description", {
+                {t('systemDiagnostic.partialFailure.description', {
                   count: result.summary.errorCount,
                 })}
               </AlertDescription>
@@ -223,7 +223,7 @@ export default function SystemDiagnosticPage() {
             <div className="space-y-4 rounded-xl border border-border/70 bg-muted/10 p-4">
               <div className="flex items-center gap-2">
                 <Cpu className="h-4 w-4 text-primary" />
-                <p className="text-sm font-medium text-foreground">{t("systemDiagnostic.runtimeMatrix.title")}</p>
+                <p className="text-sm font-medium text-foreground">{t('systemDiagnostic.runtimeMatrix.title')}</p>
               </div>
 
               <div className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-4">
@@ -237,9 +237,9 @@ export default function SystemDiagnosticPage() {
                       <Badge variant={getRuntimeBadgeVariant(row.status)}>{t(`systemDiagnostic.runtimeMatrix.status.${row.status}`)}</Badge>
                     </div>
                     <div className="mt-3 space-y-1 text-xs text-muted-foreground">
-                      <p>{t("systemDiagnostic.runtimeMatrix.version", { value: row.version ?? t("systemDiagnostic.runtimeMatrix.unknown") })}</p>
+                      <p>{t('systemDiagnostic.runtimeMatrix.version', { value: row.version ?? t('systemDiagnostic.runtimeMatrix.unknown') })}</p>
                       <p className="truncate" title={row.executablePath ?? undefined}>
-                        {t("systemDiagnostic.runtimeMatrix.path", { value: row.executablePath ?? t("systemDiagnostic.runtimeMatrix.unresolved") })}
+                        {t('systemDiagnostic.runtimeMatrix.path', { value: row.executablePath ?? t('systemDiagnostic.runtimeMatrix.unresolved') })}
                       </p>
                       <p className="text-foreground/80">{row.summary}</p>
                     </div>
@@ -249,38 +249,38 @@ export default function SystemDiagnosticPage() {
 
               <div className="grid gap-3 @3xl:grid-cols-2">
                 <div className="rounded-lg border border-border/70 bg-background/70 p-3 text-xs text-muted-foreground">
-                  <p className="mb-2 text-sm font-medium text-foreground">{t("systemDiagnostic.runtimeMatrix.npmConfig.title")}</p>
-                  <p>{t("systemDiagnostic.runtimeMatrix.npmConfig.registry", { value: result.data.builtinRuntimes.npmConfig.registry ?? t("systemDiagnostic.runtimeMatrix.unknown") })}</p>
-                  <p>{t("systemDiagnostic.runtimeMatrix.npmConfig.cache", { value: result.data.builtinRuntimes.npmConfig.cachePath ?? t("systemDiagnostic.runtimeMatrix.unknown") })}</p>
+                  <p className="mb-2 text-sm font-medium text-foreground">{t('systemDiagnostic.runtimeMatrix.npmConfig.title')}</p>
+                  <p>{t('systemDiagnostic.runtimeMatrix.npmConfig.registry', { value: result.data.builtinRuntimes.npmConfig.registry ?? t('systemDiagnostic.runtimeMatrix.unknown') })}</p>
+                  <p>{t('systemDiagnostic.runtimeMatrix.npmConfig.cache', { value: result.data.builtinRuntimes.npmConfig.cachePath ?? t('systemDiagnostic.runtimeMatrix.unknown') })}</p>
                   <p>
-                    {t("systemDiagnostic.runtimeMatrix.npmConfig.prefix", {
-                      value: result.data.builtinRuntimes.npmConfig.prefixPath ?? result.data.builtinRuntimes.npmConfig.packageRootPath ?? t("systemDiagnostic.runtimeMatrix.unknown"),
+                    {t('systemDiagnostic.runtimeMatrix.npmConfig.prefix', {
+                      value: result.data.builtinRuntimes.npmConfig.prefixPath ?? result.data.builtinRuntimes.npmConfig.packageRootPath ?? t('systemDiagnostic.runtimeMatrix.unknown'),
                     })}
                   </p>
                   <p>
-                    {t("systemDiagnostic.runtimeMatrix.npmConfig.mirror", {
+                    {t('systemDiagnostic.runtimeMatrix.npmConfig.mirror', {
                       value:
                         result.data.builtinRuntimes.npmConfig.mirrorEnabled === null
-                          ? t("systemDiagnostic.runtimeMatrix.unknown")
+                          ? t('systemDiagnostic.runtimeMatrix.unknown')
                           : t(`systemDiagnostic.runtimeMatrix.boolean.${String(result.data.builtinRuntimes.npmConfig.mirrorEnabled)}`),
                     })}
                   </p>
                 </div>
 
                 <div className="rounded-lg border border-border/70 bg-background/70 p-3 text-xs text-muted-foreground">
-                  <p className="mb-2 text-sm font-medium text-foreground">{t("systemDiagnostic.runtimeMatrix.managedCommands.title")}</p>
+                  <p className="mb-2 text-sm font-medium text-foreground">{t('systemDiagnostic.runtimeMatrix.managedCommands.title')}</p>
                   <div className="space-y-2">
                     {result.data.builtinRuntimes.managedCommands.length > 0 ? (
                       result.data.builtinRuntimes.managedCommands.map((command) => (
                         <div key={command.id} className="flex items-center justify-between gap-3">
                           <span className="truncate" title={command.packageName}>
-                            {command.binName} ({command.declaredVersion ?? t("systemDiagnostic.runtimeMatrix.unknown")})
+                            {command.binName} ({command.declaredVersion ?? t('systemDiagnostic.runtimeMatrix.unknown')})
                           </span>
                           <Badge variant="outline">{t(`systemDiagnostic.runtimeMatrix.managedCommands.status.${command.status}`)}</Badge>
                         </div>
                       ))
                     ) : (
-                      <p>{t("systemDiagnostic.runtimeMatrix.managedCommands.empty")}</p>
+                      <p>{t('systemDiagnostic.runtimeMatrix.managedCommands.empty')}</p>
                     )}
                   </div>
                 </div>
@@ -288,16 +288,16 @@ export default function SystemDiagnosticPage() {
             </div>
           )}
 
-          {pageStatus === "idle" && !result && (
+          {pageStatus === 'idle' && !result && (
             <div className="flex min-h-72 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-muted/20 px-6 text-center">
               <TerminalSquare className="h-10 w-10 text-primary/70" />
-              <p className="max-w-2xl text-sm text-muted-foreground">{t("systemDiagnostic.empty")}</p>
+              <p className="max-w-2xl text-sm text-muted-foreground">{t('systemDiagnostic.empty')}</p>
             </div>
           )}
 
           {showResult && result && (
             <div className="space-y-3">
-              <p className="text-sm font-medium text-foreground">{t("systemDiagnostic.reportTitle")}</p>
+              <p className="text-sm font-medium text-foreground">{t('systemDiagnostic.reportTitle')}</p>
               <ScrollArea className="h-[clamp(14rem,45vh,28rem)] rounded-xl border border-border bg-black/[0.03] p-4">
                 <pre className="font-mono text-sm leading-6 text-foreground whitespace-pre-wrap break-words">{result.report}</pre>
               </ScrollArea>

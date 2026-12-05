@@ -1,13 +1,13 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit"
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 
 /**
  * Dependency type enumeration
  */
 export enum DependencyType {
-  DotNetRuntime = "dotnet-runtime",
-  NodeJs = "nodejs",
-  JavaRuntime = "java-runtime",
-  CliTool = "cli-tool",
+  DotNetRuntime = 'dotnet-runtime',
+  NodeJs = 'nodejs',
+  JavaRuntime = 'java-runtime',
+  CliTool = 'cli-tool',
 }
 
 /**
@@ -25,17 +25,17 @@ export interface DependencyItem {
   checkCommand?: string // New: command to verify installation
   downloadUrl?: string
   description?: string
-  resolutionSource?: "bundled-desktop" | "system"
+  resolutionSource?: 'bundled-desktop' | 'system'
   sourcePath?: string
-  primaryAction?: "install" | "visit-website" | "reinstall-desktop" | "update-desktop" | "manual-install"
-  status?: "installed" | "missing" | "version-mismatch" | "manual-install-required"
+  primaryAction?: 'install' | 'visit-website' | 'reinstall-desktop' | 'update-desktop' | 'manual-install'
+  status?: 'installed' | 'missing' | 'version-mismatch' | 'manual-install-required'
   manualAction?: {
     packageName: string
     version: string
     binName: string
     aliases: string[]
-    installMode: "manual" | "auto"
-    installState: "pending" | "installed"
+    installMode: 'manual' | 'auto'
+    installState: 'pending' | 'installed'
     installSpec: string
     manualActionId: string
     npmExecutablePath?: string
@@ -51,7 +51,7 @@ export interface InstallProgress {
   current: number
   total: number
   currentDependency: string
-  status: "pending" | "installing" | "success" | "error"
+  status: 'pending' | 'installing' | 'success' | 'error'
   errors: Array<{ dependency: string; error: string }>
 }
 
@@ -79,14 +79,14 @@ const initialState: DependencyState = {
     installing: false,
     current: 0,
     total: 0,
-    currentDependency: "",
-    status: "pending",
+    currentDependency: '',
+    status: 'pending',
     errors: [],
   },
 }
 
 const dependencySlice = createSlice({
-  name: "dependency",
+  name: 'dependency',
   initialState,
   reducers: {
     fetchDependenciesStart: (state) => {
@@ -122,14 +122,14 @@ const dependencySlice = createSlice({
       state.installProgress.installing = true
       state.installProgress.total = action.payload
       state.installProgress.current = 0
-      state.installProgress.status = "installing"
+      state.installProgress.status = 'installing'
       state.installProgress.errors = []
     },
     updateInstallProgress: (state, action: PayloadAction<{ current: number; dependency: string }>) => {
       state.installProgress.current = action.payload.current
       state.installProgress.currentDependency = action.payload.dependency
     },
-    completeInstall: (state, action: PayloadAction<{ status: "success" | "error"; errors?: Array<{ dependency: string; error: string }> }>) => {
+    completeInstall: (state, action: PayloadAction<{ status: 'success' | 'error'; errors?: Array<{ dependency: string; error: string }> }>) => {
       state.installProgress.installing = false
       state.installProgress.status = action.payload.status
       if (action.payload.errors) {

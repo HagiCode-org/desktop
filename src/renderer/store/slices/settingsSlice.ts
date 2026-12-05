@@ -1,6 +1,6 @@
-import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit"
-import i18n from "@/i18n"
-import type { HagihubApi, NotificationClickedPayload, NotificationParams, NotificationResult, NotificationShownPayload } from "../../../shared/api.js"
+import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit'
+import i18n from '@/i18n'
+import type { HagihubApi, NotificationClickedPayload, NotificationParams, NotificationResult, NotificationShownPayload } from '../../../shared/api.js'
 
 declare global {
   interface Window {
@@ -9,7 +9,7 @@ declare global {
 }
 
 export interface SettingsState {
-  notificationSendStatus: "idle" | "sending" | "success" | "error"
+  notificationSendStatus: 'idle' | 'sending' | 'success' | 'error'
   lastNotificationError: string | null
   lastNotificationResult: NotificationResult | null
   lastShownPayload: NotificationShownPayload | null
@@ -17,7 +17,7 @@ export interface SettingsState {
 }
 
 const initialState: SettingsState = {
-  notificationSendStatus: "idle",
+  notificationSendStatus: 'idle',
   lastNotificationError: null,
   lastNotificationResult: null,
   lastShownPayload: null,
@@ -26,20 +26,20 @@ const initialState: SettingsState = {
 
 export function buildTestNotificationParams(): NotificationParams {
   return {
-    title: i18n.t("pages:settings.notification.testTitle"),
-    body: i18n.t("pages:settings.notification.testBody"),
-    level: "info",
-    clickAction: { type: "focus-window" },
+    title: i18n.t('pages:settings.notification.testTitle'),
+    body: i18n.t('pages:settings.notification.testBody'),
+    level: 'info',
+    clickAction: { type: 'focus-window' },
     duration: 0,
     silent: false,
   }
 }
 
-export const sendTestNotification = createAsyncThunk("settings/sendTestNotification", async (params: NotificationParams, { rejectWithValue }) => {
+export const sendTestNotification = createAsyncThunk('settings/sendTestNotification', async (params: NotificationParams, { rejectWithValue }) => {
   try {
     const result = await window.hagihub.sendNotification(params)
     if (!result.success) {
-      return rejectWithValue(result.error ?? "notification-send-failed")
+      return rejectWithValue(result.error ?? 'notification-send-failed')
     }
     return result
   } catch (error) {
@@ -48,7 +48,7 @@ export const sendTestNotification = createAsyncThunk("settings/sendTestNotificat
 })
 
 const settingsSlice = createSlice({
-  name: "settings",
+  name: 'settings',
   initialState,
   reducers: {
     setNotificationShown(state, action: PayloadAction<NotificationShownPayload>) {
@@ -58,7 +58,7 @@ const settingsSlice = createSlice({
       state.lastClickedPayload = action.payload
     },
     clearNotificationFeedback(state) {
-      state.notificationSendStatus = "idle"
+      state.notificationSendStatus = 'idle'
       state.lastNotificationError = null
       state.lastNotificationResult = null
       state.lastShownPayload = null
@@ -68,16 +68,16 @@ const settingsSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(sendTestNotification.pending, (state) => {
-        state.notificationSendStatus = "sending"
+        state.notificationSendStatus = 'sending'
         state.lastNotificationError = null
       })
       .addCase(sendTestNotification.fulfilled, (state, action) => {
-        state.notificationSendStatus = "success"
+        state.notificationSendStatus = 'success'
         state.lastNotificationResult = action.payload
       })
       .addCase(sendTestNotification.rejected, (state, action) => {
-        state.notificationSendStatus = "error"
-        state.lastNotificationError = typeof action.payload === "string" ? action.payload : "notification-send-failed"
+        state.notificationSendStatus = 'error'
+        state.lastNotificationError = typeof action.payload === 'string' ? action.payload : 'notification-send-failed'
       })
   },
 })

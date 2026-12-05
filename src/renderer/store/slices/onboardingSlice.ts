@@ -1,4 +1,4 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit"
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import {
   type OnboardingMode,
   type OnboardingShowPayload,
@@ -11,8 +11,8 @@ import {
   type StartupFailurePayload,
   type DependencyCheckResult,
   type ScriptOutput,
-} from "../../../types/onboarding.js"
-import { createDefaultDistributionModeState, type DistributionModeState } from "../../../types/distribution-mode.js"
+} from '../../../types/onboarding.js'
+import { createDefaultDistributionModeState, type DistributionModeState } from '../../../types/distribution-mode.js'
 import {
   acceptLegalDocuments,
   checkOnboardingTrigger,
@@ -27,7 +27,7 @@ import {
   resetOnboarding,
   skipOnboarding,
   startService,
-} from "../thunks/onboardingThunks.js"
+} from '../thunks/onboardingThunks.js'
 
 const fullSequence = [OnboardingStep.LanguageSelection, OnboardingStep.Welcome, OnboardingStep.LegalConsent, OnboardingStep.Download] as const
 
@@ -38,7 +38,7 @@ function shouldHideDownloadStep(distributionState: DistributionModeState) {
 }
 
 export function getOnboardingSequence(mode: OnboardingMode, distributionState: DistributionModeState = createDefaultDistributionModeState()) {
-  if (mode === "legal-only") {
+  if (mode === 'legal-only') {
     return [...legalOnlySequence]
   }
 
@@ -69,7 +69,7 @@ function getPreviousStep(mode: OnboardingMode, step: OnboardingStep, distributio
 
 const initialState: OnboardingState = {
   isActive: false,
-  mode: "none",
+  mode: 'none',
   distributionState: createDefaultDistributionModeState(),
   runtimeProvisioned: false,
   currentStep: OnboardingStep.LanguageSelection,
@@ -82,7 +82,7 @@ const initialState: OnboardingState = {
   startupFailure: null,
   showStartupFailureDialog: false,
   legalDocuments: [],
-  legalMetadataSource: "unavailable",
+  legalMetadataSource: 'unavailable',
   legalMetadataSchemaVersion: null,
   legalMetadataPublishedAt: null,
   legalMetadataResolvedLocale: null,
@@ -99,7 +99,7 @@ const initialState: OnboardingState = {
 }
 
 export const onboardingSlice = createSlice({
-  name: "onboarding",
+  name: 'onboarding',
   initialState,
   reducers: {
     setOnboardingDistributionState: (state, action: PayloadAction<DistributionModeState>) => {
@@ -135,7 +135,7 @@ export const onboardingSlice = createSlice({
     setDownloadProgress: (state, action: PayloadAction<DownloadProgress | null>) => {
       state.downloadProgress = action.payload
     },
-    setServiceProgress: (state, action: PayloadAction<OnboardingState["serviceProgress"]>) => {
+    setServiceProgress: (state, action: PayloadAction<OnboardingState['serviceProgress']>) => {
       state.serviceProgress = action.payload
     },
     setDependencyCheckResults: (state, action: PayloadAction<DependencyCheckResult[]>) => {
@@ -154,7 +154,7 @@ export const onboardingSlice = createSlice({
       ...initialState,
       distributionState: state.distributionState,
       isActive: true,
-      mode: action.payload?.mode ?? "full",
+      mode: action.payload?.mode ?? 'full',
       runtimeProvisioned: action.payload?.runtimeProvisioned ?? false,
       currentStep: OnboardingStep.LanguageSelection,
     }),
@@ -171,15 +171,15 @@ export const onboardingSlice = createSlice({
           state.error = null
         } else {
           state.isActive = false
-          state.mode = "none"
+          state.mode = 'none'
           state.runtimeProvisioned = false
         }
       })
       .addCase(checkOnboardingTrigger.rejected, (state, action) => {
         state.isActive = false
-        state.mode = "none"
+        state.mode = 'none'
         state.runtimeProvisioned = false
-        state.error = (action.payload as string) || "Failed to check onboarding trigger"
+        state.error = (action.payload as string) || 'Failed to check onboarding trigger'
       })
 
     builder
@@ -199,11 +199,11 @@ export const onboardingSlice = createSlice({
       })
       .addCase(loadLegalDocuments.rejected, (state, action) => {
         state.isLoadingLegalMetadata = false
-        state.error = (action.payload as string) || "Failed to load legal documents"
+        state.error = (action.payload as string) || 'Failed to load legal documents'
       })
 
     builder.addCase(openLegalDocument.rejected, (state, action) => {
-      state.error = (action.payload as string) || "Failed to open legal document"
+      state.error = (action.payload as string) || 'Failed to open legal document'
     })
 
     builder
@@ -213,16 +213,16 @@ export const onboardingSlice = createSlice({
       })
       .addCase(acceptLegalDocuments.fulfilled, (state, action) => {
         state.isAcceptingLegalDocuments = false
-        if (action.payload.mode === "legal-only") {
+        if (action.payload.mode === 'legal-only') {
           state.isActive = false
-          state.mode = "none"
+          state.mode = 'none'
         } else {
           state.currentStep = getNextStep(state.mode, OnboardingStep.LegalConsent, state.distributionState)
         }
       })
       .addCase(acceptLegalDocuments.rejected, (state, action) => {
         state.isAcceptingLegalDocuments = false
-        state.error = (action.payload as string) || "Failed to accept legal documents"
+        state.error = (action.payload as string) || 'Failed to accept legal documents'
       })
 
     builder
@@ -236,7 +236,7 @@ export const onboardingSlice = createSlice({
       })
       .addCase(declineLegalDocuments.rejected, (state, action) => {
         state.isDecliningLegalDocuments = false
-        state.error = (action.payload as string) || "Failed to decline legal documents"
+        state.error = (action.payload as string) || 'Failed to decline legal documents'
       })
 
     builder
@@ -245,7 +245,7 @@ export const onboardingSlice = createSlice({
         state.isActive = false
       })
       .addCase(skipOnboarding.rejected, (state, action) => {
-        state.error = (action.payload as string) || "Failed to skip onboarding"
+        state.error = (action.payload as string) || 'Failed to skip onboarding'
       })
 
     builder
@@ -279,7 +279,7 @@ export const onboardingSlice = createSlice({
       })
       .addCase(downloadPackage.rejected, (state, action) => {
         state.isDownloading = false
-        state.error = (action.payload as string) || "Failed to download package"
+        state.error = (action.payload as string) || 'Failed to download package'
       })
 
     builder
@@ -287,12 +287,12 @@ export const onboardingSlice = createSlice({
         state.error = null
         state.startupFailure = null
         state.showStartupFailureDialog = false
-        if (!state.isStartingService && state.serviceProgress?.phase !== "running") {
+        if (!state.isStartingService && state.serviceProgress?.phase !== 'running') {
           state.isStartingService = true
           state.serviceProgress = {
-            phase: "starting",
+            phase: 'starting',
             progress: 0,
-            message: "Starting service...",
+            message: 'Starting service...',
           }
         }
       })
@@ -302,21 +302,21 @@ export const onboardingSlice = createSlice({
         state.showStartupFailureDialog = false
         state.serviceProgress = {
           ...state.serviceProgress,
-          phase: "running",
+          phase: 'running',
           progress: 100,
-          message: state.serviceProgress?.message || "Service started successfully",
+          message: state.serviceProgress?.message || 'Service started successfully',
         }
       })
       .addCase(startService.rejected, (state, action) => {
         const failure = action.payload as OnboardingStartServiceResult | undefined
         state.isStartingService = false
-        state.error = failure?.error || "Failed to start service"
+        state.error = failure?.error || 'Failed to start service'
         state.startupFailure = failure?.startupFailure || null
         state.showStartupFailureDialog = !!failure?.startupFailure
         state.serviceProgress = {
-          phase: "error",
+          phase: 'error',
           progress: 0,
-          message: failure?.error || "Failed to start service",
+          message: failure?.error || 'Failed to start service',
         }
       })
       .addCase(recoverFromStartupFailure.pending, (state) => {
@@ -329,7 +329,7 @@ export const onboardingSlice = createSlice({
       .addCase(recoverFromStartupFailure.rejected, (state, action) => {
         const failure = action.payload as OnboardingRecoveryResult | undefined
         state.isRecoveringFromStartupFailure = false
-        state.error = failure?.error || "Failed to recover from startup failure"
+        state.error = failure?.error || 'Failed to recover from startup failure'
         state.showStartupFailureDialog = true
       })
 
@@ -337,10 +337,10 @@ export const onboardingSlice = createSlice({
       .addCase(completeOnboarding.fulfilled, (state) => {
         state.isCompleted = true
         state.isActive = false
-        state.mode = "none"
+        state.mode = 'none'
       })
       .addCase(completeOnboarding.rejected, (state, action) => {
-        state.error = (action.payload as string) || "Failed to complete onboarding"
+        state.error = (action.payload as string) || 'Failed to complete onboarding'
       })
 
     builder.addCase(resetOnboarding.fulfilled, (state) => ({ ...initialState, distributionState: state.distributionState }))

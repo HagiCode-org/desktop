@@ -1,5 +1,5 @@
-import type { ReactNode } from "react"
-import { PageShell } from "@/components/ui/page-shell"
+import type { ReactNode } from 'react'
+import { PageShell } from '@/components/ui/page-shell'
 
 interface SettingsPageLayoutProps {
   title: string

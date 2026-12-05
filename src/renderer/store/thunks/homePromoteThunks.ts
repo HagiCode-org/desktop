@@ -1,6 +1,6 @@
-import { createAsyncThunk } from "@reduxjs/toolkit"
-import type { PromoteItem } from "../../../types/promote.js"
-import type { HomePromoteSliceState } from "../slices/homePromoteSlice"
+import { createAsyncThunk } from '@reduxjs/toolkit'
+import type { PromoteItem } from '../../../types/promote.js'
+import type { HomePromoteSliceState } from '../slices/homePromoteSlice'
 
 export interface HomePromoteLoadResult {
   items: PromoteItem[]
@@ -10,7 +10,7 @@ export interface HomePromoteLoadResult {
 }
 
 export const loadHomePromoteItems = createAsyncThunk<HomePromoteLoadResult | null, string, { state: { homePromote: HomePromoteSliceState } }>(
-  "homePromote/loadItems",
+  'homePromote/loadItems',
   async (language, { getState }) => {
     const bridge = window.electronAPI?.promote
     if (!bridge) return null

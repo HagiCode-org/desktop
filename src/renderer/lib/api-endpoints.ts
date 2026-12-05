@@ -4,13 +4,13 @@
  */
 
 // ZAI (Zhipu AI) API URL constant
-export const ZAI_API_URL = "https://open.bigmodel.cn/api/anthropic"
+export const ZAI_API_URL = 'https://open.bigmodel.cn/api/anthropic'
 
 // Aliyun DashScope API URL constant
-export const ALIYUN_API_URL = "https://coding.dashscope.aliyuncs.com/apps/anthropic"
+export const ALIYUN_API_URL = 'https://coding.dashscope.aliyuncs.com/apps/anthropic'
 
 // MiniMax API URL constant
-export const MINIMAX_API_URL = "https://api.minimaxi.com/anthropic"
+export const MINIMAX_API_URL = 'https://api.minimaxi.com/anthropic'
 
 /**
  * API Endpoint Configuration for each provider
@@ -29,33 +29,33 @@ export interface ApiEndpointConfig {
  */
 export const API_ENDPOINTS: Record<string, ApiEndpointConfig> = {
   anthropic: {
-    url: "", // Uses default Anthropic endpoint (https://api.anthropic.com)
-    envVar: "ANTHROPIC_AUTH_TOKEN", // Only set this env var for Anthropic
-    description: "Anthropic Official API - uses default endpoint",
+    url: '', // Uses default Anthropic endpoint (https://api.anthropic.com)
+    envVar: 'ANTHROPIC_AUTH_TOKEN', // Only set this env var for Anthropic
+    description: 'Anthropic Official API - uses default endpoint',
     requiresEndpoint: false,
   },
   zai: {
     url: ZAI_API_URL,
-    envVar: "ANTHROPIC_URL",
-    description: "Zhipu AI (ZAI) Anthropic-compatible API",
+    envVar: 'ANTHROPIC_URL',
+    description: 'Zhipu AI (ZAI) Anthropic-compatible API',
     requiresEndpoint: true,
   },
   aliyun: {
     url: ALIYUN_API_URL,
-    envVar: "ANTHROPIC_URL",
-    description: "Aliyun DashScope Anthropic-compatible API",
+    envVar: 'ANTHROPIC_URL',
+    description: 'Aliyun DashScope Anthropic-compatible API',
     requiresEndpoint: true,
   },
   minimax: {
     url: MINIMAX_API_URL,
-    envVar: "ANTHROPIC_URL",
-    description: "MiniMax Anthropic-compatible API",
+    envVar: 'ANTHROPIC_URL',
+    description: 'MiniMax Anthropic-compatible API',
     requiresEndpoint: true,
   },
   custom: {
-    url: "",
-    envVar: "ANTHROPIC_URL",
-    description: "Custom Anthropic-compatible endpoint",
+    url: '',
+    envVar: 'ANTHROPIC_URL',
+    description: 'Custom Anthropic-compatible endpoint',
     requiresEndpoint: true,
   },
 }
@@ -91,7 +91,7 @@ export async function openInBrowser(url: string): Promise<{ success: boolean; er
   try {
     return await window.electronAPI.openExternal(url)
   } catch (error) {
-    console.error("[openInBrowser] Failed to open URL:", error)
+    console.error('[openInBrowser] Failed to open URL:', error)
     return {
       success: false,
       error: error instanceof Error ? error.message : String(error),

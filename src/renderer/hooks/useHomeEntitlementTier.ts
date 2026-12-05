@@ -1,10 +1,10 @@
-import { useEffect } from "react"
-import { useDispatch, useSelector } from "react-redux"
-import { useCommercePreviewDebug } from "@/components/commerce/CommercePreviewDebug"
-import { resolveHomeEntitlementTier, type HomeEntitlementTier } from "@/lib/home-rail-plan"
-import type { AppDispatch, RootState } from "@/store"
-import { loadSubscriptionSnapshot, selectSubscriptionState } from "@/store/slices/subscriptionSlice"
-import { loadTurboEngineLicenseSnapshot, selectTurboEngineLicenseState } from "@/store/slices/turboEngineLicenseSlice"
+import { useEffect } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { useCommercePreviewDebug } from '@/components/commerce/CommercePreviewDebug'
+import { resolveHomeEntitlementTier, type HomeEntitlementTier } from '@/lib/home-rail-plan'
+import type { AppDispatch, RootState } from '@/store'
+import { loadSubscriptionSnapshot, selectSubscriptionState } from '@/store/slices/subscriptionSlice'
+import { loadTurboEngineLicenseSnapshot, selectTurboEngineLicenseState } from '@/store/slices/turboEngineLicenseSlice'
 
 /**
  * Who is looking at the home page: a paying user, a free user, or not known yet.
@@ -17,8 +17,8 @@ export function useHomeEntitlementTier(): HomeEntitlementTier {
   const subscription = useSelector((state: RootState) => selectSubscriptionState(state))
   const turboEngine = useSelector((state: RootState) => selectTurboEngineLicenseState(state))
 
-  const subscriptionBridgeAvailable = typeof window.electronAPI?.subscription?.getSnapshot === "function"
-  const turboEngineBridgeAvailable = typeof window.electronAPI?.turboEngineLicense?.getSnapshot === "function"
+  const subscriptionBridgeAvailable = typeof window.electronAPI?.subscription?.getSnapshot === 'function'
+  const turboEngineBridgeAvailable = typeof window.electronAPI?.turboEngineLicense?.getSnapshot === 'function'
 
   useEffect(() => {
     if (subscriptionBridgeAvailable && !subscription.snapshot && !subscription.isLoading && !subscription.error) {

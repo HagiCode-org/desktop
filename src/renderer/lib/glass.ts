@@ -303,5 +303,5 @@ export const duration = {
  * );
  */
 export function glass(...classes: (string | false | undefined | null)[]): string {
-  return classes.filter(Boolean).join(" ")
+  return classes.filter(Boolean).join(' ')
 }

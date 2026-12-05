@@ -1,13 +1,13 @@
-import assert from "node:assert/strict"
-import fs from "node:fs/promises"
-import path from "node:path"
-import { describe, it } from "node:test"
+import assert from 'node:assert/strict'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { describe, it } from 'node:test'
 
-const componentPath = path.resolve(process.cwd(), "src/renderer/components/HomeStoreDonationItem.tsx")
+const componentPath = path.resolve(process.cwd(), 'src/renderer/components/HomeStoreDonationItem.tsx')
 
-describe("HomeStoreDonationItem render contract", () => {
-  it("routes every user-facing string through i18n keys without hardcoded language copy", async () => {
-    const source = await fs.readFile(componentPath, "utf8")
+describe('HomeStoreDonationItem render contract', () => {
+  it('routes every user-facing string through i18n keys without hardcoded language copy', async () => {
+    const source = await fs.readFile(componentPath, 'utf8')
 
     assert.match(source, /t\('donationItem\.headline'/)
     assert.match(source, /t\('donationItem\.subheadline'/)
@@ -26,8 +26,8 @@ describe("HomeStoreDonationItem render contract", () => {
     assert.doesNotMatch(source, /\$0\.99|\$9\.99|\$399/)
   })
 
-  it("relies on shell-mounted ThankYouAnimationHost rather than local overlay", async () => {
-    const source = await fs.readFile(componentPath, "utf8")
+  it('relies on shell-mounted ThankYouAnimationHost rather than local overlay', async () => {
+    const source = await fs.readFile(componentPath, 'utf8')
     assert.doesNotMatch(source, /ThankYouAnimationHost/)
     assert.match(source, /openThankYouAnimation/)
   })

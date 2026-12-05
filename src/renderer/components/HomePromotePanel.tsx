@@ -1,21 +1,21 @@
-import { useEffect, useState } from "react"
-import { useTranslation } from "react-i18next"
-import { useDispatch, useSelector } from "react-redux"
-import { toast } from "sonner"
-import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import type { AppDispatch, RootState } from "@/store"
-import { selectHomePromoteImagesByKey, selectHomePromoteItems } from "@/store/slices/homePromoteSlice"
-import { loadHomePromoteItems } from "@/store/thunks/homePromoteThunks"
-import { PROMOTE_FALLBACK_COVERS } from "@/assets/illustrations"
-import { getNextIndex, pickFallbackCoverIndex, HOME_PROMOTE_REFRESH_INTERVAL_MS, HOME_PROMOTE_ROTATE_INTERVAL_MS, shouldAutoRotate } from "@/lib/home-promote"
-import { resolveDesktopLanguageCode } from "../../shared/desktop-languages"
-import { trackEvent } from "../telemetry"
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useDispatch, useSelector } from 'react-redux'
+import { toast } from 'sonner'
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import type { AppDispatch, RootState } from '@/store'
+import { selectHomePromoteImagesByKey, selectHomePromoteItems } from '@/store/slices/homePromoteSlice'
+import { loadHomePromoteItems } from '@/store/thunks/homePromoteThunks'
+import { PROMOTE_FALLBACK_COVERS } from '@/assets/illustrations'
+import { getNextIndex, pickFallbackCoverIndex, HOME_PROMOTE_REFRESH_INTERVAL_MS, HOME_PROMOTE_ROTATE_INTERVAL_MS, shouldAutoRotate } from '@/lib/home-promote'
+import { resolveDesktopLanguageCode } from '../../shared/desktop-languages'
+import { trackEvent } from '../telemetry'
 
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)"
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
 export default function HomePromotePanel() {
-  const { t, i18n } = useTranslation(["components"])
+  const { t, i18n } = useTranslation(['components'])
   const dispatch = useDispatch<AppDispatch>()
   const items = useSelector((state: RootState) => selectHomePromoteItems(state))
   const imagesByKey = useSelector((state: RootState) => selectHomePromoteImagesByKey(state))
@@ -25,10 +25,10 @@ export default function HomePromotePanel() {
   const [paused, setPaused] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
-  const [documentVisible, setDocumentVisible] = useState(() => document.visibilityState !== "hidden")
+  const [documentVisible, setDocumentVisible] = useState(() => document.visibilityState !== 'hidden')
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia(REDUCED_MOTION_QUERY).matches)
   const [brokenImageKeys, setBrokenImageKeys] = useState<ReadonlySet<string>>(() => new Set())
-  const [announcement, setAnnouncement] = useState("")
+  const [announcement, setAnnouncement] = useState('')
 
   const count = items.length
   const currentIndex = count > 0 ? Math.min(index, count - 1) : 0
@@ -43,16 +43,16 @@ export default function HomePromotePanel() {
   }, [dispatch, language])
 
   useEffect(() => {
-    const handleVisibilityChange = () => setDocumentVisible(document.visibilityState !== "hidden")
-    document.addEventListener("visibilitychange", handleVisibilityChange)
-    return () => document.removeEventListener("visibilitychange", handleVisibilityChange)
+    const handleVisibilityChange = () => setDocumentVisible(document.visibilityState !== 'hidden')
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
   }, [])
 
   useEffect(() => {
     const query = window.matchMedia(REDUCED_MOTION_QUERY)
     const handleChange = () => setReducedMotion(query.matches)
-    query.addEventListener("change", handleChange)
-    return () => query.removeEventListener("change", handleChange)
+    query.addEventListener('change', handleChange)
+    return () => query.removeEventListener('change', handleChange)
   }, [])
 
   useEffect(() => {
@@ -68,19 +68,19 @@ export default function HomePromotePanel() {
   const step = (direction: 1 | -1) => {
     const nextIndex = getNextIndex(currentIndex, count, direction)
     setIndex(nextIndex)
-    setAnnouncement(items[nextIndex]?.title ?? "")
+    setAnnouncement(items[nextIndex]?.title ?? '')
   }
 
   const handleOpenLink = async () => {
     try {
       const result = await window.electronAPI.openExternal(current.link)
       if (result.success) {
-        trackEvent("promote_link_opened", { source: "home_promote" })
+        trackEvent('promote_link_opened', { source: 'home_promote' })
       } else {
-        toast.error(t("homePromote.openFailed"))
+        toast.error(t('homePromote.openFailed'))
       }
     } catch {
-      toast.error(t("homePromote.openFailed"))
+      toast.error(t('homePromote.openFailed'))
     }
   }
 
@@ -90,7 +90,7 @@ export default function HomePromotePanel() {
 
   return (
     <section
-      aria-label={t("homePromote.regionLabel")}
+      aria-label={t('homePromote.regionLabel')}
       className="@container flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card p-4 shadow-sm"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -102,7 +102,7 @@ export default function HomePromotePanel() {
         }
       }}
     >
-      <h2 className="text-sm font-semibold text-foreground">{t("homePromote.title")}</h2>
+      <h2 className="text-sm font-semibold text-foreground">{t('homePromote.title')}</h2>
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
@@ -143,24 +143,24 @@ export default function HomePromotePanel() {
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
           <Button type="button" variant="outline" size="sm" onClick={() => void handleOpenLink()} className="gap-1.5">
-            {current.ctaLabel ?? t("homePromote.defaultCta")}
+            {current.ctaLabel ?? t('homePromote.defaultCta')}
             <ArrowRight className="h-3.5 w-3.5" />
           </Button>
 
           {count > 1 ? (
             <div className="flex items-center gap-1">
-              <Button type="button" variant="ghost" size="icon" aria-label={t("homePromote.previous")} onClick={() => step(-1)} className="h-8 w-8">
+              <Button type="button" variant="ghost" size="icon" aria-label={t('homePromote.previous')} onClick={() => step(-1)} className="h-8 w-8">
                 <ChevronLeft className="h-4 w-4" />
               </Button>
-              <span className="w-12 text-center text-xs tabular-nums text-muted-foreground">{t("homePromote.position", { current: currentIndex + 1, total: count })}</span>
-              <Button type="button" variant="ghost" size="icon" aria-label={t("homePromote.next")} onClick={() => step(1)} className="h-8 w-8">
+              <span className="w-12 text-center text-xs tabular-nums text-muted-foreground">{t('homePromote.position', { current: currentIndex + 1, total: count })}</span>
+              <Button type="button" variant="ghost" size="icon" aria-label={t('homePromote.next')} onClick={() => step(1)} className="h-8 w-8">
                 <ChevronRight className="h-4 w-4" />
               </Button>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label={paused ? t("homePromote.resume") : t("homePromote.pause")}
+                aria-label={paused ? t('homePromote.resume') : t('homePromote.pause')}
                 aria-pressed={paused}
                 onClick={() => setPaused((value) => !value)}
                 className="h-8 w-8"

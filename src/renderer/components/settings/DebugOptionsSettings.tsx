@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react"
-import { Bug } from "lucide-react"
-import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Switch } from "@/components/ui/switch"
-import type { DebugOptionsBridge, DebugOptionsSaveResult, DebugOptionsSettingsSnapshot } from "../../../types/debug-options.js"
+import { useEffect, useState } from 'react'
+import { Bug } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Switch } from '@/components/ui/switch'
+import type { DebugOptionsBridge, DebugOptionsSaveResult, DebugOptionsSettingsSnapshot } from '../../../types/debug-options.js'
 
 function getDebugOptionsBridge(): DebugOptionsBridge {
   return (
@@ -19,11 +19,11 @@ function getDebugOptionsBridge(): DebugOptionsBridge {
 }
 
 export function DebugOptionsSettings() {
-  const { t } = useTranslation("pages")
+  const { t } = useTranslation('pages')
   const [settings, setSettings] = useState<DebugOptionsSettingsSnapshot | null>(null)
   const [useIgnoreScriptsForManagedNpm, setUseIgnoreScriptsForManagedNpm] = useState(false)
   const [skipPurchaseSimulateSuccess, setSkipPurchaseSimulateSuccess] = useState(false)
-  const [msstoreInstallDateRaw, setMsstoreInstallDateRaw] = useState("")
+  const [msstoreInstallDateRaw, setMsstoreInstallDateRaw] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [lastSaveResult, setLastSaveResult] = useState<DebugOptionsSaveResult | null>(null)
@@ -38,7 +38,7 @@ export function DebugOptionsSettings() {
           setSettings(snapshot)
           setUseIgnoreScriptsForManagedNpm(snapshot.useIgnoreScriptsForManagedNpm)
           setSkipPurchaseSimulateSuccess(snapshot.skipPurchaseSimulateSuccess)
-          setMsstoreInstallDateRaw(snapshot.msstoreInstallDateRaw ?? "")
+          setMsstoreInstallDateRaw(snapshot.msstoreInstallDateRaw ?? '')
           setError(null)
         }
       })
@@ -69,22 +69,22 @@ export function DebugOptionsSettings() {
       setSettings(result.settings)
       setUseIgnoreScriptsForManagedNpm(result.settings.useIgnoreScriptsForManagedNpm)
       setSkipPurchaseSimulateSuccess(result.settings.skipPurchaseSimulateSuccess)
-      setMsstoreInstallDateRaw(result.settings.msstoreInstallDateRaw ?? "")
+      setMsstoreInstallDateRaw(result.settings.msstoreInstallDateRaw ?? '')
       setLastSaveResult(result)
 
-      if (result.status === "saved") {
-        toast.success(t("settings.debugOptions.messages.saveSuccess"))
-      } else if (result.status === "unchanged") {
-        toast.message(t("settings.debugOptions.messages.unchanged"))
+      if (result.status === 'saved') {
+        toast.success(t('settings.debugOptions.messages.saveSuccess'))
+      } else if (result.status === 'unchanged') {
+        toast.message(t('settings.debugOptions.messages.unchanged'))
       } else {
-        const message = result.error || t("settings.debugOptions.messages.saveFailed")
+        const message = result.error || t('settings.debugOptions.messages.saveFailed')
         toast.error(message)
         setError(message)
       }
     } catch (saveError) {
       const message = saveError instanceof Error ? saveError.message : String(saveError)
       setError(message)
-      toast.error(t("settings.debugOptions.messages.saveFailed"))
+      toast.error(t('settings.debugOptions.messages.saveFailed'))
     } finally {
       setIsSaving(false)
     }
@@ -97,7 +97,7 @@ export function DebugOptionsSettings() {
 
     setUseIgnoreScriptsForManagedNpm(settings.useIgnoreScriptsForManagedNpm)
     setSkipPurchaseSimulateSuccess(settings.skipPurchaseSimulateSuccess)
-    setMsstoreInstallDateRaw(settings.msstoreInstallDateRaw ?? "")
+    setMsstoreInstallDateRaw(settings.msstoreInstallDateRaw ?? '')
     setError(null)
     setLastSaveResult(null)
   }
@@ -106,51 +106,51 @@ export function DebugOptionsSettings() {
     settings !== null &&
     (useIgnoreScriptsForManagedNpm !== settings.useIgnoreScriptsForManagedNpm ||
       skipPurchaseSimulateSuccess !== settings.skipPurchaseSimulateSuccess ||
-      msstoreInstallDateRaw !== (settings.msstoreInstallDateRaw ?? ""))
+      msstoreInstallDateRaw !== (settings.msstoreInstallDateRaw ?? ''))
 
   return (
     <Card className="max-w-3xl">
       <CardHeader>
         <div className="flex items-center gap-2">
           <Bug className="h-5 w-5" />
-          <CardTitle>{t("settings.debugOptions.title")}</CardTitle>
+          <CardTitle>{t('settings.debugOptions.title')}</CardTitle>
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
         {settings ? (
           <>
             <div className="space-y-3 rounded-xl border border-border/60 bg-muted/30 p-4">
-              <h4 className="text-sm font-medium">{t("settings.debugOptions.useIgnoreScriptsForManagedNpm.label")}</h4>
+              <h4 className="text-sm font-medium">{t('settings.debugOptions.useIgnoreScriptsForManagedNpm.label')}</h4>
               <div className="flex items-center justify-between rounded-lg border border-border/50 bg-background px-3 py-2">
                 <span className="text-sm">--ignore-scripts</span>
                 <Switch
                   checked={useIgnoreScriptsForManagedNpm}
                   onCheckedChange={setUseIgnoreScriptsForManagedNpm}
                   disabled={isSaving || settings === null}
-                  aria-label={t("settings.debugOptions.useIgnoreScriptsForManagedNpm.label")}
+                  aria-label={t('settings.debugOptions.useIgnoreScriptsForManagedNpm.label')}
                 />
               </div>
             </div>
 
             <div className="space-y-3 rounded-xl border border-border/60 bg-muted/30 p-4">
-              <h4 className="text-sm font-medium">{t("settings.debugOptions.skipPurchaseSimulateSuccess.label")}</h4>
+              <h4 className="text-sm font-medium">{t('settings.debugOptions.skipPurchaseSimulateSuccess.label')}</h4>
               <div className="flex items-center justify-between rounded-lg border border-border/50 bg-background px-3 py-2">
-                <span className="text-sm">{t("settings.debugOptions.skipPurchaseSimulateSuccess.shortLabel")}</span>
+                <span className="text-sm">{t('settings.debugOptions.skipPurchaseSimulateSuccess.shortLabel')}</span>
                 <Switch
                   checked={skipPurchaseSimulateSuccess}
                   onCheckedChange={setSkipPurchaseSimulateSuccess}
                   disabled={isSaving || settings === null}
-                  aria-label={t("settings.debugOptions.skipPurchaseSimulateSuccess.label")}
+                  aria-label={t('settings.debugOptions.skipPurchaseSimulateSuccess.label')}
                 />
               </div>
             </div>
 
             <div className="space-y-3 rounded-xl border border-border/60 bg-muted/30 p-4">
               <div>
-                <h4 className="text-sm font-medium">{t("settings.debugOptions.installDate.label")}</h4>
+                <h4 className="text-sm font-medium">{t('settings.debugOptions.installDate.label')}</h4>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {t("settings.debugOptions.installDate.ageDays", {
-                    value: settings.msstoreInstallAgeDays == null ? t("settings.debugOptions.installDate.ageDaysUnknown") : settings.msstoreInstallAgeDays,
+                  {t('settings.debugOptions.installDate.ageDays', {
+                    value: settings.msstoreInstallAgeDays == null ? t('settings.debugOptions.installDate.ageDaysUnknown') : settings.msstoreInstallAgeDays,
                   })}
                 </p>
               </div>
@@ -158,31 +158,31 @@ export function DebugOptionsSettings() {
                 value={msstoreInstallDateRaw}
                 onChange={(event) => setMsstoreInstallDateRaw(event.target.value)}
                 disabled={isSaving || settings === null}
-                placeholder={t("settings.debugOptions.installDate.placeholder")}
+                placeholder={t('settings.debugOptions.installDate.placeholder')}
               />
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
               <Button type="button" onClick={() => void handleSave()} disabled={!hasChanges || isSaving}>
-                {isSaving ? t("settings.debugOptions.actions.saving") : t("settings.debugOptions.actions.save")}
+                {isSaving ? t('settings.debugOptions.actions.saving') : t('settings.debugOptions.actions.save')}
               </Button>
               <Button type="button" variant="outline" onClick={handleReset} disabled={!hasChanges || isSaving}>
-                {t("settings.debugOptions.actions.cancel")}
+                {t('settings.debugOptions.actions.cancel')}
               </Button>
             </div>
 
-            {lastSaveResult?.status === "failed" ? (
+            {lastSaveResult?.status === 'failed' ? (
               <p className="text-sm text-destructive">
-                {t("settings.debugOptions.errors.saveErrorDetail", {
-                  error: lastSaveResult.error ?? t("settings.debugOptions.messages.saveFailed"),
+                {t('settings.debugOptions.errors.saveErrorDetail', {
+                  error: lastSaveResult.error ?? t('settings.debugOptions.messages.saveFailed'),
                 })}
               </p>
             ) : null}
 
-            {error ? <p className="text-sm text-destructive">{t("settings.debugOptions.errors.saveErrorDetail", { error })}</p> : null}
+            {error ? <p className="text-sm text-destructive">{t('settings.debugOptions.errors.saveErrorDetail', { error })}</p> : null}
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">{t("common:status.loading")}</p>
+          <p className="text-sm text-muted-foreground">{t('common:status.loading')}</p>
         )}
       </CardContent>
     </Card>

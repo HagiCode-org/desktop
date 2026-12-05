@@ -1,8 +1,8 @@
-import type { LucideIcon } from "lucide-react"
-import type { ComponentType, ReactNode } from "react"
-import type { VersionDownloadProgress } from "../../../types/version-download.js"
+import type { LucideIcon } from 'lucide-react'
+import type { ComponentType, ReactNode } from 'react'
+import type { VersionDownloadProgress } from '../../../types/version-download.js'
 
-export type VersionManagementTabId = "newVersions" | "downloadedVersions" | "sourceManagement"
+export type VersionManagementTabId = 'newVersions' | 'downloadedVersions' | 'sourceManagement'
 
 export type VersionManagementTabLoader = () => Promise<{
   default: ComponentType<VersionManagementTabProps>
@@ -35,7 +35,7 @@ export interface VersionManagementTabProps {
   getVersionStatus: (version: InstalledVersion) => ReactNode
   formatDate: (dateString: string) => string
   isDesktopIncompatible: (version: InstalledVersion) => boolean
-  getDesktopCompatibility: (version: InstalledVersion) => InstalledVersion["validation"] extends infer V ? (V extends { desktopCompatibility?: infer C } ? C | undefined : never) : never
+  getDesktopCompatibility: (version: InstalledVersion) => InstalledVersion['validation'] extends infer V ? (V extends { desktopCompatibility?: infer C } ? C | undefined : never) : never
 }
 
 export interface Version {
@@ -43,7 +43,7 @@ export interface Version {
   version: string
   platform: string
   packageFilename: string
-  sourceType?: "local-folder" | "http-index"
+  sourceType?: 'local-folder' | 'http-index'
   assetKind?: string
 }
 
@@ -54,9 +54,9 @@ export interface InstalledVersion {
   packageFilename: string
   installedPath: string
   installedAt: string
-  status: "installed-ready" | "payload-invalid" | "runtime-incompatible" | "desktop-incompatible"
+  status: 'installed-ready' | 'payload-invalid' | 'runtime-incompatible' | 'desktop-incompatible'
   isActive: boolean
-  runtimeSource?: "installed-version" | "portable-fixed"
+  runtimeSource?: 'installed-version' | 'portable-fixed'
   isReadOnly?: boolean
   validation?: {
     startable: boolean

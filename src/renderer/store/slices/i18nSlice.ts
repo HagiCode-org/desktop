@@ -1,5 +1,5 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit"
-import { availableLanguages } from "@/i18n/config"
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
+import { availableLanguages } from '@/i18n/config'
 
 /**
  * Language interface
@@ -25,7 +25,7 @@ export interface I18nState {
  * Initial state
  */
 const initialState: I18nState = {
-  currentLanguage: "zh-CN",
+  currentLanguage: 'zh-CN',
   availableLanguages: availableLanguages as Language[],
   isLoading: false,
   error: null,
@@ -35,7 +35,7 @@ const initialState: I18nState = {
  * i18n Slice
  */
 export const i18nSlice = createSlice({
-  name: "i18n",
+  name: 'i18n',
   initialState,
   reducers: {
     setCurrentLanguage: (state, action: PayloadAction<string>) => {

@@ -1,15 +1,15 @@
-import { useEffect, useState } from "react"
-import { AlertTriangle, HardDrive, Lock } from "lucide-react"
-import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Label } from "@/components/ui/label"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import type { RuntimeDataPathBridge, RuntimeDataPathPreset, RuntimeDataPathSaveResult, RuntimeDataPathSettingsSnapshot } from "../../../types/runtime-data-path.js"
+import { useEffect, useState } from 'react'
+import { AlertTriangle, HardDrive, Lock } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Label } from '@/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import type { RuntimeDataPathBridge, RuntimeDataPathPreset, RuntimeDataPathSaveResult, RuntimeDataPathSettingsSnapshot } from '../../../types/runtime-data-path.js'
 
-const runtimeDataPathOptions: readonly RuntimeDataPathPreset[] = ["userData-runtime-data", "home-runtime-data"]
+const runtimeDataPathOptions: readonly RuntimeDataPathPreset[] = ['userData-runtime-data', 'home-runtime-data']
 
 function getRuntimeDataPathBridge(): RuntimeDataPathBridge {
   return (
@@ -22,9 +22,9 @@ function getRuntimeDataPathBridge(): RuntimeDataPathBridge {
 }
 
 export function RuntimeDataPathSettings() {
-  const { t } = useTranslation("pages")
+  const { t } = useTranslation('pages')
   const [settings, setSettings] = useState<RuntimeDataPathSettingsSnapshot | null>(null)
-  const [selectedPreset, setSelectedPreset] = useState<RuntimeDataPathPreset>("userData-runtime-data")
+  const [selectedPreset, setSelectedPreset] = useState<RuntimeDataPathPreset>('userData-runtime-data')
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [lastSaveResult, setLastSaveResult] = useState<RuntimeDataPathSaveResult | null>(null)
@@ -65,20 +65,20 @@ export function RuntimeDataPathSettings() {
       setSelectedPreset(result.settings.configuredPreset)
       setLastSaveResult(result)
 
-      if (result.status === "unchanged") {
-        toast.success(t("settings.runtimeDataPath.messages.unchanged"))
-      } else if (result.status === "restarted" && result.restartCompleted) {
-        toast.success(t("settings.runtimeDataPath.messages.restartSuccess"))
-      } else if (result.status === "restarted") {
-        toast.success(t("settings.runtimeDataPath.messages.saveSuccess"))
+      if (result.status === 'unchanged') {
+        toast.success(t('settings.runtimeDataPath.messages.unchanged'))
+      } else if (result.status === 'restarted' && result.restartCompleted) {
+        toast.success(t('settings.runtimeDataPath.messages.restartSuccess'))
+      } else if (result.status === 'restarted') {
+        toast.success(t('settings.runtimeDataPath.messages.saveSuccess'))
       } else {
-        toast.error(t("settings.runtimeDataPath.messages.saveFailed"))
-        setError(result.error ?? t("settings.runtimeDataPath.messages.saveFailed"))
+        toast.error(t('settings.runtimeDataPath.messages.saveFailed'))
+        setError(result.error ?? t('settings.runtimeDataPath.messages.saveFailed'))
       }
     } catch (saveError) {
       const message = saveError instanceof Error ? saveError.message : String(saveError)
       setError(message)
-      toast.error(t("settings.runtimeDataPath.messages.saveFailed"))
+      toast.error(t('settings.runtimeDataPath.messages.saveFailed'))
     } finally {
       setIsSaving(false)
     }
@@ -100,8 +100,8 @@ export function RuntimeDataPathSettings() {
   const hasPendingChanges = settings ? selectedPreset !== settings.configuredPreset : false
   const activePreset = settings?.effectivePreset ?? configuredPreset
   const activePresetLabel = t(`settings.runtimeDataPath.options.${activePreset}.label`)
-  const configuredRootDisplayPath = settings?.configuredRoot.displayPath ?? "—"
-  const effectiveRootDisplayPath = settings?.effectiveRoot.displayPath ?? "—"
+  const configuredRootDisplayPath = settings?.configuredRoot.displayPath ?? '—'
+  const effectiveRootDisplayPath = settings?.effectiveRoot.displayPath ?? '—'
   const environmentOverrideDisplayPath = settings?.environmentOverride?.displayPath ?? null
 
   return (
@@ -109,25 +109,25 @@ export function RuntimeDataPathSettings() {
       <CardHeader>
         <div className="flex items-center gap-2">
           <HardDrive className="h-5 w-5" />
-          <CardTitle>{t("settings.runtimeDataPath.title")}</CardTitle>
+          <CardTitle>{t('settings.runtimeDataPath.title')}</CardTitle>
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="flex flex-wrap gap-2">
-          <Badge variant="default">{t("settings.runtimeDataPath.activePreset", { preset: activePresetLabel })}</Badge>
-          {settings?.environmentOverrideActive ? <Badge variant="secondary">{t("settings.runtimeDataPath.environmentOverrideBadge")}</Badge> : null}
+          <Badge variant="default">{t('settings.runtimeDataPath.activePreset', { preset: activePresetLabel })}</Badge>
+          {settings?.environmentOverrideActive ? <Badge variant="secondary">{t('settings.runtimeDataPath.environmentOverrideBadge')}</Badge> : null}
           {isLocked ? (
             <Badge variant="secondary">
               <Lock className="mr-1 h-3 w-3" />
-              {t("settings.runtimeDataPath.lockedByRuntime")}
+              {t('settings.runtimeDataPath.lockedByRuntime')}
             </Badge>
           ) : null}
         </div>
 
         <div className="space-y-2 rounded-xl border border-border bg-muted/20 p-4 text-sm text-muted-foreground">
-          <p>{t("settings.runtimeDataPath.paths.configuredRoot", { path: configuredRootDisplayPath })}</p>
-          <p>{t("settings.runtimeDataPath.paths.effectiveRoot", { path: effectiveRootDisplayPath })}</p>
-          {settings?.environmentOverrideActive && environmentOverrideDisplayPath ? <p>{t("settings.runtimeDataPath.paths.environmentOverride", { path: environmentOverrideDisplayPath })}</p> : null}
+          <p>{t('settings.runtimeDataPath.paths.configuredRoot', { path: configuredRootDisplayPath })}</p>
+          <p>{t('settings.runtimeDataPath.paths.effectiveRoot', { path: effectiveRootDisplayPath })}</p>
+          {settings?.environmentOverrideActive && environmentOverrideDisplayPath ? <p>{t('settings.runtimeDataPath.paths.environmentOverride', { path: environmentOverrideDisplayPath })}</p> : null}
         </div>
 
         <RadioGroup value={selectedPreset} onValueChange={(value) => setSelectedPreset(value as RuntimeDataPathPreset)} disabled={controlDisabled} className="gap-3">
@@ -146,26 +146,26 @@ export function RuntimeDataPathSettings() {
             <div className="flex items-start gap-2">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <div className="space-y-1">
-                <p>{t("settings.runtimeDataPath.warnings.noMigration")}</p>
-                <p>{t("settings.runtimeDataPath.warnings.restart")}</p>
+                <p>{t('settings.runtimeDataPath.warnings.noMigration')}</p>
+                <p>{t('settings.runtimeDataPath.warnings.restart')}</p>
               </div>
             </div>
           </div>
         )}
 
-        {lastSaveResult && lastSaveResult.status === "restarted" && !lastSaveResult.restartCompleted ? (
-          <p className="text-sm text-muted-foreground">{t("settings.runtimeDataPath.messages.saveSuccess")}</p>
+        {lastSaveResult && lastSaveResult.status === 'restarted' && !lastSaveResult.restartCompleted ? (
+          <p className="text-sm text-muted-foreground">{t('settings.runtimeDataPath.messages.saveSuccess')}</p>
         ) : null}
 
-        {error ? <p className="text-sm text-destructive">{t("settings.runtimeDataPath.errors.saveErrorDetail", { error })}</p> : null}
+        {error ? <p className="text-sm text-destructive">{t('settings.runtimeDataPath.errors.saveErrorDetail', { error })}</p> : null}
 
         {!isLocked ? (
           <div className="flex gap-3 pt-2">
             <Button type="button" variant="outline" onClick={handleReset} disabled={controlDisabled || !hasPendingChanges}>
-              {t("settings.runtimeDataPath.actions.cancel")}
+              {t('settings.runtimeDataPath.actions.cancel')}
             </Button>
             <Button type="button" onClick={() => void handleSave()} disabled={controlDisabled || !hasPendingChanges}>
-              {isSaving ? t("settings.runtimeDataPath.actions.saving") : t("settings.runtimeDataPath.actions.save")}
+              {isSaving ? t('settings.runtimeDataPath.actions.saving') : t('settings.runtimeDataPath.actions.save')}
             </Button>
           </div>
         ) : null}

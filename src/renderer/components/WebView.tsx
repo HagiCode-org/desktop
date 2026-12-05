@@ -1,14 +1,14 @@
-import { useEffect, useRef, useState } from "react"
-import { useTranslation } from "react-i18next"
-import { useSelector } from "react-redux"
-import type { RootState } from "../store"
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useSelector } from 'react-redux'
+import type { RootState } from '../store'
 
 interface WebViewProps {
   src: string
 }
 
 export default function WebView({ src }: WebViewProps) {
-  const { t } = useTranslation("common")
+  const { t } = useTranslation('common')
   const webViewRef = useRef<Electron.WebviewTag>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -39,34 +39,34 @@ export default function WebView({ src }: WebViewProps) {
     const handleDidFailLoad = (event: any) => {
       if (event.isTopLevel) {
         setIsLoading(false)
-        setError(t("webView.loadFailed", { reason: event.errorDescription || t("common.unknownError") }))
+        setError(t('webView.loadFailed', { reason: event.errorDescription || t('common.unknownError') }))
       }
     }
 
     const handleCrashed = () => {
       setIsLoading(false)
-      setError(t("webView.crashed"))
+      setError(t('webView.crashed'))
     }
 
-    webView.addEventListener("did-start-loading", handleLoadStart)
-    webView.addEventListener("did-stop-loading", handleLoadStop)
-    webView.addEventListener("did-finish-load", handleDidFinishLoad)
-    webView.addEventListener("did-fail-load", handleDidFailLoad)
-    webView.addEventListener("crashed", handleCrashed)
+    webView.addEventListener('did-start-loading', handleLoadStart)
+    webView.addEventListener('did-stop-loading', handleLoadStop)
+    webView.addEventListener('did-finish-load', handleDidFinishLoad)
+    webView.addEventListener('did-fail-load', handleDidFailLoad)
+    webView.addEventListener('crashed', handleCrashed)
 
     // Listen for navigation commands from menu
     const handleNavigate = (event: Event) => {
-      const direction = (event as CustomEvent<"back" | "forward" | "refresh">).detail
+      const direction = (event as CustomEvent<'back' | 'forward' | 'refresh'>).detail
       if (!webView) return
 
       switch (direction) {
-        case "back":
+        case 'back':
           if (canGoBack) webView.goBack()
           break
-        case "forward":
+        case 'forward':
           if (canGoForward) webView.goForward()
           break
-        case "refresh":
+        case 'refresh':
           webView.reload()
           break
       }
@@ -78,17 +78,17 @@ export default function WebView({ src }: WebViewProps) {
       }
     }
 
-    window.addEventListener("webview-navigate", handleNavigate)
-    window.addEventListener("webview-devtools", handleDevTools)
+    window.addEventListener('webview-navigate', handleNavigate)
+    window.addEventListener('webview-devtools', handleDevTools)
 
     return () => {
-      webView.removeEventListener("did-start-loading", handleLoadStart)
-      webView.removeEventListener("did-stop-loading", handleLoadStop)
-      webView.removeEventListener("did-finish-load", handleDidFinishLoad)
-      webView.removeEventListener("did-fail-load", handleDidFailLoad)
-      webView.removeEventListener("crashed", handleCrashed)
-      window.removeEventListener("webview-navigate", handleNavigate)
-      window.removeEventListener("webview-devtools", handleDevTools)
+      webView.removeEventListener('did-start-loading', handleLoadStart)
+      webView.removeEventListener('did-stop-loading', handleLoadStop)
+      webView.removeEventListener('did-finish-load', handleDidFinishLoad)
+      webView.removeEventListener('did-fail-load', handleDidFailLoad)
+      webView.removeEventListener('crashed', handleCrashed)
+      window.removeEventListener('webview-navigate', handleNavigate)
+      window.removeEventListener('webview-devtools', handleDevTools)
     }
   }, [canGoBack, canGoForward, t])
 
@@ -118,7 +118,7 @@ export default function WebView({ src }: WebViewProps) {
   }
 
   // Show service not running message
-  if (webServiceStatus !== "running") {
+  if (webServiceStatus !== 'running') {
     return (
       <div className="h-screen flex items-center justify-center bg-background text-foreground">
         <div className="bg-card text-card-foreground rounded-xl p-8 border border-border shadow-sm max-w-md">
@@ -133,10 +133,10 @@ export default function WebView({ src }: WebViewProps) {
                 />
               </svg>
             </div>
-            <h2 className="text-2xl font-bold mb-2">{t("webView.serviceNotRunning")}</h2>
-            <p className="text-muted-foreground mb-6">{t("webView.serviceNotRunningDesc")}</p>
-            <button onClick={() => window.electronAPI.switchView("system")} className="px-6 py-3 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg transition-colors font-medium">
-              {t("webView.backToSystem")}
+            <h2 className="text-2xl font-bold mb-2">{t('webView.serviceNotRunning')}</h2>
+            <p className="text-muted-foreground mb-6">{t('webView.serviceNotRunningDesc')}</p>
+            <button onClick={() => window.electronAPI.switchView('system')} className="px-6 py-3 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg transition-colors font-medium">
+              {t('webView.backToSystem')}
             </button>
           </div>
         </div>
@@ -153,7 +153,7 @@ export default function WebView({ src }: WebViewProps) {
             onClick={handleNavigateBack}
             disabled={!canGoBack}
             className="p-2 rounded-lg hover:bg-accent hover:text-accent-foreground disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-            title={t("webView.back")}
+            title={t('webView.back')}
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -163,7 +163,7 @@ export default function WebView({ src }: WebViewProps) {
             onClick={handleNavigateForward}
             disabled={!canGoForward}
             className="p-2 rounded-lg hover:bg-accent hover:text-accent-foreground disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-            title={t("webView.forward")}
+            title={t('webView.forward')}
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -173,7 +173,7 @@ export default function WebView({ src }: WebViewProps) {
             onClick={handleRefresh}
             disabled={isLoading}
             className="p-2 rounded-lg hover:bg-accent hover:text-accent-foreground disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-            title={t("webView.refresh")}
+            title={t('webView.refresh')}
           >
             {isLoading ? (
               <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary"></div>
@@ -192,12 +192,12 @@ export default function WebView({ src }: WebViewProps) {
         <button
           onClick={handleOpenInBrowser}
           className="px-4 py-2 bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground rounded-lg transition-colors flex items-center gap-2 text-sm"
-          title={t("webView.openInBrowser")}
+          title={t('webView.openInBrowser')}
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
           </svg>
-          {t("webView.openInBrowser")}
+          {t('webView.openInBrowser')}
         </button>
       </div>
 
@@ -212,17 +212,17 @@ export default function WebView({ src }: WebViewProps) {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
-                <h2 className="text-2xl font-bold mb-2">{t("webView.error")}</h2>
+                <h2 className="text-2xl font-bold mb-2">{t('webView.error')}</h2>
                 <p className="text-muted-foreground mb-6">{error}</p>
                 <div className="flex gap-3 justify-center">
                   <button onClick={handleRefresh} className="px-6 py-3 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg transition-colors font-medium">
-                    {t("webView.retry")}
+                    {t('webView.retry')}
                   </button>
                   <button
-                    onClick={() => window.electronAPI.switchView("system")}
+                    onClick={() => window.electronAPI.switchView('system')}
                     className="px-6 py-3 bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground rounded-lg transition-colors font-medium"
                   >
-                    {t("webView.backToSystem")}
+                    {t('webView.backToSystem')}
                   </button>
                 </div>
               </div>
@@ -234,7 +234,7 @@ export default function WebView({ src }: WebViewProps) {
           ref={webViewRef}
           src={src}
           className="w-full h-full"
-          style={{ width: "100%", height: "100%" }}
+          style={{ width: '100%', height: '100%' }}
           // Security settings
           nodeintegration="false"
           contextisolation="true"

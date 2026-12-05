@@ -1,5 +1,5 @@
-import { createAsyncThunk } from "@reduxjs/toolkit"
-import { toast } from "sonner"
+import { createAsyncThunk } from '@reduxjs/toolkit'
+import { toast } from 'sonner'
 import {
   setCurrentConfig,
   setAllConfigs,
@@ -12,10 +12,10 @@ import {
   clearErrors,
   setScanResult,
   setSelectedChannel,
-} from "../slices/packageSourceSlice.js"
-import i18n from "i18next"
-import type { Version } from "../../../main/version-manager"
-import type { StoredPackageSourceConfig } from "../../../main/package-source-config-manager"
+} from '../slices/packageSourceSlice.js'
+import i18n from 'i18next'
+import type { Version } from '../../../main/version-manager'
+import type { StoredPackageSourceConfig } from '../../../main/package-source-config-manager'
 
 const tPackageSource = (key: string, options?: Record<string, unknown>): string => i18n.t(`components:packageSource.${key}`, options) as string
 
@@ -34,7 +34,7 @@ declare global {
  * Load current package source configuration
  * Replaces packageSourceSaga/loadSourceConfig
  */
-export const loadSourceConfig = createAsyncThunk("packageSource/loadConfig", async (_, { dispatch }) => {
+export const loadSourceConfig = createAsyncThunk('packageSource/loadConfig', async (_, { dispatch }) => {
   try {
     dispatch(setLoading(true))
 
@@ -43,7 +43,7 @@ export const loadSourceConfig = createAsyncThunk("packageSource/loadConfig", asy
     dispatch(setCurrentConfig(config))
     return config
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : tPackageSource("error.loadFailed")
+    const errorMessage = error instanceof Error ? error.message : tPackageSource('error.loadFailed')
     dispatch(setError(errorMessage))
     throw error
   } finally {
@@ -55,7 +55,7 @@ export const loadSourceConfig = createAsyncThunk("packageSource/loadConfig", asy
  * Load all package source configurations
  * Replaces packageSourceSaga/loadAllSourceConfigs
  */
-export const loadAllSourceConfigs = createAsyncThunk("packageSource/loadAllConfigs", async (_, { dispatch }) => {
+export const loadAllSourceConfigs = createAsyncThunk('packageSource/loadAllConfigs', async (_, { dispatch }) => {
   try {
     dispatch(setLoading(true))
 
@@ -64,7 +64,7 @@ export const loadAllSourceConfigs = createAsyncThunk("packageSource/loadAllConfi
     dispatch(setAllConfigs(configs))
     return configs
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : tPackageSource("error.loadFailed")
+    const errorMessage = error instanceof Error ? error.message : tPackageSource('error.loadFailed')
     dispatch(setError(errorMessage))
     throw error
   } finally {
@@ -76,7 +76,7 @@ export const loadAllSourceConfigs = createAsyncThunk("packageSource/loadAllConfi
  * Set a new package source configuration
  * Replaces packageSourceSaga/setSourceConfig
  */
-export const setSourceConfig = createAsyncThunk("packageSource/setConfig", async (config: { type: string; [key: string]: any }, { dispatch }) => {
+export const setSourceConfig = createAsyncThunk('packageSource/setConfig', async (config: { type: string; [key: string]: any }, { dispatch }) => {
   try {
     dispatch(setValidating(true))
     dispatch(clearErrors())
@@ -91,26 +91,26 @@ export const setSourceConfig = createAsyncThunk("packageSource/setConfig", async
       dispatch(setValidationError(null))
 
       // Show success message
-      toast.success(tPackageSource("saveSuccess"))
+      toast.success(tPackageSource('saveSuccess'))
 
       return true
     } else {
-      const errorMessage = result.error || tPackageSource("error.saveFailed")
+      const errorMessage = result.error || tPackageSource('error.saveFailed')
       dispatch(setError(errorMessage))
       dispatch(setValidationError(errorMessage))
 
-      toast.error(tPackageSource("error.saveFailed"), {
+      toast.error(tPackageSource('error.saveFailed'), {
         description: errorMessage,
       })
 
       return false
     }
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : tPackageSource("error.saveFailed")
+    const errorMessage = error instanceof Error ? error.message : tPackageSource('error.saveFailed')
     dispatch(setError(errorMessage))
     dispatch(setValidationError(errorMessage))
 
-    toast.error(tPackageSource("error.saveFailed"), {
+    toast.error(tPackageSource('error.saveFailed'), {
       description: errorMessage,
     })
 
@@ -124,7 +124,7 @@ export const setSourceConfig = createAsyncThunk("packageSource/setConfig", async
  * Switch to an existing package source
  * Replaces packageSourceSaga/switchSource
  */
-export const switchSource = createAsyncThunk("packageSource/switchSource", async (sourceId: string, { dispatch }) => {
+export const switchSource = createAsyncThunk('packageSource/switchSource', async (sourceId: string, { dispatch }) => {
   try {
     dispatch(setLoading(true))
     dispatch(clearErrors())
@@ -138,23 +138,23 @@ export const switchSource = createAsyncThunk("packageSource/switchSource", async
       dispatch(setAvailableVersions([]))
 
       // Show success message
-      toast.success(tPackageSource("switchSuccess"))
+      toast.success(tPackageSource('switchSuccess'))
 
       return true
     } else {
-      dispatch(setError(result.error || tPackageSource("error.switchFailed")))
+      dispatch(setError(result.error || tPackageSource('error.switchFailed')))
 
-      toast.error(tPackageSource("error.switchFailed"), {
+      toast.error(tPackageSource('error.switchFailed'), {
         description: result.error,
       })
 
       return false
     }
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : tPackageSource("error.switchFailed")
+    const errorMessage = error instanceof Error ? error.message : tPackageSource('error.switchFailed')
     dispatch(setError(errorMessage))
 
-    toast.error(tPackageSource("error.switchFailed"), {
+    toast.error(tPackageSource('error.switchFailed'), {
       description: errorMessage,
     })
 
@@ -168,7 +168,7 @@ export const switchSource = createAsyncThunk("packageSource/switchSource", async
  * Validate a package source configuration
  * Replaces packageSourceSaga/validateConfig
  */
-export const validateConfig = createAsyncThunk("packageSource/validateConfig", async (config: { type: string; [key: string]: any }, { dispatch }) => {
+export const validateConfig = createAsyncThunk('packageSource/validateConfig', async (config: { type: string; [key: string]: any }, { dispatch }) => {
   try {
     dispatch(setValidating(true))
     dispatch(setValidationError(null))
@@ -178,12 +178,12 @@ export const validateConfig = createAsyncThunk("packageSource/validateConfig", a
     if (result.valid) {
       dispatch(setValidationError(null))
     } else {
-      dispatch(setValidationError(result.error || tPackageSource("error.invalidConfig")))
+      dispatch(setValidationError(result.error || tPackageSource('error.invalidConfig')))
     }
 
     return result
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : tPackageSource("error.validateFailed")
+    const errorMessage = error instanceof Error ? error.message : tPackageSource('error.validateFailed')
     dispatch(setValidationError(errorMessage))
 
     return { valid: false, error: errorMessage }
@@ -196,7 +196,7 @@ export const validateConfig = createAsyncThunk("packageSource/validateConfig", a
  * Scan folder for available versions
  * Replaces packageSourceSaga/scanFolder
  */
-export const scanFolder = createAsyncThunk("packageSource/scanFolder", async (folderPath: string, { dispatch }) => {
+export const scanFolder = createAsyncThunk('packageSource/scanFolder', async (folderPath: string, { dispatch }) => {
   try {
     dispatch(setFetchingVersions(true))
     dispatch(clearErrors())
@@ -212,23 +212,23 @@ export const scanFolder = createAsyncThunk("packageSource/scanFolder", async (fo
       )
 
       // Show success message
-      toast.success(tPackageSource("scanSuccess", { count: result.count || result.versions.length }))
+      toast.success(tPackageSource('scanSuccess', { count: result.count || result.versions.length }))
 
       return result.versions
     } else {
-      dispatch(setError(result.error || tPackageSource("error.scanFailed")))
+      dispatch(setError(result.error || tPackageSource('error.scanFailed')))
 
-      toast.error(tPackageSource("error.scanFailed"), {
+      toast.error(tPackageSource('error.scanFailed'), {
         description: result.error,
       })
 
       return []
     }
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : tPackageSource("error.scanFailed")
+    const errorMessage = error instanceof Error ? error.message : tPackageSource('error.scanFailed')
     dispatch(setError(errorMessage))
 
-    toast.error(tPackageSource("error.scanFailed"), {
+    toast.error(tPackageSource('error.scanFailed'), {
       description: errorMessage,
     })
 
@@ -242,7 +242,7 @@ export const scanFolder = createAsyncThunk("packageSource/scanFolder", async (fo
  * Fetch versions from HTTP index
  * Replaces packageSourceSaga/fetchHttpIndex
  */
-export const fetchHttpIndex = createAsyncThunk("packageSource/fetchHttpIndex", async (params: { indexUrl: string; baseUrl?: string; authToken?: string }, { dispatch }) => {
+export const fetchHttpIndex = createAsyncThunk('packageSource/fetchHttpIndex', async (params: { indexUrl: string; baseUrl?: string; authToken?: string }, { dispatch }) => {
   try {
     dispatch(setFetchingVersions(true))
     dispatch(clearErrors())
@@ -258,23 +258,23 @@ export const fetchHttpIndex = createAsyncThunk("packageSource/fetchHttpIndex", a
       )
 
       // Show success message
-      toast.success(tPackageSource("fetchSuccess", { count: result.count || result.versions.length }))
+      toast.success(tPackageSource('fetchSuccess', { count: result.count || result.versions.length }))
 
       return result.versions
     } else {
-      dispatch(setError(result.error || tPackageSource("error.fetchIndexFailed")))
+      dispatch(setError(result.error || tPackageSource('error.fetchIndexFailed')))
 
-      toast.error(tPackageSource("error.fetchIndexFailed"), {
+      toast.error(tPackageSource('error.fetchIndexFailed'), {
         description: result.error,
       })
 
       return []
     }
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : tPackageSource("error.fetchIndexFailed")
+    const errorMessage = error instanceof Error ? error.message : tPackageSource('error.fetchIndexFailed')
     dispatch(setError(errorMessage))
 
-    toast.error(tPackageSource("error.fetchIndexFailed"), {
+    toast.error(tPackageSource('error.fetchIndexFailed'), {
       description: errorMessage,
     })
 
@@ -288,30 +288,30 @@ export const fetchHttpIndex = createAsyncThunk("packageSource/fetchHttpIndex", a
  * Initialize package source on app startup
  * Replaces packageSourceSaga/initializePackageSourceSaga
  */
-export const initializePackageSource = createAsyncThunk("packageSource/initialize", async (_, { dispatch }) => {
+export const initializePackageSource = createAsyncThunk('packageSource/initialize', async (_, { dispatch }) => {
   await Promise.all([dispatch(loadSourceConfig()), dispatch(loadAllSourceConfigs())])
 })
 
 /**
  * Set channel preference
  */
-export const setChannelPreference = createAsyncThunk("packageSource/setChannel", async (channel: string, { dispatch }) => {
+export const setChannelPreference = createAsyncThunk('packageSource/setChannel', async (channel: string, { dispatch }) => {
   try {
     const result: { success: boolean; error?: string } = await window.electronAPI.version.setChannel(channel)
 
     if (result.success) {
       dispatch(setSelectedChannel(channel))
-      toast.success(tPackageSource("channelSetSuccess", { channel }))
+      toast.success(tPackageSource('channelSetSuccess', { channel }))
       return true
     } else {
-      toast.error(tPackageSource("error.channelFailed"), {
+      toast.error(tPackageSource('error.channelFailed'), {
         description: result.error,
       })
       return false
     }
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : tPackageSource("error.channelFailed")
-    toast.error(tPackageSource("error.channelFailed"), {
+    const errorMessage = error instanceof Error ? error.message : tPackageSource('error.channelFailed')
+    toast.error(tPackageSource('error.channelFailed'), {
       description: errorMessage,
     })
     return false

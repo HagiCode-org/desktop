@@ -1,10 +1,10 @@
-import { driver, type Config, type DriveStep, type Driver } from "driver.js"
-import type { TFunction } from "i18next"
+import { driver, type Config, type DriveStep, type Driver } from 'driver.js'
+import type { TFunction } from 'i18next'
 
-export const HOMEPAGE_TOUR_STORAGE_KEY = "hagicode-desktop.homepage-tour"
+export const HOMEPAGE_TOUR_STORAGE_KEY = 'hagicode-desktop.homepage-tour'
 export const HOMEPAGE_TOUR_DOM_STABLE_DELAY_MS = 160
-export const HOMEPAGE_TOUR_ANCHOR_ATTRIBUTE = "data-homepage-tour"
-export const HOMEPAGE_TOUR_VARIANT_ATTRIBUTE = "data-homepage-tour-variant"
+export const HOMEPAGE_TOUR_ANCHOR_ATTRIBUTE = 'data-homepage-tour'
+export const HOMEPAGE_TOUR_VARIANT_ATTRIBUTE = 'data-homepage-tour-variant'
 
 export const HOMEPAGE_TOUR_SELECTORS = {
   hero: `[${HOMEPAGE_TOUR_ANCHOR_ATTRIBUTE}="hero"]`,
@@ -16,15 +16,15 @@ export const HOMEPAGE_TOUR_SELECTORS = {
 
 const HOMEPAGE_TOUR_SNAPSHOT_VERSION = 1
 export const HOMEPAGE_TOUR_VARIANTS = {
-  activeVersion: "active-version",
-  noVersionInstalled: "no-version-installed",
+  activeVersion: 'active-version',
+  noVersionInstalled: 'no-version-installed',
 } as const
 
 type HomepageTourVariant = (typeof HOMEPAGE_TOUR_VARIANTS)[keyof typeof HOMEPAGE_TOUR_VARIANTS]
-type HomepageView = "system" | "web" | "version" | "diagnostic" | "settings"
+type HomepageView = 'system' | 'web' | 'version' | 'diagnostic' | 'settings'
 
-type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">
-type DocumentLike = Pick<Document, "querySelector">
+type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+type DocumentLike = Pick<Document, 'querySelector'>
 type DriverFactory = (config?: Config) => Driver
 
 export interface HomepageTourSnapshot {
@@ -39,7 +39,7 @@ export interface HomepageTourResetResult {
 }
 
 export interface BuildHomepageTourStepsOptions {
-  t: TFunction<"common">
+  t: TFunction<'common'>
   documentRef?: DocumentLike
 }
 
@@ -71,29 +71,29 @@ const DEFAULT_HOMEPAGE_TOUR_SNAPSHOT: HomepageTourSnapshot = {
 
 const HOMEPAGE_TOUR_STEP_ORDER = [
   {
-    id: "hero",
+    id: 'hero',
     selector: HOMEPAGE_TOUR_SELECTORS.hero,
-    side: "bottom" as const,
+    side: 'bottom' as const,
   },
   {
-    id: "updateReminder",
+    id: 'updateReminder',
     selector: HOMEPAGE_TOUR_SELECTORS.updateReminder,
-    side: "bottom" as const,
+    side: 'bottom' as const,
   },
   {
-    id: "serviceCard",
+    id: 'serviceCard',
     selector: HOMEPAGE_TOUR_SELECTORS.serviceCard,
-    side: "top" as const,
+    side: 'top' as const,
   },
   {
-    id: "logAccess",
+    id: 'logAccess',
     selector: HOMEPAGE_TOUR_SELECTORS.logAccess,
-    side: "top" as const,
+    side: 'top' as const,
   },
   {
-    id: "versionSection",
+    id: 'versionSection',
     selector: HOMEPAGE_TOUR_SELECTORS.versionSection,
-    side: "top" as const,
+    side: 'top' as const,
   },
 ] as const
 
@@ -102,7 +102,7 @@ function getStorage(storage?: StorageLike | null): StorageLike | null {
     return storage
   }
 
-  if (typeof globalThis === "undefined" || !("localStorage" in globalThis)) {
+  if (typeof globalThis === 'undefined' || !('localStorage' in globalThis)) {
     return null
   }
 
@@ -114,7 +114,7 @@ function getDocument(documentRef?: DocumentLike): DocumentLike | null {
     return documentRef
   }
 
-  if (typeof document === "undefined") {
+  if (typeof document === 'undefined') {
     return null
   }
 
@@ -126,7 +126,7 @@ function cloneDefaultSnapshot(): HomepageTourSnapshot {
 }
 
 function isHomepageTourSnapshot(value: unknown): value is HomepageTourSnapshot {
-  if (!value || typeof value !== "object") {
+  if (!value || typeof value !== 'object') {
     return false
   }
 
@@ -134,7 +134,7 @@ function isHomepageTourSnapshot(value: unknown): value is HomepageTourSnapshot {
   const completedAt = snapshot.completedAt
 
   return (
-    snapshot.version === HOMEPAGE_TOUR_SNAPSHOT_VERSION && typeof snapshot.completed === "boolean" && (typeof completedAt === "string" || completedAt === null || typeof completedAt === "undefined")
+    snapshot.version === HOMEPAGE_TOUR_SNAPSHOT_VERSION && typeof snapshot.completed === 'boolean' && (typeof completedAt === 'string' || completedAt === null || typeof completedAt === 'undefined')
   )
 }
 
@@ -147,14 +147,14 @@ function getVersionStepTranslationKey(documentRef?: DocumentLike): string {
   const variant = root?.getAttribute(HOMEPAGE_TOUR_VARIANT_ATTRIBUTE) as HomepageTourVariant | null
 
   if (variant === HOMEPAGE_TOUR_VARIANTS.activeVersion) {
-    return "system.homepageTour.steps.activeVersion"
+    return 'system.homepageTour.steps.activeVersion'
   }
 
-  return "system.homepageTour.steps.noVersionInstalled"
+  return 'system.homepageTour.steps.noVersionInstalled'
 }
 
-function getStepTranslationKey(stepId: (typeof HOMEPAGE_TOUR_STEP_ORDER)[number]["id"], documentRef?: DocumentLike): string {
-  if (stepId === "versionSection") {
+function getStepTranslationKey(stepId: (typeof HOMEPAGE_TOUR_STEP_ORDER)[number]['id'], documentRef?: DocumentLike): string {
+  if (stepId === 'versionSection') {
     return getVersionStepTranslationKey(documentRef)
   }
 
@@ -258,7 +258,7 @@ export function buildHomepageTourSteps({ t, documentRef }: BuildHomepageTourStep
           title: t(`${translationKey}.title`),
           description: t(`${translationKey}.description`),
           side: stepDefinition.side,
-          align: "center",
+          align: 'center',
         },
       } satisfies DriveStep,
     ]
@@ -266,7 +266,7 @@ export function buildHomepageTourSteps({ t, documentRef }: BuildHomepageTourStep
 }
 
 export function shouldAutoStartHomepageTour({ currentView, onboardingActive, steps, storage }: HomepageTourEligibilityOptions): boolean {
-  if (currentView !== "system" || onboardingActive || steps.length === 0) {
+  if (currentView !== 'system' || onboardingActive || steps.length === 0) {
     return false
   }
 
@@ -286,14 +286,14 @@ export function startHomepageTour({ t, steps, documentRef, storage, driverFactor
     animate: true,
     allowClose: true,
     allowKeyboardControl: true,
-    overlayClickBehavior: "close",
+    overlayClickBehavior: 'close',
     showProgress: true,
     smoothScroll: true,
     stagePadding: 12,
     stageRadius: 18,
-    nextBtnText: t("system.homepageTour.buttons.next"),
-    prevBtnText: t("system.homepageTour.buttons.previous"),
-    doneBtnText: t("system.homepageTour.buttons.done"),
+    nextBtnText: t('system.homepageTour.buttons.next'),
+    prevBtnText: t('system.homepageTour.buttons.previous'),
+    doneBtnText: t('system.homepageTour.buttons.done'),
     steps: eligibleSteps,
     onDestroyed: () => {
       if (shouldPersistOnDestroy) {

@@ -4,13 +4,13 @@
  * Main i18next instance with configured resources and plugins.
  */
 
-import i18n from "i18next"
-import { initReactI18next } from "react-i18next"
-import { i18nConfig } from "./config"
+import i18n from 'i18next'
+import { initReactI18next } from 'react-i18next'
+import { i18nConfig } from './config'
 
-const localeModules = import.meta.glob("./generated-locales/*/*.json", {
+const localeModules = import.meta.glob('./generated-locales/*/*.json', {
   eager: true,
-  import: "default",
+  import: 'default',
 }) as Record<string, Record<string, unknown>>
 
 const resources = Object.entries(localeModules).reduce<Record<string, Record<string, Record<string, unknown>>>>((acc, [modulePath, namespaceResources]) => {
@@ -36,12 +36,12 @@ i18n
   })
   .then(() => {
     // Log successful initialization for debugging
-    console.log("[i18n] Initialized successfully")
-    console.log("[i18n] Current language:", i18n.language)
-    console.log("[i18n] Available namespaces:", Object.keys(i18n.store.data))
+    console.log('[i18n] Initialized successfully')
+    console.log('[i18n] Current language:', i18n.language)
+    console.log('[i18n] Available namespaces:', Object.keys(i18n.store.data))
   })
   .catch((error) => {
-    console.error("[i18n] Initialization failed:", error)
+    console.error('[i18n] Initialization failed:', error)
   })
 
 export default i18n

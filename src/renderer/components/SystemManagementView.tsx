@@ -1,22 +1,22 @@
-import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react"
-import { useTranslation } from "react-i18next"
-import { MotionConfig, motion } from "motion/react"
-import { useNavigate } from "../hooks/useNavigate"
-import { useHomeEntitlementTier } from "../hooks/useHomeEntitlementTier"
-import { shortBuildCommit, useDesktopBuildInfo } from "../hooks/useDesktopBuildInfo"
-import { planHomeRail, type HomeRailSlot } from "../lib/home-rail-plan"
-import { selectHomePromoteItems } from "../store/slices/homePromoteSlice"
-import { Package, FolderOpen, Globe, Monitor, LoaderCircle, BellRing, ArrowRight, type LucideIcon } from "lucide-react"
-import { useSelector, useDispatch } from "react-redux"
-import { toast } from "sonner"
-import WebServiceStatusCard from "./WebServiceStatusCard"
-import HomeStoreOfferPanel from "./HomeStoreOfferPanel"
-import HomeStoreRatingPrompt from "./HomeStoreRatingPrompt"
-import HomeStoreDonationItem from "./HomeStoreDonationItem"
-import HomePromotePanel from "./HomePromotePanel"
-import { PageShell } from "./ui/page-shell"
-import { Button } from "@/components/ui/button"
-import { Progress } from "@/components/ui/progress"
+import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { MotionConfig, motion } from 'motion/react'
+import { useNavigate } from '../hooks/useNavigate'
+import { useHomeEntitlementTier } from '../hooks/useHomeEntitlementTier'
+import { shortBuildCommit, useDesktopBuildInfo } from '../hooks/useDesktopBuildInfo'
+import { planHomeRail, type HomeRailSlot } from '../lib/home-rail-plan'
+import { selectHomePromoteItems } from '../store/slices/homePromoteSlice'
+import { Package, FolderOpen, Globe, Monitor, LoaderCircle, BellRing, ArrowRight, type LucideIcon } from 'lucide-react'
+import { useSelector, useDispatch } from 'react-redux'
+import { toast } from 'sonner'
+import WebServiceStatusCard from './WebServiceStatusCard'
+import HomeStoreOfferPanel from './HomeStoreOfferPanel'
+import HomeStoreRatingPrompt from './HomeStoreRatingPrompt'
+import HomeStoreDonationItem from './HomeStoreDonationItem'
+import HomePromotePanel from './HomePromotePanel'
+import { PageShell } from './ui/page-shell'
+import { Button } from '@/components/ui/button'
+import { Progress } from '@/components/ui/progress'
 import {
   buildHomepageTourSteps,
   HOMEPAGE_TOUR_ANCHOR_ATTRIBUTE,
@@ -26,19 +26,19 @@ import {
   shouldAutoStartHomepageTour,
   startHomepageTour,
   type HomepageTourSession,
-} from "@/lib/homepageInteractiveTour"
-import { cn } from "@/lib/utils"
-import { evaluateDependencyReadiness } from "../../shared/npm-managed-packages.js"
-import { selectVisibleVersionUpdateReminder } from "../store/slices/versionUpdateSlice"
-import { InstallState, selectInstallProgress, selectInstallingVersionId, selectInstallState } from "../store/slices/webServiceSlice"
-import { resetOnboarding, checkOnboardingTrigger } from "../store/thunks/onboardingThunks"
-import { installWebServicePackage } from "../store/thunks/webServiceThunks"
-import type { AppDispatch, RootState } from "../store"
-import type { LogDirectoryErrorCode, LogDirectoryBridge, LogDirectoryTarget, LogDirectoryTargetStatus } from "@types/log-directory"
-import type { DependencyReadinessSummary } from "../../types/dependency-management"
-import { createDefaultDistributionModeState, type DistributionModeState } from "../../types/distribution-mode"
-import { resolveDesktopLanguageCode } from "../../shared/desktop-languages"
-import { ServiceRegionPrompt } from "./settings/ServiceRegionPrompt"
+} from '@/lib/homepageInteractiveTour'
+import { cn } from '@/lib/utils'
+import { evaluateDependencyReadiness } from '../../shared/npm-managed-packages.js'
+import { selectVisibleVersionUpdateReminder } from '../store/slices/versionUpdateSlice'
+import { InstallState, selectInstallProgress, selectInstallingVersionId, selectInstallState } from '../store/slices/webServiceSlice'
+import { resetOnboarding, checkOnboardingTrigger } from '../store/thunks/onboardingThunks'
+import { installWebServicePackage } from '../store/thunks/webServiceThunks'
+import type { AppDispatch, RootState } from '../store'
+import type { LogDirectoryErrorCode, LogDirectoryBridge, LogDirectoryTarget, LogDirectoryTargetStatus } from '@types/log-directory'
+import type { DependencyReadinessSummary } from '../../types/dependency-management'
+import { createDefaultDistributionModeState, type DistributionModeState } from '../../types/distribution-mode'
+import { resolveDesktopLanguageCode } from '../../shared/desktop-languages'
+import { ServiceRegionPrompt } from './settings/ServiceRegionPrompt'
 
 interface InstalledVersion {
   id: string
@@ -47,7 +47,7 @@ interface InstalledVersion {
   packageFilename: string
   installedPath: string
   installedAt: string
-  status: "installed-ready" | "payload-invalid" | "runtime-incompatible" | "desktop-incompatible"
+  status: 'installed-ready' | 'payload-invalid' | 'runtime-incompatible' | 'desktop-incompatible'
   dependencies: any[]
   isActive: boolean
 }
@@ -85,12 +85,12 @@ const createDefaultLogTarget = (target: LogDirectoryTarget): LogDirectoryTargetS
   available: false,
   exists: false,
   path: null,
-  reason: "logs_not_found",
+  reason: 'logs_not_found',
 })
 
 const createDefaultLogTargetMap = (): LogTargetStateMap => ({
-  desktop: createDefaultLogTarget("desktop"),
-  "web-app": createDefaultLogTarget("web-app"),
+  desktop: createDefaultLogTarget('desktop'),
+  'web-app': createDefaultLogTarget('web-app'),
 })
 
 const toLogTargetStateMap = (targets: LogDirectoryTargetStatus[]): LogTargetStateMap => {
@@ -104,7 +104,7 @@ const toLogTargetStateMap = (targets: LogDirectoryTargetStatus[]): LogTargetStat
 }
 
 export default function SystemManagementView({ distributionState = createDefaultDistributionModeState() }: SystemManagementViewProps) {
-  const { t, i18n } = useTranslation(["common", "components"])
+  const { t, i18n } = useTranslation(['common', 'components'])
   const { navigateTo } = useNavigate()
   const dispatch = useDispatch<AppDispatch>()
   const versionUpdateReminder = useSelector((state: RootState) => selectVisibleVersionUpdateReminder(state))
@@ -154,11 +154,11 @@ export default function SystemManagementView({ distributionState = createDefault
         const targets = await window.electronAPI.logDirectory.listTargets()
         setLogTargets(toLogTargetStateMap(targets))
       } catch (error) {
-        console.error("Failed to load log directory targets:", error)
+        console.error('Failed to load log directory targets:', error)
         setLogTargets(createDefaultLogTargetMap())
 
         if (showErrorToast) {
-          toast.error(t("system.logQuickAccess.errors.load_failed"))
+          toast.error(t('system.logQuickAccess.errors.load_failed'))
         }
       } finally {
         setIsLogTargetsLoading(false)
@@ -186,8 +186,8 @@ export default function SystemManagementView({ distributionState = createDefault
           return
         }
 
-        console.error("Failed to initialize system dashboard state:", error)
-        toast.error(t("system.logQuickAccess.errors.load_failed"))
+        console.error('Failed to initialize system dashboard state:', error)
+        toast.error(t('system.logQuickAccess.errors.load_failed'))
       } finally {
         if (!isDisposed) {
           setIsLogTargetsLoading(false)
@@ -208,10 +208,10 @@ export default function SystemManagementView({ distributionState = createDefault
 
     return () => {
       isDisposed = true
-      if (typeof unsubscribeInstalled === "function") {
+      if (typeof unsubscribeInstalled === 'function') {
         unsubscribeInstalled()
       }
-      if (typeof unsubscribeVersion === "function") {
+      if (typeof unsubscribeVersion === 'function') {
         unsubscribeVersion()
       }
     }
@@ -304,14 +304,14 @@ export default function SystemManagementView({ distributionState = createDefault
 
   const getOpenSuccessMessage = useCallback(
     (target: LogDirectoryTarget) => {
-      return target === "desktop" ? t("system.logQuickAccess.desktop.openSuccess") : t("system.logQuickAccess.webApp.openSuccess")
+      return target === 'desktop' ? t('system.logQuickAccess.desktop.openSuccess') : t('system.logQuickAccess.webApp.openSuccess')
     },
     [t],
   )
 
   const getOpenErrorMessage = useCallback(
     (errorCode?: LogDirectoryErrorCode) => {
-      const normalizedCode = errorCode ?? "open_failed"
+      const normalizedCode = errorCode ?? 'open_failed'
       return t(`system.logQuickAccess.errors.${normalizedCode}`)
     },
     [t],
@@ -332,8 +332,8 @@ export default function SystemManagementView({ distributionState = createDefault
 
         await loadLogTargets(false)
       } catch (error) {
-        console.error("Failed to open log directory:", error)
-        toast.error(getOpenErrorMessage("open_failed"))
+        console.error('Failed to open log directory:', error)
+        toast.error(getOpenErrorMessage('open_failed'))
       } finally {
         setOpeningTarget(null)
       }
@@ -346,22 +346,22 @@ export default function SystemManagementView({ distributionState = createDefault
       await dispatch(resetOnboarding()).unwrap()
       const result = await dispatch(checkOnboardingTrigger()).unwrap()
       if (result.shouldShow) {
-        toast.success(t("pages:versionManagement.toast.onboardingStarted"))
+        toast.success(t('pages:versionManagement.toast.onboardingStarted'))
       } else {
-        toast.error(t("pages:versionManagement.toast.onboardingFailed") + `: ${result.reason || t("common:common.unknownError")}`)
+        toast.error(t('pages:versionManagement.toast.onboardingFailed') + `: ${result.reason || t('common:common.unknownError')}`)
       }
     } catch (error) {
-      console.error("Failed to start onboarding:", error)
-      toast.error(t("pages:versionManagement.toast.onboardingFailed"))
+      console.error('Failed to start onboarding:', error)
+      toast.error(t('pages:versionManagement.toast.onboardingFailed'))
     }
   }
 
   const handleOpenVersionManagement = () => {
-    navigateTo("version")
+    navigateTo('version')
   }
 
   const handleOpenUpdateSettings = () => {
-    navigateTo("settings")
+    navigateTo('settings')
   }
 
   const handleInstallLatest = async () => {
@@ -386,24 +386,24 @@ export default function SystemManagementView({ distributionState = createDefault
     status: LogDirectoryTargetStatus
   }> = [
     {
-      target: "desktop",
+      target: 'desktop',
       icon: Monitor,
-      label: t("system.logQuickAccess.desktop.label"),
+      label: t('system.logQuickAccess.desktop.label'),
       status: logTargets.desktop,
     },
     {
-      target: "web-app",
+      target: 'web-app',
       icon: Globe,
-      label: t("system.logQuickAccess.webApp.label"),
-      status: logTargets["web-app"],
+      label: t('system.logQuickAccess.webApp.label'),
+      status: logTargets['web-app'],
     },
   ]
 
   const activeVersionInstalledAt = activeVersion
     ? new Date(activeVersion.installedAt).toLocaleDateString(currentLocale, {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
       })
     : null
 
@@ -413,12 +413,12 @@ export default function SystemManagementView({ distributionState = createDefault
   const activeVersionStatus = activeVersion
     ? ((
         {
-          "installed-ready": { label: t("system.activeVersion.states.ready"), healthy: true },
-          "payload-invalid": { label: t("versionManagement.status.payloadInvalid", { ns: "pages" }), healthy: false },
-          "runtime-incompatible": { label: t("versionManagement.status.runtimeIncompatible", { ns: "pages" }), healthy: false },
-          "desktop-incompatible": { label: t("versionManagement.status.desktopIncompatible", { ns: "pages" }), healthy: false },
+          'installed-ready': { label: t('system.activeVersion.states.ready'), healthy: true },
+          'payload-invalid': { label: t('versionManagement.status.payloadInvalid', { ns: 'pages' }), healthy: false },
+          'runtime-incompatible': { label: t('versionManagement.status.runtimeIncompatible', { ns: 'pages' }), healthy: false },
+          'desktop-incompatible': { label: t('versionManagement.status.desktopIncompatible', { ns: 'pages' }), healthy: false },
         } as const
-      )[activeVersion.status] ?? { label: t("system.activeVersion.states.ready"), healthy: true })
+      )[activeVersion.status] ?? { label: t('system.activeVersion.states.ready'), healthy: true })
     : null
 
   const entitlementTier = useHomeEntitlementTier()
@@ -434,37 +434,37 @@ export default function SystemManagementView({ distributionState = createDefault
 
   const getHomepageInstallStageLabel = () => {
     if (installState === InstallState.Confirming) {
-      return t("system.updateReminder.progress.confirming")
+      return t('system.updateReminder.progress.confirming')
     }
     if (installState === InstallState.StoppingService) {
-      return t("system.updateReminder.progress.stoppingService")
+      return t('system.updateReminder.progress.stoppingService')
     }
     if (!installProgress) {
-      return t("system.updateReminder.states.ready")
+      return t('system.updateReminder.states.ready')
     }
 
     const translatedMessage = installProgress.message
       ? t(`versionManagement.progressMessage.${installProgress.message}`, {
-          ns: "pages",
-          defaultValue: "",
+          ns: 'pages',
+          defaultValue: '',
         })
-      : ""
+      : ''
 
     if (translatedMessage) {
       return translatedMessage
     }
 
     const stageLabels: Record<string, string> = {
-      queued: t("versionManagement.downloadStage.queued", { ns: "pages" }),
-      downloading: t("versionManagement.downloadStage.downloading", { ns: "pages" }),
-      verifying: t("versionManagement.verifying", { ns: "pages" }),
-      extracting: t("versionManagement.extracting", { ns: "pages" }),
-      switching: t("versionManagement.switching", { ns: "pages" }),
-      completed: t("versionManagement.completed", { ns: "pages" }),
-      error: t("versionManagement.toast.installFailed", { ns: "pages" }),
+      queued: t('versionManagement.downloadStage.queued', { ns: 'pages' }),
+      downloading: t('versionManagement.downloadStage.downloading', { ns: 'pages' }),
+      verifying: t('versionManagement.verifying', { ns: 'pages' }),
+      extracting: t('versionManagement.extracting', { ns: 'pages' }),
+      switching: t('versionManagement.switching', { ns: 'pages' }),
+      completed: t('versionManagement.completed', { ns: 'pages' }),
+      error: t('versionManagement.toast.installFailed', { ns: 'pages' }),
     }
 
-    return stageLabels[installProgress.stage] ?? t("system.updateReminder.states.downloading")
+    return stageLabels[installProgress.stage] ?? t('system.updateReminder.states.downloading')
   }
 
   const getHomepageInstallSummary = () => {
@@ -473,32 +473,32 @@ export default function SystemManagementView({ distributionState = createDefault
     }
 
     if (installState === InstallState.Confirming) {
-      return t("system.updateReminder.progress.confirmingDescription", {
+      return t('system.updateReminder.progress.confirmingDescription', {
         version: versionUpdateReminder.latestVersion.version,
       })
     }
 
     if (installState === InstallState.StoppingService) {
-      return t("system.updateReminder.progress.stoppingServiceDescription")
+      return t('system.updateReminder.progress.stoppingServiceDescription')
     }
 
     if (!installProgress) {
-      return t("system.updateReminder.descriptions.ready")
+      return t('system.updateReminder.descriptions.ready')
     }
 
-    if (installProgress.stage === "completed") {
-      return t("system.updateReminder.progress.completedDescription", {
+    if (installProgress.stage === 'completed') {
+      return t('system.updateReminder.progress.completedDescription', {
         version: versionUpdateReminder.latestVersion.version,
       })
     }
 
-    if (installProgress.stage === "switching") {
-      return t("system.updateReminder.progress.switchingDescription", {
+    if (installProgress.stage === 'switching') {
+      return t('system.updateReminder.progress.switchingDescription', {
         version: versionUpdateReminder.latestVersion.version,
       })
     }
 
-    return t("system.updateReminder.progress.activeDescription", {
+    return t('system.updateReminder.progress.activeDescription', {
       version: versionUpdateReminder.latestVersion.version,
       stage: getHomepageInstallStageLabel(),
     })
@@ -514,7 +514,7 @@ export default function SystemManagementView({ distributionState = createDefault
     return Math.max(0, Math.min(100, installProgress?.percentage ?? 0))
   })()
 
-  const installStateLabel = isHomepageInstallBusy ? getHomepageInstallStageLabel() : versionUpdateReminder ? t(`system.updateReminder.states.${versionUpdateReminder.status}`) : ""
+  const installStateLabel = isHomepageInstallBusy ? getHomepageInstallStageLabel() : versionUpdateReminder ? t(`system.updateReminder.states.${versionUpdateReminder.status}`) : ''
 
   return (
     <MotionConfig reducedMotion="user">
@@ -524,19 +524,19 @@ export default function SystemManagementView({ distributionState = createDefault
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            {...{ [HOMEPAGE_TOUR_ANCHOR_ATTRIBUTE]: "update-reminder" }}
+            {...{ [HOMEPAGE_TOUR_ANCHOR_ATTRIBUTE]: 'update-reminder' }}
           >
             <section className="rounded-2xl border border-primary/25 bg-primary/5 px-4 py-3">
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                 <div className="flex min-w-0 flex-1 basis-72 items-start gap-3">
                   <BellRing className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                   <div className="min-w-0">
-                    <h2 className="text-base font-semibold text-foreground">{t("system.updateReminder.title")}</h2>
+                    <h2 className="text-base font-semibold text-foreground">{t('system.updateReminder.title')}</h2>
                     <p className="mt-1 max-w-[62ch] text-sm text-muted-foreground">
                       {isHomepageInstallBusy
                         ? getHomepageInstallSummary()
                         : t(`system.updateReminder.descriptions.${versionUpdateReminder.disabledReason ?? versionUpdateReminder.status}`, {
-                            error: versionUpdateReminder.failure?.message ?? "",
+                            error: versionUpdateReminder.failure?.message ?? '',
                           })}
                     </p>
                   </div>
@@ -544,33 +544,33 @@ export default function SystemManagementView({ distributionState = createDefault
 
                 <dl className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
                   <div>
-                    <dt className="text-xs text-muted-foreground">{t("system.updateReminder.labels.current")}</dt>
-                    <dd className="mt-0.5 font-medium tabular-nums text-foreground">{versionUpdateReminder.currentVersion?.version ?? t("status.loading")}</dd>
+                    <dt className="text-xs text-muted-foreground">{t('system.updateReminder.labels.current')}</dt>
+                    <dd className="mt-0.5 font-medium tabular-nums text-foreground">{versionUpdateReminder.currentVersion?.version ?? t('status.loading')}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-muted-foreground">{t("system.updateReminder.labels.latest")}</dt>
-                    <dd className="mt-0.5 font-medium tabular-nums text-foreground">{versionUpdateReminder.latestVersion?.version ?? t("status.loading")}</dd>
+                    <dt className="text-xs text-muted-foreground">{t('system.updateReminder.labels.latest')}</dt>
+                    <dd className="mt-0.5 font-medium tabular-nums text-foreground">{versionUpdateReminder.latestVersion?.version ?? t('status.loading')}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-muted-foreground">{t("system.updateReminder.labels.state")}</dt>
+                    <dt className="text-xs text-muted-foreground">{t('system.updateReminder.labels.state')}</dt>
                     <dd className="mt-0.5 font-medium text-foreground">{installStateLabel}</dd>
                   </div>
                 </dl>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  {versionUpdateReminder.status === "ready" ? (
+                  {versionUpdateReminder.status === 'ready' ? (
                     <Button type="button" size="sm" onClick={() => void handleInstallLatest()} disabled={isHomepageInstallBusy}>
-                      <span>{isHomepageInstallBusy ? getHomepageInstallStageLabel() : t("system.updateReminder.actions.installLatest")}</span>
+                      <span>{isHomepageInstallBusy ? getHomepageInstallStageLabel() : t('system.updateReminder.actions.installLatest')}</span>
                       {isHomepageInstallBusy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
                     </Button>
                   ) : null}
-                  <Button type="button" size="sm" variant={versionUpdateReminder.status === "ready" ? "outline" : "default"} onClick={handleOpenVersionManagement}>
-                    <span>{t("system.updateReminder.actions.openVersionPage")}</span>
+                  <Button type="button" size="sm" variant={versionUpdateReminder.status === 'ready' ? 'outline' : 'default'} onClick={handleOpenVersionManagement}>
+                    <span>{t('system.updateReminder.actions.openVersionPage')}</span>
                     <ArrowRight className="h-4 w-4" />
                   </Button>
-                  {versionUpdateReminder.status === "disabled" ? (
+                  {versionUpdateReminder.status === 'disabled' ? (
                     <Button type="button" size="sm" variant="outline" onClick={handleOpenUpdateSettings}>
-                      {t("system.updateReminder.actions.openSettings")}
+                      {t('system.updateReminder.actions.openSettings')}
                     </Button>
                   ) : null}
                 </div>
@@ -601,7 +601,7 @@ export default function SystemManagementView({ distributionState = createDefault
       */}
         <div className="grid gap-y-4 @4xl:grid-cols-[minmax(0,1fr)_auto]" data-home-entitlement={entitlementTier}>
           <div className="min-w-0 space-y-4">
-            <motion.div {...homeArrival(0, 16)} {...{ [HOMEPAGE_TOUR_ANCHOR_ATTRIBUTE]: "service-card" }}>
+            <motion.div {...homeArrival(0, 16)} {...{ [HOMEPAGE_TOUR_ANCHOR_ATTRIBUTE]: 'service-card' }}>
               <WebServiceStatusCard />
             </motion.div>
 
@@ -610,7 +610,7 @@ export default function SystemManagementView({ distributionState = createDefault
                 <section
                   className="@container rounded-2xl border border-border/80 bg-card p-6"
                   {...{
-                    [HOMEPAGE_TOUR_ANCHOR_ATTRIBUTE]: "version-section",
+                    [HOMEPAGE_TOUR_ANCHOR_ATTRIBUTE]: 'version-section',
                     [HOMEPAGE_TOUR_VARIANT_ATTRIBUTE]: HOMEPAGE_TOUR_VARIANTS.activeVersion,
                   }}
                 >
@@ -618,33 +618,33 @@ export default function SystemManagementView({ distributionState = createDefault
                     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
                       <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
                         <Package className="h-5 w-5 text-primary" />
-                        {t("common.version")}
+                        {t('common.version')}
                       </h2>
                       <span className="rounded-md bg-muted px-2 py-0.5 font-mono text-sm tabular-nums text-foreground">{activeVersion.version}</span>
                     </div>
                     <Button type="button" variant="ghost" size="sm" onClick={handleOpenVersionManagement} className="text-primary">
-                      {t("system.activeVersion.actions.manage")}
+                      {t('system.activeVersion.actions.manage')}
                       <ArrowRight className="h-4 w-4" />
                     </Button>
                   </div>
 
                   <dl className="mt-4 grid gap-x-8 gap-y-3 border-t border-border/60 pt-4 @md:grid-cols-2">
                     {[
-                      { label: t("system.activeVersion.labels.package"), value: activeVersion.packageFilename, mono: true },
-                      { label: t("common.platform"), value: activeVersion.platform },
+                      { label: t('system.activeVersion.labels.package'), value: activeVersion.packageFilename, mono: true },
+                      { label: t('common.platform'), value: activeVersion.platform },
                       {
-                        label: t("system.activeVersion.labels.installedAt"),
-                        value: activeVersionInstalledAt ?? "-",
+                        label: t('system.activeVersion.labels.installedAt'),
+                        value: activeVersionInstalledAt ?? '-',
                       },
                       {
-                        label: t("system.activeVersion.labels.status"),
+                        label: t('system.activeVersion.labels.status'),
                         value: activeVersionStatus?.label,
                         unhealthy: activeVersionStatus ? !activeVersionStatus.healthy : false,
                       },
                     ].map((item) => (
                       <div key={item.label} className="min-w-0">
                         <dt className="text-xs text-muted-foreground">{item.label}</dt>
-                        <dd className={cn("mt-0.5 break-all text-sm font-medium", item.mono && "font-mono text-[0.8125rem]", item.unhealthy ? "text-destructive" : "text-foreground")}>{item.value}</dd>
+                        <dd className={cn('mt-0.5 break-all text-sm font-medium', item.mono && 'font-mono text-[0.8125rem]', item.unhealthy ? 'text-destructive' : 'text-foreground')}>{item.value}</dd>
                       </div>
                     ))}
                   </dl>
@@ -653,7 +653,7 @@ export default function SystemManagementView({ distributionState = createDefault
                 <section
                   className="rounded-2xl border border-border/80 bg-card p-6"
                   {...{
-                    [HOMEPAGE_TOUR_ANCHOR_ATTRIBUTE]: "version-section",
+                    [HOMEPAGE_TOUR_ANCHOR_ATTRIBUTE]: 'version-section',
                   }}
                 >
                   <div className="flex flex-wrap items-center gap-4">
@@ -661,10 +661,10 @@ export default function SystemManagementView({ distributionState = createDefault
                       <Package className="h-5 w-5" />
                     </div>
                     <div className="min-w-0 flex-1 basis-56">
-                      <h2 className="text-base font-semibold text-foreground">{t("system.noActiveVersion.title")}</h2>
+                      <h2 className="text-base font-semibold text-foreground">{t('system.noActiveVersion.title')}</h2>
                     </div>
                     <Button type="button" onClick={handleOpenVersionManagement}>
-                      {t("system.noActiveVersion.manageVersions")}
+                      {t('system.noActiveVersion.manageVersions')}
                     </Button>
                   </div>
                 </section>
@@ -672,7 +672,7 @@ export default function SystemManagementView({ distributionState = createDefault
                 <section
                   className="rounded-2xl border border-border/80 bg-card p-6"
                   {...{
-                    [HOMEPAGE_TOUR_ANCHOR_ATTRIBUTE]: "version-section",
+                    [HOMEPAGE_TOUR_ANCHOR_ATTRIBUTE]: 'version-section',
                     [HOMEPAGE_TOUR_VARIANT_ATTRIBUTE]: HOMEPAGE_TOUR_VARIANTS.noVersionInstalled,
                   }}
                 >
@@ -680,22 +680,22 @@ export default function SystemManagementView({ distributionState = createDefault
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
                       <Package className="h-5 w-5" />
                     </div>
-                    <h2 className="min-w-0 flex-1 basis-56 text-base font-semibold text-foreground">{t("system.noVersionInstalled.title")}</h2>
+                    <h2 className="min-w-0 flex-1 basis-56 text-base font-semibold text-foreground">{t('system.noVersionInstalled.title')}</h2>
                     <Button type="button" onClick={() => void handleStartWizard()}>
-                      {t("system.noVersionInstalled.startWizard")}
+                      {t('system.noVersionInstalled.startWizard')}
                     </Button>
                   </div>
                 </section>
               )}
             </motion.div>
 
-            <motion.section className="rounded-2xl border border-border/80 bg-card p-6" {...homeArrival(2)} {...{ [HOMEPAGE_TOUR_ANCHOR_ATTRIBUTE]: "log-access" }}>
+            <motion.section className="rounded-2xl border border-border/80 bg-card p-6" {...homeArrival(2)} {...{ [HOMEPAGE_TOUR_ANCHOR_ATTRIBUTE]: 'log-access' }}>
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                 <h2 className="flex items-center gap-2 text-lg font-semibold">
                   <FolderOpen className="h-5 w-5 text-primary" />
-                  {t("system.logQuickAccess.title")}
+                  {t('system.logQuickAccess.title')}
                 </h2>
-                {isLogTargetsLoading ? <span className="text-xs text-muted-foreground">{t("system.logQuickAccess.loading")}</span> : null}
+                {isLogTargetsLoading ? <span className="text-xs text-muted-foreground">{t('system.logQuickAccess.loading')}</span> : null}
               </div>
 
               <ul className="mt-4 divide-y divide-border/60">
@@ -713,9 +713,9 @@ export default function SystemManagementView({ distributionState = createDefault
                           <h3 id={titleId} className="text-sm font-medium text-foreground">
                             {label}
                           </h3>
-                          <span className={cn("inline-flex items-center gap-1.5 text-xs", status.available ? "text-primary" : "text-muted-foreground")}>
-                            <span aria-hidden className={cn("h-1.5 w-1.5 rounded-full", status.available ? "bg-primary" : "bg-muted-foreground/50")} />
-                            {status.available ? t("system.logQuickAccess.status.available") : t("system.logQuickAccess.status.unavailable")}
+                          <span className={cn('inline-flex items-center gap-1.5 text-xs', status.available ? 'text-primary' : 'text-muted-foreground')}>
+                            <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', status.available ? 'bg-primary' : 'bg-muted-foreground/50')} />
+                            {status.available ? t('system.logQuickAccess.status.available') : t('system.logQuickAccess.status.unavailable')}
                           </span>
                         </div>
                         {status.reason ? <p className="mt-0.5 text-sm text-muted-foreground">{getLogTargetDescription(status)}</p> : null}
@@ -731,7 +731,7 @@ export default function SystemManagementView({ distributionState = createDefault
                         className="gap-2"
                       >
                         {isOpening ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <FolderOpen className="h-4 w-4" />}
-                        {t("button.open")}
+                        {t('button.open')}
                       </Button>
                     </li>
                   )
@@ -754,19 +754,19 @@ export default function SystemManagementView({ distributionState = createDefault
         </motion.div>
 
         <footer className="px-1 py-2 text-center">
-          <p className="text-sm text-muted-foreground">{t("footer.copyright")}</p>
-          {buildInfo.status === "ready" ? (
+          <p className="text-sm text-muted-foreground">{t('footer.copyright')}</p>
+          {buildInfo.status === 'ready' ? (
             <p className="break-words text-sm text-muted-foreground">
               <span>
-                {t("footer.buildVersion")} {buildInfo.desktopVersion}
+                {t('footer.buildVersion')} {buildInfo.desktopVersion}
               </span>
               <span aria-hidden="true"> · </span>
               <span>
-                {t("footer.buildBranch")} {buildInfo.buildBranch}
+                {t('footer.buildBranch')} {buildInfo.buildBranch}
               </span>
               <span aria-hidden="true"> · </span>
               <span>
-                {t("footer.buildCommit")} {shortBuildCommit(buildInfo.buildCommit)}
+                {t('footer.buildCommit')} {shortBuildCommit(buildInfo.buildCommit)}
               </span>
             </p>
           ) : null}

@@ -1,6 +1,6 @@
-import { createAsyncThunk } from "@reduxjs/toolkit"
-import { toast } from "sonner"
-import i18n from "../../i18n"
+import { createAsyncThunk } from '@reduxjs/toolkit'
+import { toast } from 'sonner'
+import i18n from '../../i18n'
 import {
   setOperatingForBatch,
   beginStartupBatch,
@@ -33,17 +33,17 @@ import {
   type InstallProgress,
   type InstalledVersion,
   type StartupFailurePayload,
-} from "../slices/webServiceSlice"
-import type { ProcessStatus } from "../slices/webServiceSlice"
-import type { InstallWebServicePackageOptions, InstallWebServicePackageResult } from "../../../types/version-install.js"
-import type { VersionDownloadMode } from "../../../types/version-download.js"
-import { waitForStartupStoreLicenseVerification } from "../startupStoreLicenseVerification.js"
-import { trackEvent } from "../../telemetry"
-import { TELEMETRY_MISSING_DEPENDENCIES, TELEMETRY_STARTUP_PHASES, type TelemetryEventProperties } from "../../../shared/telemetry-events.js"
+} from '../slices/webServiceSlice'
+import type { ProcessStatus } from '../slices/webServiceSlice'
+import type { InstallWebServicePackageOptions, InstallWebServicePackageResult } from '../../../types/version-install.js'
+import type { VersionDownloadMode } from '../../../types/version-download.js'
+import { waitForStartupStoreLicenseVerification } from '../startupStoreLicenseVerification.js'
+import { trackEvent } from '../../telemetry'
+import { TELEMETRY_MISSING_DEPENDENCIES, TELEMETRY_STARTUP_PHASES, type TelemetryEventProperties } from '../../../shared/telemetry-events.js'
 
-type OutcomeStatus = "success" | "failure"
-type WebServiceStartOutcome = Omit<TelemetryEventProperties<"web_service_start_finished">, "duration">
-type WebServiceStartTrigger = TelemetryEventProperties<"web_service_start_requested">["trigger"]
+type OutcomeStatus = 'success' | 'failure'
+type WebServiceStartOutcome = Omit<TelemetryEventProperties<'web_service_start_finished'>, 'duration'>
+type WebServiceStartTrigger = TelemetryEventProperties<'web_service_start_requested'>['trigger']
 
 export interface StartWebServiceOptions {
   trigger?: WebServiceStartTrigger
@@ -76,7 +76,7 @@ declare global {
       setWebServiceConfig: (config: { port?: number; host?: string }) => Promise<{
         success: boolean
         error: string | null
-        errorCode?: "invalid-listen-host" | "invalid-port" | "unknown"
+        errorCode?: 'invalid-listen-host' | 'invalid-port' | 'unknown'
       }>
       onWebServiceStatusChange: (callback: (status: ProcessInfo) => void) => (() => void) | void
 
@@ -104,44 +104,44 @@ export interface InstallWebServicePackageRequestObject {
 export type InstallWebServicePackageRequest = string | InstallWebServicePackageRequestObject
 
 function normalizeInstallWebServicePackageRequest(request: InstallWebServicePackageRequest): InstallWebServicePackageRequestObject {
-  return typeof request === "string" ? { version: request } : request
+  return typeof request === 'string' ? { version: request } : request
 }
 
 function getInstallSuccessDescription(result: InstallWebServicePackageResult, options?: InstallWebServicePackageOptions): string {
   if (result.autoSwitched) {
-    return i18n.t("pages:versionManagement.toast.installSuccessAutoSwitchedDescription")
+    return i18n.t('pages:versionManagement.toast.installSuccessAutoSwitchedDescription')
   }
 
   if (options?.autoSwitchWhenIdle) {
-    return i18n.t("pages:versionManagement.toast.installSuccessNoAutoSwitchDescription")
+    return i18n.t('pages:versionManagement.toast.installSuccessNoAutoSwitchDescription')
   }
 
-  return i18n.t("pages:versionManagement.toast.installSuccessDescription")
+  return i18n.t('pages:versionManagement.toast.installSuccessDescription')
 }
 
-function toStartErrorKind(type: string | undefined): NonNullable<WebServiceStartOutcome["errorKind"]> {
+function toStartErrorKind(type: string | undefined): NonNullable<WebServiceStartOutcome['errorKind']> {
   switch (type) {
-    case "no-active-version":
-      return "no_active_version"
-    case "version-not-ready":
-      return "version_not_ready"
-    case "dependency-requirements-not-met":
-      return "dependencies_missing"
+    case 'no-active-version':
+      return 'no_active_version'
+    case 'version-not-ready':
+      return 'version_not_ready'
+    case 'dependency-requirements-not-met':
+      return 'dependencies_missing'
     default:
-      return "other"
+      return 'other'
   }
 }
 
 function trackStartRequested(trigger: WebServiceStartTrigger): void {
-  trackEvent("web_service_start_requested", { trigger })
+  trackEvent('web_service_start_requested', { trigger })
 }
 
 function trackStartFinished(outcome: WebServiceStartOutcome, startedAt: number): void {
-  trackEvent("web_service_start_finished", { ...outcome, duration: Date.now() - startedAt })
+  trackEvent('web_service_start_finished', { ...outcome, duration: Date.now() - startedAt })
 }
 
 function isOneOf<const T extends readonly string[]>(values: T, value: unknown): value is T[number] {
-  return typeof value === "string" && (values as readonly string[]).includes(value)
+  return typeof value === 'string' && (values as readonly string[]).includes(value)
 }
 
 /**
@@ -149,19 +149,19 @@ function isOneOf<const T extends readonly string[]>(values: T, value: unknown): 
  * missingDependency and missingCount are only forwarded for dependencies_missing.
  */
 function toStartFailureDetail(
-  errorKind: WebServiceStartOutcome["errorKind"],
+  errorKind: WebServiceStartOutcome['errorKind'],
   telemetry: StartWebServiceTelemetry | undefined,
-): Pick<WebServiceStartOutcome, "failedPhase" | "missingDependency" | "missingCount"> {
-  const detail: Pick<WebServiceStartOutcome, "failedPhase" | "missingDependency" | "missingCount"> = {}
+): Pick<WebServiceStartOutcome, 'failedPhase' | 'missingDependency' | 'missingCount'> {
+  const detail: Pick<WebServiceStartOutcome, 'failedPhase' | 'missingDependency' | 'missingCount'> = {}
   if (isOneOf(TELEMETRY_STARTUP_PHASES, telemetry?.failedPhase)) {
     detail.failedPhase = telemetry.failedPhase
   }
-  if (errorKind === "dependencies_missing") {
+  if (errorKind === 'dependencies_missing') {
     if (isOneOf(TELEMETRY_MISSING_DEPENDENCIES, telemetry?.missingDependency)) {
       detail.missingDependency = telemetry.missingDependency
     }
     const missingCount = telemetry?.missingCount
-    if (typeof missingCount === "number" && Number.isFinite(missingCount) && missingCount >= 0 && missingCount <= 100) {
+    if (typeof missingCount === 'number' && Number.isFinite(missingCount) && missingCount >= 0 && missingCount <= 100) {
       detail.missingCount = missingCount
     }
   }
@@ -169,7 +169,7 @@ function toStartFailureDetail(
 }
 
 function trackVersionInstallFinished(status: OutcomeStatus, startedAt: number, mode: VersionDownloadMode): void {
-  trackEvent("version_install_finished", { status, mode, duration: Date.now() - startedAt })
+  trackEvent('version_install_finished', { status, mode, duration: Date.now() - startedAt })
 }
 
 /**
@@ -190,10 +190,10 @@ function trackVersionInstallFinished(status: OutcomeStatus, startedAt: number, m
  *
  * `onboardingHandlers.ts` and `webServiceHandlers.ts` are not registered, so they are not paths.
  */
-export const startWebService = createAsyncThunk("webService/start", async (options: StartWebServiceOptions | undefined, { dispatch, getState }) => {
-  trackStartRequested(options?.trigger ?? "home_button")
+export const startWebService = createAsyncThunk('webService/start', async (options: StartWebServiceOptions | undefined, { dispatch, getState }) => {
+  trackStartRequested(options?.trigger ?? 'home_button')
   const startedAt = Date.now()
-  let startOutcome: WebServiceStartOutcome = { status: "failure", errorKind: "other" }
+  let startOutcome: WebServiceStartOutcome = { status: 'failure', errorKind: 'other' }
   dispatch(beginStartupBatch())
   const batch = (getState() as { webService: { startupBatch: number } }).webService.startupBatch
   try {
@@ -209,13 +209,13 @@ export const startWebService = createAsyncThunk("webService/start", async (optio
     } = await window.electronAPI.startWebService()
 
     if (result.success) {
-      startOutcome = { status: "success" }
+      startOutcome = { status: 'success' }
       dispatch(setStartupFailureForBatch({ batch, failure: null }))
       // Keep the card in checking state until the current batch is confirmed healthy.
       await dispatch(fetchWebServiceStatus(batch))
     } else {
       const errorKind = toStartErrorKind(result.error?.type)
-      startOutcome = { status: "failure", errorKind, ...toStartFailureDetail(errorKind, result.telemetry) }
+      startOutcome = { status: 'failure', errorKind, ...toStartFailureDetail(errorKind, result.telemetry) }
       if (result.startupFailure) {
         dispatch(setStartupFailureForBatch({ batch, failure: result.startupFailure }))
       }
@@ -223,28 +223,28 @@ export const startWebService = createAsyncThunk("webService/start", async (optio
       // Set error based on error type
       if (result.error) {
         switch (result.error.type) {
-          case "no-active-version":
-            dispatch(setErrorForBatch({ batch, error: "No active version found. Please install and activate a version first." }))
+          case 'no-active-version':
+            dispatch(setErrorForBatch({ batch, error: 'No active version found. Please install and activate a version first.' }))
             break
-          case "version-not-ready":
-            dispatch(setErrorForBatch({ batch, error: "Active version is not ready. Dependencies may be missing." }))
+          case 'version-not-ready':
+            dispatch(setErrorForBatch({ batch, error: 'Active version is not ready. Dependencies may be missing.' }))
             break
-          case "dependency-requirements-not-met":
-            dispatch(setErrorForBatch({ batch, error: result.error.details || "Required managed dependencies must be repaired before starting the web service." }))
+          case 'dependency-requirements-not-met':
+            dispatch(setErrorForBatch({ batch, error: result.error.details || 'Required managed dependencies must be repaired before starting the web service.' }))
             break
           default:
-            dispatch(setErrorForBatch({ batch, error: result.error.details || "Failed to start web service" }))
+            dispatch(setErrorForBatch({ batch, error: result.error.details || 'Failed to start web service' }))
         }
       } else {
-        dispatch(setErrorForBatch({ batch, error: "Failed to start web service" }))
+        dispatch(setErrorForBatch({ batch, error: 'Failed to start web service' }))
       }
-      dispatch(setStatusForBatch({ batch, status: "error" }))
+      dispatch(setStatusForBatch({ batch, status: 'error' }))
     }
 
     return result.success
   } catch (error) {
-    console.error("Start web service error:", error)
-    const errorMessage = error instanceof Error ? error.message : "Unknown error occurred"
+    console.error('Start web service error:', error)
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred'
     dispatch(setErrorForBatch({ batch, error: errorMessage }))
     throw error
   } finally {
@@ -257,11 +257,11 @@ export const startWebService = createAsyncThunk("webService/start", async (optio
  * Confirm start with warning (user chose to start despite missing dependencies)
  * Replaces webServiceSaga/confirmStartWithWarningSaga
  */
-export const confirmStartWithWarning = createAsyncThunk("webService/confirmStartWithWarning", async (_, { dispatch, getState }) => {
+export const confirmStartWithWarning = createAsyncThunk('webService/confirmStartWithWarning', async (_, { dispatch, getState }) => {
   // Calls the IPC directly (not the startWebService thunk), so this is the only requested event for this request.
-  trackStartRequested("home_button")
+  trackStartRequested('home_button')
   const startedAt = Date.now()
-  let startOutcome: WebServiceStartOutcome = { status: "failure", errorKind: "other" }
+  let startOutcome: WebServiceStartOutcome = { status: 'failure', errorKind: 'other' }
   dispatch(beginStartupBatch())
   const batch = (getState() as { webService: { startupBatch: number } }).webService.startupBatch
   try {
@@ -279,29 +279,29 @@ export const confirmStartWithWarning = createAsyncThunk("webService/confirmStart
     } = await window.electronAPI.startWebService(true)
 
     if (result.success) {
-      startOutcome = { status: "success" }
+      startOutcome = { status: 'success' }
       dispatch(setStartupFailureForBatch({ batch, failure: null }))
       dispatch(setShowDependencyWarning(true))
       await dispatch(fetchWebServiceStatus(batch))
     } else {
       const errorKind = toStartErrorKind(result.error?.type)
-      startOutcome = { status: "failure", errorKind, ...toStartFailureDetail(errorKind, result.telemetry) }
+      startOutcome = { status: 'failure', errorKind, ...toStartFailureDetail(errorKind, result.telemetry) }
       if (result.startupFailure) {
         dispatch(setStartupFailureForBatch({ batch, failure: result.startupFailure }))
       }
       // Set error based on error type
       if (result.error) {
-        dispatch(setErrorForBatch({ batch, error: result.error.details || "Failed to start web service" }))
+        dispatch(setErrorForBatch({ batch, error: result.error.details || 'Failed to start web service' }))
       } else {
-        dispatch(setErrorForBatch({ batch, error: "Failed to start web service" }))
+        dispatch(setErrorForBatch({ batch, error: 'Failed to start web service' }))
       }
-      dispatch(setStatusForBatch({ batch, status: "error" }))
+      dispatch(setStatusForBatch({ batch, status: 'error' }))
     }
 
     return result.success
   } catch (error) {
-    console.error("Confirm start with warning error:", error)
-    const errorMessage = error instanceof Error ? error.message : "Unknown error occurred"
+    console.error('Confirm start with warning error:', error)
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred'
     dispatch(setErrorForBatch({ batch, error: errorMessage }))
     throw error
   } finally {
@@ -314,10 +314,10 @@ export const confirmStartWithWarning = createAsyncThunk("webService/confirmStart
  * Stop web service
  * Replaces webServiceSaga/stopWebServiceSaga
  */
-export const stopWebService = createAsyncThunk("webService/stop", async (_, { dispatch, getState }) => {
+export const stopWebService = createAsyncThunk('webService/stop', async (_, { dispatch, getState }) => {
   const startedAt = Date.now()
   let succeeded = false
-  dispatch(beginStartupBatch({ status: "stopping", checking: false }))
+  dispatch(beginStartupBatch({ status: 'stopping', checking: false }))
   const batch = (getState() as { webService: { startupBatch: number } }).webService.startupBatch
   try {
     dispatch(setErrorForBatch({ batch, error: null }))
@@ -326,22 +326,22 @@ export const stopWebService = createAsyncThunk("webService/stop", async (_, { di
     succeeded = success
 
     if (success) {
-      dispatch(setStatusForBatch({ batch, status: "stopped" }))
+      dispatch(setStatusForBatch({ batch, status: 'stopped' }))
       dispatch(setUrl(null))
     } else {
-      dispatch(setErrorForBatch({ batch, error: "Failed to stop web service" }))
+      dispatch(setErrorForBatch({ batch, error: 'Failed to stop web service' }))
     }
 
     return success
   } catch (error) {
-    console.error("Stop web service error:", error)
-    const errorMessage = error instanceof Error ? error.message : "Unknown error occurred"
+    console.error('Stop web service error:', error)
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred'
     dispatch(setErrorForBatch({ batch, error: errorMessage }))
     throw error
   } finally {
     dispatch(setOperatingForBatch({ batch, operating: false }))
-    trackEvent("web_service_stop_finished", {
-      status: succeeded ? "success" : "failure",
+    trackEvent('web_service_stop_finished', {
+      status: succeeded ? 'success' : 'failure',
       duration: Date.now() - startedAt,
     })
   }
@@ -351,11 +351,11 @@ export const stopWebService = createAsyncThunk("webService/stop", async (_, { di
  * Restart web service
  * Replaces webServiceSaga/restartWebServiceSaga
  */
-export const restartWebService = createAsyncThunk("webService/restart", async (_, { dispatch, getState }) => {
-  trackStartRequested("restart")
+export const restartWebService = createAsyncThunk('webService/restart', async (_, { dispatch, getState }) => {
+  trackStartRequested('restart')
   const startedAt = Date.now()
   let succeeded = false
-  dispatch(beginStartupBatch({ status: "stopping", checking: false }))
+  dispatch(beginStartupBatch({ status: 'stopping', checking: false }))
   const batch = (getState() as { webService: { startupBatch: number } }).webService.startupBatch
   try {
     dispatch(setErrorForBatch({ batch, error: null }))
@@ -364,22 +364,22 @@ export const restartWebService = createAsyncThunk("webService/restart", async (_
     succeeded = success
 
     if (success) {
-      dispatch(setStatusForBatch({ batch, status: "starting" }))
+      dispatch(setStatusForBatch({ batch, status: 'starting' }))
       await dispatch(fetchWebServiceStatus(batch))
     } else {
-      dispatch(setErrorForBatch({ batch, error: "Failed to restart web service" }))
+      dispatch(setErrorForBatch({ batch, error: 'Failed to restart web service' }))
     }
 
     return success
   } catch (error) {
-    console.error("Restart web service error:", error)
-    const errorMessage = error instanceof Error ? error.message : "Unknown error occurred"
+    console.error('Restart web service error:', error)
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred'
     dispatch(setErrorForBatch({ batch, error: errorMessage }))
     throw error
   } finally {
     dispatch(setOperatingForBatch({ batch, operating: false }))
-    trackEvent("web_service_restart_finished", {
-      status: succeeded ? "success" : "failure",
+    trackEvent('web_service_restart_finished', {
+      status: succeeded ? 'success' : 'failure',
       duration: Date.now() - startedAt,
     })
   }
@@ -389,7 +389,7 @@ export const restartWebService = createAsyncThunk("webService/restart", async (_
  * Fetch web service status
  * Replaces webServiceSaga/fetchWebServiceStatusSaga
  */
-export const fetchWebServiceStatus = createAsyncThunk("webService/fetchStatus", async (batch: number | undefined, { dispatch }) => {
+export const fetchWebServiceStatus = createAsyncThunk('webService/fetchStatus', async (batch: number | undefined, { dispatch }) => {
   try {
     const status: ProcessInfo = await window.electronAPI.getWebServiceStatus()
     if (batch === undefined) {
@@ -402,7 +402,7 @@ export const fetchWebServiceStatus = createAsyncThunk("webService/fetchStatus", 
     }
     return status
   } catch (error) {
-    console.error("Fetch web service status error:", error)
+    console.error('Fetch web service status error:', error)
     // Don't set error status on polling failure, just log it
     throw error
   }
@@ -412,15 +412,15 @@ export const fetchWebServiceStatus = createAsyncThunk("webService/fetchStatus", 
  * Fetch web service version
  * Replaces webServiceSaga/fetchWebServiceVersionSaga
  */
-export const fetchWebServiceVersion = createAsyncThunk("webService/fetchVersion", async (_, { dispatch }) => {
+export const fetchWebServiceVersion = createAsyncThunk('webService/fetchVersion', async (_, { dispatch }) => {
   try {
     const version: string = await window.electronAPI.getWebServiceVersion()
     dispatch(setVersion(version))
     return version
   } catch (error) {
-    console.error("Fetch web service version error:", error)
-    dispatch(setVersion("unknown"))
-    return "unknown"
+    console.error('Fetch web service version error:', error)
+    dispatch(setVersion('unknown'))
+    return 'unknown'
   }
 })
 
@@ -428,13 +428,13 @@ export const fetchWebServiceVersion = createAsyncThunk("webService/fetchVersion"
  * Check package installation
  * Replaces webServiceSaga/checkPackageInstallationSaga
  */
-export const checkPackageInstallation = createAsyncThunk("webService/checkPackageInstallation", async (_, { dispatch }) => {
+export const checkPackageInstallation = createAsyncThunk('webService/checkPackageInstallation', async (_, { dispatch }) => {
   try {
     const packageInfo: PackageInfo = await window.electronAPI.checkPackageInstallation()
     dispatch(setPackageInfo(packageInfo))
     return packageInfo
   } catch (error) {
-    console.error("Check package installation error:", error)
+    console.error('Check package installation error:', error)
     throw error
   }
 })
@@ -443,7 +443,7 @@ export const checkPackageInstallation = createAsyncThunk("webService/checkPackag
  * Install web service package
  * Replaces webServiceSaga/installWebServicePackageSaga
  */
-export const installWebServicePackage = createAsyncThunk("webService/installPackage", async (request: InstallWebServicePackageRequest, { dispatch, getState }) => {
+export const installWebServicePackage = createAsyncThunk('webService/installPackage', async (request: InstallWebServicePackageRequest, { dispatch, getState }) => {
   try {
     const { version, options } = normalizeInstallWebServicePackageRequest(request)
 
@@ -452,7 +452,7 @@ export const installWebServicePackage = createAsyncThunk("webService/installPack
     const currentStatus = state.webService.status
 
     // If service is running, show confirmation dialog
-    if (currentStatus === "running") {
+    if (currentStatus === 'running') {
       dispatch(setInstallState(InstallState.Confirming))
       dispatch(showInstallConfirm({ version, options }))
       return { confirmed: false }
@@ -463,19 +463,19 @@ export const installWebServicePackage = createAsyncThunk("webService/installPack
     dispatch(setInstallingVersionId(version))
     return await doInstallPackage(version, options, dispatch, getState)
   } catch (error) {
-    console.error("Install package error:", error)
+    console.error('Install package error:', error)
     dispatch(
       setInstallProgress({
-        stage: "error",
-        mode: "http-direct",
+        stage: 'error',
+        mode: 'http-direct',
         current: 0,
         total: 0,
         percentage: 0,
-        message: i18n.t("pages:versionManagement.toast.installFailedDescription"),
+        message: i18n.t('pages:versionManagement.toast.installFailedDescription'),
       }),
     )
     dispatch(setInstallingVersionId(null))
-    dispatch(setError(error instanceof Error ? error.message : "Unknown error occurred"))
+    dispatch(setError(error instanceof Error ? error.message : 'Unknown error occurred'))
     dispatch(setInstallState(InstallState.Error))
     throw error
   }
@@ -485,7 +485,7 @@ export const installWebServicePackage = createAsyncThunk("webService/installPack
  * Confirm install and stop service
  * Replaces webServiceSaga/confirmInstallAndStopSaga
  */
-export const confirmInstallAndStop = createAsyncThunk("webService/confirmInstallAndStop", async (_, { dispatch, getState }) => {
+export const confirmInstallAndStop = createAsyncThunk('webService/confirmInstallAndStop', async (_, { dispatch, getState }) => {
   try {
     const state = getState() as {
       webService: {
@@ -514,9 +514,9 @@ export const confirmInstallAndStop = createAsyncThunk("webService/confirmInstall
     // Check if service stopped successfully
     const stateAfterStop = getState() as { webService: { status: ProcessStatus } }
 
-    if (stateAfterStop.webService.status === "error") {
+    if (stateAfterStop.webService.status === 'error') {
       // Failed to stop service
-      dispatch(setError("Failed to stop service. Installation cancelled."))
+      dispatch(setError('Failed to stop service. Installation cancelled.'))
       dispatch(hideInstallConfirm())
       dispatch(setInstallState(InstallState.Error))
       return { success: false }
@@ -532,8 +532,8 @@ export const confirmInstallAndStop = createAsyncThunk("webService/confirmInstall
 
     return result
   } catch (error) {
-    console.error("Confirm install and stop error:", error)
-    const errorMessage = error instanceof Error ? error.message : "Unknown error occurred"
+    console.error('Confirm install and stop error:', error)
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred'
     dispatch(setError(errorMessage))
     dispatch(hideInstallConfirm())
     dispatch(setInstallingVersionId(null))
@@ -549,20 +549,20 @@ async function doInstallPackage(version: string, options: InstallWebServicePacka
   const startedAt = Date.now()
   // The download path is only known from progress events. A source-fallback download stays reported
   // even if a later event (for example the switching step) carries http-direct.
-  let mode: VersionDownloadMode = "http-direct"
+  let mode: VersionDownloadMode = 'http-direct'
   const unsubscribeProgress = window.electronAPI.onPackageInstallProgress?.((progress) => {
-    if (progress.mode === "source-fallback") {
-      mode = "source-fallback"
+    if (progress.mode === 'source-fallback') {
+      mode = 'source-fallback'
     }
   })
   dispatch(
     setInstallProgress({
-      stage: "queued",
-      mode: "http-direct",
+      stage: 'queued',
+      mode: 'http-direct',
       current: 0,
       total: 0,
       percentage: 0,
-      message: "queued",
+      message: 'queued',
     }),
   )
   dispatch(setError(null))
@@ -571,25 +571,25 @@ async function doInstallPackage(version: string, options: InstallWebServicePacka
   try {
     result = await window.electronAPI.installWebServicePackage(version, options)
   } catch (error) {
-    trackVersionInstallFinished("failure", startedAt, mode)
+    trackVersionInstallFinished('failure', startedAt, mode)
     throw error
   } finally {
-    if (typeof unsubscribeProgress === "function") {
+    if (typeof unsubscribeProgress === 'function') {
       unsubscribeProgress()
     }
   }
-  trackVersionInstallFinished(result.success ? "success" : "failure", startedAt, mode)
+  trackVersionInstallFinished(result.success ? 'success' : 'failure', startedAt, mode)
 
   if (result.success) {
     dispatch(setInstallState(InstallState.Completed))
     dispatch(
       setInstallProgress({
-        stage: "completed",
-        mode: "http-direct",
+        stage: 'completed',
+        mode: 'http-direct',
         current: 1,
         total: 1,
         percentage: 100,
-        message: "installation-complete",
+        message: 'installation-complete',
       }),
     )
     // Refresh package info
@@ -600,7 +600,7 @@ async function doInstallPackage(version: string, options: InstallWebServicePacka
     await dispatch(fetchActiveVersion())
 
     // Show success toast
-    toast.success(i18n.t("pages:versionManagement.toast.installSuccess"), {
+    toast.success(i18n.t('pages:versionManagement.toast.installSuccess'), {
       description: getInstallSuccessDescription(result, options),
     })
 
@@ -618,19 +618,19 @@ async function doInstallPackage(version: string, options: InstallWebServicePacka
     dispatch(setInstallState(InstallState.Error))
     dispatch(
       setInstallProgress({
-        stage: "error",
-        mode: "http-direct",
+        stage: 'error',
+        mode: 'http-direct',
         current: 0,
         total: 0,
         percentage: 0,
-        message: i18n.t("pages:versionManagement.toast.installFailedDescription"),
+        message: i18n.t('pages:versionManagement.toast.installFailedDescription'),
       }),
     )
-    dispatch(setError("Failed to install package"))
+    dispatch(setError('Failed to install package'))
 
     // Show error toast
-    toast.error(i18n.t("pages:versionManagement.toast.installFailed"), {
-      description: i18n.t("pages:versionManagement.toast.installFailedDescription"),
+    toast.error(i18n.t('pages:versionManagement.toast.installFailed'), {
+      description: i18n.t('pages:versionManagement.toast.installFailedDescription'),
     })
 
     // Reset to idle state immediately after error
@@ -645,13 +645,13 @@ async function doInstallPackage(version: string, options: InstallWebServicePacka
  * Fetch available versions
  * Replaces webServiceSaga/fetchAvailableVersionsSaga
  */
-export const fetchAvailableVersions = createAsyncThunk("webService/fetchAvailableVersions", async (_, { dispatch }) => {
+export const fetchAvailableVersions = createAsyncThunk('webService/fetchAvailableVersions', async (_, { dispatch }) => {
   try {
     const versions: string[] = await window.electronAPI.getAvailableVersions()
     dispatch(setAvailableVersions(versions))
     return versions
   } catch (error) {
-    console.error("Fetch available versions error:", error)
+    console.error('Fetch available versions error:', error)
     throw error
   }
 })
@@ -660,13 +660,13 @@ export const fetchAvailableVersions = createAsyncThunk("webService/fetchAvailabl
  * Fetch platform
  * Replaces webServiceSaga/fetchPlatformSaga
  */
-export const fetchPlatform = createAsyncThunk("webService/fetchPlatform", async (_, { dispatch }) => {
+export const fetchPlatform = createAsyncThunk('webService/fetchPlatform', async (_, { dispatch }) => {
   try {
     const platform: string = await window.electronAPI.getPlatform()
     dispatch(setPlatform(platform))
     return platform
   } catch (error) {
-    console.error("Fetch platform error:", error)
+    console.error('Fetch platform error:', error)
     throw error
   }
 })
@@ -675,14 +675,14 @@ export const fetchPlatform = createAsyncThunk("webService/fetchPlatform", async 
  * Update web service port
  * Replaces webServiceSaga/updateWebServicePortSaga
  */
-export const updateWebServicePort = createAsyncThunk("webService/updatePort", async (port: number, { dispatch }) => {
+export const updateWebServicePort = createAsyncThunk('webService/updatePort', async (port: number, { dispatch }) => {
   return await dispatch(updateWebServiceConfig({ port })).unwrap()
 })
 
-export const updateWebServiceConfig = createAsyncThunk("webService/updateConfig", async (config: { host?: string; port?: number }, { dispatch }) => {
+export const updateWebServiceConfig = createAsyncThunk('webService/updateConfig', async (config: { host?: string; port?: number }, { dispatch }) => {
   try {
     if (config.port !== undefined && (config.port < 1024 || config.port > 65535)) {
-      dispatch(setError("Port must be between 1024 and 65535"))
+      dispatch(setError('Port must be between 1024 and 65535'))
       return { success: false }
     }
 
@@ -698,12 +698,12 @@ export const updateWebServiceConfig = createAsyncThunk("webService/updateConfig"
       dispatch(setError(null))
       return { success: true }
     } else {
-      dispatch(setError(result.error || "Failed to update web service configuration"))
+      dispatch(setError(result.error || 'Failed to update web service configuration'))
       return { success: false }
     }
   } catch (error) {
-    console.error("Update web service config error:", error)
-    const errorMessage = error instanceof Error ? error.message : "Failed to update web service configuration"
+    console.error('Update web service config error:', error)
+    const errorMessage = error instanceof Error ? error.message : 'Failed to update web service configuration'
     dispatch(setError(errorMessage))
     return { success: false }
   }
@@ -713,13 +713,13 @@ export const updateWebServiceConfig = createAsyncThunk("webService/updateConfig"
  * Fetch active version
  * Replaces webServiceSaga/fetchActiveVersionSaga
  */
-export const fetchActiveVersion = createAsyncThunk("webService/fetchActiveVersion", async (_, { dispatch }) => {
+export const fetchActiveVersion = createAsyncThunk('webService/fetchActiveVersion', async (_, { dispatch }) => {
   try {
     const activeVersion: InstalledVersion | null = await window.electronAPI.versionGetActive()
     dispatch(setActiveVersion(activeVersion))
     return activeVersion
   } catch (error) {
-    console.error("Fetch active version error:", error)
+    console.error('Fetch active version error:', error)
     // Don't set error on active version fetch failure
     return null
   }
@@ -729,13 +729,13 @@ export const fetchActiveVersion = createAsyncThunk("webService/fetchActiveVersio
  * Check dependencies after installation
  * Helper thunk to check dependencies after package installation
  */
-export const checkDependenciesAfterInstall = createAsyncThunk("webService/checkDependenciesAfterInstall", async (params: { versionId: string }, { dispatch }) => {
+export const checkDependenciesAfterInstall = createAsyncThunk('webService/checkDependenciesAfterInstall', async (params: { versionId: string }, { dispatch }) => {
   try {
     // This will trigger the dependency saga to check for missing dependencies
     // We dispatch an action that the listener middleware can pick up
-    dispatch({ type: "dependency/checkAfterInstall", payload: { versionId: params.versionId } })
+    dispatch({ type: 'dependency/checkAfterInstall', payload: { versionId: params.versionId } })
   } catch (error) {
-    console.error("Failed to check dependencies after install:", error)
+    console.error('Failed to check dependencies after install:', error)
   }
 })
 
@@ -743,7 +743,7 @@ export const checkDependenciesAfterInstall = createAsyncThunk("webService/checkD
  * Initialize web service on app startup
  * Replaces webServiceSaga/initializeWebServiceSaga
  */
-export const initializeWebService = createAsyncThunk("webService/initialize", async (_, { dispatch, getState }) => {
+export const initializeWebService = createAsyncThunk('webService/initialize', async (_, { dispatch, getState }) => {
   dispatch(advanceStartupBatch())
 
   // Try to fetch initial data
@@ -751,7 +751,7 @@ export const initializeWebService = createAsyncThunk("webService/initialize", as
     const platform: string = await window.electronAPI.getPlatform()
     dispatch(setPlatform(platform))
   } catch (e) {
-    console.log("Platform not available yet")
+    console.log('Platform not available yet')
   }
 
   // Fetch active version on initialization
@@ -759,7 +759,7 @@ export const initializeWebService = createAsyncThunk("webService/initialize", as
     const activeVersion: InstalledVersion | null = await window.electronAPI.versionGetActive()
     dispatch(setActiveVersion(activeVersion))
   } catch (e) {
-    console.log("Active version not available yet")
+    console.log('Active version not available yet')
   }
 
   // Hydrate from main-process recovered status to avoid startup false negatives.
@@ -776,8 +776,8 @@ export const initializeWebService = createAsyncThunk("webService/initialize", as
     ).webService
     const shouldSkipStaleHydration =
       currentState.isOperating ||
-      currentState.status === "starting" ||
-      currentState.status === "running" ||
+      currentState.status === 'starting' ||
+      currentState.status === 'running' ||
       currentState.phase === StartupPhase.CheckingVersion ||
       currentState.phase === StartupPhase.CheckingDependencies ||
       currentState.phase === StartupPhase.Spawning ||
@@ -788,6 +788,6 @@ export const initializeWebService = createAsyncThunk("webService/initialize", as
       dispatch(setProcessInfo(status))
     }
   } catch (error) {
-    console.error("Initialize web service status error:", error)
+    console.error('Initialize web service status error:', error)
   }
 })

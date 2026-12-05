@@ -1,7 +1,7 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit"
-import type { ManagedNpmPackageId, VendoredRuntimeId } from "../../../types/dependency-management.js"
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
+import type { ManagedNpmPackageId, VendoredRuntimeId } from '../../../types/dependency-management.js'
 
-export type ViewType = "system" | "web" | "version" | "diagnostic" | "dependency-management" | "settings" | "subscription" | "turboengine"
+export type ViewType = 'system' | 'web' | 'version' | 'diagnostic' | 'dependency-management' | 'settings' | 'subscription' | 'turboengine'
 
 export interface DependencyManagementRepairIntent {
   sourceView: ViewType
@@ -20,7 +20,7 @@ export interface ViewState {
 }
 
 const initialState: ViewState = {
-  currentView: "system",
+  currentView: 'system',
   isViewSwitching: false,
   webServiceUrl: null,
   previousView: null,
@@ -28,13 +28,13 @@ const initialState: ViewState = {
 }
 
 const viewSlice = createSlice({
-  name: "view",
+  name: 'view',
   initialState,
   reducers: {
     switchView: (state, action: PayloadAction<ViewType>) => {
       // Store current view as previous before switching
       if (state.currentView !== action.payload) {
-        if (state.currentView === "dependency-management" && action.payload !== "dependency-management") {
+        if (state.currentView === 'dependency-management' && action.payload !== 'dependency-management') {
           state.dependencyManagementIntent = null
         }
         state.previousView = state.currentView
@@ -51,7 +51,7 @@ const viewSlice = createSlice({
       state.isViewSwitching = action.payload
     },
     resetView: (state) => {
-      state.currentView = "system"
+      state.currentView = 'system'
       state.previousView = null
       state.isViewSwitching = false
       state.webServiceUrl = null

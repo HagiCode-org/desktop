@@ -1,4 +1,4 @@
-import { Progress } from "../ui/progress"
+import { Progress } from '../ui/progress'
 
 interface OnboardingProgressProps {
   currentStepNumber: number
@@ -27,7 +27,7 @@ function OnboardingProgress({ currentStepNumber, totalSteps, currentStepLabel }:
               key={step}
               className={`
                 h-2.5 w-2.5 rounded-full transition-colors duration-200
-                ${step <= currentStepNumber ? "bg-primary" : "bg-muted-foreground/30"}
+                ${step <= currentStepNumber ? 'bg-primary' : 'bg-muted-foreground/30'}
               `}
             />
           ))}

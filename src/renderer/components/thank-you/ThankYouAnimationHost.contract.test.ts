@@ -1,15 +1,15 @@
-import assert from "node:assert/strict"
-import fs from "node:fs/promises"
-import path from "node:path"
-import { describe, it } from "node:test"
+import assert from 'node:assert/strict'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { describe, it } from 'node:test'
 
-const hostPath = path.resolve(process.cwd(), "src/renderer/components/thank-you/ThankYouAnimationHost.tsx")
-const variantPath = path.resolve(process.cwd(), "src/renderer/components/thank-you/ThankYouVariantView.tsx")
-const mainPath = path.resolve(process.cwd(), "src/renderer/main.tsx")
+const hostPath = path.resolve(process.cwd(), 'src/renderer/components/thank-you/ThankYouAnimationHost.tsx')
+const variantPath = path.resolve(process.cwd(), 'src/renderer/components/thank-you/ThankYouVariantView.tsx')
+const mainPath = path.resolve(process.cwd(), 'src/renderer/main.tsx')
 
-describe("ThankYouAnimationHost contract", () => {
-  it("is fullscreen overlay dismissible by click-anywhere, Esc, and tier auto-timeout", async () => {
-    const source = await fs.readFile(hostPath, "utf8")
+describe('ThankYouAnimationHost contract', () => {
+  it('is fullscreen overlay dismissible by click-anywhere, Esc, and tier auto-timeout', async () => {
+    const source = await fs.readFile(hostPath, 'utf8')
 
     assert.match(source, /fixed inset-0/)
     assert.match(source, /Escape/)
@@ -21,8 +21,8 @@ describe("ThankYouAnimationHost contract", () => {
     assert.doesNotMatch(source, /thank-you-animation-close/)
   })
 
-  it("centers copy without level labels and uses gratitude message keys", async () => {
-    const [hostSource, variantSource] = await Promise.all([fs.readFile(hostPath, "utf8"), fs.readFile(variantPath, "utf8")])
+  it('centers copy without level labels and uses gratitude message keys', async () => {
+    const [hostSource, variantSource] = await Promise.all([fs.readFile(hostPath, 'utf8'), fs.readFile(variantPath, 'utf8')])
 
     assert.match(variantSource, /items-center justify-center/)
     assert.doesNotMatch(variantSource, /tier ·|variant-label|v\{variantId/)
@@ -31,8 +31,8 @@ describe("ThankYouAnimationHost contract", () => {
     assert.doesNotMatch(hostSource, /noPrivilege/)
   })
 
-  it("is mounted once in renderer shell", async () => {
-    const source = await fs.readFile(mainPath, "utf8")
+  it('is mounted once in renderer shell', async () => {
+    const source = await fs.readFile(mainPath, 'utf8')
 
     assert.match(source, /ThankYouAnimationHost/)
     assert.match(source, /from '\.\/components\/thank-you'/)

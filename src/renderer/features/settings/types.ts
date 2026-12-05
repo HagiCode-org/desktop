@@ -1,8 +1,8 @@
-import type { LucideIcon } from "lucide-react"
-import type { ComponentType } from "react"
-import type { DistributionModeState } from "../../../types/distribution-mode"
+import type { LucideIcon } from 'lucide-react'
+import type { ComponentType } from 'react'
+import type { DistributionModeState } from '../../../types/distribution-mode'
 
-export type SettingsTabId = "notification" | "onboarding" | "updates" | "runtimeData" | "debugOptions" | "region" | "language"
+export type SettingsTabId = 'notification' | 'onboarding' | 'updates' | 'runtimeData' | 'debugOptions' | 'region' | 'language'
 
 export interface SettingsTabComponentProps {
   distributionState: DistributionModeState

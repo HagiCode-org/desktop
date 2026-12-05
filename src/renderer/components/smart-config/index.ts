@@ -1,1 +1,1 @@
-export { SmartConfigTab, default } from "./SmartConfigTab"
+export { SmartConfigTab, default } from './SmartConfigTab'

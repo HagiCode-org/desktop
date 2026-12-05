@@ -1,4 +1,4 @@
-import type { TelemetryCatalogEventName, TelemetryEventProperties } from "../shared/telemetry-events.js"
+import type { TelemetryCatalogEventName, TelemetryEventProperties } from '../shared/telemetry-events.js'
 
 type TelemetryBridge = NonNullable<typeof window.electronAPI.cloudTelemetry>
 
@@ -21,10 +21,10 @@ export function installRendererTelemetry(): () => void {
   const onRejection = () => {
     void telemetry.error()
   }
-  window.addEventListener("error", onError)
-  window.addEventListener("unhandledrejection", onRejection)
+  window.addEventListener('error', onError)
+  window.addEventListener('unhandledrejection', onRejection)
   return () => {
-    window.removeEventListener("error", onError)
-    window.removeEventListener("unhandledrejection", onRejection)
+    window.removeEventListener('error', onError)
+    window.removeEventListener('unhandledrejection', onRejection)
   }
 }

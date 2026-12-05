@@ -1,11 +1,11 @@
-import { useTranslation } from "react-i18next"
-import { ExternalLink } from "lucide-react"
-import type { ManagedNpmPackageStatusSnapshot } from "../../../types/dependency-management.js"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { cn } from "@/lib/utils"
+import { useTranslation } from 'react-i18next'
+import { ExternalLink } from 'lucide-react'
+import type { ManagedNpmPackageStatusSnapshot } from '../../../types/dependency-management.js'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { cn } from '@/lib/utils'
 import {
   getManagedPackageDisplayStatus,
   getManagedPackageRequiredVersion,
@@ -15,10 +15,10 @@ import {
   isPackageSelectable,
   managedPackageRowClassName,
   packageBadgeVariant,
-} from "./dependencyManagementPageModel"
+} from './dependencyManagementPageModel'
 
 export function NpmPackageTable({
-  titleKey = "dependencyManagement.packageTable.title",
+  titleKey = 'dependencyManagement.packageTable.title',
   packages,
   highlightedPackageIds = [],
   selectedIds,
@@ -30,7 +30,7 @@ export function NpmPackageTable({
   selectedIds: string[]
   onSelectionChange: (ids: string[]) => void
 }) {
-  const { t } = useTranslation(["common", "components"])
+  const { t } = useTranslation(['common', 'components'])
   const highlighted = new Set(highlightedPackageIds)
   const toggleSelection = (item: ManagedNpmPackageStatusSnapshot) => {
     if (!isPackageSelectable(item)) return
@@ -49,11 +49,11 @@ export function NpmPackageTable({
           <TableHeader>
             <TableRow>
               <TableHead className="w-12" />
-              <TableHead className="min-w-[200px]">{t("dependencyManagement.packageTable.tool")}</TableHead>
-              <TableHead>{t("dependencyManagement.package.category")}</TableHead>
-              <TableHead className="min-w-[200px]">{t("dependencyManagement.package.version")}</TableHead>
-              <TableHead className="min-w-[160px]">{t("dependencyManagement.package.packageName")}</TableHead>
-              <TableHead className="min-w-[160px]">{t("dependencyManagement.package.links")}</TableHead>
+              <TableHead className="min-w-[200px]">{t('dependencyManagement.packageTable.tool')}</TableHead>
+              <TableHead>{t('dependencyManagement.package.category')}</TableHead>
+              <TableHead className="min-w-[200px]">{t('dependencyManagement.package.version')}</TableHead>
+              <TableHead className="min-w-[160px]">{t('dependencyManagement.package.packageName')}</TableHead>
+              <TableHead className="min-w-[160px]">{t('dependencyManagement.package.links')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -72,17 +72,17 @@ export function NpmPackageTable({
                   aria-disabled={!selectable}
                   onClick={() => toggleSelection(item)}
                   onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
+                    if (event.key === 'Enter' || event.key === ' ') {
                       event.preventDefault()
                       toggleSelection(item)
                     }
                   }}
                   className={cn(
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                    selectable ? "cursor-pointer" : "cursor-not-allowed opacity-80",
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                    selectable ? 'cursor-pointer' : 'cursor-not-allowed opacity-80',
                     managedPackageRowClassName(item),
-                    selected && "bg-primary/10",
-                    highlighted.has(item.id) && "ring-1 ring-inset ring-warning/50",
+                    selected && 'bg-primary/10',
+                    highlighted.has(item.id) && 'ring-1 ring-inset ring-warning/50',
                   )}
                 >
                   <TableCell className="align-top">
@@ -104,7 +104,7 @@ export function NpmPackageTable({
                       {selectable ? (
                         <Badge variant={packageBadgeVariant(item)}>{t(`dependencyManagement.packageStatus.${status}`)}</Badge>
                       ) : (
-                        <Badge variant="destructive">{t("dependencyManagement.packageStatus.requirementsUnavailable")}</Badge>
+                        <Badge variant="destructive">{t('dependencyManagement.packageStatus.requirementsUnavailable')}</Badge>
                       )}
                     </div>
                     {selectable ? null : <div className="mt-1 text-xs text-destructive">{t(getRequirementsUnavailableNoticeKey(item.definition))}</div>}
@@ -115,23 +115,23 @@ export function NpmPackageTable({
                     </Badge>
                   </TableCell>
                   <TableCell className="align-top">
-                    <div>{item.version ?? t("dependencyManagement.unavailable")}</div>
+                    <div>{item.version ?? t('dependencyManagement.unavailable')}</div>
                     {isManagedPackageOutdated(item) ? (
                       <div className="text-xs text-warning">
-                        {t("dependencyManagement.package.versionMismatch", {
-                          current: item.version ?? t("dependencyManagement.unavailable"),
+                        {t('dependencyManagement.package.versionMismatch', {
+                          current: item.version ?? t('dependencyManagement.unavailable'),
                           required: requiredVersion ?? item.definition.installSpec,
                         })}
                       </div>
                     ) : null}
                     {requiredVersion ? (
                       <div className="text-xs text-muted-foreground">
-                        {t("dependencyManagement.package.minimumVersion")}: {requiredVersion}
+                        {t('dependencyManagement.package.minimumVersion')}: {requiredVersion}
                       </div>
                     ) : null}
                     {recommended ? (
                       <div className="text-xs text-muted-foreground">
-                        {t("dependencyManagement.package.recommendedVersion")}: {recommended}
+                        {t('dependencyManagement.package.recommendedVersion')}: {recommended}
                       </div>
                     ) : null}
                   </TableCell>

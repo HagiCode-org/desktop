@@ -1,17 +1,17 @@
-import assert from "node:assert/strict"
-import fs from "node:fs/promises"
-import path from "node:path"
-import { describe, it } from "node:test"
+import assert from 'node:assert/strict'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { describe, it } from 'node:test'
 
-const typesPath = path.resolve(process.cwd(), "src/types/onboarding.ts")
-const slicePath = path.resolve(process.cwd(), "src/renderer/store/slices/onboardingSlice.ts")
-const wizardPath = path.resolve(process.cwd(), "src/renderer/components/onboarding/OnboardingWizard.tsx")
-const stepPath = path.resolve(process.cwd(), "src/renderer/components/onboarding/steps/LanguageSelectionStep.tsx")
-const desktopLanguagesPath = path.resolve(process.cwd(), "src/shared/desktop-languages.ts")
+const typesPath = path.resolve(process.cwd(), 'src/types/onboarding.ts')
+const slicePath = path.resolve(process.cwd(), 'src/renderer/store/slices/onboardingSlice.ts')
+const wizardPath = path.resolve(process.cwd(), 'src/renderer/components/onboarding/OnboardingWizard.tsx')
+const stepPath = path.resolve(process.cwd(), 'src/renderer/components/onboarding/steps/LanguageSelectionStep.tsx')
+const desktopLanguagesPath = path.resolve(process.cwd(), 'src/shared/desktop-languages.ts')
 
-describe("onboarding language selection renderer wiring", () => {
-  it("defines language selection as the first onboarding step in every sequence", async () => {
-    const [typesSource, sliceSource] = await Promise.all([fs.readFile(typesPath, "utf8"), fs.readFile(slicePath, "utf8")])
+describe('onboarding language selection renderer wiring', () => {
+  it('defines language selection as the first onboarding step in every sequence', async () => {
+    const [typesSource, sliceSource] = await Promise.all([fs.readFile(typesPath, 'utf8'), fs.readFile(slicePath, 'utf8')])
 
     assert.match(typesSource, /LanguageSelection = 0/)
     assert.match(sliceSource, /const fullSequence = \[\s*OnboardingStep\.LanguageSelection,/)
@@ -19,8 +19,8 @@ describe("onboarding language selection renderer wiring", () => {
     assert.match(sliceSource, /state\.currentStep = OnboardingStep\.LanguageSelection/)
   })
 
-  it("renders the first step from the shared Desktop language catalog and localized action labels", async () => {
-    const [wizardSource, stepSource, desktopLanguagesSource] = await Promise.all([fs.readFile(wizardPath, "utf8"), fs.readFile(stepPath, "utf8"), fs.readFile(desktopLanguagesPath, "utf8")])
+  it('renders the first step from the shared Desktop language catalog and localized action labels', async () => {
+    const [wizardSource, stepSource, desktopLanguagesSource] = await Promise.all([fs.readFile(wizardPath, 'utf8'), fs.readFile(stepPath, 'utf8'), fs.readFile(desktopLanguagesPath, 'utf8')])
 
     assert.match(wizardSource, /case OnboardingStep\.LanguageSelection:/)
     assert.match(wizardSource, /<LanguageSelectionStep/)
@@ -32,7 +32,7 @@ describe("onboarding language selection renderer wiring", () => {
     assert.match(wizardSource, /<div className="flex min-h-0 flex-1 flex-col">/)
     assert.match(wizardSource, /<div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-6">\{renderStep\(\)\}<\/div>/)
     assert.match(wizardSource, /<div className="sticky bottom-0 flex-shrink-0 bg-card">/)
-    assert.match(wizardSource, /const skipLabel = currentStep === OnboardingStep\.Welcome \? t\('welcome\.skip'\) : undefined;/)
+    assert.match(wizardSource, /const skipLabel = currentStep === OnboardingStep\.Welcome \? t\('welcome\.skip'\) : undefined/)
     assert.match(wizardSource, /t\('actions\.continueWithLanguage'/)
     assert.match(stepSource, /DESKTOP_LANGUAGES\.map/)
     assert.match(stepSource, /DEFAULT_DESKTOP_LANGUAGE/)
@@ -44,13 +44,13 @@ describe("onboarding language selection renderer wiring", () => {
     assert.match(desktopLanguagesSource, /export const DESKTOP_LANGUAGES/)
   })
 
-  it("blocks advancement when Desktop language persistence fails and exposes retryable state", async () => {
-    const wizardSource = await fs.readFile(wizardPath, "utf8")
+  it('blocks advancement when Desktop language persistence fails and exposes retryable state', async () => {
+    const wizardSource = await fs.readFile(wizardPath, 'utf8')
 
-    assert.match(wizardSource, /await dispatch\(changeLanguage\(selectedLanguage\)\)\.unwrap\(\);/)
-    assert.match(wizardSource, /setLanguageStepPending\(true\);/)
-    assert.match(wizardSource, /setLanguageStepError\(null\);/)
-    assert.match(wizardSource, /setLanguageStepError\(error instanceof Error \? error\.message : 'Failed to save language'\);/)
+    assert.match(wizardSource, /await dispatch\(changeLanguage\(selectedLanguage\)\)\.unwrap\(\)/)
+    assert.match(wizardSource, /setLanguageStepPending\(true\)/)
+    assert.match(wizardSource, /setLanguageStepError\(null\)/)
+    assert.match(wizardSource, /setLanguageStepError\(error instanceof Error \? error\.message : 'Failed to save language'\)/)
     assert.match(wizardSource, /const effectiveCanGoNext = currentStep === OnboardingStep\.LanguageSelection/)
   })
 })

@@ -1,7 +1,7 @@
-import { BellRing, Bug, Languages, Rocket, Upload, HardDrive, MapPin } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
-import type { DistributionModeState } from "../../../../types/distribution-mode"
-import type { SettingsTabConfig, SettingsTabId } from "../types"
+import { BellRing, Bug, Languages, Rocket, Upload, HardDrive, MapPin } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import type { DistributionModeState } from '../../../../types/distribution-mode'
+import type { SettingsTabConfig, SettingsTabId } from '../types'
 
 interface UseSettingsTabOptions {
   distributionState: DistributionModeState
@@ -11,57 +11,57 @@ export function useSettingsTab({ distributionState }: UseSettingsTabOptions) {
   const tabs = useMemo<SettingsTabConfig[]>(() => {
     const baseTabs: SettingsTabConfig[] = [
       {
-        id: "notification",
-        labelKey: "settings.tabs.notification",
+        id: 'notification',
+        labelKey: 'settings.tabs.notification',
         icon: BellRing,
-        loader: () => import("../components/tabs/NotificationTab").then((module) => ({ default: module.NotificationTab })),
+        loader: () => import('../components/tabs/NotificationTab').then((module) => ({ default: module.NotificationTab })),
       },
       {
-        id: "onboarding",
-        labelKey: "settings.tabs.onboarding",
+        id: 'onboarding',
+        labelKey: 'settings.tabs.onboarding',
         icon: Rocket,
-        loader: () => import("../components/tabs/builtInTabs").then((module) => ({ default: module.OnboardingSettingsTab })),
+        loader: () => import('../components/tabs/builtInTabs').then((module) => ({ default: module.OnboardingSettingsTab })),
       },
       {
-        id: "updates",
-        labelKey: "settings.tabs.updates",
+        id: 'updates',
+        labelKey: 'settings.tabs.updates',
         icon: Upload,
-        loader: () => import("../components/tabs/builtInTabs").then((module) => ({ default: module.VersionUpdateSettingsTab })),
+        loader: () => import('../components/tabs/builtInTabs').then((module) => ({ default: module.VersionUpdateSettingsTab })),
       },
       {
-        id: "runtimeData",
-        labelKey: "settings.tabs.runtimeData",
+        id: 'runtimeData',
+        labelKey: 'settings.tabs.runtimeData',
         icon: HardDrive,
-        loader: () => import("../components/tabs/builtInTabs").then((module) => ({ default: module.RuntimeDataSettingsTab })),
+        loader: () => import('../components/tabs/builtInTabs').then((module) => ({ default: module.RuntimeDataSettingsTab })),
       },
       {
-        id: "debugOptions",
-        labelKey: "settings.tabs.debugOptions",
+        id: 'debugOptions',
+        labelKey: 'settings.tabs.debugOptions',
         icon: Bug,
-        loader: () => import("../components/tabs/builtInTabs").then((module) => ({ default: module.DebugOptionsSettingsTab })),
+        loader: () => import('../components/tabs/builtInTabs').then((module) => ({ default: module.DebugOptionsSettingsTab })),
       },
       {
-        id: "region",
-        labelKey: "settings.tabs.region",
+        id: 'region',
+        labelKey: 'settings.tabs.region',
         icon: MapPin,
-        loader: () => import("../components/tabs/RegionTab").then((module) => ({ default: module.RegionTab })),
+        loader: () => import('../components/tabs/RegionTab').then((module) => ({ default: module.RegionTab })),
       },
       {
-        id: "language",
-        labelKey: "settings.tabs.language",
+        id: 'language',
+        labelKey: 'settings.tabs.language',
         icon: Languages,
-        loader: () => import("../components/tabs/builtInTabs").then((module) => ({ default: module.LanguageSettingsTab })),
+        loader: () => import('../components/tabs/builtInTabs').then((module) => ({ default: module.LanguageSettingsTab })),
       },
     ]
 
     return baseTabs
   }, [])
 
-  const [activeTab, setActiveTab] = useState<SettingsTabId>(tabs[0]?.id ?? "notification")
+  const [activeTab, setActiveTab] = useState<SettingsTabId>(tabs[0]?.id ?? 'notification')
 
   useEffect(() => {
     if (!tabs.some((tab) => tab.id === activeTab)) {
-      setActiveTab(tabs[0]?.id ?? "notification")
+      setActiveTab(tabs[0]?.id ?? 'notification')
     }
   }, [activeTab, tabs])
 

@@ -1,5 +1,5 @@
-import { PackageSourceSelector } from "@/components/PackageSourceSelector"
-import type { VersionManagementTabProps } from "../types"
+import { PackageSourceSelector } from '@/components/PackageSourceSelector'
+import type { VersionManagementTabProps } from '../types'
 
 export default function SourceManagementTab(_props: VersionManagementTabProps) {
   return (

@@ -5,12 +5,12 @@
 //   - installProgress forced to null when the outcome is processed: all three outcomes drop the event (fail).
 //   - source-fallback progress followed by a switching event: mode is reported as http-direct (fail).
 // After the 6.2 fix every case below must emit exactly one event with the mode the download actually used.
-import assert from "node:assert/strict"
-import { register } from "node:module"
-import { after, before, beforeEach, describe, it } from "node:test"
-import { configureStore } from "@reduxjs/toolkit"
-import webServiceReducer, { setInstallProgress, type InstallProgress } from "../slices/webServiceSlice.js"
-import type { InstallWebServicePackageResult } from "../../../types/version-install.js"
+import assert from 'node:assert/strict'
+import { register } from 'node:module'
+import { after, before, beforeEach, describe, it } from 'node:test'
+import { configureStore } from '@reduxjs/toolkit'
+import webServiceReducer, { setInstallProgress, type InstallProgress } from '../slices/webServiceSlice.js'
+import type { InstallWebServicePackageResult } from '../../../types/version-install.js'
 
 // The thunk imports '../../i18n' (a directory) and extensionless sibling modules, which Node ESM cannot
 // resolve through the TS source loader. This hook stubs the i18n import and appends '.ts' to extensionless
@@ -35,12 +35,12 @@ export async function resolve(specifier, context, nextResolve) {
 `
 register(`data:text/javascript,${encodeURIComponent(i18nStubHook)}`)
 
-type Thunks = typeof import("../thunks/webServiceThunks.js")
+type Thunks = typeof import('../thunks/webServiceThunks.js')
 
 let thunks: Thunks
 
 before(async () => {
-  thunks = await import("../thunks/webServiceThunks.js")
+  thunks = await import('../thunks/webServiceThunks.js')
 })
 
 interface Emitted {
@@ -48,7 +48,7 @@ interface Emitted {
   properties: Record<string, unknown>
 }
 
-type Outcome = "success" | "failure" | "throw"
+type Outcome = 'success' | 'failure' | 'throw'
 
 interface Scenario {
   outcome: Outcome
@@ -57,39 +57,39 @@ interface Scenario {
 }
 
 const httpDirectProgress: InstallProgress = {
-  stage: "downloading",
-  mode: "http-direct",
+  stage: 'downloading',
+  mode: 'http-direct',
   current: 1,
   total: 2,
   percentage: 50,
-  message: "direct-http",
+  message: 'direct-http',
 }
 
 const httpDirectVerifying: InstallProgress = {
-  stage: "verifying",
-  mode: "http-direct",
+  stage: 'verifying',
+  mode: 'http-direct',
   current: 2,
   total: 2,
   percentage: 90,
-  message: "sha256-verifying",
+  message: 'sha256-verifying',
 }
 
 const sourceFallbackProgress: InstallProgress = {
-  stage: "downloading",
-  mode: "source-fallback",
+  stage: 'downloading',
+  mode: 'source-fallback',
   current: 1,
   total: 2,
   percentage: 40,
-  message: "source-fallback-active",
+  message: 'source-fallback-active',
 }
 
 const switchingProgress: InstallProgress = {
-  stage: "switching",
-  mode: "http-direct",
+  stage: 'switching',
+  mode: 'http-direct',
   current: 95,
   total: 100,
   percentage: 95,
-  message: "switching-active-version",
+  message: 'switching-active-version',
 }
 
 function setupRun(scenario: Scenario) {
@@ -110,17 +110,17 @@ function setupRun(scenario: Scenario) {
       if (scenario.forceNullProgress) {
         store.dispatch(setInstallProgress(null))
       }
-      if (scenario.outcome === "throw") {
-        throw new Error("install transport failed")
+      if (scenario.outcome === 'throw') {
+        throw new Error('install transport failed')
       }
       return {
-        success: scenario.outcome === "success",
+        success: scenario.outcome === 'success',
         autoSwitched: false,
         activeVersionId: null,
       }
     },
-    checkPackageInstallation: async () => ({ installed: true, version: "1.2.3" }),
-    getWebServiceVersion: async () => "1.2.3",
+    checkPackageInstallation: async () => ({ installed: true, version: '1.2.3' }),
+    getWebServiceVersion: async () => '1.2.3',
     versionGetActive: async () => null,
     cloudTelemetry: {
       event: async (name: string, properties: Record<string, unknown>) => {
@@ -137,7 +137,7 @@ function setupRun(scenario: Scenario) {
     store.dispatch(
       setInstallProgress({
         ...progress,
-        percentage: typeof progress.percentage === "number" ? progress.percentage : 0,
+        percentage: typeof progress.percentage === 'number' ? progress.percentage : 0,
         message: progress.message || progress.stage,
       }),
     )
@@ -147,10 +147,10 @@ function setupRun(scenario: Scenario) {
 }
 
 function versionInstallEvents(emitted: Emitted[]): Emitted[] {
-  return emitted.filter((entry) => entry.name === "version_install_finished")
+  return emitted.filter((entry) => entry.name === 'version_install_finished')
 }
 
-describe("installWebServicePackage version_install_finished telemetry", () => {
+describe('installWebServicePackage version_install_finished telemetry', () => {
   beforeEach(() => {
     ;(globalThis as { window?: unknown }).window = undefined
   })
@@ -161,50 +161,50 @@ describe("installWebServicePackage version_install_finished telemetry", () => {
 
   const cases: Array<{ name: string; scenario: Scenario; expectedStatus: string; expectedMode: string }> = [
     {
-      name: "success with normal progress state",
-      scenario: { outcome: "success", forceNullProgress: false, progressEvents: [httpDirectProgress, httpDirectVerifying] },
-      expectedStatus: "success",
-      expectedMode: "http-direct",
+      name: 'success with normal progress state',
+      scenario: { outcome: 'success', forceNullProgress: false, progressEvents: [httpDirectProgress, httpDirectVerifying] },
+      expectedStatus: 'success',
+      expectedMode: 'http-direct',
     },
     {
-      name: "failure with normal progress state",
-      scenario: { outcome: "failure", forceNullProgress: false, progressEvents: [httpDirectProgress] },
-      expectedStatus: "failure",
-      expectedMode: "http-direct",
+      name: 'failure with normal progress state',
+      scenario: { outcome: 'failure', forceNullProgress: false, progressEvents: [httpDirectProgress] },
+      expectedStatus: 'failure',
+      expectedMode: 'http-direct',
     },
     {
-      name: "thrown error with normal progress state",
-      scenario: { outcome: "throw", forceNullProgress: false, progressEvents: [httpDirectProgress] },
-      expectedStatus: "failure",
-      expectedMode: "http-direct",
+      name: 'thrown error with normal progress state',
+      scenario: { outcome: 'throw', forceNullProgress: false, progressEvents: [httpDirectProgress] },
+      expectedStatus: 'failure',
+      expectedMode: 'http-direct',
     },
     {
-      name: "success when installProgress is null at outcome",
-      scenario: { outcome: "success", forceNullProgress: true, progressEvents: [httpDirectProgress] },
-      expectedStatus: "success",
-      expectedMode: "http-direct",
+      name: 'success when installProgress is null at outcome',
+      scenario: { outcome: 'success', forceNullProgress: true, progressEvents: [httpDirectProgress] },
+      expectedStatus: 'success',
+      expectedMode: 'http-direct',
     },
     {
-      name: "failure when installProgress is null at outcome",
-      scenario: { outcome: "failure", forceNullProgress: true, progressEvents: [httpDirectProgress] },
-      expectedStatus: "failure",
-      expectedMode: "http-direct",
+      name: 'failure when installProgress is null at outcome',
+      scenario: { outcome: 'failure', forceNullProgress: true, progressEvents: [httpDirectProgress] },
+      expectedStatus: 'failure',
+      expectedMode: 'http-direct',
     },
     {
-      name: "thrown error when installProgress is null at outcome",
-      scenario: { outcome: "throw", forceNullProgress: true, progressEvents: [httpDirectProgress] },
-      expectedStatus: "failure",
-      expectedMode: "http-direct",
+      name: 'thrown error when installProgress is null at outcome',
+      scenario: { outcome: 'throw', forceNullProgress: true, progressEvents: [httpDirectProgress] },
+      expectedStatus: 'failure',
+      expectedMode: 'http-direct',
     },
     {
-      name: "source-fallback download followed by a switching event reports source-fallback",
+      name: 'source-fallback download followed by a switching event reports source-fallback',
       scenario: {
-        outcome: "success",
+        outcome: 'success',
         forceNullProgress: false,
         progressEvents: [sourceFallbackProgress, switchingProgress],
       },
-      expectedStatus: "success",
-      expectedMode: "source-fallback",
+      expectedStatus: 'success',
+      expectedMode: 'source-fallback',
     },
   ]
 
@@ -212,13 +212,13 @@ describe("installWebServicePackage version_install_finished telemetry", () => {
     it(`emits exactly one version_install_finished: ${testCase.name}`, async () => {
       const { store, emitted } = setupRun(testCase.scenario)
 
-      await store.dispatch(thunks.installWebServicePackage("1.2.3"))
+      await store.dispatch(thunks.installWebServicePackage('1.2.3'))
 
       const finished = versionInstallEvents(emitted)
       assert.equal(finished.length, 1, `expected one version_install_finished, got ${finished.length}`)
       assert.equal(finished[0].properties.status, testCase.expectedStatus)
       assert.equal(finished[0].properties.mode, testCase.expectedMode)
-      assert.equal(typeof finished[0].properties.duration, "number")
+      assert.equal(typeof finished[0].properties.duration, 'number')
     })
   }
 })

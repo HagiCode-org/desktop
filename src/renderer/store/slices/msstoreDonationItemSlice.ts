@@ -1,11 +1,11 @@
-import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit"
+import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import type {
   MsstoreDonationItemBridge,
   MsstoreDonationItemPurchaseRequest,
   MsstoreDonationItemPurchaseResult,
   MsstoreDonationItemState,
   MsstoreDonationTipTierId,
-} from "../../../types/msstore-donation-item.js"
+} from '../../../types/msstore-donation-item.js'
 
 declare global {
   interface Window {
@@ -16,9 +16,9 @@ declare global {
 }
 
 export type ThankYouAnimationSession =
-  | { status: "idle" }
+  | { status: 'idle' }
   | {
-      status: "playing"
+      status: 'playing'
       tier: MsstoreDonationTipTierId
       variantId: number
     }
@@ -36,12 +36,12 @@ export interface MsstoreDonationItemSliceState {
 function getBridge(): MsstoreDonationItemBridge {
   const bridge = window.electronAPI?.msstoreDonationItem
   if (!bridge) {
-    throw new Error("MS Store donation item feature is unavailable in this Desktop runtime.")
+    throw new Error('MS Store donation item feature is unavailable in this Desktop runtime.')
   }
   return bridge
 }
 
-export const loadMsstoreDonationItemState = createAsyncThunk("msstoreDonationItem/loadState", async (_, { rejectWithValue }) => {
+export const loadMsstoreDonationItemState = createAsyncThunk('msstoreDonationItem/loadState', async (_, { rejectWithValue }) => {
   try {
     return await getBridge().getState()
   } catch (error) {
@@ -49,7 +49,7 @@ export const loadMsstoreDonationItemState = createAsyncThunk("msstoreDonationIte
   }
 })
 
-export const purchaseMsstoreDonationItem = createAsyncThunk("msstoreDonationItem/purchase", async (input: MsstoreDonationItemPurchaseRequest, { rejectWithValue }) => {
+export const purchaseMsstoreDonationItem = createAsyncThunk('msstoreDonationItem/purchase', async (input: MsstoreDonationItemPurchaseRequest, { rejectWithValue }) => {
   try {
     return await getBridge().purchase(input)
   } catch (error) {
@@ -57,7 +57,7 @@ export const purchaseMsstoreDonationItem = createAsyncThunk("msstoreDonationItem
   }
 })
 
-export const dismissMsstoreDonationItem = createAsyncThunk("msstoreDonationItem/dismiss", async (_, { rejectWithValue }) => {
+export const dismissMsstoreDonationItem = createAsyncThunk('msstoreDonationItem/dismiss', async (_, { rejectWithValue }) => {
   try {
     return await getBridge().dismiss()
   } catch (error) {
@@ -72,11 +72,11 @@ const initialState: MsstoreDonationItemSliceState = {
   isPurchasing: false,
   isDismissing: false,
   error: null,
-  thankYouAnimation: { status: "idle" },
+  thankYouAnimation: { status: 'idle' },
 }
 
 const msstoreDonationItemSlice = createSlice({
-  name: "msstoreDonationItem",
+  name: 'msstoreDonationItem',
   initialState,
   reducers: {
     setMsstoreDonationItemState(state, action: PayloadAction<MsstoreDonationItemState>) {
@@ -85,13 +85,13 @@ const msstoreDonationItemSlice = createSlice({
     },
     openThankYouAnimation(state, action: PayloadAction<{ tier: MsstoreDonationTipTierId; variantId: number }>) {
       state.thankYouAnimation = {
-        status: "playing",
+        status: 'playing',
         tier: action.payload.tier,
         variantId: action.payload.variantId,
       }
     },
     closeThankYouAnimation(state) {
-      state.thankYouAnimation = { status: "idle" }
+      state.thankYouAnimation = { status: 'idle' }
     },
   },
   extraReducers: (builder) => {
@@ -106,7 +106,7 @@ const msstoreDonationItemSlice = createSlice({
       })
       .addCase(loadMsstoreDonationItemState.rejected, (state, action) => {
         state.isLoading = false
-        state.error = typeof action.payload === "string" ? action.payload : (action.error.message ?? "load failed")
+        state.error = typeof action.payload === 'string' ? action.payload : (action.error.message ?? 'load failed')
       })
       .addCase(purchaseMsstoreDonationItem.pending, (state) => {
         state.isPurchasing = true
@@ -120,7 +120,7 @@ const msstoreDonationItemSlice = createSlice({
           purchaseCountsByTier: action.payload.purchaseCountsByTier,
           dismissedAt: state.state?.dismissedAt,
         }
-        if (action.payload.outcome === "reconcile-failed" || action.payload.outcome === "busy") {
+        if (action.payload.outcome === 'reconcile-failed' || action.payload.outcome === 'busy') {
           state.error = action.payload.errorMessage ?? action.payload.errorCode ?? action.payload.outcome
         } else {
           state.error = null
@@ -128,7 +128,7 @@ const msstoreDonationItemSlice = createSlice({
       })
       .addCase(purchaseMsstoreDonationItem.rejected, (state, action) => {
         state.isPurchasing = false
-        state.error = typeof action.payload === "string" ? action.payload : (action.error.message ?? "purchase failed")
+        state.error = typeof action.payload === 'string' ? action.payload : (action.error.message ?? 'purchase failed')
       })
       .addCase(dismissMsstoreDonationItem.pending, (state) => {
         state.isDismissing = true
@@ -140,7 +140,7 @@ const msstoreDonationItemSlice = createSlice({
       })
       .addCase(dismissMsstoreDonationItem.rejected, (state, action) => {
         state.isDismissing = false
-        state.error = typeof action.payload === "string" ? action.payload : (action.error.message ?? "dismiss failed")
+        state.error = typeof action.payload === 'string' ? action.payload : (action.error.message ?? 'dismiss failed')
       })
   },
 })

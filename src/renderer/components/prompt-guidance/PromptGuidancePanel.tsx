@@ -1,17 +1,17 @@
-import { useMemo, useState } from "react"
-import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
-import { AlertCircle, Clipboard, ExternalLink, Loader2, RefreshCw, Sparkles, TerminalSquare } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import type { PromptGuidanceResponse } from "../../../types/prompt-guidance.js"
-import { writeTextToClipboard } from "../../lib/clipboard.js"
-import { copyPromptContent, formatPromptGuidanceError, orderPromptGuidanceTools } from "./promptGuidanceModel.js"
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { AlertCircle, Clipboard, ExternalLink, Loader2, RefreshCw, Sparkles, TerminalSquare } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import type { PromptGuidanceResponse } from '../../../types/prompt-guidance.js'
+import { writeTextToClipboard } from '../../lib/clipboard.js'
+import { copyPromptContent, formatPromptGuidanceError, orderPromptGuidanceTools } from './promptGuidanceModel.js'
 
-type PromptGuidanceStatus = "idle" | "loading" | "resolved"
+type PromptGuidanceStatus = 'idle' | 'loading' | 'resolved'
 
 interface PromptGuidancePanelProps {
   title: string
@@ -30,7 +30,7 @@ declare global {
 }
 
 export function PromptGuidancePanel({ title, guidance, status, onRefresh, compact = false }: PromptGuidancePanelProps) {
-  const { t } = useTranslation("prompt-guidance")
+  const { t } = useTranslation('prompt-guidance')
   const [isCopying, setIsCopying] = useState(false)
   const [isOpeningDocs, setIsOpeningDocs] = useState<string | null>(null)
 
@@ -43,10 +43,10 @@ export function PromptGuidancePanel({ title, guidance, status, onRefresh, compac
 
   const steps = useMemo(
     () => [
-      t("steps.openTool"),
-      t("steps.copyPrompt"),
-      guidance?.suggestedWorkingDirectory ? t("steps.runFromDirectory", { path: guidance.suggestedWorkingDirectory }) : t("steps.runFromCurrentDirectory"),
-      t("steps.returnToDesktop"),
+      t('steps.openTool'),
+      t('steps.copyPrompt'),
+      guidance?.suggestedWorkingDirectory ? t('steps.runFromDirectory', { path: guidance.suggestedWorkingDirectory }) : t('steps.runFromCurrentDirectory'),
+      t('steps.returnToDesktop'),
     ],
     [guidance?.suggestedWorkingDirectory, t],
   )
@@ -54,19 +54,19 @@ export function PromptGuidancePanel({ title, guidance, status, onRefresh, compac
   const guidanceErrorMessage =
     guidance && !guidance.success
       ? formatPromptGuidanceError(guidance, {
-          defaultMessage: t("errors.defaultMessage"),
-          promptNotFound: t("errors.promptNotFound"),
-          resolverUnavailable: t("errors.resolverUnavailable"),
-          managerUnavailable: t("errors.managerUnavailable"),
-          promptLoadFailed: t("errors.promptLoadFailed"),
-          promptReadFailed: t("errors.promptReadFailed"),
-          diagnosticPrefix: t("errors.diagnosticPrefix"),
+          defaultMessage: t('errors.defaultMessage'),
+          promptNotFound: t('errors.promptNotFound'),
+          resolverUnavailable: t('errors.resolverUnavailable'),
+          managerUnavailable: t('errors.managerUnavailable'),
+          promptLoadFailed: t('errors.promptLoadFailed'),
+          promptReadFailed: t('errors.promptReadFailed'),
+          diagnosticPrefix: t('errors.diagnosticPrefix'),
         })
       : null
 
   const handleCopy = async () => {
     if (!guidance || !guidance.success) {
-      toast.error(t("copy.failed"))
+      toast.error(t('copy.failed'))
       return
     }
 
@@ -75,9 +75,9 @@ export function PromptGuidancePanel({ title, guidance, status, onRefresh, compac
     setIsCopying(false)
 
     if (result.success) {
-      toast.success(t("copy.success"))
+      toast.success(t('copy.success'))
     } else {
-      toast.error(result.error ? t("copy.failedWithReason", { error: result.error }) : t("copy.failed"))
+      toast.error(result.error ? t('copy.failedWithReason', { error: result.error }) : t('copy.failed'))
     }
   }
 
@@ -87,13 +87,13 @@ export function PromptGuidancePanel({ title, guidance, status, onRefresh, compac
     setIsOpeningDocs(null)
 
     if (!result.success) {
-      toast.error(result.error || t("docs.failed"))
+      toast.error(result.error || t('docs.failed'))
     }
   }
 
   return (
-    <Card className={compact ? "border-border/80 shadow-sm" : "border-border/80 shadow-md"}>
-      <CardHeader className={compact ? "pb-3" : "pb-4"}>
+    <Card className={compact ? 'border-border/80 shadow-sm' : 'border-border/80 shadow-md'}>
+      <CardHeader className={compact ? 'pb-3' : 'pb-4'}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <CardTitle className="flex items-center gap-2">
@@ -101,16 +101,16 @@ export function PromptGuidancePanel({ title, guidance, status, onRefresh, compac
               {title}
             </CardTitle>
           </div>
-          <Button variant="outline" size="sm" onClick={() => void onRefresh()} disabled={status === "loading"}>
-            {status === "loading" ? (
+          <Button variant="outline" size="sm" onClick={() => void onRefresh()} disabled={status === 'loading'}>
+            {status === 'loading' ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {t("actions.loading")}
+                {t('actions.loading')}
               </>
             ) : (
               <>
                 <RefreshCw className="mr-2 h-4 w-4" />
-                {t("actions.refresh")}
+                {t('actions.refresh')}
               </>
             )}
           </Button>
@@ -118,19 +118,19 @@ export function PromptGuidancePanel({ title, guidance, status, onRefresh, compac
       </CardHeader>
 
       <CardContent className="space-y-4">
-        {status === "loading" && (
+        {status === 'loading' && (
           <div className="flex min-h-40 items-center justify-center rounded-xl border border-dashed border-border bg-muted/20">
             <div className="flex items-center gap-3 text-sm text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin text-primary" />
-              {t("loading")}
+              {t('loading')}
             </div>
           </div>
         )}
 
-        {status === "idle" && !guidance && (
+        {status === 'idle' && !guidance && (
           <div className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-muted/20 px-6 text-center">
             <TerminalSquare className="h-10 w-10 text-primary/70" />
-            <p className="max-w-xl text-sm text-muted-foreground">{t("emptyState")}</p>
+            <p className="max-w-xl text-sm text-muted-foreground">{t('emptyState')}</p>
           </div>
         )}
 
@@ -138,7 +138,7 @@ export function PromptGuidancePanel({ title, guidance, status, onRefresh, compac
           <>
             <div className="space-y-3 rounded-xl border border-border/70 bg-muted/20 p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-medium text-foreground">{t("availableTools")}</span>
+                <span className="text-sm font-medium text-foreground">{t('availableTools')}</span>
                 {orderedTools.map((tool) => (
                   <Badge key={tool.cliType} variant="secondary">
                     {tool.displayName}
@@ -159,17 +159,17 @@ export function PromptGuidancePanel({ title, guidance, status, onRefresh, compac
             {guidance.success ? (
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm font-medium text-foreground">{t("promptTitle")}</p>
+                  <p className="text-sm font-medium text-foreground">{t('promptTitle')}</p>
                   <Button size="sm" onClick={() => void handleCopy()} disabled={isCopying}>
                     {isCopying ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        {t("copy.copying")}
+                        {t('copy.copying')}
                       </>
                     ) : (
                       <>
                         <Clipboard className="mr-2 h-4 w-4" />
-                        {t("copy.button")}
+                        {t('copy.button')}
                       </>
                     )}
                   </Button>
@@ -182,7 +182,7 @@ export function PromptGuidancePanel({ title, guidance, status, onRefresh, compac
             ) : (
               <Alert variant="destructive">
                 <AlertCircle className="h-4 w-4" />
-                <AlertTitle>{t("errors.title")}</AlertTitle>
+                <AlertTitle>{t('errors.title')}</AlertTitle>
                 <AlertDescription>{guidanceErrorMessage}</AlertDescription>
               </Alert>
             )}
@@ -191,23 +191,23 @@ export function PromptGuidancePanel({ title, guidance, status, onRefresh, compac
               <div className="rounded-xl border border-border/70 bg-background/70 p-4 text-sm">
                 <div className="grid gap-2 text-muted-foreground">
                   <p>
-                    <span className="font-medium text-foreground">{t("metadata.source")}</span> {guidance.success ? t(`sources.${guidance.promptSource}`) : t("metadata.unavailable")}
+                    <span className="font-medium text-foreground">{t('metadata.source')}</span> {guidance.success ? t(`sources.${guidance.promptSource}`) : t('metadata.unavailable')}
                   </p>
                   {guidance.success && (
                     <p className="break-all">
-                      <span className="font-medium text-foreground">{t("metadata.promptPath")}</span> {guidance.promptPath}
+                      <span className="font-medium text-foreground">{t('metadata.promptPath')}</span> {guidance.promptPath}
                     </p>
                   )}
                   <p>
-                    <span className="font-medium text-foreground">{t("metadata.activeVersion")}</span> {guidance.activeVersion || t("metadata.unavailable")}
+                    <span className="font-medium text-foreground">{t('metadata.activeVersion')}</span> {guidance.activeVersion || t('metadata.unavailable')}
                   </p>
                   <p className="break-all">
-                    <span className="font-medium text-foreground">{t("metadata.workingDirectory")}</span> {guidance.suggestedWorkingDirectory || t("metadata.unavailable")}
+                    <span className="font-medium text-foreground">{t('metadata.workingDirectory')}</span> {guidance.suggestedWorkingDirectory || t('metadata.unavailable')}
                   </p>
                 </div>
 
                 <details className="mt-3">
-                  <summary className="cursor-pointer text-sm font-medium text-foreground">{t("metadata.attemptedPaths")}</summary>
+                  <summary className="cursor-pointer text-sm font-medium text-foreground">{t('metadata.attemptedPaths')}</summary>
                   <ul className="mt-2 grid gap-1 text-xs text-muted-foreground">
                     {guidance.attemptedPaths.map((attemptedPath) => (
                       <li key={attemptedPath} className="break-all rounded-md bg-muted/40 px-2 py-1">
@@ -224,7 +224,7 @@ export function PromptGuidancePanel({ title, guidance, status, onRefresh, compac
                   .map((tool) => (
                     <Button key={tool.cliType} variant="outline" onClick={() => void handleOpenDocs(tool.docsUrl!, tool.cliType)} disabled={isOpeningDocs === tool.cliType}>
                       {isOpeningDocs === tool.cliType ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ExternalLink className="mr-2 h-4 w-4" />}
-                      {t("docs.button", { tool: tool.displayName })}
+                      {t('docs.button', { tool: tool.displayName })}
                     </Button>
                   ))}
               </div>

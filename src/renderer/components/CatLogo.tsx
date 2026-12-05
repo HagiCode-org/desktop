@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react"
-import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { CatHead } from "@/components/ui/cat-head"
-import { CAT_SPRITE_COUNT, shuffleCatOrder } from "@/lib/cat-sprite"
-import { cn } from "@/lib/utils"
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { CatHead } from '@/components/ui/cat-head'
+import { CAT_SPRITE_COUNT, shuffleCatOrder } from '@/lib/cat-sprite'
+import { cn } from '@/lib/utils'
 
 interface CatLogoProps {
   /** Accessible name; leave it out when the brand name is already written next to the logo. */
@@ -44,11 +44,11 @@ export function CatLogo({ label, intervalMs = 6000, className }: CatLogoProps) {
     }
 
     start()
-    document.addEventListener("visibilitychange", start)
+    document.addEventListener('visibilitychange', start)
 
     return () => {
       stop()
-      document.removeEventListener("visibilitychange", start)
+      document.removeEventListener('visibilitychange', start)
     }
   }, [intervalMs, reduceMotion])
 
@@ -56,17 +56,17 @@ export function CatLogo({ label, intervalMs = 6000, className }: CatLogoProps) {
 
   return (
     <div
-      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
+      {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
       data-cat-logo={cat}
-      className={cn("relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-border/80 bg-muted shadow-sm", className)}
+      className={cn('relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-border/80 bg-muted shadow-sm', className)}
     >
       <AnimatePresence initial={false}>
         <motion.div
           key={cat}
           className="absolute inset-0"
-          initial={{ opacity: 0, scale: 1.18, filter: "blur(3px)" }}
-          animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-          exit={{ opacity: 0, scale: 0.9, filter: "blur(3px)" }}
+          initial={{ opacity: 0, scale: 1.18, filter: 'blur(3px)' }}
+          animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+          exit={{ opacity: 0, scale: 0.9, filter: 'blur(3px)' }}
           transition={{ duration: reduceMotion ? 0 : 0.8, ease: EASE_OUT_EXPO }}
         >
           <CatHead index={cat} className="h-full w-full" />

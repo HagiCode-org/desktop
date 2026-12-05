@@ -1,6 +1,6 @@
-import { useDispatch } from "react-redux"
-import { switchView } from "../store/slices/viewSlice"
-import type { ViewType } from "../store/slices/viewSlice"
+import { useDispatch } from 'react-redux'
+import { switchView } from '../store/slices/viewSlice'
+import type { ViewType } from '../store/slices/viewSlice'
 
 /**
  * useNavigate Hook

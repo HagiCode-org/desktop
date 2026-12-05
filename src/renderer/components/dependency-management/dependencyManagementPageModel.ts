@@ -1,5 +1,5 @@
-import { getManagedPackageRequiredVersionRange, getManagedPackageInstallArgs, isManagedPackageVersionSatisfied } from "../../../shared/npm-managed-packages.js"
-import { BUNDLED_SERVER_TOOL_IDS } from "../../../types/dependency-management.js"
+import { getManagedPackageRequiredVersionRange, getManagedPackageInstallArgs, isManagedPackageVersionSatisfied } from '../../../shared/npm-managed-packages.js'
+import { BUNDLED_SERVER_TOOL_IDS } from '../../../types/dependency-management.js'
 import type {
   BundledServerToolId,
   BundledServerToolInfo,
@@ -8,38 +8,38 @@ import type {
   ManagedNpmPackageDefinition,
   ManagedNpmPackageId,
   ManagedNpmPackageStatusSnapshot,
-} from "../../../types/dependency-management.js"
-import type { DependencyManagementRepairIntent } from "../../store/slices/viewSlice.js"
+} from '../../../types/dependency-management.js'
+import type { DependencyManagementRepairIntent } from '../../store/slices/viewSlice.js'
 
-export type ManagedPackageDisplayStatus = ManagedNpmPackageStatusSnapshot["status"] | "outdated"
-export type BatchCommandShell = "cmd" | "powershell"
+export type ManagedPackageDisplayStatus = ManagedNpmPackageStatusSnapshot['status'] | 'outdated'
+export type BatchCommandShell = 'cmd' | 'powershell'
 
 export function isBatchCommandShell(value: string): value is BatchCommandShell {
-  return value === "cmd" || value === "powershell"
+  return value === 'cmd' || value === 'powershell'
 }
 
 export function isManagedPackageOutdated(item: ManagedNpmPackageStatusSnapshot): boolean {
-  return item.status === "installed" && !isManagedPackageVersionSatisfied(item.definition, item.version)
+  return item.status === 'installed' && !isManagedPackageVersionSatisfied(item.definition, item.version)
 }
 
 export function getManagedPackageDisplayStatus(item: ManagedNpmPackageStatusSnapshot): ManagedPackageDisplayStatus {
-  return isManagedPackageOutdated(item) ? "outdated" : item.status
+  return isManagedPackageOutdated(item) ? 'outdated' : item.status
 }
 
 export function getManagedPackageRequiredVersion(item: ManagedNpmPackageStatusSnapshot): string | null {
   return getManagedPackageRequiredVersionRange(item.definition)
 }
 
-type BatchQuoteStyle = "posix" | "cmd" | "powershell"
+type BatchQuoteStyle = 'posix' | 'cmd' | 'powershell'
 
-export function buildBatchInstallCommand(definitions: ManagedNpmPackageDefinition[], registryUrl?: string | null, platform?: string, shell: BatchCommandShell = "cmd"): string {
-  const isWindows = resolveInstallerPlatform(platform) === "win32"
-  if (isWindows && shell === "powershell") {
-    return definitions.flatMap((definition) => [buildBatchInstallLine(definition, registryUrl, platform, "powershell"), "if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"]).join("\n")
+export function buildBatchInstallCommand(definitions: ManagedNpmPackageDefinition[], registryUrl?: string | null, platform?: string, shell: BatchCommandShell = 'cmd'): string {
+  const isWindows = resolveInstallerPlatform(platform) === 'win32'
+  if (isWindows && shell === 'powershell') {
+    return definitions.flatMap((definition) => [buildBatchInstallLine(definition, registryUrl, platform, 'powershell'), 'if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }']).join('\n')
   }
 
-  const continuation = isWindows ? " && ^\n" : " && \\\n"
-  return definitions.map((definition) => buildBatchInstallLine(definition, registryUrl, platform, isWindows ? "cmd" : "posix")).join(continuation)
+  const continuation = isWindows ? ' && ^\n' : ' && \\\n'
+  return definitions.map((definition) => buildBatchInstallLine(definition, registryUrl, platform, isWindows ? 'cmd' : 'posix')).join(continuation)
 }
 
 /**
@@ -50,30 +50,30 @@ function buildBatchInstallLine(definition: ManagedNpmPackageDefinition, registry
   const installerPlatform = resolveInstallerPlatform(platform)
   const installer = installerPlatform ? definition.externalCli?.installers[installerPlatform] : undefined
   if (installer) {
-    return [installer.command, ...installer.args.map((argument) => quoteBatchArgument(argument, style))].join(" ")
+    return [installer.command, ...installer.args.map((argument) => quoteBatchArgument(argument, style))].join(' ')
   }
 
   const npmArgs = getManagedPackageInstallArgs(definition, registryUrl)
-  return ["npm", ...(style === "powershell" ? npmArgs.map(quotePowerShellArgument) : npmArgs)].join(" ")
+  return ['npm', ...(style === 'powershell' ? npmArgs.map(quotePowerShellArgument) : npmArgs)].join(' ')
 }
 
 /** Maps a platform string to the installer key. Matches "win..." only, so "darwin" is not Windows. */
-function resolveInstallerPlatform(platform: string | undefined): "darwin" | "linux" | "win32" | null {
-  const normalized = platform?.toLowerCase() ?? ""
-  if (normalized === "win32" || normalized.startsWith("win")) {
-    return "win32"
+function resolveInstallerPlatform(platform: string | undefined): 'darwin' | 'linux' | 'win32' | null {
+  const normalized = platform?.toLowerCase() ?? ''
+  if (normalized === 'win32' || normalized.startsWith('win')) {
+    return 'win32'
   }
-  return normalized === "darwin" || normalized === "linux" ? normalized : null
+  return normalized === 'darwin' || normalized === 'linux' ? normalized : null
 }
 
 function quoteBatchArgument(argument: string, style: BatchQuoteStyle): string {
-  if (style === "powershell") {
+  if (style === 'powershell') {
     return quotePowerShellArgument(argument)
   }
   if (/^[\w@+=:,./-]+$/u.test(argument)) {
     return argument
   }
-  if (style === "cmd") {
+  if (style === 'cmd') {
     return `"${argument.replace(/"/gu, '\\"')}"`
   }
   return `'${argument.replace(/'/gu, "'\\''")}'`
@@ -86,30 +86,30 @@ function quotePowerShellArgument(argument: string): string {
 export function packageBadgeVariant(item: ManagedNpmPackageStatusSnapshot) {
   const displayStatus = getManagedPackageDisplayStatus(item)
 
-  if (displayStatus === "installed") {
-    return "default" as const
+  if (displayStatus === 'installed') {
+    return 'default' as const
   }
-  if (displayStatus === "outdated") {
-    return "secondary" as const
+  if (displayStatus === 'outdated') {
+    return 'secondary' as const
   }
-  if (displayStatus === "unknown") {
-    return "destructive" as const
+  if (displayStatus === 'unknown') {
+    return 'destructive' as const
   }
-  return "secondary" as const
+  return 'secondary' as const
 }
 
 export function managedPackageRowClassName(item: ManagedNpmPackageStatusSnapshot): string {
   const displayStatus = getManagedPackageDisplayStatus(item)
 
-  if (displayStatus === "installed") {
-    return "bg-emerald-500/10 hover:bg-emerald-500/15"
+  if (displayStatus === 'installed') {
+    return 'bg-emerald-500/10 hover:bg-emerald-500/15'
   }
 
-  if (displayStatus === "outdated") {
-    return "bg-amber-500/10 hover:bg-amber-500/15"
+  if (displayStatus === 'outdated') {
+    return 'bg-amber-500/10 hover:bg-amber-500/15'
   }
 
-  return "hover:bg-muted/50"
+  return 'hover:bg-muted/50'
 }
 
 export function prioritizePackagesForRepair(packages: readonly ManagedNpmPackageStatusSnapshot[], highlightedPackageIds: readonly ManagedNpmPackageId[]): ManagedNpmPackageStatusSnapshot[] {
@@ -122,7 +122,7 @@ export function prioritizePackagesForRepair(packages: readonly ManagedNpmPackage
     if (!highlighted.has(item.id)) {
       return 2
     }
-    if (item.status === "installed" && !isManagedPackageOutdated(item)) {
+    if (item.status === 'installed' && !isManagedPackageOutdated(item)) {
       return 1
     }
     return 0
@@ -138,7 +138,7 @@ export interface DependencyRepairEvaluation {
 
 export function evaluateDependencyRepairIntent(
   packages: readonly ManagedNpmPackageStatusSnapshot[],
-  intent: Pick<DependencyManagementRepairIntent, "targetPackageIds"> | null,
+  intent: Pick<DependencyManagementRepairIntent, 'targetPackageIds'> | null,
 ): DependencyRepairEvaluation {
   const targetPackageIds = intent?.targetPackageIds ?? []
   if (targetPackageIds.length === 0) {
@@ -151,7 +151,7 @@ export function evaluateDependencyRepairIntent(
   const packageById = new Map(packages.map((item) => [item.id, item]))
   const pendingPackageIds = targetPackageIds.filter((packageId) => {
     const item = packageById.get(packageId)
-    return !item || item.status === "not-installed" || item.status === "unknown" || isManagedPackageOutdated(item)
+    return !item || item.status === 'not-installed' || item.status === 'unknown' || isManagedPackageOutdated(item)
   })
   return {
     ready: pendingPackageIds.length === 0,
@@ -159,10 +159,10 @@ export function evaluateDependencyRepairIntent(
   }
 }
 
-export type DependencyManagementSelectionGroup = "base" | "agent-cli"
+export type DependencyManagementSelectionGroup = 'base' | 'agent-cli'
 
 export interface ManagedPackageLink {
-  kind: "homepage" | "docs"
+  kind: 'homepage' | 'docs'
   url: string
 }
 
@@ -179,17 +179,17 @@ export function getPackageWebsiteLinks(definition: ManagedNpmPackageDefinition):
   }
   const links: ManagedPackageLink[] = []
   if (isHttpsUrl(website.homepage)) {
-    links.push({ kind: "homepage", url: website.homepage })
+    links.push({ kind: 'homepage', url: website.homepage })
   }
   if (isHttpsUrl(website.docs) && website.docs !== website.homepage) {
-    links.push({ kind: "docs", url: website.docs })
+    links.push({ kind: 'docs', url: website.docs })
   }
   return links
 }
 
 function isHttpsUrl(value: string): boolean {
   try {
-    return new URL(value).protocol === "https:"
+    return new URL(value).protocol === 'https:'
   } catch {
     return false
   }
@@ -197,12 +197,12 @@ function isHttpsUrl(value: string): boolean {
 
 /** Translation key for the explanatory note on a row whose requirements cannot be read. */
 export function getRequirementsUnavailableNoticeKey(_definition: ManagedNpmPackageDefinition): string {
-  return "dependencyManagement.requirements.optionalUnavailable"
+  return 'dependencyManagement.requirements.optionalUnavailable'
 }
 
 export function splitManagedPackageGroups(packages: readonly ManagedNpmPackageStatusSnapshot[]) {
-  const agentCliPackages = packages.filter((item) => item.definition.category === "agent-cli")
-  const basePackages = packages.filter((item) => item.definition.category !== "agent-cli")
+  const agentCliPackages = packages.filter((item) => item.definition.category === 'agent-cli')
+  const basePackages = packages.filter((item) => item.definition.category !== 'agent-cli')
   return { basePackages, agentCliPackages }
 }
 
@@ -213,7 +213,7 @@ export function getAbsentBundledToolIds(bundledTools: readonly BundledServerTool
 
 /** A Server package is installed unless the metadata reader found no package root at all. */
 export function isServerPackageInstalled(requirements: ManagedCliRequirementsStatus): boolean {
-  return !(requirements.status === "unavailable" && requirements.reason === "no-server-package")
+  return !(requirements.status === 'unavailable' && requirements.reason === 'no-server-package')
 }
 
 /** Definitions whose metadata is unavailable never reach the batch install command. */

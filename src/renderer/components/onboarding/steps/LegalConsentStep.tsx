@@ -1,13 +1,13 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useState } from "react"
-import { useTranslation } from "react-i18next"
-import { ExternalLink, FileWarning, RefreshCw } from "lucide-react"
-import { ONBOARDING_IMAGES } from "@/assets/illustrations"
-import { useDispatch, useSelector } from "react-redux"
-import { Alert, AlertDescription } from "../../ui/alert"
-import { Badge } from "../../ui/badge"
-import { Button } from "../../ui/button"
-import { Checkbox } from "../../ui/checkbox"
-import { Label } from "../../ui/label"
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { ExternalLink, FileWarning, RefreshCw } from 'lucide-react'
+import { ONBOARDING_IMAGES } from '@/assets/illustrations'
+import { useDispatch, useSelector } from 'react-redux'
+import { Alert, AlertDescription } from '../../ui/alert'
+import { Badge } from '../../ui/badge'
+import { Button } from '../../ui/button'
+import { Checkbox } from '../../ui/checkbox'
+import { Label } from '../../ui/label'
 import {
   getOnboardingSequence,
   selectIsAcceptingLegalDocuments,
@@ -19,11 +19,11 @@ import {
   selectOnboardingError,
   selectOnboardingMode,
   selectOnboardingRuntimeProvisioned,
-} from "../../../store/slices/onboardingSlice"
-import { acceptLegalDocuments, buildAcceptLegalDocumentsPayload, completeOnboarding, declineLegalDocuments, loadLegalDocuments, openLegalDocument } from "../../../store/thunks/onboardingThunks"
-import { fetchActiveVersion } from "../../../store/thunks/webServiceThunks"
-import { OnboardingStep } from "../../../../types/onboarding"
-import type { AppDispatch, RootState } from "../../../store"
+} from '../../../store/slices/onboardingSlice'
+import { acceptLegalDocuments, buildAcceptLegalDocumentsPayload, completeOnboarding, declineLegalDocuments, loadLegalDocuments, openLegalDocument } from '../../../store/thunks/onboardingThunks'
+import { fetchActiveVersion } from '../../../store/thunks/webServiceThunks'
+import { OnboardingStep } from '../../../../types/onboarding'
+import type { AppDispatch, RootState } from '../../../store'
 
 export interface LegalConsentStepHandle {
   canAccept: boolean
@@ -35,7 +35,7 @@ interface LegalConsentStepProps {
 }
 
 const LegalConsentStep = forwardRef<LegalConsentStepHandle, LegalConsentStepProps>(function LegalConsentStep({ onCanAcceptChange }, ref) {
-  const { t } = useTranslation("onboarding")
+  const { t } = useTranslation('onboarding')
   const dispatch = useDispatch<AppDispatch>()
   const locale = useSelector((state: RootState) => state.i18n.currentLanguage)
   const mode = useSelector((state: RootState) => selectOnboardingMode(state))
@@ -50,7 +50,7 @@ const LegalConsentStep = forwardRef<LegalConsentStepHandle, LegalConsentStepProp
   const [isChecked, setIsChecked] = useState(false)
 
   const shouldCompleteAfterAccept = useMemo(() => {
-    if (mode === "none" || mode === "legal-only") {
+    if (mode === 'none' || mode === 'legal-only') {
       return true
     }
 
@@ -68,12 +68,12 @@ const LegalConsentStep = forwardRef<LegalConsentStepHandle, LegalConsentStepProp
     dispatch(loadLegalDocuments({ locale, refresh: true }))
   }
 
-  const handleOpenDocument = (documentType: "eula" | "privacy-policy") => {
+  const handleOpenDocument = (documentType: 'eula' | 'privacy-policy') => {
     dispatch(openLegalDocument({ documentType, locale }))
   }
 
   const handleAccept = useCallback(async () => {
-    if (mode === "none" || documents.length === 0) {
+    if (mode === 'none' || documents.length === 0) {
       return
     }
 
@@ -129,36 +129,36 @@ const LegalConsentStep = forwardRef<LegalConsentStepHandle, LegalConsentStepProp
     onCanAcceptChange?.(canAccept)
   }, [canAccept, onCanAcceptChange])
 
-  const sourceLabelKey = source === "fresh" ? "legal.source.fresh" : source === "cache" ? "legal.source.cache" : "legal.source.unavailable"
+  const sourceLabelKey = source === 'fresh' ? 'legal.source.fresh' : source === 'cache' ? 'legal.source.cache' : 'legal.source.unavailable'
 
   return (
     <div className="space-y-8">
       <div className="space-y-3 text-center">
         <img src={ONBOARDING_IMAGES.legal} alt="" aria-hidden="true" width={800} height={450} decoding="async" className="mx-auto h-36 w-full max-w-xl rounded-2xl object-cover sm:h-44" />
-        <h2 className="text-3xl font-semibold">{t("legal.title")}</h2>
+        <h2 className="text-3xl font-semibold">{t('legal.title')}</h2>
         <div className="flex flex-wrap items-center justify-center gap-2">
-          <Badge variant={source === "unavailable" ? "destructive" : source === "cache" ? "secondary" : "default"}>{t(sourceLabelKey)}</Badge>
+          <Badge variant={source === 'unavailable' ? 'destructive' : source === 'cache' ? 'secondary' : 'default'}>{t(sourceLabelKey)}</Badge>
           <Button variant="ghost" size="sm" onClick={handleRefresh} disabled={isLoading || isAccepting || isDeclining}>
-            <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
-            {t("legal.refresh")}
+            <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+            {t('legal.refresh')}
           </Button>
         </div>
       </div>
 
       <Alert>
         <FileWarning className="h-4 w-4" />
-        <AlertDescription>{t("legal.browserInstruction")}</AlertDescription>
+        <AlertDescription>{t('legal.browserInstruction')}</AlertDescription>
       </Alert>
 
-      {source === "cache" && (
+      {source === 'cache' && (
         <Alert>
-          <AlertDescription>{t("legal.cacheHint")}</AlertDescription>
+          <AlertDescription>{t('legal.cacheHint')}</AlertDescription>
         </Alert>
       )}
 
-      {source === "unavailable" && (
+      {source === 'unavailable' && (
         <Alert variant="destructive">
-          <AlertDescription>{t("legal.unavailableHint")}</AlertDescription>
+          <AlertDescription>{t('legal.unavailableHint')}</AlertDescription>
         </Alert>
       )}
 
@@ -171,12 +171,12 @@ const LegalConsentStep = forwardRef<LegalConsentStepHandle, LegalConsentStepProp
                   <h3 className="text-lg font-semibold">{document.title}</h3>
                   {document.version && <Badge variant="outline">{document.version}</Badge>}
                 </div>
-                {document.lastUpdated && <p className="text-xs text-muted-foreground">{t("legal.lastUpdated", { date: document.lastUpdated })}</p>}
+                {document.lastUpdated && <p className="text-xs text-muted-foreground">{t('legal.lastUpdated', { date: document.lastUpdated })}</p>}
               </div>
 
               <Button variant="outline" className="w-full gap-2" onClick={() => handleOpenDocument(document.documentType)}>
                 <ExternalLink className="h-4 w-4" />
-                {document.documentType === "eula" ? t("legal.openEula") : t("legal.openPrivacy")}
+                {document.documentType === 'eula' ? t('legal.openEula') : t('legal.openPrivacy')}
               </Button>
             </div>
           </div>
@@ -189,13 +189,13 @@ const LegalConsentStep = forwardRef<LegalConsentStepHandle, LegalConsentStepProp
             id="legal-consent-checkbox"
             checked={isChecked}
             onCheckedChange={(checked) => setIsChecked(checked === true)}
-            disabled={documents.length === 0 || source === "unavailable" || isAccepting || isDeclining}
+            disabled={documents.length === 0 || source === 'unavailable' || isAccepting || isDeclining}
           />
           <div className="space-y-2">
             <Label htmlFor="legal-consent-checkbox" className="cursor-pointer text-sm leading-6">
-              {t("legal.checkbox")}
+              {t('legal.checkbox')}
             </Label>
-            <p className="text-xs text-muted-foreground">{t(mode === "legal-only" ? "legal.modeHintLegalOnly" : "legal.modeHintFull")}</p>
+            <p className="text-xs text-muted-foreground">{t(mode === 'legal-only' ? 'legal.modeHintLegalOnly' : 'legal.modeHintFull')}</p>
           </div>
         </div>
       </div>
@@ -208,7 +208,7 @@ const LegalConsentStep = forwardRef<LegalConsentStepHandle, LegalConsentStepProp
 
       <div className="flex justify-start">
         <Button variant="outline" onClick={handleDecline} disabled={isAccepting || isDeclining}>
-          {isDeclining ? t("legal.declining") : t("legal.decline")}
+          {isDeclining ? t('legal.declining') : t('legal.decline')}
         </Button>
       </div>
     </div>

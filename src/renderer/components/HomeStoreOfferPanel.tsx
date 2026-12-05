@@ -1,18 +1,18 @@
-import { useEffect, type ReactNode } from "react"
-import { useTranslation } from "react-i18next"
-import { useDispatch, useSelector } from "react-redux"
-import { toast } from "sonner"
-import { ArrowRight, BadgeCheck, CreditCard, Loader2, type LucideIcon, ShieldCheck, Sparkles } from "lucide-react"
-import { createDefaultSubscriptionSnapshot, HAGICODE_DESKTOP_WINDOWS_STORE_WEB_URL, subscriptionEntitlementNames } from "../../types/subscription.js"
-import { createDefaultTurboEngineLicenseSnapshot, turboEngineEntitlementNames } from "../../types/turboengine-license.js"
-import { Badge } from "@/components/ui/badge"
-import { BANNER_IMAGES } from "@/assets/illustrations"
-import { Button } from "@/components/ui/button"
-import { CommercePreviewDebugDialog, getCommercePreviewScenarioLabel, useCommercePreviewDebug } from "@/components/commerce/CommercePreviewDebug"
-import { useNavigate } from "@/hooks/useNavigate"
-import type { AppDispatch, RootState } from "@/store"
-import { loadSubscriptionSnapshot, purchaseSubscription, selectSubscriptionState } from "@/store/slices/subscriptionSlice"
-import { loadTurboEngineLicenseSnapshot, purchaseTurboEngineLicense, selectTurboEngineLicenseState } from "@/store/slices/turboEngineLicenseSlice"
+import { useEffect, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useDispatch, useSelector } from 'react-redux'
+import { toast } from 'sonner'
+import { ArrowRight, BadgeCheck, CreditCard, Loader2, type LucideIcon, ShieldCheck, Sparkles } from 'lucide-react'
+import { createDefaultSubscriptionSnapshot, HAGICODE_DESKTOP_WINDOWS_STORE_WEB_URL, subscriptionEntitlementNames } from '../../types/subscription.js'
+import { createDefaultTurboEngineLicenseSnapshot, turboEngineEntitlementNames } from '../../types/turboengine-license.js'
+import { Badge } from '@/components/ui/badge'
+import { BANNER_IMAGES } from '@/assets/illustrations'
+import { Button } from '@/components/ui/button'
+import { CommercePreviewDebugDialog, getCommercePreviewScenarioLabel, useCommercePreviewDebug } from '@/components/commerce/CommercePreviewDebug'
+import { useNavigate } from '@/hooks/useNavigate'
+import type { AppDispatch, RootState } from '@/store'
+import { loadSubscriptionSnapshot, purchaseSubscription, selectSubscriptionState } from '@/store/slices/subscriptionSlice'
+import { loadTurboEngineLicenseSnapshot, purchaseTurboEngineLicense, selectTurboEngineLicenseState } from '@/store/slices/turboEngineLicenseSlice'
 
 interface HomeStoreOfferPanelProps {
   isWindowsStoreRuntime: boolean
@@ -28,16 +28,16 @@ interface CommerceRowProps {
   title: string
 }
 
-function getPurchaseToastKind(outcome: string): "success" | "error" | "message" {
+function getPurchaseToastKind(outcome: string): 'success' | 'error' | 'message' {
   switch (outcome) {
-    case "succeeded":
-    case "already-purchased":
-      return "success"
-    case "canceled":
-    case "not-purchased":
-      return "message"
+    case 'succeeded':
+    case 'already-purchased':
+      return 'success'
+    case 'canceled':
+    case 'not-purchased':
+      return 'message'
     default:
-      return "error"
+      return 'error'
   }
 }
 
@@ -63,12 +63,12 @@ function CommerceRow({ actions, icon: Icon, isActive, summary, title }: Commerce
 }
 
 export default function HomeStoreOfferPanel({ isWindowsStoreRuntime, compact = false }: HomeStoreOfferPanelProps) {
-  const { t } = useTranslation(["common", "pages"])
+  const { t } = useTranslation(['common', 'pages'])
   const dispatch = useDispatch<AppDispatch>()
   const { navigateTo } = useNavigate()
   const previewDebug = useCommercePreviewDebug()
-  const subscriptionBridgeAvailable = typeof window.electronAPI.subscription?.getSnapshot === "function"
-  const turboEngineBridgeAvailable = typeof window.electronAPI.turboEngineLicense?.getSnapshot === "function"
+  const subscriptionBridgeAvailable = typeof window.electronAPI.subscription?.getSnapshot === 'function'
+  const turboEngineBridgeAvailable = typeof window.electronAPI.turboEngineLicense?.getSnapshot === 'function'
   const subscriptionState = useSelector((state: RootState) => selectSubscriptionState(state))
   const turboEngineState = useSelector((state: RootState) => selectTurboEngineLicenseState(state))
 
@@ -90,8 +90,8 @@ export default function HomeStoreOfferPanel({ isWindowsStoreRuntime, compact = f
     if (!result.success) {
       toast.error(
         t(errorMessageKey, {
-          ns: "pages",
-          error: result.error || t(fallbackMessageKey, { ns: "pages" }),
+          ns: 'pages',
+          error: result.error || t(fallbackMessageKey, { ns: 'pages' }),
         }),
       )
     }
@@ -104,17 +104,17 @@ export default function HomeStoreOfferPanel({ isWindowsStoreRuntime, compact = f
 
     const resultAction = await dispatch(purchaseSubscription())
     if (!purchaseSubscription.fulfilled.match(resultAction)) {
-      const message = typeof resultAction.payload === "string" ? resultAction.payload : (resultAction.error.message ?? t("pages:subscription.messages.purchaseFailedFallback"))
-      toast.error(t("pages:subscription.messages.purchaseFailed", { error: message }))
+      const message = typeof resultAction.payload === 'string' ? resultAction.payload : (resultAction.error.message ?? t('pages:subscription.messages.purchaseFailedFallback'))
+      toast.error(t('pages:subscription.messages.purchaseFailed', { error: message }))
       return
     }
 
     const toastMessage = t(`pages:subscription.purchaseOutcome.${resultAction.payload.outcome}`)
     switch (getPurchaseToastKind(resultAction.payload.outcome)) {
-      case "success":
+      case 'success':
         toast.success(toastMessage)
         break
-      case "error":
+      case 'error':
         toast.error(toastMessage)
         break
       default:
@@ -130,17 +130,17 @@ export default function HomeStoreOfferPanel({ isWindowsStoreRuntime, compact = f
 
     const resultAction = await dispatch(purchaseTurboEngineLicense())
     if (!purchaseTurboEngineLicense.fulfilled.match(resultAction)) {
-      const message = typeof resultAction.payload === "string" ? resultAction.payload : (resultAction.error.message ?? t("pages:turboEngine.messages.purchaseFailedFallback"))
-      toast.error(t("pages:turboEngine.messages.purchaseFailed", { error: message }))
+      const message = typeof resultAction.payload === 'string' ? resultAction.payload : (resultAction.error.message ?? t('pages:turboEngine.messages.purchaseFailedFallback'))
+      toast.error(t('pages:turboEngine.messages.purchaseFailed', { error: message }))
       return
     }
 
     const toastMessage = t(`pages:turboEngine.purchaseOutcome.${resultAction.payload.outcome}`)
     switch (getPurchaseToastKind(resultAction.payload.outcome)) {
-      case "success":
+      case 'success':
         toast.success(toastMessage)
         break
-      case "error":
+      case 'error':
         toast.error(toastMessage)
         break
       default:
@@ -150,45 +150,45 @@ export default function HomeStoreOfferPanel({ isWindowsStoreRuntime, compact = f
   }
 
   const isPreviewing = previewDebug.isPreviewing
-  const effectiveWindowsStoreRuntime = previewDebug.scenario === "live" ? isWindowsStoreRuntime : previewDebug.scenario !== "non-store"
-  const effectiveSubscriptionBridgeAvailable = previewDebug.scenario === "live" ? subscriptionBridgeAvailable : previewDebug.scenario !== "non-store"
-  const effectiveTurboEngineBridgeAvailable = previewDebug.scenario === "live" ? turboEngineBridgeAvailable : previewDebug.scenario !== "non-store"
+  const effectiveWindowsStoreRuntime = previewDebug.scenario === 'live' ? isWindowsStoreRuntime : previewDebug.scenario !== 'non-store'
+  const effectiveSubscriptionBridgeAvailable = previewDebug.scenario === 'live' ? subscriptionBridgeAvailable : previewDebug.scenario !== 'non-store'
+  const effectiveTurboEngineBridgeAvailable = previewDebug.scenario === 'live' ? turboEngineBridgeAvailable : previewDebug.scenario !== 'non-store'
   const effectiveSubscriptionSnapshot =
-    previewDebug.scenario === "live"
+    previewDebug.scenario === 'live'
       ? subscriptionState.snapshot
-      : previewDebug.scenario === "non-store"
+      : previewDebug.scenario === 'non-store'
         ? null
         : createDefaultSubscriptionSnapshot({
-            entitlements: previewDebug.scenario === "active" ? [...subscriptionEntitlementNames] : [],
-            source: "store",
-            status: previewDebug.scenario === "active" ? "active" : "inactive",
+            entitlements: previewDebug.scenario === 'active' ? [...subscriptionEntitlementNames] : [],
+            source: 'store',
+            status: previewDebug.scenario === 'active' ? 'active' : 'inactive',
           })
   const effectiveTurboEngineSnapshot =
-    previewDebug.scenario === "live"
+    previewDebug.scenario === 'live'
       ? turboEngineState.snapshot
-      : previewDebug.scenario === "non-store"
+      : previewDebug.scenario === 'non-store'
         ? null
         : createDefaultTurboEngineLicenseSnapshot({
-            entitlements: previewDebug.scenario === "active" ? [...turboEngineEntitlementNames] : [],
-            source: "store",
-            status: previewDebug.scenario === "active" ? "active" : "inactive",
+            entitlements: previewDebug.scenario === 'active' ? [...turboEngineEntitlementNames] : [],
+            source: 'store',
+            status: previewDebug.scenario === 'active' ? 'active' : 'inactive',
           })
 
-  const subscriptionActive = effectiveSubscriptionSnapshot?.status === "active"
-  const turboEngineActive = effectiveTurboEngineSnapshot?.status === "active"
-  const subscriptionCanPurchase = effectiveWindowsStoreRuntime && effectiveSubscriptionBridgeAvailable && effectiveSubscriptionSnapshot?.availability === "supported" && !subscriptionActive
-  const turboEngineCanPurchase = effectiveWindowsStoreRuntime && effectiveTurboEngineBridgeAvailable && effectiveTurboEngineSnapshot?.availability === "supported" && !turboEngineActive
+  const subscriptionActive = effectiveSubscriptionSnapshot?.status === 'active'
+  const turboEngineActive = effectiveTurboEngineSnapshot?.status === 'active'
+  const subscriptionCanPurchase = effectiveWindowsStoreRuntime && effectiveSubscriptionBridgeAvailable && effectiveSubscriptionSnapshot?.availability === 'supported' && !subscriptionActive
+  const turboEngineCanPurchase = effectiveWindowsStoreRuntime && effectiveTurboEngineBridgeAvailable && effectiveTurboEngineSnapshot?.availability === 'supported' && !turboEngineActive
   if (compact && (subscriptionActive || turboEngineActive)) {
     return (
       <section className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-border/80 bg-card px-4 py-3">
         <BadgeCheck className="h-4 w-4 shrink-0 text-primary" />
         <h2 className="min-w-0 flex-1 basis-40 text-sm font-medium text-foreground">
           <button type="button" className="cursor-default text-left" onClick={previewDebug.handleDebugTitleClick}>
-            {t("system.commercePanel.title")}
+            {t('system.commercePanel.title')}
           </button>
         </h2>
-        <Button type="button" variant="ghost" size="sm" onClick={() => navigateTo(subscriptionActive ? "subscription" : "turboengine")} className="text-primary">
-          {t("system.commercePanel.actions.viewDetails")}
+        <Button type="button" variant="ghost" size="sm" onClick={() => navigateTo(subscriptionActive ? 'subscription' : 'turboengine')} className="text-primary">
+          {t('system.commercePanel.actions.viewDetails')}
           <ArrowRight className="h-4 w-4" />
         </Button>
         <CommercePreviewDebugDialog open={previewDebug.dialogOpen} onOpenChange={previewDebug.setDialogOpen} scenario={previewDebug.scenario} onScenarioChange={previewDebug.setScenario} />
@@ -204,11 +204,11 @@ export default function HomeStoreOfferPanel({ isWindowsStoreRuntime, compact = f
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" className="commerce-premium-heading cursor-default text-left text-xl font-semibold" onClick={previewDebug.handleDebugTitleClick}>
-                {t("system.commercePanel.title")}
+                {t('system.commercePanel.title')}
               </button>
               {isPreviewing ? (
                 <Badge variant="outline" className="commerce-premium-badge rounded-full px-3 py-1 text-xs">
-                  {t("system.commercePanel.debug.previewBadge", {
+                  {t('system.commercePanel.debug.previewBadge', {
                     mode: getCommercePreviewScenarioLabel(t, previewDebug.scenario),
                   })}
                 </Badge>
@@ -221,13 +221,13 @@ export default function HomeStoreOfferPanel({ isWindowsStoreRuntime, compact = f
           <div className="commerce-premium-panel mt-5 flex flex-col gap-3 rounded-2xl p-4">
             <Button
               type="button"
-              onClick={() => void openStorePage(HAGICODE_DESKTOP_WINDOWS_STORE_WEB_URL, "subscription.messages.openStoreFailed", "subscription.messages.openStoreFailedFallback")}
+              onClick={() => void openStorePage(HAGICODE_DESKTOP_WINDOWS_STORE_WEB_URL, 'subscription.messages.openStoreFailed', 'subscription.messages.openStoreFailedFallback')}
               className="commerce-premium-button justify-between"
               disabled={isPreviewing}
             >
               <span className="inline-flex items-center gap-2">
                 <BadgeCheck className="h-4 w-4" />
-                {t("pages:subscription.actions.installStoreApp")}
+                {t('pages:subscription.actions.installStoreApp')}
               </span>
               <ArrowRight className="h-4 w-4" />
             </Button>
@@ -238,8 +238,8 @@ export default function HomeStoreOfferPanel({ isWindowsStoreRuntime, compact = f
           <CommerceRow
             icon={ShieldCheck}
             isActive={Boolean(turboEngineActive)}
-            summary={t("pages:turboEngine.article.unlockTitle")}
-            title={t("common:sidebar.turboEngine")}
+            summary={t('pages:turboEngine.article.unlockTitle')}
+            title={t('common:sidebar.turboEngine')}
             actions={
               effectiveWindowsStoreRuntime ? (
                 <>
@@ -247,13 +247,13 @@ export default function HomeStoreOfferPanel({ isWindowsStoreRuntime, compact = f
                     <Button type="button" onClick={() => void handleTurboEnginePurchase()} disabled={turboEngineState.isPurchasing || isPreviewing} className="commerce-premium-button justify-between">
                       <span className="inline-flex items-center gap-2">
                         {turboEngineState.isPurchasing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
-                        {turboEngineState.isPurchasing ? t("pages:turboEngine.actions.processing") : t("pages:turboEngine.actions.buy")}
+                        {turboEngineState.isPurchasing ? t('pages:turboEngine.actions.processing') : t('pages:turboEngine.actions.buy')}
                       </span>
                       {!turboEngineState.isPurchasing ? <ArrowRight className="h-4 w-4" /> : null}
                     </Button>
                   ) : null}
-                  <Button type="button" variant="outline" onClick={() => navigateTo("turboengine")} className="commerce-premium-button-secondary justify-between">
-                    <span>{t("system.commercePanel.actions.viewDetails")}</span>
+                  <Button type="button" variant="outline" onClick={() => navigateTo('turboengine')} className="commerce-premium-button-secondary justify-between">
+                    <span>{t('system.commercePanel.actions.viewDetails')}</span>
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </>
@@ -266,8 +266,8 @@ export default function HomeStoreOfferPanel({ isWindowsStoreRuntime, compact = f
           <CommerceRow
             icon={Sparkles}
             isActive={Boolean(subscriptionActive)}
-            summary={t("system.commercePanel.sponsorSummary")}
-            title={t("common:sidebar.subscription")}
+            summary={t('system.commercePanel.sponsorSummary')}
+            title={t('common:sidebar.subscription')}
             actions={
               effectiveWindowsStoreRuntime ? (
                 <>
@@ -280,13 +280,13 @@ export default function HomeStoreOfferPanel({ isWindowsStoreRuntime, compact = f
                     >
                       <span className="inline-flex items-center gap-2">
                         {subscriptionState.isPurchasing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
-                        {subscriptionState.isPurchasing ? t("pages:subscription.actions.processing") : t("pages:subscription.actions.buy")}
+                        {subscriptionState.isPurchasing ? t('pages:subscription.actions.processing') : t('pages:subscription.actions.buy')}
                       </span>
                       {!subscriptionState.isPurchasing ? <ArrowRight className="h-4 w-4" /> : null}
                     </Button>
                   ) : null}
-                  <Button type="button" variant="outline" onClick={() => navigateTo("subscription")} className="commerce-premium-button-secondary justify-between">
-                    <span>{t("system.commercePanel.actions.viewDetails")}</span>
+                  <Button type="button" variant="outline" onClick={() => navigateTo('subscription')} className="commerce-premium-button-secondary justify-between">
+                    <span>{t('system.commercePanel.actions.viewDetails')}</span>
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </>

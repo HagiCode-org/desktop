@@ -1,6 +1,6 @@
-import { CAT_HEADS_SPRITE_URL } from "@/assets/cat-sprite"
-import { getCatSpriteStyle } from "@/lib/cat-sprite"
-import { cn } from "@/lib/utils"
+import { CAT_HEADS_SPRITE_URL } from '@/assets/cat-sprite'
+import { getCatSpriteStyle } from '@/lib/cat-sprite'
+import { cn } from '@/lib/utils'
 
 interface CatHeadProps {
   /** Cell of the cat-head sprite sheet (0-19). */
@@ -15,7 +15,7 @@ interface CatHeadProps {
  */
 export function CatHead({ index, className }: CatHeadProps) {
   return (
-    <span aria-hidden className={cn("relative block shrink-0 overflow-hidden", className)}>
+    <span aria-hidden className={cn('relative block shrink-0 overflow-hidden', className)}>
       <span
         className="absolute inset-0 scale-[1.06] bg-no-repeat"
         style={{

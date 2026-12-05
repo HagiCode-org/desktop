@@ -1,4 +1,4 @@
-import { resolveSiteLinks } from "@hagicode/hagilight-core/links"
+import { resolveSiteLinks } from '@hagicode/hagilight-core/links'
 
 export interface RelatedSiteEntry {
   id: string
@@ -38,7 +38,7 @@ export function buildRelatedSitesModel(locale: string | null | undefined, resolv
       })),
     }
   } catch (error) {
-    console.error("Failed to resolve related sites:", error)
+    console.error('Failed to resolve related sites:', error)
     return null
   }
 }

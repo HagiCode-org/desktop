@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from "react"
-import { useTranslation } from "react-i18next"
-import { useDispatch, useSelector } from "react-redux"
-import { toast } from "sonner"
-import { ArrowRight, X } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { DONATION_TIER_IMAGES } from "@/assets/illustrations"
-import type { AppDispatch, RootState } from "@/store"
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useDispatch, useSelector } from 'react-redux'
+import { toast } from 'sonner'
+import { ArrowRight, X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { DONATION_TIER_IMAGES } from '@/assets/illustrations'
+import type { AppDispatch, RootState } from '@/store'
 import {
   dismissMsstoreDonationItem,
   loadMsstoreDonationItemState,
@@ -13,14 +13,14 @@ import {
   purchaseMsstoreDonationItem,
   selectMsstoreDonationItemState,
   setMsstoreDonationItemState,
-} from "@/store/slices/msstoreDonationItemSlice"
-import { loadSubscriptionSnapshot, selectSubscriptionState } from "@/store/slices/subscriptionSlice"
-import { getMsstoreDonationTierCatalog, shouldShowMsstoreDonationItem } from "@/lib/msstore-donation-item"
-import { pickThankYouVariant } from "@/lib/sponsor-thank-you-animation"
-import type { DebugOptionsBridge } from "../../types/debug-options.js"
-import type { MsstoreDonationItemPurchaseResult, MsstoreDonationItemState, MsstoreDonationTipTierId } from "../../types/msstore-donation-item.js"
-import { DEFAULT_MSSTORE_DONATION_PURCHASE_COUNTS_BY_TIER } from "../../types/msstore-donation-item.js"
-import { trackEvent } from "../telemetry"
+} from '@/store/slices/msstoreDonationItemSlice'
+import { loadSubscriptionSnapshot, selectSubscriptionState } from '@/store/slices/subscriptionSlice'
+import { getMsstoreDonationTierCatalog, shouldShowMsstoreDonationItem } from '@/lib/msstore-donation-item'
+import { pickThankYouVariant } from '@/lib/sponsor-thank-you-animation'
+import type { DebugOptionsBridge } from '../../types/debug-options.js'
+import type { MsstoreDonationItemPurchaseResult, MsstoreDonationItemState, MsstoreDonationTipTierId } from '../../types/msstore-donation-item.js'
+import { DEFAULT_MSSTORE_DONATION_PURCHASE_COUNTS_BY_TIER } from '../../types/msstore-donation-item.js'
+import { trackEvent } from '../telemetry'
 
 interface HomeStoreDonationItemProps {
   isWindowsStoreRuntime: boolean
@@ -34,12 +34,12 @@ const defaultState: MsstoreDonationItemState = {
 const tierCatalog = getMsstoreDonationTierCatalog()
 
 export default function HomeStoreDonationItem({ isWindowsStoreRuntime }: HomeStoreDonationItemProps) {
-  const { t } = useTranslation(["pages"])
+  const { t } = useTranslation(['pages'])
   const dispatch = useDispatch<AppDispatch>()
   const subscriptionState = useSelector((state: RootState) => selectSubscriptionState(state))
 
-  const subscriptionBridgeAvailable = typeof window.electronAPI.subscription?.getSnapshot === "function"
-  const donationBridgeAvailable = typeof window.electronAPI.msstoreDonationItem?.getState === "function"
+  const subscriptionBridgeAvailable = typeof window.electronAPI.subscription?.getSnapshot === 'function'
+  const donationBridgeAvailable = typeof window.electronAPI.msstoreDonationItem?.getState === 'function'
 
   const donationSlice = useSelector((state: RootState) => selectMsstoreDonationItemState(state))
   const [state, setState] = useState<MsstoreDonationItemState>(defaultState)
@@ -48,7 +48,7 @@ export default function HomeStoreDonationItem({ isWindowsStoreRuntime }: HomeSto
   const [purchasingTier, setPurchasingTier] = useState<MsstoreDonationTipTierId | null>(null)
   const [isDismissing, setIsDismissing] = useState(false)
 
-  const sponsorActive = subscriptionState.snapshot?.status === "active"
+  const sponsorActive = subscriptionState.snapshot?.status === 'active'
 
   useEffect(() => {
     if (subscriptionBridgeAvailable && !subscriptionState.snapshot && !subscriptionState.isLoading) {
@@ -75,7 +75,7 @@ export default function HomeStoreDonationItem({ isWindowsStoreRuntime }: HomeSto
         setInstallDate(ratingState?.installDate)
         void dispatch(loadMsstoreDonationItemState())
       } catch (error) {
-        console.error("Failed to load MS Store donation item state:", error)
+        console.error('Failed to load MS Store donation item state:', error)
       } finally {
         if (!cancelled) {
           setReady(true)
@@ -122,17 +122,17 @@ export default function HomeStoreDonationItem({ isWindowsStoreRuntime }: HomeSto
     dispatch(openThankYouAnimation({ tier, variantId }))
   }
 
-  const showSuccessFeedback = (tier: MsstoreDonationTipTierId, outcome: "succeeded" | "already-purchased") => {
-    const shortName = t(`donationItem.tiers.${tier}.shortName`, { ns: "pages" })
-    const noPrivilege = t("donationItem.noPrivilegeNotice", { ns: "pages" })
-    const baseMessage = t(`donationItem.messages.purchaseOutcome.${outcome}`, { ns: "pages" })
-    const tierThanks = t("donationItem.messages.tierThanks", {
-      ns: "pages",
+  const showSuccessFeedback = (tier: MsstoreDonationTipTierId, outcome: 'succeeded' | 'already-purchased') => {
+    const shortName = t(`donationItem.tiers.${tier}.shortName`, { ns: 'pages' })
+    const noPrivilege = t('donationItem.noPrivilegeNotice', { ns: 'pages' })
+    const baseMessage = t(`donationItem.messages.purchaseOutcome.${outcome}`, { ns: 'pages' })
+    const tierThanks = t('donationItem.messages.tierThanks', {
+      ns: 'pages',
       shortName,
       defaultValue: baseMessage,
     })
     // Higher tiers get stronger toast (duration / description with no-privilege restatement).
-    const duration = tier === "candy" ? 8000 : tier === "dinner" ? 5500 : 4000
+    const duration = tier === 'candy' ? 8000 : tier === 'dinner' ? 5500 : 4000
     toast.success(tierThanks, {
       description: noPrivilege,
       duration,
@@ -145,7 +145,7 @@ export default function HomeStoreDonationItem({ isWindowsStoreRuntime }: HomeSto
       return
     }
 
-    trackEvent("donation_item_actioned", { action: "purchase", tier })
+    trackEvent('donation_item_actioned', { action: 'purchase', tier })
     setPurchasingTier(tier)
     try {
       const debugBridge = (
@@ -166,7 +166,7 @@ export default function HomeStoreDonationItem({ isWindowsStoreRuntime }: HomeSto
 
       // Debug path: skip Store purchase, do not mutate durable counters, still play animation.
       if (skipPurchaseSimulateSuccess) {
-        showSuccessFeedback(tier, "succeeded")
+        showSuccessFeedback(tier, 'succeeded')
         return
       }
 
@@ -176,7 +176,7 @@ export default function HomeStoreDonationItem({ isWindowsStoreRuntime }: HomeSto
 
       const resultAction = await dispatch(purchaseMsstoreDonationItem({ tier }))
       if (!purchaseMsstoreDonationItem.fulfilled.match(resultAction)) {
-        throw new Error(typeof resultAction.payload === "string" ? resultAction.payload : (resultAction.error.message ?? t("donationItem.messages.purchaseOutcome.failed", { ns: "pages" })))
+        throw new Error(typeof resultAction.payload === 'string' ? resultAction.payload : (resultAction.error.message ?? t('donationItem.messages.purchaseOutcome.failed', { ns: 'pages' })))
       }
       const result = resultAction.payload as MsstoreDonationItemPurchaseResult
       setState((prev) => ({
@@ -185,31 +185,31 @@ export default function HomeStoreDonationItem({ isWindowsStoreRuntime }: HomeSto
         purchaseCountsByTier: result.purchaseCountsByTier ?? prev.purchaseCountsByTier,
       }))
 
-      if (result.outcome === "succeeded" || result.outcome === "already-purchased") {
+      if (result.outcome === 'succeeded' || result.outcome === 'already-purchased') {
         showSuccessFeedback(tier, result.outcome)
-      } else if (result.outcome === "canceled" || result.outcome === "not-purchased") {
-        toast.message(t(`donationItem.messages.purchaseOutcome.${result.outcome}`, { ns: "pages" }))
-      } else if (result.outcome === "reconcile-failed" || result.outcome === "busy") {
-        const messageKey = result.outcome === "reconcile-failed" ? "donationItem.messages.reconcileFailed" : "donationItem.messages.busy"
+      } else if (result.outcome === 'canceled' || result.outcome === 'not-purchased') {
+        toast.message(t(`donationItem.messages.purchaseOutcome.${result.outcome}`, { ns: 'pages' }))
+      } else if (result.outcome === 'reconcile-failed' || result.outcome === 'busy') {
+        const messageKey = result.outcome === 'reconcile-failed' ? 'donationItem.messages.reconcileFailed' : 'donationItem.messages.busy'
         toast.error(
           t(messageKey, {
-            ns: "pages",
+            ns: 'pages',
             error: result.errorMessage ?? result.errorCode ?? result.outcome,
-            defaultValue: t("donationItem.messages.purchaseOutcome.failed", { ns: "pages" }),
+            defaultValue: t('donationItem.messages.purchaseOutcome.failed', { ns: 'pages' }),
           }),
         )
       } else {
         toast.error(
           t(`donationItem.messages.purchaseOutcome.${result.outcome}`, {
-            ns: "pages",
-            defaultValue: t("donationItem.messages.purchaseOutcome.failed", { ns: "pages" }),
+            ns: 'pages',
+            defaultValue: t('donationItem.messages.purchaseOutcome.failed', { ns: 'pages' }),
           }),
         )
       }
     } catch (error) {
       toast.error(
-        t("donationItem.messages.purchaseFailed", {
-          ns: "pages",
+        t('donationItem.messages.purchaseFailed', {
+          ns: 'pages',
           error: error instanceof Error ? error.message : String(error),
         }),
       )
@@ -228,23 +228,23 @@ export default function HomeStoreDonationItem({ isWindowsStoreRuntime }: HomeSto
       const resultAction = await dispatch(dismissMsstoreDonationItem())
       if (!dismissMsstoreDonationItem.fulfilled.match(resultAction)) {
         throw new Error(
-          typeof resultAction.payload === "string"
+          typeof resultAction.payload === 'string'
             ? resultAction.payload
             : (resultAction.error.message ??
-                t("donationItem.messages.dismissFailed", {
-                  ns: "pages",
-                  error: t("donationItem.messages.purchaseOutcome.failed", { ns: "pages" }),
+                t('donationItem.messages.dismissFailed', {
+                  ns: 'pages',
+                  error: t('donationItem.messages.purchaseOutcome.failed', { ns: 'pages' }),
                 })),
         )
       }
       const nextState = resultAction.payload as MsstoreDonationItemState
       setState(nextState)
-      trackEvent("donation_item_actioned", { action: "dismiss" })
-      toast.success(t("donationItem.messages.dismissed", { ns: "pages" }))
+      trackEvent('donation_item_actioned', { action: 'dismiss' })
+      toast.success(t('donationItem.messages.dismissed', { ns: 'pages' }))
     } catch (error) {
       toast.error(
-        t("donationItem.messages.dismissFailed", {
-          ns: "pages",
+        t('donationItem.messages.dismissFailed', {
+          ns: 'pages',
           error: error instanceof Error ? error.message : String(error),
         }),
       )
@@ -257,19 +257,19 @@ export default function HomeStoreDonationItem({ isWindowsStoreRuntime }: HomeSto
     <section className="rounded-3xl border border-primary/30 bg-primary/5 p-6 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md" data-testid="msstore-donation-panel">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold text-primary">{t("donationItem.headline", { ns: "pages" })}</h2>
-          <p className="mt-2 text-sm text-foreground/80">{t("donationItem.subheadline", { ns: "pages" })}</p>
+          <h2 className="text-xl font-semibold text-primary">{t('donationItem.headline', { ns: 'pages' })}</h2>
+          <p className="mt-2 text-sm text-foreground/80">{t('donationItem.subheadline', { ns: 'pages' })}</p>
           <p className="mt-3 text-sm text-muted-foreground" data-testid="msstore-donation-no-privilege">
-            {t("donationItem.noPrivilegeNotice", { ns: "pages" })}
+            {t('donationItem.noPrivilegeNotice', { ns: 'pages' })}
           </p>
-          <p className="mt-2 text-sm text-muted-foreground">{t("donationItem.purchaseCount", { ns: "pages", count: state.purchaseCount })}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{t('donationItem.purchaseCount', { ns: 'pages', count: state.purchaseCount })}</p>
         </div>
         {sponsorActive ? (
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            aria-label={t("donationItem.actions.close", { ns: "pages" })}
+            aria-label={t('donationItem.actions.close', { ns: 'pages' })}
             onClick={() => void handleDismiss()}
             disabled={isDismissing}
             className="text-muted-foreground transition-colors hover:bg-background/80 hover:text-foreground"
@@ -281,7 +281,7 @@ export default function HomeStoreDonationItem({ isWindowsStoreRuntime }: HomeSto
 
       <div className="mt-5 grid gap-3" data-testid="msstore-donation-tier-list">
         {tierCatalog.map((tierMeta) => {
-          const shortName = t(tierMeta.shortNameKey, { ns: "pages" })
+          const shortName = t(tierMeta.shortNameKey, { ns: 'pages' })
           const isPurchasing = purchasingTier === tierMeta.tier
           const busy = purchasingTier !== null
 
@@ -306,11 +306,11 @@ export default function HomeStoreDonationItem({ isWindowsStoreRuntime }: HomeSto
                   className={`group gap-2 transition-all duration-300 hover:-translate-y-0.5 motion-reduce:transform-none ${tierMeta.buttonClassName}`}
                 >
                   {isPurchasing
-                    ? t("donationItem.actions.purchasing", { ns: "pages" })
-                    : t("donationItem.actions.purchaseTier", {
-                        ns: "pages",
+                    ? t('donationItem.actions.purchasing', { ns: 'pages' })
+                    : t('donationItem.actions.purchaseTier', {
+                        ns: 'pages',
                         shortName,
-                        defaultValue: t("donationItem.actions.purchase", { ns: "pages" }),
+                        defaultValue: t('donationItem.actions.purchase', { ns: 'pages' }),
                       })}
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transform-none" />
                 </Button>

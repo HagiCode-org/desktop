@@ -1,9 +1,9 @@
-import type { LucideIcon } from "lucide-react"
-import type { ComponentType } from "react"
-import type { BundledServerToolInfo, DependencyManagementSnapshot, ManagedNpmPackageId, ManagedNpmPackageStatusSnapshot } from "../../../types/dependency-management.js"
-import type { DependencyManagementSelectionGroup } from "../../components/dependency-management/dependencyManagementPageModel"
+import type { LucideIcon } from 'lucide-react'
+import type { ComponentType } from 'react'
+import type { BundledServerToolInfo, DependencyManagementSnapshot, ManagedNpmPackageId, ManagedNpmPackageStatusSnapshot } from '../../../types/dependency-management.js'
+import type { DependencyManagementSelectionGroup } from '../../components/dependency-management/dependencyManagementPageModel'
 
-export type DependencyManagementTabId = "cliPackages" | "environment"
+export type DependencyManagementTabId = 'cliPackages' | 'environment'
 
 export interface DependencyManagementTabProps {
   snapshot: DependencyManagementSnapshot

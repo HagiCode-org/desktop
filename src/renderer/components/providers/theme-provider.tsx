@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
-import { applyDesktopTheme, DESKTOP_THEME_STORAGE_KEY, readSavedDesktopTheme, type DesktopTheme } from "@/lib/desktop-theme"
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { applyDesktopTheme, DESKTOP_THEME_STORAGE_KEY, readSavedDesktopTheme, type DesktopTheme } from '@/lib/desktop-theme'
 
 type ThemeContextValue = {
   theme: DesktopTheme
@@ -20,7 +20,7 @@ export type DesktopThemeProviderProps = {
 // so an SSR no-flash script is unnecessary and would only trigger a React 19
 // "Encountered a script tag while rendering React component" warning on the
 // client. Theme persistence/apply is handled via @/lib/desktop-theme.
-export function ThemeProvider({ children, defaultTheme = "light", storageKey = DESKTOP_THEME_STORAGE_KEY }: DesktopThemeProviderProps) {
+export function ThemeProvider({ children, defaultTheme = 'light', storageKey = DESKTOP_THEME_STORAGE_KEY }: DesktopThemeProviderProps) {
   const [theme, setThemeState] = useState<DesktopTheme>(() => readSavedDesktopTheme(window.localStorage, storageKey) ?? defaultTheme)
 
   const setTheme = useCallback(
@@ -29,7 +29,7 @@ export function ThemeProvider({ children, defaultTheme = "light", storageKey = D
       try {
         window.localStorage.setItem(storageKey, nextTheme)
       } catch (error) {
-        console.warn("[Theme] Failed to persist desktop theme:", error)
+        console.warn('[Theme] Failed to persist desktop theme:', error)
       }
     },
     [storageKey],
@@ -47,7 +47,7 @@ export function ThemeProvider({ children, defaultTheme = "light", storageKey = D
 export function useTheme(): ThemeContextValue {
   const context = useContext(ThemeContext)
   if (!context) {
-    throw new Error("useTheme must be used within a <ThemeProvider>")
+    throw new Error('useTheme must be used within a <ThemeProvider>')
   }
   return context
 }

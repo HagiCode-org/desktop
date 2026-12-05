@@ -1,5 +1,5 @@
-import { createListenerMiddleware } from "@reduxjs/toolkit"
-import type { RootState, AppDispatch } from "./index"
+import { createListenerMiddleware } from '@reduxjs/toolkit'
+import type { RootState, AppDispatch } from './index'
 
 /**
  * Listener Middleware for handling side effects based on state changes

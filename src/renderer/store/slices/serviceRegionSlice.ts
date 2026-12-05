@@ -1,5 +1,5 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit"
-import type { ServiceRegionState } from "../../../types/service-region.js"
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
+import type { ServiceRegionState } from '../../../types/service-region.js'
 
 export interface ServiceRegionRendererState extends ServiceRegionState {
   isLoading: boolean
@@ -8,7 +8,7 @@ export interface ServiceRegionRendererState extends ServiceRegionState {
 }
 
 const initialState: ServiceRegionRendererState = {
-  region: "CN",
+  region: 'CN',
   isExplicit: false,
   isLoading: true,
   isSaving: false,
@@ -16,7 +16,7 @@ const initialState: ServiceRegionRendererState = {
 }
 
 const serviceRegionSlice = createSlice({
-  name: "serviceRegion",
+  name: 'serviceRegion',
   initialState,
   reducers: {
     setServiceRegionState: (state, action: PayloadAction<ServiceRegionState>) => {

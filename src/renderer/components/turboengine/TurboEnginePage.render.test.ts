@@ -1,15 +1,15 @@
-import assert from "node:assert/strict"
-import fs from "node:fs/promises"
-import path from "node:path"
-import { describe, it } from "node:test"
+import assert from 'node:assert/strict'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { describe, it } from 'node:test'
 
-const pagePath = path.resolve(process.cwd(), "src/renderer/components/turboengine/TurboEnginePage.tsx")
-const slicePath = path.resolve(process.cwd(), "src/renderer/store/slices/turboEngineLicenseSlice.ts")
-const typesPath = path.resolve(process.cwd(), "src/types/turboengine-license.ts")
+const pagePath = path.resolve(process.cwd(), 'src/renderer/components/turboengine/TurboEnginePage.tsx')
+const slicePath = path.resolve(process.cwd(), 'src/renderer/store/slices/turboEngineLicenseSlice.ts')
+const typesPath = path.resolve(process.cwd(), 'src/types/turboengine-license.ts')
 
-describe("TurboEngine workspace renderer", () => {
-  it("renders an article-first TurboEngine workspace with diagnostics, refresh, purchase, and Store handoff paths", async () => {
-    const [pageSource, sliceSource, typesSource] = await Promise.all([fs.readFile(pagePath, "utf8"), fs.readFile(slicePath, "utf8"), fs.readFile(typesPath, "utf8")])
+describe('TurboEngine workspace renderer', () => {
+  it('renders an article-first TurboEngine workspace with diagnostics, refresh, purchase, and Store handoff paths', async () => {
+    const [pageSource, sliceSource, typesSource] = await Promise.all([fs.readFile(pagePath, 'utf8'), fs.readFile(slicePath, 'utf8'), fs.readFile(typesPath, 'utf8')])
 
     assert.match(pageSource, /effectiveSnapshot\?\.diagnostics\.length/)
     assert.match(pageSource, /dispatch\(refreshTurboEngineLicenseSnapshot\(\)\)/)

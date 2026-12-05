@@ -1,22 +1,22 @@
-import { useEffect, useState } from "react"
-import { useTranslation } from "react-i18next"
-import { toast } from "sonner"
-import { ArrowRight, Star } from "lucide-react"
-import { HAGICODE_DESKTOP_WINDOWS_STORE_REVIEW_URL } from "../../types/store-license.js"
-import { shouldShowRatingPrompt } from "../lib/msstore-rating-prompt.js"
-import { trackEvent } from "../telemetry"
-import { Button } from "@/components/ui/button"
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { ArrowRight, Star } from 'lucide-react'
+import { HAGICODE_DESKTOP_WINDOWS_STORE_REVIEW_URL } from '../../types/store-license.js'
+import { shouldShowRatingPrompt } from '../lib/msstore-rating-prompt.js'
+import { trackEvent } from '../telemetry'
+import { Button } from '@/components/ui/button'
 
 interface HomeStoreRatingPromptProps {}
 
 export default function HomeStoreRatingPrompt({}: HomeStoreRatingPromptProps = {}) {
-  const { t } = useTranslation(["common", "pages"])
+  const { t } = useTranslation(['common', 'pages'])
   const [installDate, setInstallDate] = useState<string | undefined>(undefined)
   const [isReady, setIsReady] = useState(false)
 
   useEffect(() => {
     let cancelled = false
-    const bridge = typeof window.electronAPI?.getMsstoreRatingPromptState === "function" ? window.electronAPI.getMsstoreRatingPromptState : null
+    const bridge = typeof window.electronAPI?.getMsstoreRatingPromptState === 'function' ? window.electronAPI.getMsstoreRatingPromptState : null
 
     if (!bridge) {
       setIsReady(true)
@@ -31,7 +31,7 @@ export default function HomeStoreRatingPrompt({}: HomeStoreRatingPromptProps = {
         setInstallDate(state?.installDate)
       })
       .catch((error) => {
-        console.error("Failed to load MS Store rating prompt state:", error)
+        console.error('Failed to load MS Store rating prompt state:', error)
       })
       .finally(() => {
         if (!cancelled) {
@@ -57,15 +57,15 @@ export default function HomeStoreRatingPrompt({}: HomeStoreRatingPromptProps = {
 
     if (!result.success) {
       toast.error(
-        t("ratingPrompt.errors.openFailed", {
-          ns: "pages",
-          error: result.error || t("ratingPrompt.errors.openFailedFallback", { ns: "pages" }),
+        t('ratingPrompt.errors.openFailed', {
+          ns: 'pages',
+          error: result.error || t('ratingPrompt.errors.openFailedFallback', { ns: 'pages' }),
         }),
       )
       return
     }
 
-    trackEvent("store_rating_prompt_actioned", { action: "rate" })
+    trackEvent('store_rating_prompt_actioned', { action: 'rate' })
   }
 
   return (
@@ -75,14 +75,14 @@ export default function HomeStoreRatingPrompt({}: HomeStoreRatingPromptProps = {
           <Star className="h-4 w-4" />
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="msstore-rating-prompt-heading font-medium">{t("pages:ratingPrompt.title")}</h3>
-          <p className="msstore-rating-prompt-copy mt-2 max-w-[62ch] text-sm leading-6">{t("pages:ratingPrompt.description")}</p>
+          <h3 className="msstore-rating-prompt-heading font-medium">{t('pages:ratingPrompt.title')}</h3>
+          <p className="msstore-rating-prompt-copy mt-2 max-w-[62ch] text-sm leading-6">{t('pages:ratingPrompt.description')}</p>
 
           <div className="mt-4">
             <Button type="button" onClick={() => void handleRate()} className="msstore-rating-prompt-action justify-between">
               <span className="inline-flex items-center gap-2">
                 <Star className="h-4 w-4" />
-                {t("pages:ratingPrompt.actions.rate")}
+                {t('pages:ratingPrompt.actions.rate')}
               </span>
               <ArrowRight className="h-4 w-4" />
             </Button>

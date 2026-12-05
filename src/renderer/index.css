@@ -1,7 +1,7 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-@import "@fontsource-variable/jetbrains-mono";
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/jetbrains-mono';
 
 :root {
   color-scheme: light;
@@ -212,9 +212,9 @@
 
 @theme inline {
   --font-sans:
-    "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "PingFang SC", "STHeiti", "Heiti SC", "Noto Sans CJK SC", "WenQuanYi Micro Hei", "Droid Sans Fallback", ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --font-mono: "JetBrains Mono Variable", monospace;
+    'Microsoft YaHei UI', 'Microsoft YaHei', 'SimHei', 'PingFang SC', 'STHeiti', 'Heiti SC', 'Noto Sans CJK SC', 'WenQuanYi Micro Hei', 'Droid Sans Fallback', ui-sans-serif, system-ui, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-mono: 'JetBrains Mono Variable', monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -296,7 +296,7 @@
   }
 
   .commerce-premium-shell::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
@@ -369,7 +369,7 @@
   }
 
   .commerce-premium-button::after {
-    content: "";
+    content: '';
     position: absolute;
     top: -18%;
     bottom: -18%;
@@ -433,7 +433,7 @@
   }
 
   .msstore-rating-prompt-shell::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;

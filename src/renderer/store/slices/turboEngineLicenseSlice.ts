@@ -1,5 +1,5 @@
-import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit"
-import type { TurboEngineEntitlementName, TurboEngineLicenseBridge, TurboEngineLicensePurchaseResult, TurboEngineLicenseSnapshot } from "../../../types/turboengine-license.js"
+import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit'
+import type { TurboEngineEntitlementName, TurboEngineLicenseBridge, TurboEngineLicensePurchaseResult, TurboEngineLicenseSnapshot } from '../../../types/turboengine-license.js'
 
 declare global {
   interface Window {
@@ -22,13 +22,13 @@ export interface TurboEngineLicenseState {
 function getTurboEngineLicenseBridge(): TurboEngineLicenseBridge {
   const bridge = window.electronAPI?.turboEngineLicense
   if (!bridge) {
-    throw new Error("TurboEngine license is unavailable in this Desktop runtime.")
+    throw new Error('TurboEngine license is unavailable in this Desktop runtime.')
   }
 
   return bridge
 }
 
-export const loadTurboEngineLicenseSnapshot = createAsyncThunk("turboEngineLicense/loadSnapshot", async (_, { rejectWithValue }) => {
+export const loadTurboEngineLicenseSnapshot = createAsyncThunk('turboEngineLicense/loadSnapshot', async (_, { rejectWithValue }) => {
   try {
     return await getTurboEngineLicenseBridge().getSnapshot()
   } catch (error) {
@@ -36,7 +36,7 @@ export const loadTurboEngineLicenseSnapshot = createAsyncThunk("turboEngineLicen
   }
 })
 
-export const verifyTurboEngineLicenseStartup = createAsyncThunk("turboEngineLicense/verifyStartup", async (_, { rejectWithValue }) => {
+export const verifyTurboEngineLicenseStartup = createAsyncThunk('turboEngineLicense/verifyStartup', async (_, { rejectWithValue }) => {
   try {
     return await getTurboEngineLicenseBridge().verifyStartup()
   } catch (error) {
@@ -44,7 +44,7 @@ export const verifyTurboEngineLicenseStartup = createAsyncThunk("turboEngineLice
   }
 })
 
-export const refreshTurboEngineLicenseSnapshot = createAsyncThunk("turboEngineLicense/refreshSnapshot", async (_, { rejectWithValue }) => {
+export const refreshTurboEngineLicenseSnapshot = createAsyncThunk('turboEngineLicense/refreshSnapshot', async (_, { rejectWithValue }) => {
   try {
     return await getTurboEngineLicenseBridge().refresh()
   } catch (error) {
@@ -52,7 +52,7 @@ export const refreshTurboEngineLicenseSnapshot = createAsyncThunk("turboEngineLi
   }
 })
 
-export const purchaseTurboEngineLicense = createAsyncThunk("turboEngineLicense/purchase", async (_, { rejectWithValue }) => {
+export const purchaseTurboEngineLicense = createAsyncThunk('turboEngineLicense/purchase', async (_, { rejectWithValue }) => {
   try {
     return await getTurboEngineLicenseBridge().purchase()
   } catch (error) {
@@ -71,7 +71,7 @@ const initialState: TurboEngineLicenseState = {
 }
 
 const turboEngineLicenseSlice = createSlice({
-  name: "turboEngineLicense",
+  name: 'turboEngineLicense',
   initialState,
   reducers: {
     setTurboEngineLicenseSnapshotFromEvent(state, action: PayloadAction<TurboEngineLicenseSnapshot>) {
@@ -94,7 +94,7 @@ const turboEngineLicenseSlice = createSlice({
       })
       .addCase(loadTurboEngineLicenseSnapshot.rejected, (state, action) => {
         state.isLoading = false
-        state.error = typeof action.payload === "string" ? action.payload : "load-failed"
+        state.error = typeof action.payload === 'string' ? action.payload : 'load-failed'
       })
       .addCase(verifyTurboEngineLicenseStartup.pending, (state) => {
         state.isStartupVerifying = true
@@ -106,7 +106,7 @@ const turboEngineLicenseSlice = createSlice({
       })
       .addCase(verifyTurboEngineLicenseStartup.rejected, (state, action) => {
         state.isStartupVerifying = false
-        state.error = typeof action.payload === "string" ? action.payload : "verify-startup-failed"
+        state.error = typeof action.payload === 'string' ? action.payload : 'verify-startup-failed'
       })
       .addCase(refreshTurboEngineLicenseSnapshot.pending, (state) => {
         state.isRefreshing = true
@@ -118,7 +118,7 @@ const turboEngineLicenseSlice = createSlice({
       })
       .addCase(refreshTurboEngineLicenseSnapshot.rejected, (state, action) => {
         state.isRefreshing = false
-        state.error = typeof action.payload === "string" ? action.payload : "refresh-failed"
+        state.error = typeof action.payload === 'string' ? action.payload : 'refresh-failed'
       })
       .addCase(purchaseTurboEngineLicense.pending, (state) => {
         state.isPurchasing = true
@@ -131,7 +131,7 @@ const turboEngineLicenseSlice = createSlice({
       })
       .addCase(purchaseTurboEngineLicense.rejected, (state, action) => {
         state.isPurchasing = false
-        state.error = typeof action.payload === "string" ? action.payload : "purchase-failed"
+        state.error = typeof action.payload === 'string' ? action.payload : 'purchase-failed'
       })
   },
 })

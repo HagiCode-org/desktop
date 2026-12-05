@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react"
-import { ArrowRight } from "lucide-react"
-import { useTranslation } from "react-i18next"
-import { useDispatch, useSelector } from "react-redux"
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { useDispatch, useSelector } from 'react-redux'
 import {
   getOnboardingSequence,
   selectCanGoNext,
@@ -15,44 +15,44 @@ import {
   selectOnboardingMode,
   selectOnboardingRuntimeProvisioned,
   setDownloadProgress,
-} from "../../store/slices/onboardingSlice"
-import { OnboardingStep } from "../../../types/onboarding"
-import { completeOnboarding, downloadPackage, goToNextStep, goToPreviousStep, loadLegalDocuments, skipOnboarding } from "../../store/thunks/onboardingThunks"
-import { fetchActiveVersion } from "../../store/thunks/webServiceThunks"
-import { changeLanguage } from "../../store/thunks/i18nThunks"
-import WelcomeIntro from "./steps/WelcomeIntro"
-import LegalConsentStep, { type LegalConsentStepHandle } from "./steps/LegalConsentStep"
-import PackageDownload from "./steps/PackageDownload"
-import LanguageSelectionStep from "./steps/LanguageSelectionStep"
-import OnboardingProgress from "./OnboardingProgress"
-import OnboardingActions from "./OnboardingActions"
-import { Sheet, SheetContent } from "../ui/sheet"
-import type { AppDispatch, RootState } from "../../store"
-import type { DownloadProgress } from "../../../types/onboarding"
-import { getDesktopLanguage, resolveDesktopLanguageCode } from "../../../shared/desktop-languages"
-import SkipConfirmDialog from "./SkipConfirmDialog"
+} from '../../store/slices/onboardingSlice'
+import { OnboardingStep } from '../../../types/onboarding'
+import { completeOnboarding, downloadPackage, goToNextStep, goToPreviousStep, loadLegalDocuments, skipOnboarding } from '../../store/thunks/onboardingThunks'
+import { fetchActiveVersion } from '../../store/thunks/webServiceThunks'
+import { changeLanguage } from '../../store/thunks/i18nThunks'
+import WelcomeIntro from './steps/WelcomeIntro'
+import LegalConsentStep, { type LegalConsentStepHandle } from './steps/LegalConsentStep'
+import PackageDownload from './steps/PackageDownload'
+import LanguageSelectionStep from './steps/LanguageSelectionStep'
+import OnboardingProgress from './OnboardingProgress'
+import OnboardingActions from './OnboardingActions'
+import { Sheet, SheetContent } from '../ui/sheet'
+import type { AppDispatch, RootState } from '../../store'
+import type { DownloadProgress } from '../../../types/onboarding'
+import { getDesktopLanguage, resolveDesktopLanguageCode } from '../../../shared/desktop-languages'
+import SkipConfirmDialog from './SkipConfirmDialog'
 
 interface OnboardingWizardProps {
   onComplete?: () => void
 }
 
-function getStepLabel(t: ReturnType<typeof useTranslation<"onboarding">>["t"], step: OnboardingStep) {
+function getStepLabel(t: ReturnType<typeof useTranslation<'onboarding'>>['t'], step: OnboardingStep) {
   switch (step) {
     case OnboardingStep.LanguageSelection:
-      return t("languageSelection.title")
+      return t('languageSelection.title')
     case OnboardingStep.Welcome:
-      return t("welcome.title")
+      return t('welcome.title')
     case OnboardingStep.LegalConsent:
-      return t("legal.title")
+      return t('legal.title')
     case OnboardingStep.Download:
-      return t("download.title")
+      return t('download.title')
     default:
-      return ""
+      return ''
   }
 }
 
 function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
-  const { t } = useTranslation("onboarding")
+  const { t } = useTranslation('onboarding')
   const dispatch = useDispatch<AppDispatch>()
   const isActive = useSelector((state: RootState) => selectIsActive(state))
   const mode = useSelector((state: RootState) => selectOnboardingMode(state))
@@ -92,7 +92,7 @@ function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
     })
 
     return () => {
-      if (typeof unsubscribeDownloadProgress === "function") {
+      if (typeof unsubscribeDownloadProgress === 'function') {
         unsubscribeDownloadProgress()
       }
     }
@@ -135,7 +135,7 @@ function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
         await dispatch(changeLanguage(selectedLanguage)).unwrap()
         dispatch(goToNextStep())
       } catch (error) {
-        setLanguageStepError(error instanceof Error ? error.message : "Failed to save language")
+        setLanguageStepError(error instanceof Error ? error.message : 'Failed to save language')
       } finally {
         setLanguageStepPending(false)
       }
@@ -195,24 +195,24 @@ function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
   }
 
   const currentStepLabel = useMemo(() => getStepLabel(t, currentStep), [currentStep, t])
-  const fullProgressLabel = useMemo(() => t("legal.progressFull", { steps: stepSequence.map((step) => getStepLabel(t, step)).join(" -> ") }), [stepSequence, t])
+  const fullProgressLabel = useMemo(() => t('legal.progressFull', { steps: stepSequence.map((step) => getStepLabel(t, step)).join(' -> ') }), [stepSequence, t])
 
   const nextLabel = useMemo(() => {
     if (currentStep === OnboardingStep.LanguageSelection) {
       const nativeLanguageName = getDesktopLanguage(selectedLanguage).nativeName
-      return languageStepPending ? t("actions.applyingLanguage", { language: nativeLanguageName }) : t("actions.continueWithLanguage", { language: nativeLanguageName })
+      return languageStepPending ? t('actions.applyingLanguage', { language: nativeLanguageName }) : t('actions.continueWithLanguage', { language: nativeLanguageName })
     }
 
     if (currentStep === OnboardingStep.Welcome) {
-      return t("welcome.start")
+      return t('welcome.start')
     }
 
     if (currentStep === OnboardingStep.LegalConsent) {
-      return t("legal.accept")
+      return t('legal.accept')
     }
 
     if (currentStep === OnboardingStep.Download && downloadCompleted) {
-      return t("actions.finish")
+      return t('actions.finish')
     }
 
     return undefined
@@ -221,7 +221,7 @@ function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
   const effectiveCanGoNext = currentStep === OnboardingStep.LanguageSelection ? !languageStepPending : currentStep === OnboardingStep.LegalConsent ? legalConsentCanAccept : canGoNext
 
   const canGoPreviousInCommonActions = currentStep === OnboardingStep.Welcome ? false : canGoPrevious
-  const skipLabel = currentStep === OnboardingStep.Welcome ? t("welcome.skip") : undefined
+  const skipLabel = currentStep === OnboardingStep.Welcome ? t('welcome.skip') : undefined
 
   if (!isActive) {
     return null
@@ -237,8 +237,8 @@ function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
       >
         <div className="flex flex-shrink-0 flex-col gap-4 border-b bg-card px-6 py-5 md:flex-row md:items-start md:justify-between">
           <div className="space-y-2">
-            <h1 className="text-sm font-semibold tracking-[0.08em] text-muted-foreground">{t("title")}</h1>
-            <p className="text-sm text-muted-foreground">{mode === "legal-only" ? t("legal.progressLegalOnly") : fullProgressLabel}</p>
+            <h1 className="text-sm font-semibold tracking-[0.08em] text-muted-foreground">{t('title')}</h1>
+            <p className="text-sm text-muted-foreground">{mode === 'legal-only' ? t('legal.progressLegalOnly') : fullProgressLabel}</p>
           </div>
           <OnboardingProgress currentStepNumber={currentStepNumber} totalSteps={totalSteps} currentStepLabel={currentStepLabel} />
         </div>

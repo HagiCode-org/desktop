@@ -1,23 +1,23 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit"
-import type { InstallWebServicePackageOptions } from "../../../types/version-install.js"
-import type { VersionDownloadProgress } from "../../../types/version-download.js"
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
+import type { InstallWebServicePackageOptions } from '../../../types/version-install.js'
+import type { VersionDownloadProgress } from '../../../types/version-download.js'
 
 /**
  * Enum representing the different states of the version installation process
  */
 export enum InstallState {
   /** Initial state, no installation in progress */
-  Idle = "idle",
+  Idle = 'idle',
   /** Waiting for user confirmation (service is running) */
-  Confirming = "confirming",
+  Confirming = 'confirming',
   /** Stopping the service before installation */
-  StoppingService = "stopping_service",
+  StoppingService = 'stopping_service',
   /** Installation in progress */
-  Installing = "installing",
+  Installing = 'installing',
   /** Installation completed successfully */
-  Completed = "completed",
+  Completed = 'completed',
   /** Installation failed */
-  Error = "error",
+  Error = 'error',
 }
 
 // Import InstalledVersion type from main process
@@ -28,7 +28,7 @@ export interface InstalledVersion {
   packageFilename: string
   installedPath: string
   installedAt: string
-  status: "installed-ready" | "payload-invalid" | "runtime-incompatible" | "desktop-incompatible"
+  status: 'installed-ready' | 'payload-invalid' | 'runtime-incompatible' | 'desktop-incompatible'
   dependencies: any[]
   isActive: boolean
   validation?: {
@@ -45,17 +45,17 @@ export interface InstalledVersion {
   }
 }
 
-export type ProcessStatus = "running" | "stopped" | "error" | "starting" | "stopping"
+export type ProcessStatus = 'running' | 'stopped' | 'error' | 'starting' | 'stopping'
 
 export enum StartupPhase {
-  Idle = "idle",
-  CheckingVersion = "checking_version",
-  CheckingDependencies = "checking_dependencies",
-  Spawning = "spawning",
-  WaitingListening = "waiting_listening",
-  HealthCheck = "health_check",
-  Running = "running",
-  Error = "error",
+  Idle = 'idle',
+  CheckingVersion = 'checking_version',
+  CheckingDependencies = 'checking_dependencies',
+  Spawning = 'spawning',
+  WaitingListening = 'waiting_listening',
+  HealthCheck = 'health_check',
+  Running = 'running',
+  Error = 'error',
 }
 
 export interface ProcessInfo {
@@ -154,7 +154,7 @@ export interface WebServiceState {
 }
 
 const initialState: WebServiceState = {
-  status: "stopped",
+  status: 'stopped',
   url: null,
   version: null,
   lastError: null,
@@ -165,7 +165,7 @@ const initialState: WebServiceState = {
   startTime: null,
   pid: null,
   uptime: 0,
-  host: "localhost",
+  host: 'localhost',
   port: 36556,
   startupFailure: null,
   showStartupFailureDialog: false,
@@ -196,12 +196,12 @@ const initialState: WebServiceState = {
   installState: InstallState.Idle,
 }
 
-function toSlowStart(info: Pick<ProcessInfo, "slowStart" | "startupElapsedMs">): WebServiceSlowStart | null {
+function toSlowStart(info: Pick<ProcessInfo, 'slowStart' | 'startupElapsedMs'>): WebServiceSlowStart | null {
   return info.slowStart ? { elapsedMs: info.startupElapsedMs ?? 0 } : null
 }
 
 export const webServiceSlice = createSlice({
-  name: "webService",
+  name: 'webService',
   initialState,
   reducers: {
     // Process management actions
@@ -221,7 +221,7 @@ export const webServiceSlice = createSlice({
 
     beginStartupBatch: (state, action: PayloadAction<{ status?: ProcessStatus; checking?: boolean } | undefined>) => {
       state.startupBatch += 1
-      state.status = action.payload?.status ?? "starting"
+      state.status = action.payload?.status ?? 'starting'
       state.isChecking = action.payload?.checking ?? true
       state.isOperating = true
     },
@@ -233,7 +233,7 @@ export const webServiceSlice = createSlice({
     setError: (state, action: PayloadAction<string | null>) => {
       state.lastError = action.payload
       if (action.payload) {
-        state.status = "error"
+        state.status = 'error'
       }
     },
 
@@ -286,7 +286,7 @@ export const webServiceSlice = createSlice({
       state.slowStart = toSlowStart(action.payload)
       state.host = action.payload.host
       state.port = action.payload.port
-      state.isChecking = action.payload.status === "starting"
+      state.isChecking = action.payload.status === 'starting'
     },
 
     setProcessInfoForBatch: (state, action: PayloadAction<{ batch: number; info: ProcessInfo }>) => {
@@ -306,7 +306,7 @@ export const webServiceSlice = createSlice({
       state.slowStart = toSlowStart(info)
       state.host = info.host
       state.port = info.port
-      state.isChecking = info.status === "starting"
+      state.isChecking = info.status === 'starting'
     },
 
     setStatusForBatch: (state, action: PayloadAction<{ batch: number; status: ProcessStatus }>) => {
@@ -314,7 +314,7 @@ export const webServiceSlice = createSlice({
         return
       }
       state.status = action.payload.status
-      state.isChecking = action.payload.status === "starting"
+      state.isChecking = action.payload.status === 'starting'
     },
 
     setErrorForBatch: (state, action: PayloadAction<{ batch: number; error: string | null }>) => {
@@ -323,7 +323,7 @@ export const webServiceSlice = createSlice({
       }
       state.lastError = action.payload.error
       if (action.payload.error) {
-        state.status = "error"
+        state.status = 'error'
         state.isChecking = false
       }
     },
@@ -388,7 +388,7 @@ export const webServiceSlice = createSlice({
 
     setInstallProgress: (state, action: PayloadAction<InstallProgress | null>) => {
       state.installProgress = action.payload
-      state.isInstalling = action.payload?.stage !== "completed" && action.payload?.stage !== "error"
+      state.isInstalling = action.payload?.stage !== 'completed' && action.payload?.stage !== 'error'
     },
 
     setIsInstalling: (state, action: PayloadAction<boolean>) => {
@@ -560,7 +560,7 @@ export const selectCanLaunchService = (state: { webService: WebServiceState }) =
 
 export const selectLaunchBlockingReason = (state: { webService: WebServiceState }) => {
   const version = state.webService.activeVersion
-  if (!version) return "no-version"
+  if (!version) return 'no-version'
   // In relaxed mode, version-not-ready is not a blocking reason anymore
   // It will trigger a confirmation dialog instead
   return null

@@ -1,13 +1,13 @@
-import { useDispatch, useSelector } from "react-redux"
-import { useTranslation } from "react-i18next"
-import { Button } from "./ui/button"
-import { Alert, AlertDescription, AlertTitle } from "./ui/alert"
-import { TriangleAlert, X } from "lucide-react"
-import { selectShowDependencyWarning, selectDependencyWarningDismissed, selectMissingDependenciesList, setDependencyWarningDismissed } from "../store/slices/webServiceSlice"
-import { switchView } from "../store/slices/viewSlice"
+import { useDispatch, useSelector } from 'react-redux'
+import { useTranslation } from 'react-i18next'
+import { Button } from './ui/button'
+import { Alert, AlertDescription, AlertTitle } from './ui/alert'
+import { TriangleAlert, X } from 'lucide-react'
+import { selectShowDependencyWarning, selectDependencyWarningDismissed, selectMissingDependenciesList, setDependencyWarningDismissed } from '../store/slices/webServiceSlice'
+import { switchView } from '../store/slices/viewSlice'
 
 export default function DependencyWarningBanner() {
-  const { t } = useTranslation("components")
+  const { t } = useTranslation('components')
   const dispatch = useDispatch()
 
   const showWarning = useSelector(selectShowDependencyWarning)
@@ -23,7 +23,7 @@ export default function DependencyWarningBanner() {
   }
 
   const handleViewDetails = () => {
-    dispatch(switchView("version"))
+    dispatch(switchView('version'))
   }
 
   const handleFixLater = () => {
@@ -42,21 +42,21 @@ export default function DependencyWarningBanner() {
 
       <AlertTitle className="flex items-center gap-2">
         <TriangleAlert aria-hidden="true" className="h-4 w-4" />
-        {t("dependencyWarningBanner.title")}
+        {t('dependencyWarningBanner.title')}
       </AlertTitle>
       <AlertDescription className="space-y-3">
         <p className="text-sm">
-          {t("dependencyWarningBanner.description", {
+          {t('dependencyWarningBanner.description', {
             count: missingDependencies.length,
           })}
         </p>
 
         <div className="flex gap-2 mt-2">
           <Button size="sm" onClick={handleViewDetails}>
-            {t("dependencyWarningBanner.viewDetails")}
+            {t('dependencyWarningBanner.viewDetails')}
           </Button>
           <Button size="sm" variant="outline" onClick={handleFixLater}>
-            {t("dependencyWarningBanner.fixLater")}
+            {t('dependencyWarningBanner.fixLater')}
           </Button>
         </div>
       </AlertDescription>

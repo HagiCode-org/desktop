@@ -1,7 +1,7 @@
-import { AlertCircle, CheckCircle, FolderOpen, HardDrive, Package, RefreshCw, Rocket, Trash2, Loader2 } from "lucide-react"
-import { useTranslation } from "react-i18next"
-import { Button } from "@/components/ui/button"
-import type { InstalledVersion, VersionManagementTabProps } from "../types"
+import { AlertCircle, CheckCircle, FolderOpen, HardDrive, Package, RefreshCw, Rocket, Trash2, Loader2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
+import type { InstalledVersion, VersionManagementTabProps } from '../types'
 
 export default function DownloadedVersionsTab({
   installedVersions,
@@ -23,7 +23,7 @@ export default function DownloadedVersionsTab({
   isDesktopIncompatible,
   getDesktopCompatibility,
 }: VersionManagementTabProps) {
-  const { t } = useTranslation("pages")
+  const { t } = useTranslation('pages')
 
   return (
     <section className="rounded-2xl border border-border/80 bg-card p-5">
@@ -35,10 +35,10 @@ export default function DownloadedVersionsTab({
                 <Rocket className="h-12 w-12 text-primary" />
               </div>
             </div>
-            <h2 className="text-2xl font-bold text-foreground">{t("versionManagement.noVersionsInstalled.title")}</h2>
+            <h2 className="text-2xl font-bold text-foreground">{t('versionManagement.noVersionsInstalled.title')}</h2>
             <Button onClick={onStartOnboarding}>
               <Rocket className="h-5 w-5" />
-              {t("versionManagement.noVersionsInstalled.startButton")}
+              {t('versionManagement.noVersionsInstalled.startButton')}
             </Button>
           </div>
         </div>
@@ -46,7 +46,7 @@ export default function DownloadedVersionsTab({
         <div>
           <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground">
             <HardDrive className="h-5 w-5 text-primary" />
-            {t("versionManagement.installedVersions")}
+            {t('versionManagement.installedVersions')}
           </h2>
           <div className="space-y-3">
             {installedVersions.map((version) => {
@@ -69,7 +69,7 @@ export default function DownloadedVersionsTab({
                             <span>{getPlatformLabel(version.platform)}</span>
                             <span>•</span>
                             <span>
-                              {t("versionManagement.installedAt")}: {formatDate(version.installedAt)}
+                              {t('versionManagement.installedAt')}: {formatDate(version.installedAt)}
                             </span>
                           </div>
                         </div>
@@ -80,9 +80,9 @@ export default function DownloadedVersionsTab({
                           onClick={() => onReinstall(version.id)}
                           disabled={!isInstallingCurrentVersion && (isInstalling || switching === version.id)}
                           aria-disabled={isInstallingCurrentVersion || undefined}
-                          aria-label={isInstallingCurrentVersion ? getInstallProgressText() : t("versionManagement.actions.reinstall")}
+                          aria-label={isInstallingCurrentVersion ? getInstallProgressText() : t('versionManagement.actions.reinstall')}
                           className="flex items-center gap-1.5 rounded-lg bg-secondary px-3 py-1.5 text-sm text-secondary-foreground transition-colors hover:bg-secondary/80 disabled:cursor-not-allowed disabled:opacity-50"
-                          title={t("versionManagement.actions.reinstallPackage")}
+                          title={t('versionManagement.actions.reinstallPackage')}
                         >
                           {isInstallingCurrentVersion && installProgress ? (
                             <>
@@ -97,40 +97,40 @@ export default function DownloadedVersionsTab({
                                 <div className="h-full bg-primary transition-all duration-300 ease-out" style={{ width: `${installProgress.percentage}%` }} />
                               </div>
                               <span className="min-w-[50px] text-xs" aria-live="polite">
-                                {["downloading", "extracting"].includes(installProgress.stage) ? `${installProgress.percentage}%` : getInstallProgressText()}
+                                {['downloading', 'extracting'].includes(installProgress.stage) ? `${installProgress.percentage}%` : getInstallProgressText()}
                               </span>
                             </>
                           ) : (
                             <>
                               <RefreshCw className="h-4 w-4" />
-                              {t("versionManagement.actions.reinstall")}
+                              {t('versionManagement.actions.reinstall')}
                             </>
                           )}
                         </button>
                         <button
                           onClick={() => onOpenLogs(version.id)}
                           className="flex items-center gap-1.5 rounded-lg bg-secondary px-3 py-1.5 text-sm text-secondary-foreground transition-colors hover:bg-secondary/80"
-                          title={t("versionManagement.actions.openLogs")}
+                          title={t('versionManagement.actions.openLogs')}
                         >
                           <FolderOpen className="h-4 w-4" />
-                          {t("versionManagement.actions.openLogs")}
+                          {t('versionManagement.actions.openLogs')}
                         </button>
                         {!version.isActive && (
                           <button
                             onClick={() => onSwitch(version.id)}
                             disabled={switching === version.id || isInstalling || isDesktopIncompatible(version)}
                             className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-sm text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
-                            title={isDesktopIncompatible(version) ? t("versionManagement.actions.switchDisabledDesktop") : undefined}
+                            title={isDesktopIncompatible(version) ? t('versionManagement.actions.switchDisabledDesktop') : undefined}
                           >
                             {switching === version.id ? (
                               <>
                                 <Loader2 className="h-3 w-3 animate-spin" />
-                                {t("versionManagement.switching")}
+                                {t('versionManagement.switching')}
                               </>
                             ) : (
                               <>
                                 <RefreshCw className="h-4 w-4" />
-                                {t("versionManagement.actions.switch")}
+                                {t('versionManagement.actions.switch')}
                               </>
                             )}
                           </button>
@@ -140,7 +140,7 @@ export default function DownloadedVersionsTab({
                             onClick={() => onUninstall(version.id)}
                             disabled={uninstalling === version.id || isInstalling}
                             className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50"
-                            title={t("versionManagement.actions.uninstall")}
+                            title={t('versionManagement.actions.uninstall')}
                           >
                             {uninstalling === version.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                           </button>
@@ -152,16 +152,16 @@ export default function DownloadedVersionsTab({
                         <div className="flex items-start gap-3">
                           <AlertCircle className="mt-0.5 h-4 w-4 text-warning" />
                           <div className="space-y-2 text-sm">
-                            <p className="font-medium text-foreground">{t("versionManagement.desktopCompatibility.blockedTitle")}</p>
+                            <p className="font-medium text-foreground">{t('versionManagement.desktopCompatibility.blockedTitle')}</p>
                             <div className="grid gap-1 text-foreground/90">
                               <p>
-                                {t("versionManagement.desktopCompatibility.requiredVersion")} <span className="font-mono">{compatibility?.requiredVersion}</span>
+                                {t('versionManagement.desktopCompatibility.requiredVersion')} <span className="font-mono">{compatibility?.requiredVersion}</span>
                               </p>
                               <p>
-                                {t("versionManagement.desktopCompatibility.currentVersion")} <span className="font-mono">{compatibility?.currentVersion}</span>
+                                {t('versionManagement.desktopCompatibility.currentVersion')} <span className="font-mono">{compatibility?.currentVersion}</span>
                               </p>
                             </div>
-                            <p className="text-xs text-muted-foreground">{compatibility?.reason ?? t("versionManagement.desktopCompatibility.upgradeGuidance")}</p>
+                            <p className="text-xs text-muted-foreground">{compatibility?.reason ?? t('versionManagement.desktopCompatibility.upgradeGuidance')}</p>
                           </div>
                         </div>
                       </div>

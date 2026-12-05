@@ -7,7 +7,7 @@ interface DesktopClipboardBridge {
 }
 
 function getBrowserClipboard(): BrowserClipboardLike | null {
-  if (typeof navigator === "undefined" || !navigator.clipboard) {
+  if (typeof navigator === 'undefined' || !navigator.clipboard) {
     return null
   }
 
@@ -15,7 +15,7 @@ function getBrowserClipboard(): BrowserClipboardLike | null {
 }
 
 function getDesktopClipboardBridge(): DesktopClipboardBridge | null {
-  if (typeof window === "undefined") {
+  if (typeof window === 'undefined') {
     return null
   }
 
@@ -53,5 +53,5 @@ export async function writeTextToClipboard(text: string): Promise<void> {
     throw browserError
   }
 
-  throw new Error("Clipboard is unavailable in this desktop surface")
+  throw new Error('Clipboard is unavailable in this desktop surface')
 }

@@ -1,4 +1,4 @@
-import { StartupPhase } from "../store/slices/webServiceSlice.js"
+import { StartupPhase } from '../store/slices/webServiceSlice.js'
 
 const STARTUP_PROGRESS_ORDER: StartupPhase[] = [
   StartupPhase.CheckingVersion,
