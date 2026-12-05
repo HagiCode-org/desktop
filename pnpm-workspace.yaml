@@ -2,6 +2,7 @@
 # Replaces the npm `overrides` field.
 overrides:
   "@electron/node-gyp": 10.2.0-electron.1
+  vite@*: "catalog:"
 
 # Layout workaround (tool requirement): Electron Forge refuses to package under pnpm unless
 # `node-linker` is `hoisted` ("When using pnpm, node-linker must be set to hoisted"), and its
@@ -28,5 +29,8 @@ minimumReleaseAgeExclude:
 
 # Agent skills shipped inside dependencies are not installed into the repository (reviewed: denied).
 permissions:
-  '@hagicode/hagi18n':
+  "@hagicode/hagi18n":
     skills: false
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0

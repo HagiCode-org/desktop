@@ -1,9 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: ["class"],
-  content: [
-    "./src/renderer/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ["./src/renderer/**/*.{js,ts,jsx,tsx}"],
   theme: {
     container: {
       center: true,
@@ -87,7 +85,7 @@ export default {
         shimmer: {
           "100%": { transform: "translateX(100%)" },
         },
-        "float": {
+        float: {
           "0%, 100%": { transform: "translateY(0px)" },
           "50%": { transform: "translateY(-10px)" },
         },
@@ -110,7 +108,7 @@ export default {
         "collapsible-down": "collapsible-down 0.2s ease-out",
         "collapsible-up": "collapsible-up 0.2s ease-out",
         shimmer: "shimmer 2s linear infinite",
-        "float": "float 6s ease-in-out infinite",
+        float: "float 6s ease-in-out infinite",
         "pulse-slow": "pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
         "glow-pulse": "glow-pulse 2s ease-in-out infinite",
         "slide-in-left": "slide-in-left 0.3s ease-out",
