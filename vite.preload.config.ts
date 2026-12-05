@@ -1,22 +1,22 @@
-import { defineConfig } from "vite"
-import { resolve } from "path"
+import { defineConfig } from 'vite'
+import { resolve } from 'path'
 
 export default defineConfig({
   build: {
-    outDir: "dist/preload",
+    outDir: 'dist/preload',
     lib: {
-      entry: resolve(__dirname, "src/preload/index.ts"),
-      formats: ["es"],
-      fileName: "index.mjs",
+      entry: resolve(__dirname, 'src/preload/index.ts'),
+      formats: ['es'],
+      fileName: 'index.mjs',
     },
     rollupOptions: {
       output: {
-        entryFileNames: "index.mjs",
+        entryFileNames: 'index.mjs',
       },
-      external: ["electron"],
+      external: ['electron'],
     },
   },
   optimizeDeps: {
-    exclude: ["electron"],
+    exclude: ['electron'],
   },
 })
