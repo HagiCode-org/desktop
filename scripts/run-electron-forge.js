@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { main } from "./run-electron-forge-lib.js"
+import { main } from './run-electron-forge-lib.js'
 
 // Node 24 can terminate an otherwise-correct top-level await when Forge keeps its
 // work queued on promises without an active handle on Unix runners. Hold the

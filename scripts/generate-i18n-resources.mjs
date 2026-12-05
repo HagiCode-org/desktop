@@ -1,18 +1,18 @@
-import assert from "node:assert/strict"
-import fs from "node:fs/promises"
-import path from "node:path"
-import { fileURLToPath, pathToFileURL } from "node:url"
-import { load } from "js-yaml"
+import assert from 'node:assert/strict'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { load } from 'js-yaml'
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url))
-const desktopRoot = path.resolve(scriptDirectory, "..")
-const defaultLocalesRoot = path.join(desktopRoot, "src/renderer/i18n/locales")
-const defaultGeneratedRoot = path.join(desktopRoot, "src/renderer/i18n/generated-locales")
-const defaultDesktopLanguagesPath = path.join(desktopRoot, "src/shared/desktop-languages.ts")
-const defaultI18nConfigPath = path.join(desktopRoot, "src/renderer/i18n/config.ts")
+const desktopRoot = path.resolve(scriptDirectory, '..')
+const defaultLocalesRoot = path.join(desktopRoot, 'src/renderer/i18n/locales')
+const defaultGeneratedRoot = path.join(desktopRoot, 'src/renderer/i18n/generated-locales')
+const defaultDesktopLanguagesPath = path.join(desktopRoot, 'src/shared/desktop-languages.ts')
+const defaultI18nConfigPath = path.join(desktopRoot, 'src/renderer/i18n/config.ts')
 
 function isPlainObject(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function normalizeNames(values) {
@@ -28,14 +28,14 @@ function parseQuotedStrings(sourceText) {
 }
 
 async function readExpectedLocaleCodes(desktopLanguagesPath) {
-  const sourceText = await fs.readFile(desktopLanguagesPath, "utf8")
+  const sourceText = await fs.readFile(desktopLanguagesPath, 'utf8')
   const localeCodes = [...sourceText.matchAll(/\bcode:\s*'([^']+)'/g)].map((match) => match[1])
   assert(localeCodes.length > 0, `Could not find Desktop language codes in ${desktopLanguagesPath}`)
   return normalizeNames(localeCodes)
 }
 
 async function readExpectedNamespaces(i18nConfigPath) {
-  const sourceText = await fs.readFile(i18nConfigPath, "utf8")
+  const sourceText = await fs.readFile(i18nConfigPath, 'utf8')
   const namespaceMatch = sourceText.match(/\bns:\s*\[([\s\S]*?)\]/m)
   assert(namespaceMatch, `Could not find i18n namespaces in ${i18nConfigPath}`)
   const namespaces = parseQuotedStrings(namespaceMatch[1])
@@ -76,7 +76,7 @@ async function readLocaleSourceFile(localeDirectory, namespace) {
   assert(ymlExists || yamlExists, `Missing YAML namespace file for ${path.relative(desktopRoot, localeDirectory)}/${namespace}`)
 
   const filePath = ymlExists ? ymlPath : yamlPath
-  const raw = await fs.readFile(filePath, "utf8")
+  const raw = await fs.readFile(filePath, 'utf8')
   const data = load(raw)
   assert(isPlainObject(data), `Locale source ${path.relative(desktopRoot, filePath)} must be a top-level mapping`)
 
@@ -93,7 +93,7 @@ async function loadYamlLocaleTree(options = {}) {
   for (const locale of expectedLocales) {
     const localeDirectory = path.join(localesRoot, locale)
     const sourceEntries = await fs.readdir(localeDirectory, { withFileTypes: true })
-    const actualNamespaces = normalizeNames(sourceEntries.filter((entry) => entry.isFile() && /\.(?:ya?ml)$/u.test(entry.name)).map((entry) => entry.name.replace(/\.(?:ya?ml)$/u, "")))
+    const actualNamespaces = normalizeNames(sourceEntries.filter((entry) => entry.isFile() && /\.(?:ya?ml)$/u.test(entry.name)).map((entry) => entry.name.replace(/\.(?:ya?ml)$/u, '')))
 
     assert.deepEqual(actualNamespaces, expectedNamespaces, `${locale} YAML namespaces must match i18nConfig.ns`)
 
@@ -122,14 +122,14 @@ async function loadGeneratedLocaleTree(options = {}) {
   for (const locale of expectedLocales) {
     const localeDirectory = path.join(generatedRoot, locale)
     const generatedEntries = await fs.readdir(localeDirectory, { withFileTypes: true })
-    const actualNamespaces = normalizeNames(generatedEntries.filter((entry) => entry.isFile() && entry.name.endsWith(".json")).map((entry) => entry.name.replace(/\.json$/u, "")))
+    const actualNamespaces = normalizeNames(generatedEntries.filter((entry) => entry.isFile() && entry.name.endsWith('.json')).map((entry) => entry.name.replace(/\.json$/u, '')))
 
     assert.deepEqual(actualNamespaces, expectedNamespaces, `${locale} generated namespaces must match i18nConfig.ns`)
 
     resources[locale] = {}
     for (const namespace of expectedNamespaces) {
       const filePath = path.join(localeDirectory, `${namespace}.json`)
-      const raw = await fs.readFile(filePath, "utf8")
+      const raw = await fs.readFile(filePath, 'utf8')
       resources[locale][namespace] = JSON.parse(raw)
     }
   }
@@ -167,7 +167,7 @@ export async function generateI18nResources(options = {}) {
   for (const locale of expectedLocales) {
     await fs.mkdir(path.join(generatedRoot, locale), { recursive: true })
     for (const namespace of expectedNamespaces) {
-      await fs.writeFile(path.join(generatedRoot, locale, `${namespace}.json`), formatJson(resources[locale][namespace]), "utf8")
+      await fs.writeFile(path.join(generatedRoot, locale, `${namespace}.json`), formatJson(resources[locale][namespace]), 'utf8')
     }
   }
 
@@ -183,7 +183,7 @@ export async function verifyGeneratedI18nResources(options = {}) {
   const { resources: sourceResources } = await loadYamlLocaleTree(options)
   const { resources: generatedResources } = await loadGeneratedLocaleTree(options)
   const errors = collectParityErrors(sourceResources, generatedResources, expectedLocales, expectedNamespaces)
-  assert.equal(errors.length, 0, errors.join("\n"))
+  assert.equal(errors.length, 0, errors.join('\n'))
 
   return {
     localeCount: expectedLocales.length,
@@ -197,22 +197,22 @@ function parseCliArgs(argv) {
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index]
     switch (argument) {
-      case "--check":
+      case '--check':
         options.check = true
         break
-      case "--locales-root":
+      case '--locales-root':
         options.localesRoot = argv[index + 1]
         index += 1
         break
-      case "--generated-root":
+      case '--generated-root':
         options.generatedRoot = argv[index + 1]
         index += 1
         break
-      case "--desktop-languages-path":
+      case '--desktop-languages-path':
         options.desktopLanguagesPath = argv[index + 1]
         index += 1
         break
-      case "--i18n-config-path":
+      case '--i18n-config-path':
         options.i18nConfigPath = argv[index + 1]
         index += 1
         break

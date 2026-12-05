@@ -13,19 +13,19 @@ export function createRuntimePhaseTimer(scope) {
       try {
         const result = await operation()
         const durationMs = Date.now() - startedAt
-        phases.push({ name, status: "completed", durationMs, reason: null })
+        phases.push({ name, status: 'completed', durationMs, reason: null })
         console.log(`[${scope}] ${name} completed in ${formatDurationMs(durationMs)}`)
         return result
       } catch (error) {
         const durationMs = Date.now() - startedAt
-        phases.push({ name, status: "failed", durationMs, reason: error instanceof Error ? error.message : String(error) })
+        phases.push({ name, status: 'failed', durationMs, reason: error instanceof Error ? error.message : String(error) })
         console.error(`[${scope}] ${name} failed after ${formatDurationMs(durationMs)}`)
         throw error
       }
     },
 
-    skip(name, reason = "not required") {
-      phases.push({ name, status: "skipped", durationMs: 0, reason })
+    skip(name, reason = 'not required') {
+      phases.push({ name, status: 'skipped', durationMs: 0, reason })
       console.log(`[${scope}] ${name} skipped (${reason})`)
     },
 
@@ -38,7 +38,7 @@ export function createRuntimePhaseTimer(scope) {
       console.log(`[${scope}] Phase timing summary:`)
       for (const phase of phases) {
         totalDurationMs += phase.durationMs
-        const suffix = phase.reason && phase.status === "skipped" ? ` (${phase.reason})` : ""
+        const suffix = phase.reason && phase.status === 'skipped' ? ` (${phase.reason})` : ''
         console.log(`[${scope}]   ${phase.name.padEnd(8)} ${phase.status.padEnd(9)} ${formatDurationMs(phase.durationMs)}${suffix}`)
       }
       console.log(`[${scope}]   total    completed ${formatDurationMs(totalDurationMs)}`)

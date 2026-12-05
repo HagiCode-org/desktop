@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 
-import fs from "node:fs"
-import path from "node:path"
-import { createRequire } from "node:module"
-import { fileURLToPath } from "node:url"
+import fs from 'node:fs'
+import path from 'node:path'
+import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
 import {
   EMBEDDED_RUNTIME_METADATA_FILE,
   detectRuntimePlatform,
@@ -11,47 +11,47 @@ import {
   getDotnetExecutableName,
   readPinnedRuntimeConfig,
   resolvePinnedRuntimeTarget,
-} from "./embedded-runtime-config.js"
+} from './embedded-runtime-config.js'
 const require = createRequire(import.meta.url)
-const asar = require("@electron/asar")
+const asar = require('@electron/asar')
 
 const args = process.argv.slice(2)
 const runtimePlatform = process.env.HAGICODE_EMBEDDED_DOTNET_PLATFORM || detectRuntimePlatform()
 const runtimeConfig = readPinnedRuntimeConfig()
 const runtimeTarget = resolvePinnedRuntimeTarget(runtimePlatform, runtimeConfig)
 const forbiddenAsarPrefixes = [
-  "/.github/",
-  "/build/",
-  "/docs/",
-  "/out/",
-  "/pkg/",
-  "/src/",
-  "/resources/bin/",
-  "/resources/components/",
-  "/resources/toolchain/",
-  "/resources/portable-fixed/current/",
-  "/scripts/__tests__/",
+  '/.github/',
+  '/build/',
+  '/docs/',
+  '/out/',
+  '/pkg/',
+  '/src/',
+  '/resources/bin/',
+  '/resources/components/',
+  '/resources/toolchain/',
+  '/resources/portable-fixed/current/',
+  '/scripts/__tests__/',
 ]
-const forbiddenAsarEntries = ["/AGENTS.md", "/CLAUDE.md", "/DESIGN.md", "/PRODUCT.md", "/README.md", "/README_cn.md"]
+const forbiddenAsarEntries = ['/AGENTS.md', '/CLAUDE.md', '/DESIGN.md', '/PRODUCT.md', '/README.md', '/README_cn.md']
 const __filename = fileURLToPath(import.meta.url)
 
 function parseArgs() {
-  let unpackedRoot = path.join(process.cwd(), "pkg", "linux-unpacked")
+  let unpackedRoot = path.join(process.cwd(), 'pkg', 'linux-unpacked')
 
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index]
-    if (arg === "--root") {
+    if (arg === '--root') {
       const rootPath = args[index + 1]
       if (!rootPath) {
-        throw new Error("--root requires a path value")
+        throw new Error('--root requires a path value')
       }
       unpackedRoot = path.resolve(process.cwd(), rootPath)
       index += 1
       continue
     }
 
-    if (arg === "--help") {
-      console.log("Usage: node scripts/verify-linux-unpacked-package.js [--root <path>]")
+    if (arg === '--help') {
+      console.log('Usage: node scripts/verify-linux-unpacked-package.js [--root <path>]')
       process.exit(0)
     }
 
@@ -62,7 +62,7 @@ function parseArgs() {
 }
 
 function ensureLinuxPlatform(platformKey, label) {
-  if (!platformKey.startsWith("linux-")) {
+  if (!platformKey.startsWith('linux-')) {
     throw new Error(`${label} must resolve to a linux-* platform for linux-unpacked verification. Received: ${platformKey}`)
   }
 }
@@ -82,11 +82,11 @@ export function resolveLinuxUnpackedRoot(rootPath) {
   const candidates = [path.resolve(rootPath), ...listImmediateChildDirectories(path.resolve(rootPath))]
 
   for (const candidate of candidates) {
-    if (fs.existsSync(path.join(candidate, "resources", "app.asar"))) {
+    if (fs.existsSync(path.join(candidate, 'resources', 'app.asar'))) {
       return candidate
     }
 
-    if (fs.existsSync(path.join(candidate, "resources", "extra", "runtime"))) {
+    if (fs.existsSync(path.join(candidate, 'resources', 'extra', 'runtime'))) {
       return candidate
     }
   }
@@ -116,8 +116,8 @@ function listVersionDirectories(targetPath) {
 }
 
 function compareVersions(left, right) {
-  const leftParts = left.split(".").map((segment) => Number.parseInt(segment, 10))
-  const rightParts = right.split(".").map((segment) => Number.parseInt(segment, 10))
+  const leftParts = left.split('.').map((segment) => Number.parseInt(segment, 10))
+  const rightParts = right.split('.').map((segment) => Number.parseInt(segment, 10))
 
   for (let index = 0; index < Math.max(leftParts.length, rightParts.length); index += 1) {
     const leftValue = leftParts[index] || 0
@@ -135,9 +135,9 @@ function pickHighestVersion(versions) {
 
 function inspectDotnetRuntimeVersions(runtimeRoot) {
   return {
-    aspNetCoreVersion: pickHighestVersion(listVersionDirectories(path.join(runtimeRoot, "shared", "Microsoft.AspNetCore.App"))),
-    netCoreVersion: pickHighestVersion(listVersionDirectories(path.join(runtimeRoot, "shared", "Microsoft.NETCore.App"))),
-    hostFxrVersion: pickHighestVersion(listVersionDirectories(path.join(runtimeRoot, "host", "fxr"))),
+    aspNetCoreVersion: pickHighestVersion(listVersionDirectories(path.join(runtimeRoot, 'shared', 'Microsoft.AspNetCore.App'))),
+    netCoreVersion: pickHighestVersion(listVersionDirectories(path.join(runtimeRoot, 'shared', 'Microsoft.NETCore.App'))),
+    hostFxrVersion: pickHighestVersion(listVersionDirectories(path.join(runtimeRoot, 'host', 'fxr'))),
   }
 }
 
@@ -152,14 +152,14 @@ function validateDotnetRuntimePayload(runtimeRoot) {
     errors.push(`${dotnetExecutableName} is not executable`)
   }
 
-  if (listVersionDirectories(path.join(runtimeRoot, "host", "fxr")).length === 0) {
-    errors.push("missing host/fxr")
+  if (listVersionDirectories(path.join(runtimeRoot, 'host', 'fxr')).length === 0) {
+    errors.push('missing host/fxr')
   }
-  if (listVersionDirectories(path.join(runtimeRoot, "shared", "Microsoft.AspNetCore.App")).length === 0) {
-    errors.push("missing shared/Microsoft.AspNetCore.App")
+  if (listVersionDirectories(path.join(runtimeRoot, 'shared', 'Microsoft.AspNetCore.App')).length === 0) {
+    errors.push('missing shared/Microsoft.AspNetCore.App')
   }
-  if (listVersionDirectories(path.join(runtimeRoot, "shared", "Microsoft.NETCore.App")).length === 0) {
-    errors.push("missing shared/Microsoft.NETCore.App")
+  if (listVersionDirectories(path.join(runtimeRoot, 'shared', 'Microsoft.NETCore.App')).length === 0) {
+    errors.push('missing shared/Microsoft.NETCore.App')
   }
 
   const metadataPath = path.join(runtimeRoot, EMBEDDED_RUNTIME_METADATA_FILE)
@@ -168,46 +168,46 @@ function validateDotnetRuntimePayload(runtimeRoot) {
     return errors
   }
 
-  const metadata = JSON.parse(fs.readFileSync(metadataPath, "utf8"))
+  const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'))
   const versions = inspectDotnetRuntimeVersions(runtimeRoot)
   ensureOfficialMicrosoftDownloadUrl(metadata.downloadUrl, runtimeConfig.source?.allowedDownloadHosts || [])
 
   if (metadata.provider !== runtimeConfig.source.provider) {
-    errors.push(`provider expected ${runtimeConfig.source.provider} but found ${metadata.provider || "missing"}`)
+    errors.push(`provider expected ${runtimeConfig.source.provider} but found ${metadata.provider || 'missing'}`)
   }
   if (metadata.platform !== runtimePlatform) {
-    errors.push(`platform expected ${runtimePlatform} but found ${metadata.platform || "missing"}`)
+    errors.push(`platform expected ${runtimePlatform} but found ${metadata.platform || 'missing'}`)
   }
   if (metadata.releaseVersion !== runtimeConfig.releaseVersion) {
-    errors.push(`releaseVersion expected ${runtimeConfig.releaseVersion} but found ${metadata.releaseVersion || "missing"}`)
+    errors.push(`releaseVersion expected ${runtimeConfig.releaseVersion} but found ${metadata.releaseVersion || 'missing'}`)
   }
   if (metadata.downloadUrl !== runtimeTarget.downloadUrl) {
-    errors.push("downloadUrl does not match the pinned runtime manifest")
+    errors.push('downloadUrl does not match the pinned runtime manifest')
   }
   if (metadata.aspNetCoreVersion !== runtimeTarget.aspNetCoreVersion) {
-    errors.push(`metadata ASP.NET Core version expected ${runtimeTarget.aspNetCoreVersion} but found ${metadata.aspNetCoreVersion || "missing"}`)
+    errors.push(`metadata ASP.NET Core version expected ${runtimeTarget.aspNetCoreVersion} but found ${metadata.aspNetCoreVersion || 'missing'}`)
   }
   if (metadata.netCoreVersion !== runtimeTarget.netCoreVersion) {
-    errors.push(`metadata Microsoft.NETCore.App version expected ${runtimeTarget.netCoreVersion} but found ${metadata.netCoreVersion || "missing"}`)
+    errors.push(`metadata Microsoft.NETCore.App version expected ${runtimeTarget.netCoreVersion} but found ${metadata.netCoreVersion || 'missing'}`)
   }
   if (metadata.hostFxrVersion !== runtimeTarget.hostFxrVersion) {
-    errors.push(`metadata host/fxr version expected ${runtimeTarget.hostFxrVersion} but found ${metadata.hostFxrVersion || "missing"}`)
+    errors.push(`metadata host/fxr version expected ${runtimeTarget.hostFxrVersion} but found ${metadata.hostFxrVersion || 'missing'}`)
   }
   if (versions.aspNetCoreVersion !== runtimeTarget.aspNetCoreVersion) {
-    errors.push(`runtime ASP.NET Core version expected ${runtimeTarget.aspNetCoreVersion} but found ${versions.aspNetCoreVersion || "missing"}`)
+    errors.push(`runtime ASP.NET Core version expected ${runtimeTarget.aspNetCoreVersion} but found ${versions.aspNetCoreVersion || 'missing'}`)
   }
   if (versions.netCoreVersion !== runtimeTarget.netCoreVersion) {
-    errors.push(`runtime Microsoft.NETCore.App version expected ${runtimeTarget.netCoreVersion} but found ${versions.netCoreVersion || "missing"}`)
+    errors.push(`runtime Microsoft.NETCore.App version expected ${runtimeTarget.netCoreVersion} but found ${versions.netCoreVersion || 'missing'}`)
   }
   if (versions.hostFxrVersion !== runtimeTarget.hostFxrVersion) {
-    errors.push(`runtime host/fxr version expected ${runtimeTarget.hostFxrVersion} but found ${versions.hostFxrVersion || "missing"}`)
+    errors.push(`runtime host/fxr version expected ${runtimeTarget.hostFxrVersion} but found ${versions.hostFxrVersion || 'missing'}`)
   }
 
   return errors
 }
 
 async function validatePackagedAsar(unpackedRoot) {
-  const asarPath = path.join(unpackedRoot, "resources", "app.asar")
+  const asarPath = path.join(unpackedRoot, 'resources', 'app.asar')
   if (!fs.existsSync(asarPath)) {
     return [`missing packaged app.asar: ${asarPath}`]
   }
@@ -227,34 +227,34 @@ async function validatePackagedAsar(unpackedRoot) {
     }
   }
 
-  if (!entries.includes("/resources/manifest.yml")) {
-    failures.push("app.asar is missing required bundled runtime manifest /resources/manifest.yml")
+  if (!entries.includes('/resources/manifest.yml')) {
+    failures.push('app.asar is missing required bundled runtime manifest /resources/manifest.yml')
   }
 
-  if (!entries.some((entry) => entry.startsWith("/resources/hagiscript-runtime-scripts/"))) {
-    failures.push("app.asar is missing required resources/hagiscript-runtime-scripts payload")
+  if (!entries.some((entry) => entry.startsWith('/resources/hagiscript-runtime-scripts/'))) {
+    failures.push('app.asar is missing required resources/hagiscript-runtime-scripts payload')
   }
 
-  if (!entries.includes("/dist/main/bootstrap.js")) {
-    failures.push("app.asar is missing required dist/main/bootstrap.js entry")
+  if (!entries.includes('/dist/main/bootstrap.js')) {
+    failures.push('app.asar is missing required dist/main/bootstrap.js entry')
   }
 
   return failures
 }
 
 async function main() {
-  ensureLinuxPlatform(runtimePlatform, "Embedded dotnet runtime platform")
+  ensureLinuxPlatform(runtimePlatform, 'Embedded dotnet runtime platform')
 
   const unpackedRoot = resolveLinuxUnpackedRoot(parseArgs())
-  const runtimeRoot = path.join(unpackedRoot, "resources", "extra", "runtime")
+  const runtimeRoot = path.join(unpackedRoot, 'resources', 'extra', 'runtime')
   if (!fs.existsSync(runtimeRoot)) {
     throw new Error(`linux-unpacked runtime root does not exist: ${runtimeRoot}`)
   }
 
   const validations = [
     {
-      label: "embedded dotnet runtime",
-      targetRoot: path.join(runtimeRoot, "components", "dotnet", "runtime", runtimePlatform, "current"),
+      label: 'embedded dotnet runtime',
+      targetRoot: path.join(runtimeRoot, 'components', 'dotnet', 'runtime', runtimePlatform, 'current'),
       validate: validateDotnetRuntimePayload,
     },
   ]
@@ -269,7 +269,7 @@ async function main() {
 
     const errors = validation.validate(validation.targetRoot)
     if (errors.length > 0) {
-      failures.push(`${validation.label}: ${errors.join("; ")}`)
+      failures.push(`${validation.label}: ${errors.join('; ')}`)
       continue
     }
 
@@ -280,7 +280,7 @@ async function main() {
   failures.push(...asarFailures.map((message) => `app.asar audit: ${message}`))
 
   if (failures.length > 0) {
-    throw new Error(`linux-unpacked package verification failed:\n- ${failures.join("\n- ")}`)
+    throw new Error(`linux-unpacked package verification failed:\n- ${failures.join('\n- ')}`)
   }
 
   console.log(`[linux-unpacked-verify] Verified packaged runtime payloads under ${unpackedRoot}`)

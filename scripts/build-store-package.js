@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 
-import fs from "node:fs"
-import fsp from "node:fs/promises"
-import os from "node:os"
-import path from "node:path"
-import { fileURLToPath } from "node:url"
-import AdmZip from "adm-zip"
-import { execa } from "execa"
+import fs from 'node:fs'
+import fsp from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import AdmZip from 'adm-zip'
+import { execa } from 'execa'
 
 import {
   DEFAULT_STORE_CONFIG_PATH,
@@ -17,9 +17,9 @@ import {
   toWindowsPackageVersion,
   validateServerPayloadRoot,
   writeStoreForgeConfigOverlay,
-} from "./store-package-config.js"
-import { readPinnedRuntimeConfig } from "./embedded-runtime-config.js"
-const RUNTIME_CONSUMER_ENV = "HAGICODE_RUNTIME_CONSUMER"
+} from './store-package-config.js'
+import { readPinnedRuntimeConfig } from './embedded-runtime-config.js'
+const RUNTIME_CONSUMER_ENV = 'HAGICODE_RUNTIME_CONSUMER'
 
 const __filename = fileURLToPath(import.meta.url)
 
@@ -28,8 +28,8 @@ function parseArgs(argv) {
     artifactOutputDir: null,
     dryRun: false,
     metadataOutputPath: null,
-    overlayOutputPath: path.join(projectRoot, "forge.store-config.json"),
-    platformId: process.arch === "arm64" ? "win-arm64" : process.arch === "ia32" ? "win-ia32" : "win-x64",
+    overlayOutputPath: path.join(projectRoot, 'forge.store-config.json'),
+    platformId: process.arch === 'arm64' ? 'win-arm64' : process.arch === 'ia32' ? 'win-ia32' : 'win-x64',
     runtimeInjectionPath: null,
     serverPayloadPath: null,
     storeConfigPath: DEFAULT_STORE_CONFIG_PATH,
@@ -39,35 +39,35 @@ function parseArgs(argv) {
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]
     switch (arg) {
-      case "--artifact-output-dir":
+      case '--artifact-output-dir':
         options.artifactOutputDir = path.resolve(projectRoot, argv[++index])
         break
-      case "--dry-run":
+      case '--dry-run':
         options.dryRun = true
         break
-      case "--metadata-output-path":
+      case '--metadata-output-path':
         options.metadataOutputPath = path.resolve(projectRoot, argv[++index])
         break
-      case "--overlay-output-path":
+      case '--overlay-output-path':
         options.overlayOutputPath = path.resolve(projectRoot, argv[++index])
         break
-      case "--platform-id":
+      case '--platform-id':
         options.platformId = String(argv[++index]).trim() || options.platformId
         break
-      case "--runtime-injection-path":
+      case '--runtime-injection-path':
         options.runtimeInjectionPath = path.resolve(projectRoot, argv[++index])
         break
-      case "--server-payload-path":
+      case '--server-payload-path':
         options.serverPayloadPath = path.resolve(projectRoot, argv[++index])
         break
-      case "--store-config-path":
+      case '--store-config-path':
         options.storeConfigPath = path.resolve(projectRoot, argv[++index])
         break
-      case "--verbose":
+      case '--verbose':
         options.verbose = true
         break
-      case "--help":
-      case "-h":
+      case '--help':
+      case '-h':
         console.log(`Usage: node scripts/build-store-package.js [options]
 
 Options:
@@ -91,16 +91,16 @@ Options:
 }
 
 function sanitizeArtifactNameSegment(value) {
-  return String(value || "")
+  return String(value || '')
     .trim()
-    .replace(/[^A-Za-z0-9._-]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .replace(/-{2,}/g, "-")
+    .replace(/[^A-Za-z0-9._-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .replace(/-{2,}/g, '-')
 }
 
 function resolveWindowsStoreVersion(packageJson) {
-  const packageWindowsStoreVersion = typeof packageJson?.hagicodeDesktop?.windowsStoreVersion === "string" ? packageJson.hagicodeDesktop.windowsStoreVersion.trim() : ""
-  const envWindowsStoreVersion = String(process.env.HAGICODE_WINDOWS_STORE_VERSION || "").trim()
+  const packageWindowsStoreVersion = typeof packageJson?.hagicodeDesktop?.windowsStoreVersion === 'string' ? packageJson.hagicodeDesktop.windowsStoreVersion.trim() : ''
+  const envWindowsStoreVersion = String(process.env.HAGICODE_WINDOWS_STORE_VERSION || '').trim()
   if (envWindowsStoreVersion) {
     return envWindowsStoreVersion
   }
@@ -109,51 +109,51 @@ function resolveWindowsStoreVersion(packageJson) {
 }
 
 function resolveWindowsArch(platformId) {
-  const normalizedPlatformId = String(platformId || "")
+  const normalizedPlatformId = String(platformId || '')
     .trim()
     .toLowerCase()
-  if (normalizedPlatformId.endsWith("arm64")) {
-    return "arm64"
+  if (normalizedPlatformId.endsWith('arm64')) {
+    return 'arm64'
   }
-  if (normalizedPlatformId.endsWith("ia32") || normalizedPlatformId.endsWith("x86")) {
-    return "x86"
+  if (normalizedPlatformId.endsWith('ia32') || normalizedPlatformId.endsWith('x86')) {
+    return 'x86'
   }
-  return "x64"
+  return 'x64'
 }
 
 export function buildStepScripts(scripts) {
-  if (typeof scripts["prepare:runtime"] !== "string") {
-    throw new Error("Store packaging requires the Desktop prepare:runtime script.")
+  if (typeof scripts['prepare:runtime'] !== 'string') {
+    throw new Error('Store packaging requires the Desktop prepare:runtime script.')
   }
-  if (typeof scripts["build:prod"] !== "string") {
-    throw new Error("Store packaging requires the Desktop build:prod script.")
+  if (typeof scripts['build:prod'] !== 'string') {
+    throw new Error('Store packaging requires the Desktop build:prod script.')
   }
-  return ["prepare:runtime", "build:prod"]
+  return ['prepare:runtime', 'build:prod']
 }
 
 export function validateStoreMsixRuntimeEntries(entries, platformId, runtimeTarget) {
-  const names = entries.map((entry) => entry.replaceAll("\\", "/").toLowerCase())
-  const runtimeRoot = "resources/extra/runtime/"
+  const names = entries.map((entry) => entry.replaceAll('\\', '/').toLowerCase())
+  const runtimeRoot = 'resources/extra/runtime/'
   const dotnetRoot = `${runtimeRoot}components/dotnet/runtime/${platformId}/current/`.toLowerCase()
   const dotnetRequired = [
-    "dotnet.exe",
+    'dotnet.exe',
     `host/fxr/${runtimeTarget.hostFxrVersion}/hostfxr.dll`,
     `shared/Microsoft.NETCore.App/${runtimeTarget.netCoreVersion}/System.Private.CoreLib.dll`,
     `shared/Microsoft.AspNetCore.App/${runtimeTarget.aspNetCoreVersion}/Microsoft.AspNetCore.dll`,
   ]
   const missingDotnet = dotnetRequired.filter((relativePath) => !names.some((name) => name.endsWith(`${dotnetRoot}${relativePath.toLowerCase()}`)))
   if (missingDotnet.length > 0) {
-    throw new Error(`Store MSIX is missing the bundled .NET runtime: ${missingDotnet.join(", ")}`)
+    throw new Error(`Store MSIX is missing the bundled .NET runtime: ${missingDotnet.join(', ')}`)
   }
 
   const managedNodePm2Assets = names.filter((name) => name.includes(`${runtimeRoot}components/node/`) || name.includes(`${runtimeRoot}npm-pm2/`))
   if (managedNodePm2Assets.length > 0) {
-    throw new Error(`Store MSIX contains Desktop-managed Node/PM2 assets: ${managedNodePm2Assets.join(", ")}`)
+    throw new Error(`Store MSIX contains Desktop-managed Node/PM2 assets: ${managedNodePm2Assets.join(', ')}`)
   }
 }
 
 function resolveStoreRuntimePolicyEnvironment(baseEnv = process.env) {
-  const runtimeConsumer = baseEnv[RUNTIME_CONSUMER_ENV]?.trim() || "windows-store"
+  const runtimeConsumer = baseEnv[RUNTIME_CONSUMER_ENV]?.trim() || 'windows-store'
 
   return {
     ...baseEnv,
@@ -167,9 +167,9 @@ async function runCommand(command, args, cwd = projectRoot, env = process.env) {
   await execa(command, args, {
     cwd,
     env,
-    stdin: "inherit",
-    stdout: "inherit",
-    stderr: "inherit",
+    stdin: 'inherit',
+    stdout: 'inherit',
+    stderr: 'inherit',
   })
 }
 
@@ -185,7 +185,7 @@ async function listMsixArtifacts(directory) {
   const entries = await fsp.readdir(directory, { withFileTypes: true })
   const artifacts = await Promise.all(
     entries
-      .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith(".msix"))
+      .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.msix'))
       .map(async (entry) => {
         const artifactPath = path.join(directory, entry.name)
         const stats = await fsp.stat(artifactPath)
@@ -219,8 +219,8 @@ async function withInjectedPayload(serverPayloadPath, runtimeInjectionPath, call
     return callback({ payloadRoot, payloadValidation: validation, restoredWorkspacePayload: false })
   }
 
-  const backupDirectory = await fsp.mkdtemp(path.join(os.tmpdir(), "hagicode-store-payload-"))
-  const backupPath = path.join(backupDirectory, "runtime-backup")
+  const backupDirectory = await fsp.mkdtemp(path.join(os.tmpdir(), 'hagicode-store-payload-'))
+  const backupPath = path.join(backupDirectory, 'runtime-backup')
   const hadExistingPayload = fs.existsSync(resolvedInjectionPath)
 
   if (hadExistingPayload) {
@@ -251,11 +251,11 @@ async function createSyntheticStorePackage({ artifactPath, runtimeInjectionPath,
   const resolvedRuntimeInjectionPath = path.resolve(runtimeInjectionPath)
 
   if (fs.existsSync(resolvedRuntimeInjectionPath)) {
-    zip.addLocalFolder(resolvedRuntimeInjectionPath, "extra/portable-fixed/current")
+    zip.addLocalFolder(resolvedRuntimeInjectionPath, 'extra/portable-fixed/current')
   }
 
   zip.addFile(
-    "store-package-identity.json",
+    'store-package-identity.json',
     Buffer.from(
       JSON.stringify(
         {
@@ -267,7 +267,7 @@ async function createSyntheticStorePackage({ artifactPath, runtimeInjectionPath,
         null,
         2,
       ),
-      "utf8",
+      'utf8',
     ),
   )
 
@@ -293,7 +293,7 @@ export function createStoreBuildMetadata({
   storeConfigPath,
 }) {
   return {
-    producer: "hagicode-desktop",
+    producer: 'hagicode-desktop',
     schemaVersion: 1,
     platform: platformId,
     buildMode,
@@ -338,7 +338,7 @@ export function createStoreBuildMetadata({
 export async function buildStorePackage(rawOptions = {}) {
   const options = rawOptions.storeConfigPath ? rawOptions : parseArgs(process.argv.slice(2))
   const { storeConfig, storeConfigPath } = await loadStorePackageConfig(options.storeConfigPath)
-  const packageJson = JSON.parse(await fsp.readFile(path.join(projectRoot, "package.json"), "utf8"))
+  const packageJson = JSON.parse(await fsp.readFile(path.join(projectRoot, 'package.json'), 'utf8'))
   const scripts = packageJson.scripts ?? {}
   const windowsStoreVersion = resolveWindowsStoreVersion(packageJson)
   const buildVersionSource = windowsStoreVersion || packageJson.version
@@ -356,7 +356,7 @@ export async function buildStorePackage(rawOptions = {}) {
 
   const artifactPaths = await withInjectedPayload(options.serverPayloadPath, runtimeInjectionPath, async ({ payloadRoot, payloadValidation, restoredWorkspacePayload }) => {
     if (options.dryRun) {
-      const artifactBaseName = sanitizeArtifactNameSegment(packageJson.productName || packageJson.name) || "hagicode-desktop"
+      const artifactBaseName = sanitizeArtifactNameSegment(packageJson.productName || packageJson.name) || 'hagicode-desktop'
       const syntheticArtifactPath = path.join(artifactOutputDirectory, `${artifactBaseName}-${packageJson.version}-${resolveWindowsArch(options.platformId)}.msix`)
       await createSyntheticStorePackage({
         artifactPath: syntheticArtifactPath,
@@ -368,7 +368,7 @@ export async function buildStorePackage(rawOptions = {}) {
 
       const syntheticMetadata = createStoreBuildMetadata({
         artifacts: [syntheticArtifactPath],
-        buildMode: "desktop-store-build-dry-run",
+        buildMode: 'desktop-store-build-dry-run',
         desktopSourceRef,
         desktopVersion: packageJson.version,
         windowsStoreVersion,
@@ -384,20 +384,20 @@ export async function buildStorePackage(rawOptions = {}) {
         storeConfigPath,
       })
       await fsp.mkdir(path.dirname(metadataOutputPath), { recursive: true })
-      await fsp.writeFile(metadataOutputPath, `${JSON.stringify(syntheticMetadata, null, 2)}\n`, "utf8")
+      await fsp.writeFile(metadataOutputPath, `${JSON.stringify(syntheticMetadata, null, 2)}\n`, 'utf8')
       return [syntheticArtifactPath]
     }
 
-    if (process.platform !== "win32") {
-      throw new Error("Desktop Store packaging requires Windows unless --dry-run is used.")
+    if (process.platform !== 'win32') {
+      throw new Error('Desktop Store packaging requires Windows unless --dry-run is used.')
     }
 
     for (const scriptName of buildStepScripts(scripts)) {
-      await runCommand(process.platform === "win32" ? "pnpm.cmd" : "pnpm", ["run", scriptName], projectRoot, buildStepEnv)
+      await runCommand(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', ['run', scriptName], projectRoot, buildStepEnv)
     }
 
     const existingMsixArtifacts = await listMsixArtifacts(artifactOutputDirectory)
-    await runCommand(process.execPath, ["scripts/run-electron-forge.js", "--platform", "win32", "--arch", resolveWindowsArch(options.platformId), "--targets", "msix"], projectRoot, {
+    await runCommand(process.execPath, ['scripts/run-electron-forge.js', '--platform', 'win32', '--arch', resolveWindowsArch(options.platformId), '--targets', 'msix'], projectRoot, {
       ...process.env,
       HAGICODE_PACKAGE_OUTPUT_DIR: artifactOutputDirectory,
       HAGICODE_STORE_CONFIG_PATH: storeConfigPath,
@@ -413,7 +413,7 @@ export async function buildStorePackage(rawOptions = {}) {
     }
 
     if (packagedMsixArtifacts.length > 1) {
-      throw new Error(`Expected one MSIX artifact from Forge Store packaging, received ${packagedMsixArtifacts.length}: ${packagedMsixArtifacts.join(", ")}`)
+      throw new Error(`Expected one MSIX artifact from Forge Store packaging, received ${packagedMsixArtifacts.length}: ${packagedMsixArtifacts.join(', ')}`)
     }
 
     const packagedMsixPath = packagedMsixArtifacts[0]
@@ -429,7 +429,7 @@ export async function buildStorePackage(rawOptions = {}) {
 
     const buildMetadata = createStoreBuildMetadata({
       artifacts: [packagedMsixPath],
-      buildMode: "desktop-store-build-command",
+      buildMode: 'desktop-store-build-command',
       desktopSourceRef,
       desktopVersion: packageJson.version,
       windowsStoreVersion,
@@ -445,7 +445,7 @@ export async function buildStorePackage(rawOptions = {}) {
       storeConfigPath,
     })
     await fsp.mkdir(path.dirname(metadataOutputPath), { recursive: true })
-    await fsp.writeFile(metadataOutputPath, `${JSON.stringify(buildMetadata, null, 2)}\n`, "utf8")
+    await fsp.writeFile(metadataOutputPath, `${JSON.stringify(buildMetadata, null, 2)}\n`, 'utf8')
     return [packagedMsixPath]
   })
 

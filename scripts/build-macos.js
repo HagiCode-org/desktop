@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 
-import { spawnSync } from "node:child_process"
+import { spawnSync } from 'node:child_process'
 
 const archAliases = new Map([
-  ["x64", "x64"],
-  ["amd64", "x64"],
-  ["intel", "x64"],
-  ["arm64", "arm64"],
-  ["aarch64", "arm64"],
-  ["apple-silicon", "arm64"],
+  ['x64', 'x64'],
+  ['amd64', 'x64'],
+  ['intel', 'x64'],
+  ['arm64', 'arm64'],
+  ['aarch64', 'arm64'],
+  ['apple-silicon', 'arm64'],
 ])
 
 function normalizeArch(value) {
-  const normalized = String(value || "")
+  const normalized = String(value || '')
     .trim()
     .toLowerCase()
   return archAliases.get(normalized) || null
@@ -42,11 +42,11 @@ function resolveBuildArchs() {
 
 function runPnpmScript(scriptName) {
   console.log(`[mac-build] Running pnpm run ${scriptName}`)
-  const result = spawnSync("pnpm", ["run", scriptName], {
+  const result = spawnSync('pnpm', ['run', scriptName], {
     cwd: process.cwd(),
     env: process.env,
-    shell: process.platform === "win32",
-    stdio: "inherit",
+    shell: process.platform === 'win32',
+    stdio: 'inherit',
   })
 
   if (result.error) {
@@ -59,10 +59,10 @@ function runPnpmScript(scriptName) {
 
 const archs = resolveBuildArchs()
 if (archs.length === 0) {
-  throw new Error("No valid macOS build architectures were requested. Use HAGICODE_MAC_BUILD_ARCHS=x64,arm64.")
+  throw new Error('No valid macOS build architectures were requested. Use HAGICODE_MAC_BUILD_ARCHS=x64,arm64.')
 }
 
-console.log(`[mac-build] Target architectures: ${archs.join(", ")}`)
+console.log(`[mac-build] Target architectures: ${archs.join(', ')}`)
 for (const arch of archs) {
   runPnpmScript(`build:mac:${arch}`)
 }

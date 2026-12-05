@@ -1,34 +1,34 @@
-import fs from "node:fs/promises"
-import path from "node:path"
-import { readRuntimeManifestRoot } from "./runtime-manifest-store.js"
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { readRuntimeManifestRoot } from './runtime-manifest-store.js'
 
 const PROJECT_ROOT = process.cwd()
-const MANIFEST_PATH = path.join(PROJECT_ROOT, "resources", "manifest.yml")
-const OUTPUT_PATH = path.join(PROJECT_ROOT, "src", "shared", "generated", "managed-package-manifest.ts")
+const MANIFEST_PATH = path.join(PROJECT_ROOT, 'resources', 'manifest.yml')
+const OUTPUT_PATH = path.join(PROJECT_ROOT, 'src', 'shared', 'generated', 'managed-package-manifest.ts')
 
 function isRecord(value) {
-  return value !== null && typeof value === "object" && !Array.isArray(value)
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
 // Managed CLIs whose version, install spec and installer now come from the Server package's
 // agent-cli-metadata.json. Desktop must not pin them in its runtime manifest.
 const SERVER_METADATA_MANAGED_PACKAGES = Object.freeze([
-  "@anthropic-ai/claude-code",
-  "@earendil-works/pi-coding-agent",
-  "@fission-ai/openspec",
-  "@github/copilot",
-  "@hagicode/cli",
-  "@oh-my-pi/pi-coding-agent",
-  "@openai/codex",
-  "@opencode/cli",
-  "@qoder-ai/qodercli",
-  "@tencent-ai/codebuddy-code",
-  "skills",
+  '@anthropic-ai/claude-code',
+  '@earendil-works/pi-coding-agent',
+  '@fission-ai/openspec',
+  '@github/copilot',
+  '@hagicode/cli',
+  '@oh-my-pi/pi-coding-agent',
+  '@openai/codex',
+  '@opencode/cli',
+  '@qoder-ai/qodercli',
+  '@tencent-ai/codebuddy-code',
+  'skills',
 ])
 
 function validateManifestPackages(rawPackages) {
   if (!isRecord(rawPackages)) {
-    throw new Error("resources/manifest.yml npmSync.packages must be a mapping.")
+    throw new Error('resources/manifest.yml npmSync.packages must be a mapping.')
   }
 
   const entries = Object.entries(rawPackages)
@@ -41,11 +41,11 @@ function validateManifestPackages(rawPackages) {
         throw new Error(`npmSync.packages.${packageName} must be an object.`)
       }
 
-      const version = typeof rawEntry.version === "string" ? rawEntry.version.trim() : ""
-      const targetValue = typeof rawEntry.target === "string" ? rawEntry.target.trim() : ""
+      const version = typeof rawEntry.version === 'string' ? rawEntry.version.trim() : ''
+      const targetValue = typeof rawEntry.target === 'string' ? rawEntry.target.trim() : ''
       const installArgs = Array.isArray(rawEntry.installArgs)
         ? rawEntry.installArgs
-            .filter((value) => typeof value === "string")
+            .filter((value) => typeof value === 'string')
             .map((value) => value.trim())
             .filter(Boolean)
         : undefined
@@ -75,8 +75,8 @@ function renderEntry(entry) {
     lines.push(`    installArgs: ${JSON.stringify(entry.installArgs)},`)
   }
 
-  lines.push("  },")
-  return lines.join("\n")
+  lines.push('  },')
+  return lines.join('\n')
 }
 
 function renderOutput(entries) {
@@ -90,7 +90,7 @@ export interface RuntimeManagedPackageManifestEntry {
 }
 
 export const runtimeManagedPackageManifestPackages: Readonly<Record<string, RuntimeManagedPackageManifestEntry>> = {
-${entries.map((entry) => renderEntry(entry)).join("\n")}
+${entries.map((entry) => renderEntry(entry)).join('\n')}
 } as const;
 `
 }
@@ -101,7 +101,7 @@ async function main() {
   const entries = validateManifestPackages(rawPackages)
   const output = renderOutput(entries)
   await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true })
-  await fs.writeFile(OUTPUT_PATH, output, "utf8")
+  await fs.writeFile(OUTPUT_PATH, output, 'utf8')
   console.log(`[managed-npm-packages] generated ${path.relative(PROJECT_ROOT, OUTPUT_PATH)} from resources/manifest.yml`)
 }
 

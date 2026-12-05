@@ -1,6 +1,6 @@
 const STUB_MODULES = {
-  "@/i18n": "export default {};",
-  "@/i18n/config": "export const availableLanguages = [];",
+  '@/i18n': 'export default {};',
+  '@/i18n/config': 'export const availableLanguages = [];',
 }
 
 export async function resolve(specifier, context, nextResolve) {

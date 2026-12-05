@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 
-import fs from "node:fs"
-import path from "node:path"
-import { spawn, spawnSync } from "node:child_process"
-import { fileURLToPath } from "node:url"
+import fs from 'node:fs'
+import path from 'node:path'
+import { spawn, spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
-const projectRoot = path.resolve(__dirname, "..")
-const packageIdentityName = "newbe36524.Hagicode"
-const pnpmCommand = process.platform === "win32" ? "pnpm.cmd" : "pnpm"
-const windowsCommandShell = process.env.ComSpec || "cmd.exe"
+const projectRoot = path.resolve(__dirname, '..')
+const packageIdentityName = 'newbe36524.Hagicode'
+const pnpmCommand = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
+const windowsCommandShell = process.env.ComSpec || 'cmd.exe'
 
 function parseArgs(argv) {
   const options = {
@@ -24,20 +24,20 @@ function parseArgs(argv) {
     const arg = argv[index]
 
     switch (arg) {
-      case "--arch":
-        options.arch = String(argv[++index] || "").trim() || process.arch
+      case '--arch':
+        options.arch = String(argv[++index] || '').trim() || process.arch
         break
-      case "--skip-build":
+      case '--skip-build':
         options.skipBuild = true
         break
-      case "--purchase-smoke-test":
+      case '--purchase-smoke-test':
         options.purchaseSmokeTest = true
         break
-      case "--force-renderer-accessibility":
+      case '--force-renderer-accessibility':
         options.forceRendererAccessibility = true
         break
-      case "--help":
-      case "-h":
+      case '--help':
+      case '-h':
         options.help = true
         break
       default:
@@ -49,15 +49,15 @@ function parseArgs(argv) {
 }
 
 function buildLaunchArguments(options) {
-  return [...(options.purchaseSmokeTest ? ["--desktop-subscription-purchase-smoke-test=1"] : []), ...(options.forceRendererAccessibility ? ["--force-renderer-accessibility"] : [])]
+  return [...(options.purchaseSmokeTest ? ['--desktop-subscription-purchase-smoke-test=1'] : []), ...(options.forceRendererAccessibility ? ['--force-renderer-accessibility'] : [])]
 }
 
 function resolveDevRegistrationPaths(projectDir = projectRoot) {
-  const appDirectory = path.join(projectDir, "build", "msix-stage-dev-registration", "app")
+  const appDirectory = path.join(projectDir, 'build', 'msix-stage-dev-registration', 'app')
   return {
     appDirectory,
-    manifestPath: path.join(appDirectory, "AppxManifest.xml"),
-    executablePath: path.join(appDirectory, "Hagicode Desktop.exe"),
+    manifestPath: path.join(appDirectory, 'AppxManifest.xml'),
+    executablePath: path.join(appDirectory, 'Hagicode Desktop.exe'),
   }
 }
 
@@ -66,7 +66,7 @@ function run(command, args, options = {}) {
   const result = spawnSync(invocation.command, invocation.args, {
     cwd: options.cwd || projectRoot,
     env: options.env || process.env,
-    stdio: options.stdio || "inherit",
+    stdio: options.stdio || 'inherit',
     shell: false,
   })
 
@@ -82,11 +82,11 @@ function run(command, args, options = {}) {
 }
 
 function resolveInvocation(command, args) {
-  if (process.platform === "win32" && /\.(cmd|bat)$/i.test(command)) {
-    const rendered = [command, ...args].map(quoteWindowsArgument).join(" ")
+  if (process.platform === 'win32' && /\.(cmd|bat)$/i.test(command)) {
+    const rendered = [command, ...args].map(quoteWindowsArgument).join(' ')
     return {
       command: windowsCommandShell,
-      args: ["/d", "/s", "/c", rendered],
+      args: ['/d', '/s', '/c', rendered],
       rendered,
     }
   }
@@ -94,12 +94,12 @@ function resolveInvocation(command, args) {
   return {
     command,
     args,
-    rendered: [command, ...args].join(" "),
+    rendered: [command, ...args].join(' '),
   }
 }
 
 function quoteWindowsArgument(value) {
-  const normalized = String(value ?? "")
+  const normalized = String(value ?? '')
   if (normalized.length === 0) {
     return '""'
   }
@@ -108,32 +108,32 @@ function quoteWindowsArgument(value) {
     return normalized
   }
 
-  return `"${normalized.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/g, "$1$1")}"`
+  return `"${normalized.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/g, '$1$1')}"`
 }
 
 function runPowerShell(command, options = {}) {
-  return run("pwsh", ["-NoProfile", "-Command", command], options)
+  return run('pwsh', ['-NoProfile', '-Command', command], options)
 }
 
 function ensureWindowsHost() {
-  if (process.platform !== "win32") {
-    throw new Error("Local Win Store test launcher only supports Windows hosts.")
+  if (process.platform !== 'win32') {
+    throw new Error('Local Win Store test launcher only supports Windows hosts.')
   }
 }
 
 function killExistingProcesses() {
-  for (const imageName of ["Hagicode Desktop.exe"]) {
-    run("taskkill", ["/IM", imageName, "/F", "/T"], {
+  for (const imageName of ['Hagicode Desktop.exe']) {
+    run('taskkill', ['/IM', imageName, '/F', '/T'], {
       allowNonZeroExit: true,
-      stdio: "ignore",
+      stdio: 'ignore',
     })
   }
 }
 
 function rebuildLocalTestLayout(options) {
-  run(pnpmCommand, ["run", "generate:store-bindings"])
-  run(pnpmCommand, ["run", "build:all"])
-  run("node", ["scripts/run-electron-forge.js", "--platform", "win32", "--arch", options.arch, "--targets", "msix", "--package-only"])
+  run(pnpmCommand, ['run', 'generate:store-bindings'])
+  run(pnpmCommand, ['run', 'build:all'])
+  run('node', ['scripts/run-electron-forge.js', '--platform', 'win32', '--arch', options.arch, '--targets', 'msix', '--package-only'])
 }
 
 function reRegisterDevPackage(manifestPath) {
@@ -146,7 +146,7 @@ function launchDevRegisteredApp(executablePath, launchArgs) {
   const child = spawn(executablePath, launchArgs, {
     cwd: path.dirname(executablePath),
     detached: true,
-    stdio: "ignore",
+    stdio: 'ignore',
     windowsHide: false,
   })
 
@@ -175,11 +175,11 @@ async function main() {
 
   const paths = resolveDevRegistrationPaths()
 
-  console.log("[local-win-store-test] Killing previous Hagicode processes...")
+  console.log('[local-win-store-test] Killing previous Hagicode processes...')
   killExistingProcesses()
 
   if (!options.skipBuild) {
-    console.log("[local-win-store-test] Rebuilding local Win Store test layout...")
+    console.log('[local-win-store-test] Rebuilding local Win Store test layout...')
     rebuildLocalTestLayout(options)
   }
 
@@ -191,11 +191,11 @@ async function main() {
     throw new Error(`Missing dev registration executable: ${path.relative(projectRoot, paths.executablePath)}`)
   }
 
-  console.log("[local-win-store-test] Re-registering local dev package...")
+  console.log('[local-win-store-test] Re-registering local dev package...')
   reRegisterDevPackage(paths.manifestPath)
 
   const launchArgs = buildLaunchArguments(options)
-  console.log("[local-win-store-test] Launching app...", {
+  console.log('[local-win-store-test] Launching app...', {
     executablePath: path.relative(projectRoot, paths.executablePath),
     launchArgs,
   })

@@ -17,8 +17,8 @@
  *   --help                      Show help message
  */
 
-import fs from "fs"
-import path from "path"
+import fs from 'fs'
+import path from 'path'
 
 // Parse command line arguments
 const args = process.argv.slice(2)
@@ -27,42 +27,42 @@ const args = process.argv.slice(2)
  * ANSI color codes for terminal output
  */
 const colors = {
-  reset: "\x1b[0m",
-  green: "\x1b[32m",
-  yellow: "\x1b[33m",
-  red: "\x1b[31m",
-  blue: "\x1b[34m",
-  cyan: "\x1b[36m",
-  gray: "\x1b[90m",
+  reset: '\x1b[0m',
+  green: '\x1b[32m',
+  yellow: '\x1b[33m',
+  red: '\x1b[31m',
+  blue: '\x1b[34m',
+  cyan: '\x1b[36m',
+  gray: '\x1b[90m',
 }
 
 /**
  * Native library requirements for each platform
  */
 const nativeLibs = {
-  "osx-arm64": [
-    { name: "libgit2.dylib", optional: true },
-    { name: "libgit2-*.dylib", pattern: true },
+  'osx-arm64': [
+    { name: 'libgit2.dylib', optional: true },
+    { name: 'libgit2-*.dylib', pattern: true },
   ],
-  "osx-x64": [
-    { name: "libgit2.dylib", optional: true },
-    { name: "libgit2-*.dylib", pattern: true },
+  'osx-x64': [
+    { name: 'libgit2.dylib', optional: true },
+    { name: 'libgit2-*.dylib', pattern: true },
   ],
-  "linux-x64": [
-    { name: "libgit2.so.1.7", optional: true },
-    { name: "libgit2.so", optional: true },
+  'linux-x64': [
+    { name: 'libgit2.so.1.7', optional: true },
+    { name: 'libgit2.so', optional: true },
   ],
-  "linux-arm64": [
-    { name: "libgit2.so.1.7", optional: true },
-    { name: "libgit2.so", optional: true },
+  'linux-arm64': [
+    { name: 'libgit2.so.1.7', optional: true },
+    { name: 'libgit2.so', optional: true },
   ],
-  "win-x64": [
-    { name: "git2-1.7.dll", optional: true },
-    { name: "git2.dll", optional: true },
+  'win-x64': [
+    { name: 'git2-1.7.dll', optional: true },
+    { name: 'git2.dll', optional: true },
   ],
-  "win-arm64": [
-    { name: "git2-1.7.dll", optional: true },
-    { name: "git2.dll", optional: true },
+  'win-arm64': [
+    { name: 'git2-1.7.dll', optional: true },
+    { name: 'git2.dll', optional: true },
   ],
 }
 
@@ -70,8 +70,8 @@ const nativeLibs = {
  * Configuration
  */
 const config = {
-  platform: "",
-  outputPath: "",
+  platform: '',
+  outputPath: '',
   verbose: false,
 }
 
@@ -113,16 +113,16 @@ Exit codes:
 function parseArgs() {
   for (let i = 0; i < args.length; i++) {
     switch (args[i]) {
-      case "--platform":
+      case '--platform':
         config.platform = args[++i]
         break
-      case "--path":
+      case '--path':
         config.outputPath = args[++i]
         break
-      case "--verbose":
+      case '--verbose':
         config.verbose = true
         break
-      case "--help":
+      case '--help':
         showHelp()
         process.exit(0)
       default:
@@ -137,12 +137,12 @@ function parseArgs() {
     const platform = process.platform
     const arch = process.arch
 
-    if (platform === "darwin") {
-      config.platform = arch === "arm64" ? "osx-arm64" : "osx-x64"
-    } else if (platform === "win32") {
-      config.platform = arch === "arm64" ? "win-arm64" : "win-x64"
+    if (platform === 'darwin') {
+      config.platform = arch === 'arm64' ? 'osx-arm64' : 'osx-x64'
+    } else if (platform === 'win32') {
+      config.platform = arch === 'arm64' ? 'win-arm64' : 'win-x64'
     } else {
-      config.platform = arch === "arm64" ? "linux-arm64" : "linux-x64"
+      config.platform = arch === 'arm64' ? 'linux-arm64' : 'linux-x64'
     }
     log(`Auto-detected platform: ${config.platform}`, colors.blue)
   }
@@ -150,13 +150,13 @@ function parseArgs() {
   // Validate platform
   if (!nativeLibs[config.platform]) {
     log(`Invalid platform: ${config.platform}`, colors.red)
-    log(`Valid platforms: ${Object.keys(nativeLibs).join(", ")}`, colors.yellow)
+    log(`Valid platforms: ${Object.keys(nativeLibs).join(', ')}`, colors.yellow)
     process.exit(2)
   }
 
   // Auto-detect output path if not specified
   if (!config.outputPath) {
-    const possiblePaths = ["pkg", "dist", "build"]
+    const possiblePaths = ['pkg', 'dist', 'build']
     for (const p of possiblePaths) {
       if (fs.existsSync(path.join(process.cwd(), p))) {
         config.outputPath = path.join(process.cwd(), p)
@@ -165,7 +165,7 @@ function parseArgs() {
       }
     }
     if (!config.outputPath) {
-      config.outputPath = path.join(process.cwd(), "pkg")
+      config.outputPath = path.join(process.cwd(), 'pkg')
       log(`Using default output path: pkg`, colors.yellow)
     }
   } else {
@@ -192,7 +192,7 @@ function findFiles(dir, pattern, maxDepth = 10, currentDepth = 0) {
 
     if (entry.isDirectory()) {
       // Skip node_modules and common ignore directories
-      if (entry.name === "node_modules" || entry.name === ".git" || entry.name === ".vite") {
+      if (entry.name === 'node_modules' || entry.name === '.git' || entry.name === '.vite') {
         continue
       }
       files.push(...findFiles(fullPath, pattern, maxDepth, currentDepth + 1))
@@ -219,12 +219,12 @@ function verifyPlatformLibs(platform, outputPath) {
   const issues = []
 
   log(`\nVerifying native libraries for ${platform}:`, colors.cyan)
-  log("=".repeat(60), colors.gray)
+  log('='.repeat(60), colors.gray)
 
   for (const req of requirements) {
     if (req.pattern) {
       // Pattern match (e.g., libgit2-*.dylib)
-      const patternBase = req.name.replace("*", "")
+      const patternBase = req.name.replace('*', '')
       const files = findFiles(outputPath, patternBase)
 
       if (config.verbose) {
@@ -265,17 +265,17 @@ function verifyPlatformLibs(platform, outputPath) {
   }
 
   // Print results
-  log("", colors.reset)
+  log('', colors.reset)
 
   if (foundLibs.size > 0) {
-    log("Found native libraries:", colors.green)
+    log('Found native libraries:', colors.green)
     for (const lib of foundLibs) {
       log(`  ✓ ${lib}`, colors.green)
     }
   }
 
   if (issues.length > 0) {
-    log("\nIssues:", colors.red)
+    log('\nIssues:', colors.red)
     for (const issue of issues) {
       log(`  ✗ ${issue}`, colors.red)
     }
@@ -283,11 +283,11 @@ function verifyPlatformLibs(platform, outputPath) {
   }
 
   if (foundLibs.size === 0) {
-    log("\nNo native libraries found. This may be expected if this is a web-only build.", colors.yellow)
-    log("Note: For desktop builds with LibGit2Sharp, native libraries should be present.", colors.yellow)
+    log('\nNo native libraries found. This may be expected if this is a web-only build.', colors.yellow)
+    log('Note: For desktop builds with LibGit2Sharp, native libraries should be present.', colors.yellow)
   }
 
-  log("=".repeat(60), colors.gray)
+  log('='.repeat(60), colors.gray)
   return true
 }
 
@@ -296,12 +296,12 @@ function verifyPlatformLibs(platform, outputPath) {
  */
 function verifyRuntimesStructure(outputPath) {
   log(`\nVerifying runtimes directory structure:`, colors.cyan)
-  log("=".repeat(60), colors.gray)
+  log('='.repeat(60), colors.gray)
 
-  const runtimesDir = path.join(outputPath, "runtimes")
+  const runtimesDir = path.join(outputPath, 'runtimes')
 
   if (!fs.existsSync(runtimesDir)) {
-    log("No runtimes directory found (expected for Electron builds)", colors.yellow)
+    log('No runtimes directory found (expected for Electron builds)', colors.yellow)
     return true
   }
 
@@ -309,7 +309,7 @@ function verifyRuntimesStructure(outputPath) {
 
   for (const entry of entries) {
     if (entry.isDirectory()) {
-      const nativeDir = path.join(runtimesDir, entry.name, "native")
+      const nativeDir = path.join(runtimesDir, entry.name, 'native')
       if (fs.existsSync(nativeDir)) {
         const nativeFiles = fs.readdirSync(nativeDir)
         if (nativeFiles.length > 0) {
@@ -322,7 +322,7 @@ function verifyRuntimesStructure(outputPath) {
     }
   }
 
-  log("=".repeat(60), colors.gray)
+  log('='.repeat(60), colors.gray)
   return true
 }
 
@@ -332,10 +332,10 @@ function verifyRuntimesStructure(outputPath) {
 function main() {
   const startTime = Date.now()
 
-  log("", colors.cyan)
-  log("=".repeat(60), colors.cyan)
-  log("Native Library Verification", colors.cyan)
-  log("=".repeat(60), colors.cyan)
+  log('', colors.cyan)
+  log('='.repeat(60), colors.cyan)
+  log('Native Library Verification', colors.cyan)
+  log('='.repeat(60), colors.cyan)
 
   parseArgs()
 
@@ -352,19 +352,19 @@ function main() {
 
   const duration = ((Date.now() - startTime) / 1000).toFixed(2)
 
-  log("", colors.cyan)
-  log("=".repeat(60), colors.cyan)
+  log('', colors.cyan)
+  log('='.repeat(60), colors.cyan)
 
   if (libsVerified && structureVerified) {
     log(`\n✓ Verification passed (${duration}s)`, colors.green)
-    log("=".repeat(60), colors.cyan)
-    log("", colors.reset)
+    log('='.repeat(60), colors.cyan)
+    log('', colors.reset)
     process.exit(0)
   } else {
     log(`\n✗ Verification failed (${duration}s)`, colors.red)
-    log("Please check that LibGit2Sharp.NativeBinaries is properly included.", colors.yellow)
-    log("=".repeat(60), colors.cyan)
-    log("", colors.reset)
+    log('Please check that LibGit2Sharp.NativeBinaries is properly included.', colors.yellow)
+    log('='.repeat(60), colors.cyan)
+    log('', colors.reset)
     process.exit(1)
   }
 }

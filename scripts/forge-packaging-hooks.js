@@ -1,20 +1,20 @@
-import fs from "node:fs"
-import fsp from "node:fs/promises"
-import path from "node:path"
-import { fileURLToPath } from "node:url"
+import fs from 'node:fs'
+import fsp from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const projectRoot = path.resolve(__dirname, "..")
-const runtimeSourceRoot = path.join(projectRoot, "resources")
-const signingStashRoot = path.join(projectRoot, "build", ".forge-signing-stash")
+const projectRoot = path.resolve(__dirname, '..')
+const runtimeSourceRoot = path.join(projectRoot, 'resources')
+const signingStashRoot = path.join(projectRoot, 'build', '.forge-signing-stash')
 
 function resolveDarwinBundlePath(buildPath) {
-  if (buildPath.endsWith(".app")) {
+  if (buildPath.endsWith('.app')) {
     return buildPath
   }
 
   try {
-    const bundleEntry = fs.readdirSync(buildPath, { withFileTypes: true }).find((entry) => entry.isDirectory() && entry.name.endsWith(".app"))
+    const bundleEntry = fs.readdirSync(buildPath, { withFileTypes: true }).find((entry) => entry.isDirectory() && entry.name.endsWith('.app'))
 
     if (bundleEntry) {
       return path.join(buildPath, bundleEntry.name)
@@ -27,23 +27,23 @@ function resolveDarwinBundlePath(buildPath) {
 }
 
 function resolveResourcesPath(buildPath, platform) {
-  if (platform === "darwin") {
-    return path.join(resolveDarwinBundlePath(buildPath), "Contents", "Resources")
+  if (platform === 'darwin') {
+    return path.join(resolveDarwinBundlePath(buildPath), 'Contents', 'Resources')
   }
 
-  return path.join(buildPath, "resources")
+  return path.join(buildPath, 'resources')
 }
 
 function resolveRuntimeRoot(buildPath, platform) {
-  return path.join(resolveResourcesPath(buildPath, platform), "extra", "runtime")
+  return path.join(resolveResourcesPath(buildPath, platform), 'extra', 'runtime')
 }
 
 function resolvePortableFixedRoot(buildPath, platform) {
-  return path.join(resolveResourcesPath(buildPath, platform), "extra", "portable-fixed", "current")
+  return path.join(resolveResourcesPath(buildPath, platform), 'extra', 'portable-fixed', 'current')
 }
 
 function resolveSigningStashKey(buildPath, platform) {
-  if (platform === "darwin") {
+  if (platform === 'darwin') {
     return path.basename(resolveDarwinBundlePath(buildPath))
   }
 
@@ -52,7 +52,7 @@ function resolveSigningStashKey(buildPath, platform) {
 
 function resolveSigningPaths(buildPath, platform, arch) {
   const runtimeRoot = resolveRuntimeRoot(buildPath, platform)
-  const stashPath = path.join(signingStashRoot, `${platform}-${arch}`, resolveSigningStashKey(buildPath, platform), "runtime")
+  const stashPath = path.join(signingStashRoot, `${platform}-${arch}`, resolveSigningStashKey(buildPath, platform), 'runtime')
   return {
     runtimeRoot,
     stashPath,
@@ -90,7 +90,7 @@ async function makeExecutableIfPresent(targetPath) {
 function runForgeHook(work, done) {
   const promise = work()
 
-  if (typeof done === "function") {
+  if (typeof done === 'function') {
     promise.then(() => done(), done)
     return
   }
@@ -99,34 +99,34 @@ function runForgeHook(work, done) {
 }
 
 async function stageRequiredRuntimeComponents(runtimeRoot, platform, resourceSourceRoot = runtimeSourceRoot) {
-  await copyDirectoryIfExists(path.join(resourceSourceRoot, "bin"), path.join(runtimeRoot, "bin"))
-  await copyDirectoryIfExists(path.join(resourceSourceRoot, "components", "dotnet"), path.join(runtimeRoot, "components", "dotnet"))
-  await fsp.rm(path.join(runtimeRoot, "components", "node"), { recursive: true, force: true })
-  await fsp.rm(path.join(runtimeRoot, "npm-pm2"), { recursive: true, force: true })
+  await copyDirectoryIfExists(path.join(resourceSourceRoot, 'bin'), path.join(runtimeRoot, 'bin'))
+  await copyDirectoryIfExists(path.join(resourceSourceRoot, 'components', 'dotnet'), path.join(runtimeRoot, 'components', 'dotnet'))
+  await fsp.rm(path.join(runtimeRoot, 'components', 'node'), { recursive: true, force: true })
+  await fsp.rm(path.join(runtimeRoot, 'npm-pm2'), { recursive: true, force: true })
 }
 
 async function stageWindowsStorePurchaseAddon(resourcesPath, platform) {
-  if (platform !== "win32") {
+  if (platform !== 'win32') {
     return
   }
 
-  await copyDirectoryIfExists(path.join(runtimeSourceRoot, "windows-store-purchase-addon"), path.join(resourcesPath, "extra", "windows-store-purchase-addon"))
+  await copyDirectoryIfExists(path.join(runtimeSourceRoot, 'windows-store-purchase-addon'), path.join(resourcesPath, 'extra', 'windows-store-purchase-addon'))
 }
 
 async function stagePortableFixedPayload(buildPath, platform) {
-  await copyDirectoryIfExists(path.join(runtimeSourceRoot, "portable-fixed", "current"), resolvePortableFixedRoot(buildPath, platform))
+  await copyDirectoryIfExists(path.join(runtimeSourceRoot, 'portable-fixed', 'current'), resolvePortableFixedRoot(buildPath, platform))
 }
 
 async function stageLinuxLaunchWrappers(buildPath, platform) {
-  if (platform !== "linux") {
+  if (platform !== 'linux') {
     return
   }
 
-  const wrapperPath = path.join(buildPath, "hagicode-steam-wrapper.sh")
-  const sandboxPath = path.join(buildPath, "hagicode-steam-sandbox.sh")
+  const wrapperPath = path.join(buildPath, 'hagicode-steam-wrapper.sh')
+  const sandboxPath = path.join(buildPath, 'hagicode-steam-sandbox.sh')
 
-  await copyFileIfExists(path.join(runtimeSourceRoot, "linux", "hagicode-steam-wrapper.sh"), wrapperPath)
-  await copyFileIfExists(path.join(runtimeSourceRoot, "linux", "hagicode-steam-sandbox.sh"), sandboxPath)
+  await copyFileIfExists(path.join(runtimeSourceRoot, 'linux', 'hagicode-steam-wrapper.sh'), wrapperPath)
+  await copyFileIfExists(path.join(runtimeSourceRoot, 'linux', 'hagicode-steam-sandbox.sh'), sandboxPath)
   await makeExecutableIfPresent(wrapperPath)
   await makeExecutableIfPresent(sandboxPath)
 }
@@ -146,7 +146,7 @@ export function stageForgePackagingResources(buildPath, _electronVersion, platfo
     await materializeForgePackagingResources(buildPath, platform)
 
     const runtimeRoot = resolveRuntimeRoot(buildPath, platform)
-    if (platform !== "darwin" || !fs.existsSync(runtimeRoot)) {
+    if (platform !== 'darwin' || !fs.existsSync(runtimeRoot)) {
       return
     }
 
@@ -160,7 +160,7 @@ export function stageForgePackagingResources(buildPath, _electronVersion, platfo
 
 export function restoreForgePackagingResources(finalPath, _electronVersion, platform, arch, done) {
   return runForgeHook(async () => {
-    if (platform !== "darwin") {
+    if (platform !== 'darwin') {
       return
     }
 

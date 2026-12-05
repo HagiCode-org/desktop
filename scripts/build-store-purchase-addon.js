@@ -1,19 +1,19 @@
 #!/usr/bin/env node
 
-import fs from "node:fs"
-import fsp from "node:fs/promises"
-import path from "node:path"
-import { spawnSync } from "node:child_process"
-import { fileURLToPath } from "node:url"
+import fs from 'node:fs'
+import fsp from 'node:fs/promises'
+import path from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
-const projectRoot = path.resolve(__dirname, "..")
-const addonProjectDirectory = path.join(projectRoot, "native", "StorePurchaseAddon")
-const bindingGypPath = path.join(addonProjectDirectory, "binding.gyp")
-const publishRoot = path.join(projectRoot, "resources", "windows-store-purchase-addon")
-const addonModuleFileName = "hagicode_store_purchase_addon.node"
-const windowsKitsIncludeRoot = path.join(process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)", "Windows Kits", "10", "Include")
+const projectRoot = path.resolve(__dirname, '..')
+const addonProjectDirectory = path.join(projectRoot, 'native', 'StorePurchaseAddon')
+const bindingGypPath = path.join(addonProjectDirectory, 'binding.gyp')
+const publishRoot = path.join(projectRoot, 'resources', 'windows-store-purchase-addon')
+const addonModuleFileName = 'hagicode_store_purchase_addon.node'
+const windowsKitsIncludeRoot = path.join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Windows Kits', '10', 'Include')
 
 function parseArgs(argv) {
   const options = {
@@ -23,11 +23,11 @@ function parseArgs(argv) {
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]
     switch (arg) {
-      case "--arch":
-        options.arch = String(argv[++index] || "").trim() || process.arch
+      case '--arch':
+        options.arch = String(argv[++index] || '').trim() || process.arch
         break
-      case "--help":
-      case "-h":
+      case '--help':
+      case '-h':
         console.log(`Usage: node scripts/build-store-purchase-addon.js [options]
 
 Options:
@@ -43,21 +43,21 @@ Options:
 }
 
 function normalizeArch(arch) {
-  const value = String(arch || "")
+  const value = String(arch || '')
     .trim()
     .toLowerCase()
-  if (value === "arm64") {
-    return "arm64"
+  if (value === 'arm64') {
+    return 'arm64'
   }
 
-  return "x64"
+  return 'x64'
 }
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
     cwd: options.cwd || projectRoot,
     env: options.env || process.env,
-    stdio: options.stdio || "inherit",
+    stdio: options.stdio || 'inherit',
     shell: false,
   })
 
@@ -66,14 +66,14 @@ function run(command, args, options = {}) {
   }
 
   if ((result.status ?? 0) !== 0) {
-    throw new Error(`${command} ${args.join(" ")} exited with status ${result.status ?? 1}`)
+    throw new Error(`${command} ${args.join(' ')} exited with status ${result.status ?? 1}`)
   }
 }
 
 function resolveNodeGypPath() {
-  const candidate = path.join(projectRoot, "node_modules", "node-gyp", "bin", "node-gyp.js")
+  const candidate = path.join(projectRoot, 'node_modules', 'node-gyp', 'bin', 'node-gyp.js')
   if (!fs.existsSync(candidate)) {
-    throw new Error("Unable to locate node-gyp. Run pnpm install before building the Windows Store purchase addon.")
+    throw new Error('Unable to locate node-gyp. Run pnpm install before building the Windows Store purchase addon.')
   }
 
   return candidate
@@ -87,8 +87,8 @@ function resolveCppWinRtIncludeDirectory() {
   const candidate = fs
     .readdirSync(windowsKitsIncludeRoot, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && /^\d+\.\d+\.\d+\.\d+$/.test(entry.name))
-    .map((entry) => path.join(windowsKitsIncludeRoot, entry.name, "cppwinrt"))
-    .filter((entryPath) => fs.existsSync(path.join(entryPath, "winrt", "base.h")))
+    .map((entry) => path.join(windowsKitsIncludeRoot, entry.name, 'cppwinrt'))
+    .filter((entryPath) => fs.existsSync(path.join(entryPath, 'winrt', 'base.h')))
     .sort((left, right) => right.localeCompare(left))[0]
 
   if (!candidate) {
@@ -108,8 +108,8 @@ export function resolveStorePurchaseAddonOutputDirectory(arch) {
 }
 
 export async function buildStorePurchaseAddon(options = {}) {
-  if (process.platform !== "win32") {
-    console.log("[store-purchase-addon] skipped: addon build is only supported on Windows hosts.")
+  if (process.platform !== 'win32') {
+    console.log('[store-purchase-addon] skipped: addon build is only supported on Windows hosts.')
     return null
   }
 
@@ -121,12 +121,12 @@ export async function buildStorePurchaseAddon(options = {}) {
   const outputDirectory = resolveStorePurchaseAddonOutputDirectory(arch)
   const nodeGypPath = resolveNodeGypPath()
   const cppWinRtIncludeDirectory = resolveCppWinRtIncludeDirectory()
-  const buildDirectory = path.join(addonProjectDirectory, "build")
+  const buildDirectory = path.join(addonProjectDirectory, 'build')
 
   await removePublishDirectory(outputDirectory)
   await fsp.rm(buildDirectory, { recursive: true, force: true })
 
-  run(process.execPath, [nodeGypPath, "rebuild", "--arch", arch], {
+  run(process.execPath, [nodeGypPath, 'rebuild', '--arch', arch], {
     cwd: addonProjectDirectory,
     env: {
       ...process.env,
@@ -134,7 +134,7 @@ export async function buildStorePurchaseAddon(options = {}) {
     },
   })
 
-  const builtModulePath = path.join(buildDirectory, "Release", addonModuleFileName)
+  const builtModulePath = path.join(buildDirectory, 'Release', addonModuleFileName)
   if (!fs.existsSync(builtModulePath)) {
     throw new Error(`node-gyp completed without producing ${path.relative(projectRoot, builtModulePath)}`)
   }

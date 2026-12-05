@@ -1,15 +1,15 @@
-export type OperatingSystem = "linux" | "macos" | "windows"
+export type OperatingSystem = 'linux' | 'macos' | 'windows'
 
 export interface CaseRow {
   id: string
   cliId: string
   method: string
-  tier: "core" | "extended"
+  tier: 'core' | 'extended'
   os: OperatingSystem[]
   container: string | null
-  install: { kind: "shell" | "powershell" | "cmd" | "managed-npm" | "managed-external"; command?: string }
+  install: { kind: 'shell' | 'powershell' | 'cmd' | 'managed-npm' | 'managed-external'; command?: string }
   managedPackageId: string | null
-  probeSurfaces: Array<"A" | "B">
+  probeSurfaces: Array<'A' | 'B'>
   expectedLocation: Partial<Record<OperatingSystem, string[]>>
   runnerPreinstalled: string[]
   knownIssue: { reason: string; trackedBy: string } | null

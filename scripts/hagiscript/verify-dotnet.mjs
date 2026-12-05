@@ -1,4 +1,4 @@
 #!/usr/bin/env node
-import { runDelegatedRuntimeScript } from "./runtime-script-proxy.mjs"
+import { runDelegatedRuntimeScript } from './runtime-script-proxy.mjs'
 
-await runDelegatedRuntimeScript("verify-dotnet.mjs")
+await runDelegatedRuntimeScript('verify-dotnet.mjs')

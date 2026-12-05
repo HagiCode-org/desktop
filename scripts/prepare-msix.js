@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 
-import fs from "node:fs"
-import fsp from "node:fs/promises"
-import path from "node:path"
-import { fileURLToPath } from "node:url"
+import fs from 'node:fs'
+import fsp from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-import { getMsixPaths, resolveMsixManifestConfig } from "./msix-config.js"
-import { resolvePsfBuildConfig } from "./psf-support.js"
+import { getMsixPaths, resolveMsixManifestConfig } from './msix-config.js'
+import { resolvePsfBuildConfig } from './psf-support.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
-const projectRoot = path.resolve(__dirname, "..")
+const projectRoot = path.resolve(__dirname, '..')
 
 function parseArgs(argv) {
   const options = {
@@ -22,14 +22,14 @@ function parseArgs(argv) {
     const arg = argv[index]
 
     switch (arg) {
-      case "--platform":
-        options.platform = String(argv[++index] || "").trim()
+      case '--platform':
+        options.platform = String(argv[++index] || '').trim()
         break
-      case "--arch":
-        options.arch = String(argv[++index] || "").trim()
+      case '--arch':
+        options.arch = String(argv[++index] || '').trim()
         break
-      case "--help":
-      case "-h":
+      case '--help':
+      case '-h':
         console.log(`Usage: node scripts/prepare-msix.js [options]
 
 Options:
@@ -46,7 +46,7 @@ Options:
 }
 
 function escapeXml(value) {
-  return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;")
+  return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
 }
 
 async function copyMsixAssets(paths) {
@@ -58,7 +58,7 @@ async function copyMsixAssets(paths) {
     await fsp.cp(paths.customAssetsPath, paths.generatedAssetsPath, { recursive: true, force: true })
   }
 
-  const requiredAssets = ["StoreLogo.png", "Square44x44Logo.png", "Square150x150Logo.png", "Wide310x150Logo.png"]
+  const requiredAssets = ['StoreLogo.png', 'Square44x44Logo.png', 'Square150x150Logo.png', 'Wide310x150Logo.png']
 
   for (const assetName of requiredAssets) {
     const assetPath = path.join(paths.generatedAssetsPath, assetName)
@@ -69,15 +69,15 @@ async function copyMsixAssets(paths) {
 }
 
 function renderResourceTags(languages) {
-  return languages.map((language) => `    <Resource Language="${escapeXml(language)}" />`).join("\n")
+  return languages.map((language) => `    <Resource Language="${escapeXml(language)}" />`).join('\n')
 }
 
 function renderCapabilityTags(capabilities) {
-  const restrictedCapabilities = new Set(["runFullTrust"])
+  const restrictedCapabilities = new Set(['runFullTrust'])
 
   return capabilities
     .map((capability) => (restrictedCapabilities.has(capability) ? `    <rescap:Capability Name="${escapeXml(capability)}" />` : `    <Capability Name="${escapeXml(capability)}" />`))
-    .join("\n")
+    .join('\n')
 }
 
 export function renderMsixManifest(template, manifestConfig) {
@@ -107,13 +107,13 @@ export function renderMsixManifest(template, manifestConfig) {
   })
 }
 
-export async function prepareMsixArtifacts({ arch, platform = "win32" }) {
-  if (platform !== "win32") {
+export async function prepareMsixArtifacts({ arch, platform = 'win32' }) {
+  if (platform !== 'win32') {
     return
   }
 
-  const packageJsonPath = path.join(projectRoot, "package.json")
-  const packageJson = JSON.parse(await fsp.readFile(packageJsonPath, "utf8"))
+  const packageJsonPath = path.join(projectRoot, 'package.json')
+  const packageJson = JSON.parse(await fsp.readFile(packageJsonPath, 'utf8'))
   const paths = getMsixPaths(projectRoot)
   const manifestConfig = resolveMsixManifestConfig({
     projectRoot,
@@ -123,7 +123,7 @@ export async function prepareMsixArtifacts({ arch, platform = "win32" }) {
     arch,
   })
   const psfConfig = resolvePsfBuildConfig(projectRoot, arch)
-  const template = await fsp.readFile(paths.manifestTemplatePath, "utf8")
+  const template = await fsp.readFile(paths.manifestTemplatePath, 'utf8')
   const manifest = renderMsixManifest(template, {
     ...manifestConfig,
     appExecutable: psfConfig.enabled ? psfConfig.launcherName : manifestConfig.appExecutable,

@@ -1,4 +1,4 @@
-export async function retryAsync(operation, { attempts = 3, baseDelayMs = 2000, label = "operation", log = console.warn, sleep = delay } = {}) {
+export async function retryAsync(operation, { attempts = 3, baseDelayMs = 2000, label = 'operation', log = console.warn, sleep = delay } = {}) {
   for (let attempt = 1; ; attempt += 1) {
     try {
       return await operation()

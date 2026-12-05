@@ -1,14 +1,14 @@
-import { access } from "node:fs/promises"
+import { access } from 'node:fs/promises'
 
 const JAVASCRIPT_SPECIFIER_PATTERN = /\.(?:[cm]?js)$/
-const TYPESCRIPT_FALLBACK_EXTENSIONS = [".ts", ".tsx", ".mts", ".cts"]
+const TYPESCRIPT_FALLBACK_EXTENSIONS = ['.ts', '.tsx', '.mts', '.cts']
 
 function isModuleNotFoundError(error) {
-  return error && typeof error === "object" && "code" in error && error.code === "ERR_MODULE_NOT_FOUND"
+  return error && typeof error === 'object' && 'code' in error && error.code === 'ERR_MODULE_NOT_FOUND'
 }
 
 function isRelativeOrAbsoluteSpecifier(specifier) {
-  return specifier.startsWith("./") || specifier.startsWith("../") || specifier.startsWith("/") || specifier.startsWith("file://")
+  return specifier.startsWith('./') || specifier.startsWith('../') || specifier.startsWith('/') || specifier.startsWith('file://')
 }
 
 function buildTypescriptFallbackSpecifiers(specifier) {
@@ -18,7 +18,7 @@ function buildTypescriptFallbackSpecifiers(specifier) {
 async function canResolveSpecifier(specifier, context, nextResolve) {
   const resolved = await nextResolve(specifier, context)
 
-  if (resolved.url.startsWith("file://")) {
+  if (resolved.url.startsWith('file://')) {
     await access(new URL(resolved.url))
   }
 

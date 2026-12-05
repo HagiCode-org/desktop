@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 
-import { execFileSync } from "node:child_process"
-import fs from "node:fs"
-import os from "node:os"
-import path from "node:path"
-import { pathToFileURL } from "node:url"
-import AdmZip from "adm-zip"
+import { execFileSync } from 'node:child_process'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
+import AdmZip from 'adm-zip'
 import {
   EMBEDDED_RUNTIME_METADATA_FILE,
   detectRuntimePlatform,
@@ -13,7 +13,7 @@ import {
   getDotnetExecutableName,
   readPinnedRuntimeConfig,
   resolvePinnedRuntimeTarget,
-} from "./embedded-runtime-config.js"
+} from './embedded-runtime-config.js'
 
 const args = process.argv.slice(2)
 const archives = []
@@ -25,18 +25,18 @@ const fallbackPlatform = runtimePlatform
 function parseArgs() {
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index]
-    if (arg === "--archive") {
+    if (arg === '--archive') {
       const archivePath = args[index + 1]
       if (!archivePath) {
-        throw new Error("--archive requires a path value")
+        throw new Error('--archive requires a path value')
       }
       archives.push(path.resolve(process.cwd(), archivePath))
       index += 1
       continue
     }
 
-    if (arg === "--help") {
-      console.log("Usage: node scripts/verify-release-archives.js [--archive <path> ...]")
+    if (arg === '--help') {
+      console.log('Usage: node scripts/verify-release-archives.js [--archive <path> ...]')
       process.exit(0)
     }
 
@@ -45,7 +45,7 @@ function parseArgs() {
 }
 
 function listDiscoveredArchives() {
-  const pkgRoot = path.join(process.cwd(), "pkg")
+  const pkgRoot = path.join(process.cwd(), 'pkg')
   if (!fs.existsSync(pkgRoot)) {
     throw new Error(`pkg directory does not exist: ${pkgRoot}`)
   }
@@ -61,12 +61,12 @@ function listDiscoveredArchives() {
 function resolveMacArchiveArch(options = {}) {
   const requestedPlatforms = [options.runtimePlatform ?? runtimePlatform, options.fallbackPlatform ?? fallbackPlatform].filter(Boolean)
 
-  if (requestedPlatforms.some((platform) => platform === "osx-arm64")) {
-    return "arm64"
+  if (requestedPlatforms.some((platform) => platform === 'osx-arm64')) {
+    return 'arm64'
   }
 
-  if (requestedPlatforms.some((platform) => platform === "osx-x64")) {
-    return "x64"
+  if (requestedPlatforms.some((platform) => platform === 'osx-x64')) {
+    return 'x64'
   }
 
   return null
@@ -75,20 +75,20 @@ function resolveMacArchiveArch(options = {}) {
 function selectDiscoveredArchives(entries, options = {}) {
   const platform = options.platform ?? process.platform
 
-  if (platform === "linux") {
-    return entries.filter((name) => name.endsWith(".zip") || name.endsWith(".tar.gz")).sort()
+  if (platform === 'linux') {
+    return entries.filter((name) => name.endsWith('.zip') || name.endsWith('.tar.gz')).sort()
   }
 
-  if (platform === "darwin") {
-    const zipEntries = entries.filter((name) => name.endsWith(".zip")).sort()
+  if (platform === 'darwin') {
+    const zipEntries = entries.filter((name) => name.endsWith('.zip')).sort()
     const desiredArch = resolveMacArchiveArch(options)
 
-    if (desiredArch === "arm64") {
+    if (desiredArch === 'arm64') {
       const arm64Entries = zipEntries.filter((name) => /-(?:arm64|aarch64)-mac\.zip$/i.test(name))
       return arm64Entries.length > 0 ? arm64Entries : zipEntries
     }
 
-    if (desiredArch === "x64") {
+    if (desiredArch === 'x64') {
       const explicitX64Entries = zipEntries.filter((name) => /-x64-mac\.zip$/i.test(name))
       if (explicitX64Entries.length > 0) {
         return explicitX64Entries
@@ -101,8 +101,8 @@ function selectDiscoveredArchives(entries, options = {}) {
     return zipEntries
   }
 
-  if (platform === "win32") {
-    return entries.filter((name) => name.endsWith(".zip")).sort()
+  if (platform === 'win32') {
+    return entries.filter((name) => name.endsWith('.zip')).sort()
   }
 
   return []
@@ -151,8 +151,8 @@ function listVersionDirectories(targetPath) {
 }
 
 function compareVersions(left, right) {
-  const leftParts = left.split(".").map((segment) => Number.parseInt(segment, 10))
-  const rightParts = right.split(".").map((segment) => Number.parseInt(segment, 10))
+  const leftParts = left.split('.').map((segment) => Number.parseInt(segment, 10))
+  const rightParts = right.split('.').map((segment) => Number.parseInt(segment, 10))
 
   for (let index = 0; index < Math.max(leftParts.length, rightParts.length); index += 1) {
     const leftValue = leftParts[index] || 0
@@ -170,9 +170,9 @@ function pickHighestVersion(versions) {
 
 function inspectDotnetRuntimeVersions(runtimeRoot) {
   return {
-    aspNetCoreVersion: pickHighestVersion(listVersionDirectories(path.join(runtimeRoot, "shared", "Microsoft.AspNetCore.App"))),
-    netCoreVersion: pickHighestVersion(listVersionDirectories(path.join(runtimeRoot, "shared", "Microsoft.NETCore.App"))),
-    hostFxrVersion: pickHighestVersion(listVersionDirectories(path.join(runtimeRoot, "host", "fxr"))),
+    aspNetCoreVersion: pickHighestVersion(listVersionDirectories(path.join(runtimeRoot, 'shared', 'Microsoft.AspNetCore.App'))),
+    netCoreVersion: pickHighestVersion(listVersionDirectories(path.join(runtimeRoot, 'shared', 'Microsoft.NETCore.App'))),
+    hostFxrVersion: pickHighestVersion(listVersionDirectories(path.join(runtimeRoot, 'host', 'fxr'))),
   }
 }
 
@@ -180,7 +180,7 @@ function validateDotnetRuntimePayload(runtimeRoot, options = {}) {
   const errors = []
   const dotnetExecutableName = getDotnetExecutableName(runtimePlatform)
   const dotnetPath = path.join(runtimeRoot, dotnetExecutableName)
-  const requireExecutableDotnetHost = !runtimePlatform.startsWith("win-") && !options.extractedFromZip
+  const requireExecutableDotnetHost = !runtimePlatform.startsWith('win-') && !options.extractedFromZip
 
   if (!pathExists(dotnetPath)) {
     errors.push(`missing ${dotnetExecutableName}`)
@@ -188,14 +188,14 @@ function validateDotnetRuntimePayload(runtimeRoot, options = {}) {
     errors.push(`${dotnetExecutableName} is not executable`)
   }
 
-  if (listVersionDirectories(path.join(runtimeRoot, "host", "fxr")).length === 0) {
-    errors.push("missing host/fxr")
+  if (listVersionDirectories(path.join(runtimeRoot, 'host', 'fxr')).length === 0) {
+    errors.push('missing host/fxr')
   }
-  if (listVersionDirectories(path.join(runtimeRoot, "shared", "Microsoft.AspNetCore.App")).length === 0) {
-    errors.push("missing shared/Microsoft.AspNetCore.App")
+  if (listVersionDirectories(path.join(runtimeRoot, 'shared', 'Microsoft.AspNetCore.App')).length === 0) {
+    errors.push('missing shared/Microsoft.AspNetCore.App')
   }
-  if (listVersionDirectories(path.join(runtimeRoot, "shared", "Microsoft.NETCore.App")).length === 0) {
-    errors.push("missing shared/Microsoft.NETCore.App")
+  if (listVersionDirectories(path.join(runtimeRoot, 'shared', 'Microsoft.NETCore.App')).length === 0) {
+    errors.push('missing shared/Microsoft.NETCore.App')
   }
 
   const metadataPath = path.join(runtimeRoot, EMBEDDED_RUNTIME_METADATA_FILE)
@@ -204,39 +204,39 @@ function validateDotnetRuntimePayload(runtimeRoot, options = {}) {
     return errors
   }
 
-  const metadata = JSON.parse(fs.readFileSync(metadataPath, "utf8"))
+  const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'))
   const versions = inspectDotnetRuntimeVersions(runtimeRoot)
   ensureOfficialMicrosoftDownloadUrl(metadata.downloadUrl, runtimeConfig.source?.allowedDownloadHosts || [])
 
   if (metadata.provider !== runtimeConfig.source.provider) {
-    errors.push(`provider expected ${runtimeConfig.source.provider} but found ${metadata.provider || "missing"}`)
+    errors.push(`provider expected ${runtimeConfig.source.provider} but found ${metadata.provider || 'missing'}`)
   }
   if (metadata.platform !== runtimePlatform) {
-    errors.push(`platform expected ${runtimePlatform} but found ${metadata.platform || "missing"}`)
+    errors.push(`platform expected ${runtimePlatform} but found ${metadata.platform || 'missing'}`)
   }
   if (metadata.releaseVersion !== runtimeConfig.releaseVersion) {
-    errors.push(`releaseVersion expected ${runtimeConfig.releaseVersion} but found ${metadata.releaseVersion || "missing"}`)
+    errors.push(`releaseVersion expected ${runtimeConfig.releaseVersion} but found ${metadata.releaseVersion || 'missing'}`)
   }
   if (metadata.downloadUrl !== runtimeTarget.downloadUrl) {
-    errors.push("downloadUrl does not match the pinned runtime manifest")
+    errors.push('downloadUrl does not match the pinned runtime manifest')
   }
   if (metadata.aspNetCoreVersion !== runtimeTarget.aspNetCoreVersion) {
-    errors.push(`metadata ASP.NET Core version expected ${runtimeTarget.aspNetCoreVersion} but found ${metadata.aspNetCoreVersion || "missing"}`)
+    errors.push(`metadata ASP.NET Core version expected ${runtimeTarget.aspNetCoreVersion} but found ${metadata.aspNetCoreVersion || 'missing'}`)
   }
   if (metadata.netCoreVersion !== runtimeTarget.netCoreVersion) {
-    errors.push(`metadata Microsoft.NETCore.App version expected ${runtimeTarget.netCoreVersion} but found ${metadata.netCoreVersion || "missing"}`)
+    errors.push(`metadata Microsoft.NETCore.App version expected ${runtimeTarget.netCoreVersion} but found ${metadata.netCoreVersion || 'missing'}`)
   }
   if (metadata.hostFxrVersion !== runtimeTarget.hostFxrVersion) {
-    errors.push(`metadata host/fxr version expected ${runtimeTarget.hostFxrVersion} but found ${metadata.hostFxrVersion || "missing"}`)
+    errors.push(`metadata host/fxr version expected ${runtimeTarget.hostFxrVersion} but found ${metadata.hostFxrVersion || 'missing'}`)
   }
   if (versions.aspNetCoreVersion !== runtimeTarget.aspNetCoreVersion) {
-    errors.push(`runtime ASP.NET Core version expected ${runtimeTarget.aspNetCoreVersion} but found ${versions.aspNetCoreVersion || "missing"}`)
+    errors.push(`runtime ASP.NET Core version expected ${runtimeTarget.aspNetCoreVersion} but found ${versions.aspNetCoreVersion || 'missing'}`)
   }
   if (versions.netCoreVersion !== runtimeTarget.netCoreVersion) {
-    errors.push(`runtime Microsoft.NETCore.App version expected ${runtimeTarget.netCoreVersion} but found ${versions.netCoreVersion || "missing"}`)
+    errors.push(`runtime Microsoft.NETCore.App version expected ${runtimeTarget.netCoreVersion} but found ${versions.netCoreVersion || 'missing'}`)
   }
   if (versions.hostFxrVersion !== runtimeTarget.hostFxrVersion) {
-    errors.push(`runtime host/fxr version expected ${runtimeTarget.hostFxrVersion} but found ${versions.hostFxrVersion || "missing"}`)
+    errors.push(`runtime host/fxr version expected ${runtimeTarget.hostFxrVersion} but found ${versions.hostFxrVersion || 'missing'}`)
   }
 
   return errors
@@ -246,7 +246,7 @@ function resolveToolchainValidation(rootPath, options = {}) {
   return {
     toolchainRoots: [],
     requireBundledNodePayload: false,
-    skipReason: options.skipReason ?? "external Node/npm management",
+    skipReason: options.skipReason ?? 'external Node/npm management',
     shouldValidate: false,
   }
 }
@@ -265,10 +265,10 @@ function validateVendoredRuntimeRoots(archivePath, extractionRoot, options) {
       return
     }
 
-    failures.push(`${path.relative(extractionRoot, runtimeRoot)}: ${errors.join("; ")}`)
+    failures.push(`${path.relative(extractionRoot, runtimeRoot)}: ${errors.join('; ')}`)
   }
 
-  throw new Error(`Archive ${archivePath} failed ${options.label} validation: ${failures.join(" | ")}`)
+  throw new Error(`Archive ${archivePath} failed ${options.label} validation: ${failures.join(' | ')}`)
 }
 
 function validateExtractedToolchain(archivePath, extractionRoot, options = {}) {
@@ -292,16 +292,16 @@ function validateExtractedToolchain(archivePath, extractionRoot, options = {}) {
       return
     }
 
-    failures.push(`${path.relative(extractionRoot, toolchainRoot)}: ${[...payloadErrors, ...manifestErrors].join("; ")}`)
+    failures.push(`${path.relative(extractionRoot, toolchainRoot)}: ${[...payloadErrors, ...manifestErrors].join('; ')}`)
   }
 
-  throw new Error(`Archive ${archivePath} failed toolchain validation: ${failures.join(" | ")}`)
+  throw new Error(`Archive ${archivePath} failed toolchain validation: ${failures.join(' | ')}`)
 }
 
 function validateExtractedArchiveContents(archivePath, extractionRoot, options = {}) {
   validateVendoredRuntimeRoots(archivePath, extractionRoot, {
-    label: "embedded dotnet runtime",
-    suffixParts: ["dotnet", "runtime", runtimePlatform, "current"],
+    label: 'embedded dotnet runtime',
+    suffixParts: ['dotnet', 'runtime', runtimePlatform, 'current'],
     platform: runtimePlatform,
     validate: (runtimeRoot) => validateDotnetRuntimePayload(runtimeRoot, { extractedFromZip: options.extractedFromZip }),
   })
@@ -314,7 +314,7 @@ function extractZip(archivePath, destinationRoot) {
 }
 
 function extractTarGz(archivePath, destinationRoot) {
-  execFileSync("tar", ["-xzf", archivePath, "-C", destinationRoot], { stdio: "inherit" })
+  execFileSync('tar', ['-xzf', archivePath, '-C', destinationRoot], { stdio: 'inherit' })
   validateExtractedArchiveContents(archivePath, destinationRoot, { extractedFromZip: false })
 }
 
@@ -323,14 +323,14 @@ function verifyArchive(archivePath) {
     throw new Error(`Release archive does not exist: ${archivePath}`)
   }
 
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "hagicode-release-archive-"))
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hagicode-release-archive-'))
   try {
-    if (archivePath.endsWith(".zip")) {
+    if (archivePath.endsWith('.zip')) {
       extractZip(archivePath, tempRoot)
       return
     }
 
-    if (archivePath.endsWith(".tar.gz")) {
+    if (archivePath.endsWith('.tar.gz')) {
       extractTarGz(archivePath, tempRoot)
       return
     }

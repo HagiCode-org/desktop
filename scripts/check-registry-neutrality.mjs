@@ -6,19 +6,19 @@
 //
 // Usage: node scripts/check-registry-neutrality.mjs [--root <dir>] [--deny-host <host>]...
 //          [--allow-host <host>]... [--allow-tarball-prefix <url>]...
-import { execFileSync } from "node:child_process"
-import { readFileSync, statSync } from "node:fs"
-import { join, basename, resolve } from "node:path"
-import { pathToFileURL } from "node:url"
+import { execFileSync } from 'node:child_process'
+import { readFileSync, statSync } from 'node:fs'
+import { join, basename, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
-export const PUBLIC_REGISTRY_HOST = "registry.npmjs.org"
+export const PUBLIC_REGISTRY_HOST = 'registry.npmjs.org'
 const PUBLIC_TARBALL_PREFIX = `https://${PUBLIC_REGISTRY_HOST}/`
 const MAX_BYTES = 8 * 1024 * 1024
 
 // Mirror URL shapes. The shapes avoid naming any concrete mirror host.
 const MIRROR_SHAPES = [
-  { name: "http URL to a .local host with a port", re: /http:\/\/[A-Za-z0-9._-]+\.local:\d+/ },
-  { name: "proxy repository path", re: /\/repository\/npm-[A-Za-z0-9_-]+/ },
+  { name: 'http URL to a .local host with a port', re: /http:\/\/[A-Za-z0-9._-]+\.local:\d+/ },
+  { name: 'proxy repository path', re: /\/repository\/npm-[A-Za-z0-9_-]+/ },
 ]
 
 const REGISTRY_CONFIG_FILE = /(^|\/)(\.npmrc|\.yarnrc(\.yml)?|pnpm-workspace\.yaml|Dockerfile[^/]*|[^/]*\.dockerfile|\.github\/workflows\/[^/]+\.ya?ml)$/
@@ -29,7 +29,7 @@ const hostOf = (url) => {
   try {
     return new URL(url).host.toLowerCase()
   } catch {
-    return ""
+    return ''
   }
 }
 
@@ -44,10 +44,10 @@ export function checkFiles({ files, denyHosts = [], allowHosts = [], allowTarbal
   const tarballPrefixes = [PUBLIC_TARBALL_PREFIX, ...allowTarballPrefixes]
 
   for (const { path, text } of files) {
-    const lines = text.split("\n")
-    const isLock = basename(path) === "pnpm-lock.yaml"
+    const lines = text.split('\n')
+    const isLock = basename(path) === 'pnpm-lock.yaml'
     const isRegistryConfig = REGISTRY_CONFIG_FILE.test(path)
-    let currentPkg = ""
+    let currentPkg = ''
 
     lines.forEach((raw, index) => {
       const line = index + 1
@@ -59,23 +59,23 @@ export function checkFiles({ files, denyHosts = [], allowHosts = [], allowTarbal
         if (key) currentPkg = key[2]
         const tarball = /\btarball:\s*['"]?([^\s,'"}]+)/.exec(raw)
         if (tarball && !tarballPrefixes.some((p) => tarball[1].startsWith(p))) {
-          add("lockfile-tarball", `tarball is not on ${PUBLIC_REGISTRY_HOST}: ${tarball[1]}`, { pkg: currentPkg || "(unknown)" })
+          add('lockfile-tarball', `tarball is not on ${PUBLIC_REGISTRY_HOST}: ${tarball[1]}`, { pkg: currentPkg || '(unknown)' })
         }
       }
 
       if (isRegistryConfig) {
         const setting = REGISTRY_SETTING.exec(raw)
         if (setting && !allowedHosts.has(hostOf(setting[1]))) {
-          add("registry-config", `registry setting points at ${setting[1]}`)
+          add('registry-config', `registry setting points at ${setting[1]}`)
         }
       }
 
       for (const shape of MIRROR_SHAPES) {
-        if (shape.re.test(raw)) add("mirror-url", `mirror-shaped URL (${shape.name})`)
+        if (shape.re.test(raw)) add('mirror-url', `mirror-shaped URL (${shape.name})`)
       }
       const lower = raw.toLowerCase()
       for (const host of deny) {
-        if (host && lower.includes(host)) add("deny-host", `contains denied host ${host}`)
+        if (host && lower.includes(host)) add('deny-host', `contains denied host ${host}`)
       }
     })
   }
@@ -83,11 +83,11 @@ export function checkFiles({ files, denyHosts = [], allowHosts = [], allowTarbal
 }
 
 export function listTrackedFiles(root) {
-  const out = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], {
+  const out = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
     cwd: root,
     maxBuffer: 256 * 1024 * 1024,
-  }).toString("utf8")
-  return out.split("\0").filter(Boolean)
+  }).toString('utf8')
+  return out.split('\0').filter(Boolean)
 }
 
 export function readTextFiles(root, paths) {
@@ -100,7 +100,7 @@ export function readTextFiles(root, paths) {
       if (!st.isFile() || st.size > MAX_BYTES) continue
       const buf = readFileSync(full)
       if (buf.includes(0)) continue
-      files.push({ path: path.split("\\").join("/"), text: buf.toString("utf8") })
+      files.push({ path: path.split('\\').join('/'), text: buf.toString('utf8') })
     } catch {
       // deleted or unreadable path: nothing to scan
     }
@@ -110,8 +110,8 @@ export function readTextFiles(root, paths) {
 
 export function parseArgs(argv) {
   const opts = { root: process.cwd(), denyHosts: [], allowHosts: [], allowTarballPrefixes: [] }
-  const env = (process.env.REGISTRY_GUARD_DENY_HOSTS || "")
-    .split(",")
+  const env = (process.env.REGISTRY_GUARD_DENY_HOSTS || '')
+    .split(',')
     .map((s) => s.trim())
     .filter(Boolean)
   opts.denyHosts.push(...env)
@@ -122,10 +122,10 @@ export function parseArgs(argv) {
       if (argv[i] === undefined) throw new Error(`Missing value for ${arg}`)
       return argv[i]
     }
-    if (arg === "--root") opts.root = resolve(next())
-    else if (arg === "--deny-host") opts.denyHosts.push(next())
-    else if (arg === "--allow-host") opts.allowHosts.push(next())
-    else if (arg === "--allow-tarball-prefix") opts.allowTarballPrefixes.push(next())
+    if (arg === '--root') opts.root = resolve(next())
+    else if (arg === '--deny-host') opts.denyHosts.push(next())
+    else if (arg === '--allow-host') opts.allowHosts.push(next())
+    else if (arg === '--allow-tarball-prefix') opts.allowTarballPrefixes.push(next())
     else throw new Error(`Unknown argument: ${arg}`)
   }
   return opts
@@ -141,7 +141,7 @@ export function run(argv = process.argv.slice(2), io = { log: console.log, error
     return 0
   }
   for (const v of violations) {
-    io.error(`${v.file}:${v.line}: [${v.rule}] ${v.message}${v.pkg ? ` (package ${v.pkg})` : ""}\n    ${v.snippet}`)
+    io.error(`${v.file}:${v.line}: [${v.rule}] ${v.message}${v.pkg ? ` (package ${v.pkg})` : ''}\n    ${v.snippet}`)
   }
   io.error(`registry-neutrality: ${violations.length} violation(s)`)
   return 1

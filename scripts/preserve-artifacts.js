@@ -1,20 +1,20 @@
 #!/usr/bin/env node
 
-import fs from "node:fs"
-import path from "node:path"
+import fs from 'node:fs'
+import path from 'node:path'
 
 function parseArgs(argv) {
   const options = {}
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]
-    if (!arg.startsWith("--")) {
+    if (!arg.startsWith('--')) {
       continue
     }
 
     const key = arg.slice(2)
     const value = argv[index + 1]
-    if (!value || value.startsWith("--")) {
+    if (!value || value.startsWith('--')) {
       throw new Error(`Missing value for --${key}`)
     }
 
@@ -26,17 +26,17 @@ function parseArgs(argv) {
 }
 
 function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
 function compilePattern(pattern) {
-  const escapedSegments = pattern.split("*").map((segment) => escapeRegExp(segment))
-  return new RegExp(`^${escapedSegments.join(".*")}$`, "i")
+  const escapedSegments = pattern.split('*').map((segment) => escapeRegExp(segment))
+  return new RegExp(`^${escapedSegments.join('.*')}$`, 'i')
 }
 
 function withSuffix(fileName, suffix) {
   const lowerName = fileName.toLowerCase()
-  const knownExtensions = [".tar.gz", ".appimage", ".deb", ".rpm", ".msix", ".dmg", ".zip", ".exe"]
+  const knownExtensions = ['.tar.gz', '.appimage', '.deb', '.rpm', '.msix', '.dmg', '.zip', '.exe']
 
   for (const extension of knownExtensions) {
     if (lowerName.endsWith(extension)) {
@@ -49,13 +49,13 @@ function withSuffix(fileName, suffix) {
 }
 
 const options = parseArgs(process.argv.slice(2))
-const sourceDir = options["source-dir"]
-const outputDir = options["output-dir"]
-const artifactPath = options["artifact-path"]
-const suffix = options.suffix || "unsigned"
+const sourceDir = options['source-dir']
+const outputDir = options['output-dir']
+const artifactPath = options['artifact-path']
+const suffix = options.suffix || 'unsigned'
 
 if (!sourceDir || !outputDir || !artifactPath) {
-  console.error("Usage: node scripts/preserve-artifacts.js --source-dir <dir> --output-dir <dir> --artifact-path <pattern> [--suffix <name>]")
+  console.error('Usage: node scripts/preserve-artifacts.js --source-dir <dir> --output-dir <dir> --artifact-path <pattern> [--suffix <name>]')
   process.exit(1)
 }
 

@@ -29,7 +29,7 @@ export interface LoadedStorePackageConfig {
   relativeStoreConfigPath: string
 }
 
-export type StoreForgeRenderConfig = Pick<StorePackageConfig, "packageIdentity" | "msix">
+export type StoreForgeRenderConfig = Pick<StorePackageConfig, 'packageIdentity' | 'msix'>
 
 export const projectRoot: string
 export const DEFAULT_STORE_CONFIG_PATH: string

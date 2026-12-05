@@ -1,14 +1,14 @@
-import fs from "node:fs"
-import path from "node:path"
-import { spawnSync } from "node:child_process"
-import { ensureRuntimeManifestPath, resolveRuntimeManifestDataScopePath, resolveScriptUserDataPath } from "./runtime-manifest-store.js"
-import { resolveStagedDesktopRuntimeProgramHome } from "./desktop-runtime-layout.js"
-import { detectRuntimePlatform } from "./embedded-runtime-config.js"
-import { assertGlobalHagiscriptAvailable, buildResolvedHagiscriptEnvironment, resolveGlobalHagiscriptPackageRoot } from "./global-hagiscript.js"
-const RUNTIME_CONSUMER_ENV = "HAGICODE_RUNTIME_CONSUMER"
+import fs from 'node:fs'
+import path from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { ensureRuntimeManifestPath, resolveRuntimeManifestDataScopePath, resolveScriptUserDataPath } from './runtime-manifest-store.js'
+import { resolveStagedDesktopRuntimeProgramHome } from './desktop-runtime-layout.js'
+import { detectRuntimePlatform } from './embedded-runtime-config.js'
+import { assertGlobalHagiscriptAvailable, buildResolvedHagiscriptEnvironment, resolveGlobalHagiscriptPackageRoot } from './global-hagiscript.js'
+const RUNTIME_CONSUMER_ENV = 'HAGICODE_RUNTIME_CONSUMER'
 
-const MINIMUM_HAGISCRIPT_VERSION = "0.3.10"
-const NODE_COMPONENT_NAME = "node"
+const MINIMUM_HAGISCRIPT_VERSION = '0.3.10'
+const NODE_COMPONENT_NAME = 'node'
 
 export function isManagedDesktopRuntimeComponentExecution(componentIds = null) {
   const componentName = process.env.HAGISCRIPT_RUNTIME_COMPONENT_NAME?.trim()
@@ -29,9 +29,9 @@ export function resolveManagedDesktopRuntimeComponentRoot() {
 
 export function resolveManagedDesktopRuntimeComponentName(componentId) {
   switch (componentId) {
-    case "dotnet":
+    case 'dotnet':
       return `dotnet/runtime/${process.env.HAGICODE_EMBEDDED_DOTNET_PLATFORM || detectRuntimePlatform()}`
-    case "node":
+    case 'node':
       return NODE_COMPONENT_NAME
     default:
       throw new Error(`Unsupported Desktop runtime component: ${componentId}`)
@@ -39,33 +39,33 @@ export function resolveManagedDesktopRuntimeComponentName(componentId) {
 }
 
 export async function installDesktopRuntimeComponents(componentIds, options = {}) {
-  return runDesktopRuntimeLifecycle("install", componentIds, options)
+  return runDesktopRuntimeLifecycle('install', componentIds, options)
 }
 
 export async function updateDesktopRuntimeComponents(componentIds, options = {}) {
-  return runDesktopRuntimeLifecycle("update", componentIds, options)
+  return runDesktopRuntimeLifecycle('update', componentIds, options)
 }
 
 async function runDesktopRuntimeLifecycle(phase, componentIds, options = {}) {
   const hagiscriptVersion = assertGlobalHagiscriptAvailable(MINIMUM_HAGISCRIPT_VERSION)
   const hagiscriptPackageRoot = resolveGlobalHagiscriptPackageRoot(MINIMUM_HAGISCRIPT_VERSION)
-  const hagiscriptCliPath = path.join(hagiscriptPackageRoot, "dist", "cli.js")
+  const hagiscriptCliPath = path.join(hagiscriptPackageRoot, 'dist', 'cli.js')
   const hagiscriptEnv = buildResolvedHagiscriptEnvironment(MINIMUM_HAGISCRIPT_VERSION)
   const manifestPath = ensureRuntimeManifestPath(undefined, process.cwd(), process.env)
   const runtimeRoot = resolveStagedDesktopRuntimeProgramHome(process.cwd())
   const componentNames = componentIds.map((componentId) => resolveManagedDesktopRuntimeComponentName(componentId))
-  const args = [hagiscriptCliPath, "runtime", phase, "--from-manifest", manifestPath, "--runtime-root", runtimeRoot, "--components", componentNames.join(",")]
+  const args = [hagiscriptCliPath, 'runtime', phase, '--from-manifest', manifestPath, '--runtime-root', runtimeRoot, '--components', componentNames.join(',')]
   const runtimeConsumer = process.env[RUNTIME_CONSUMER_ENV]?.trim()
 
   if (runtimeConsumer) {
-    args.push("--consumer", runtimeConsumer)
+    args.push('--consumer', runtimeConsumer)
   }
 
   if (options.force) {
-    args.push("--force")
+    args.push('--force')
   }
-  if (process.env.HAGICODE_RUNTIME_VERBOSE === "1" || process.env.CI === "true" || process.env.GITHUB_ACTIONS === "true") {
-    args.push("--verbose")
+  if (process.env.HAGICODE_RUNTIME_VERBOSE === '1' || process.env.CI === 'true' || process.env.GITHUB_ACTIONS === 'true') {
+    args.push('--verbose')
   }
 
   const result = spawnSync(process.execPath, args, {
@@ -74,8 +74,8 @@ async function runDesktopRuntimeLifecycle(phase, componentIds, options = {}) {
       ...process.env,
       ...hagiscriptEnv,
     },
-    encoding: "utf8",
-    stdio: "pipe",
+    encoding: 'utf8',
+    stdio: 'pipe',
   })
 
   if (result.stdout) {
@@ -89,7 +89,7 @@ async function runDesktopRuntimeLifecycle(phase, componentIds, options = {}) {
     throw result.error
   }
   if ((result.status ?? 1) !== 0) {
-    const failureParts = [`hagiscript runtime ${phase} failed for ${componentIds.join(", ")}`, `exit code: ${result.status ?? "unknown"}`, `hagiscript version: ${hagiscriptVersion}`]
+    const failureParts = [`hagiscript runtime ${phase} failed for ${componentIds.join(', ')}`, `exit code: ${result.status ?? 'unknown'}`, `hagiscript version: ${hagiscriptVersion}`]
     if (result.signal) {
       failureParts.push(`signal: ${result.signal}`)
     }
@@ -107,19 +107,19 @@ async function runDesktopRuntimeLifecycle(phase, componentIds, options = {}) {
       outputSections.push(`runtime log (${latestLog.path}):\n${latestLog.content}`)
     }
 
-    throw new Error(`${failureParts.join("\n")}${outputSections.length > 0 ? `\n${outputSections.join("\n\n")}` : ""}`)
+    throw new Error(`${failureParts.join('\n')}${outputSections.length > 0 ? `\n${outputSections.join('\n\n')}` : ''}`)
   }
 }
 
 function readLatestRuntimeInstallLog(_runtimeRoot) {
-  const logsDirectory = path.join(resolveRuntimeManifestDataScopePath(resolveScriptUserDataPath(), process.env), "runtimeData", "logs")
+  const logsDirectory = path.join(resolveRuntimeManifestDataScopePath(resolveScriptUserDataPath(), process.env), 'runtimeData', 'logs')
   if (!fs.existsSync(logsDirectory)) {
     return null
   }
 
   const candidates = fs
     .readdirSync(logsDirectory)
-    .filter((entry) => entry.endsWith(".log"))
+    .filter((entry) => entry.endsWith('.log'))
     .map((entry) => {
       const targetPath = path.join(logsDirectory, entry)
       return {
@@ -134,7 +134,7 @@ function readLatestRuntimeInstallLog(_runtimeRoot) {
     return null
   }
 
-  const content = fs.readFileSync(latest.path, "utf8").trim()
+  const content = fs.readFileSync(latest.path, 'utf8').trim()
   return {
     path: latest.path,
     content: content.length > 8000 ? `${content.slice(-8000)}` : content,

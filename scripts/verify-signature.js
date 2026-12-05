@@ -20,31 +20,31 @@
  *   2 - Invalid arguments
  */
 
-import fs from "fs"
-import path from "path"
-import { execa } from "execa"
+import fs from 'fs'
+import path from 'path'
+import { execa } from 'execa'
 
 const colors = {
-  reset: "\x1b[0m",
-  green: "\x1b[32m",
-  yellow: "\x1b[33m",
-  red: "\x1b[31m",
-  blue: "\x1b[34m",
-  cyan: "\x1b[36m",
+  reset: '\x1b[0m',
+  green: '\x1b[32m',
+  yellow: '\x1b[33m',
+  red: '\x1b[31m',
+  blue: '\x1b[34m',
+  cyan: '\x1b[36m',
 }
 
 const config = {
-  strictMode: process.env.VERIFY_STRICT === "true",
+  strictMode: process.env.VERIFY_STRICT === 'true',
 }
 
-const SIGNABLE_EXTENSIONS = [".exe", ".dll", ".msix", ".msi"]
+const SIGNABLE_EXTENSIONS = ['.exe', '.dll', '.msix', '.msi']
 
 function log(message, color = colors.reset) {
   console.log(`${color}${message}${colors.reset}`)
 }
 
-function logCI(message, type = "info") {
-  const isGitHubActions = process.env.GITHUB_ACTIONS === "true"
+function logCI(message, type = 'info') {
+  const isGitHubActions = process.env.GITHUB_ACTIONS === 'true'
 
   if (!isGitHubActions) {
     log(message)
@@ -52,13 +52,13 @@ function logCI(message, type = "info") {
   }
 
   switch (type) {
-    case "error":
+    case 'error':
       log(`::error::${message}`, colors.red)
       break
-    case "warning":
+    case 'warning':
       log(`::warning::${message}`, colors.yellow)
       break
-    case "notice":
+    case 'notice':
       log(`::notice::${message}`, colors.blue)
       break
     default:
@@ -114,7 +114,7 @@ function findSignableFiles(dir) {
 }
 
 function readCatalogFile(catalogPath) {
-  const contents = fs.readFileSync(catalogPath, "utf8")
+  const contents = fs.readFileSync(catalogPath, 'utf8')
   return contents
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -128,11 +128,11 @@ function normalizeCandidateFiles(files) {
   for (const filePath of files) {
     const resolvedPath = path.resolve(filePath)
     if (!fs.existsSync(resolvedPath)) {
-      logCI(`Skipping missing file: ${resolvedPath}`, "warning")
+      logCI(`Skipping missing file: ${resolvedPath}`, 'warning')
       continue
     }
     if (!isSignableFile(resolvedPath)) {
-      logCI(`Skipping non-signable file: ${resolvedPath}`, "warning")
+      logCI(`Skipping non-signable file: ${resolvedPath}`, 'warning')
       continue
     }
     if (!seen.has(resolvedPath)) {
@@ -145,29 +145,29 @@ function normalizeCandidateFiles(files) {
 }
 
 function getSignToolPath() {
-  if (process.platform !== "win32") {
+  if (process.platform !== 'win32') {
     return null
   }
 
-  const programFiles = process.env.ProgramFiles || "C:\\Program Files"
-  const programFilesX86 = process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)"
+  const programFiles = process.env.ProgramFiles || 'C:\\Program Files'
+  const programFilesX86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)'
 
   const possiblePaths = [
-    path.join(programFiles, "Windows Kits", "10", "bin", "10.0.22000.0", "x64", "signtool.exe"),
-    path.join(programFiles, "Windows Kits", "10", "bin", "x64", "signtool.exe"),
-    path.join(programFilesX86, "Windows Kits", "10", "bin", "x64", "signtool.exe"),
-    path.join(programFiles, "Windows Kits", "8.1", "bin", "x64", "signtool.exe"),
+    path.join(programFiles, 'Windows Kits', '10', 'bin', '10.0.22000.0', 'x64', 'signtool.exe'),
+    path.join(programFiles, 'Windows Kits', '10', 'bin', 'x64', 'signtool.exe'),
+    path.join(programFilesX86, 'Windows Kits', '10', 'bin', 'x64', 'signtool.exe'),
+    path.join(programFiles, 'Windows Kits', '8.1', 'bin', 'x64', 'signtool.exe'),
   ]
 
   return possiblePaths.find((candidate) => fs.existsSync(candidate)) ?? null
 }
 
 async function verifySignature(filePath) {
-  if (process.platform !== "win32") {
+  if (process.platform !== 'win32') {
     return {
       signed: false,
-      method: "unsupported-platform",
-      note: "Full Authenticode verification requires Windows signtool.",
+      method: 'unsupported-platform',
+      note: 'Full Authenticode verification requires Windows signtool.',
     }
   }
 
@@ -180,23 +180,23 @@ async function verifyWithSignTool(filePath) {
   if (!signToolPath) {
     return {
       signed: false,
-      method: "missing-signtool",
-      error: "signtool.exe not found on this Windows runner.",
+      method: 'missing-signtool',
+      error: 'signtool.exe not found on this Windows runner.',
     }
   }
 
   try {
-    const result = await execa(signToolPath, ["verify", "/pa", filePath], {
+    const result = await execa(signToolPath, ['verify', '/pa', filePath], {
       reject: false,
-      stdin: "ignore",
-      stdout: "pipe",
-      stderr: "pipe",
+      stdin: 'ignore',
+      stdout: 'pipe',
+      stderr: 'pipe',
       windowsHide: true,
     })
 
     return {
       signed: result.exitCode === 0,
-      method: "signtool",
+      method: 'signtool',
       code: result.exitCode,
       stdout: result.stdout,
       stderr: result.stderr,
@@ -204,7 +204,7 @@ async function verifyWithSignTool(filePath) {
   } catch (error) {
     return {
       signed: false,
-      method: "signtool",
+      method: 'signtool',
       error: error instanceof Error ? error.message : String(error),
     }
   }
@@ -217,11 +217,11 @@ function formatResult(filePath, result) {
     return `${colors.green}✓ ${fileName}${colors.reset} (signed)`
   }
 
-  if (result.method === "unsupported-platform") {
+  if (result.method === 'unsupported-platform') {
     return `${colors.yellow}⊘ ${fileName}${colors.reset} (${result.note})`
   }
 
-  if (result.method === "missing-signtool") {
+  if (result.method === 'missing-signtool') {
     return `${colors.red}✗ ${fileName}${colors.reset} (signtool missing)`
   }
 
@@ -231,53 +231,53 @@ function formatResult(filePath, result) {
 async function main() {
   const args = process.argv.slice(2)
 
-  if (args.includes("--help") || args.includes("-h")) {
+  if (args.includes('--help') || args.includes('-h')) {
     showHelp()
     process.exit(0)
   }
 
   let filesToVerify = []
 
-  if (args.includes("--all")) {
-    const index = args.indexOf("--all")
+  if (args.includes('--all')) {
+    const index = args.indexOf('--all')
     const dirPath = args[index + 1]
     if (!dirPath) {
-      logCI("--all requires a directory path", "error")
+      logCI('--all requires a directory path', 'error')
       process.exit(2)
     }
     if (!fs.existsSync(dirPath)) {
-      logCI(`Directory not found: ${dirPath}`, "error")
+      logCI(`Directory not found: ${dirPath}`, 'error')
       process.exit(2)
     }
     filesToVerify = findSignableFiles(dirPath)
-  } else if (args.includes("--catalog")) {
-    const index = args.indexOf("--catalog")
+  } else if (args.includes('--catalog')) {
+    const index = args.indexOf('--catalog')
     const catalogPath = args[index + 1]
     if (!catalogPath) {
-      logCI("--catalog requires a file path", "error")
+      logCI('--catalog requires a file path', 'error')
       process.exit(2)
     }
     if (!fs.existsSync(catalogPath)) {
-      logCI(`Catalog file not found: ${catalogPath}`, "error")
+      logCI(`Catalog file not found: ${catalogPath}`, 'error')
       process.exit(2)
     }
     filesToVerify = readCatalogFile(catalogPath)
   } else if (args.length > 0) {
     filesToVerify = [args[0]]
   } else {
-    logCI("No file path provided", "error")
+    logCI('No file path provided', 'error')
     showHelp()
     process.exit(2)
   }
 
   const normalizedFiles = normalizeCandidateFiles(filesToVerify)
   if (normalizedFiles.length === 0) {
-    logCI("No signable files found to verify", "warning")
+    logCI('No signable files found to verify', 'warning')
     process.exit(0)
   }
 
-  logCI(`Verifying ${normalizedFiles.length} file(s)...`, "info")
-  log("", colors.cyan)
+  logCI(`Verifying ${normalizedFiles.length} file(s)...`, 'info')
+  log('', colors.cyan)
 
   const results = []
   for (const filePath of normalizedFiles) {
@@ -286,25 +286,25 @@ async function main() {
     console.log(formatResult(filePath, result))
 
     if (!result.signed && result.error) {
-      logCI(`Verification failed for ${path.basename(filePath)}: ${result.error}`, "warning")
+      logCI(`Verification failed for ${path.basename(filePath)}: ${result.error}`, 'warning')
     }
     if (!result.signed && result.stderr) {
-      logCI(`Verification failed for ${path.basename(filePath)}: ${result.stderr.trim()}`, "warning")
+      logCI(`Verification failed for ${path.basename(filePath)}: ${result.stderr.trim()}`, 'warning')
     }
   }
 
-  log("", colors.cyan)
+  log('', colors.cyan)
 
   const failedResults = results.filter((result) => !result.signed)
   if (failedResults.length === 0) {
-    logCI(`All ${results.length} file(s) passed signature verification`, "notice")
+    logCI(`All ${results.length} file(s) passed signature verification`, 'notice')
     process.exit(0)
   }
 
-  logCI(`${failedResults.length} of ${results.length} file(s) did not pass signature verification`, "warning")
+  logCI(`${failedResults.length} of ${results.length} file(s) did not pass signature verification`, 'warning')
 
   if (config.strictMode) {
-    logCI("Strict mode enabled: failing verification", "error")
+    logCI('Strict mode enabled: failing verification', 'error')
     process.exit(1)
   }
 

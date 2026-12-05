@@ -8,9 +8,9 @@
  * runtime resources when they are available.
  */
 
-import fs from "fs"
-import path from "path"
-import { fileURLToPath, pathToFileURL } from "node:url"
+import fs from 'fs'
+import path from 'path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import {
   EMBEDDED_RUNTIME_METADATA_FILE,
   detectRuntimePlatform,
@@ -18,23 +18,23 @@ import {
   getDotnetExecutableName,
   readPinnedRuntimeConfig,
   resolvePinnedRuntimeTarget,
-} from "./embedded-runtime-config.js"
-import { resolveStagedDesktopRuntimeComponentRoot } from "./desktop-runtime-layout.js"
-import { assertGlobalHagiscriptAvailable } from "./global-hagiscript.js"
-import { findDesktopManagedNodePm2Assets, resolvePackagedRuntimeRootFromDotnetRoot } from "./desktop-managed-runtime-assets.js"
+} from './embedded-runtime-config.js'
+import { resolveStagedDesktopRuntimeComponentRoot } from './desktop-runtime-layout.js'
+import { assertGlobalHagiscriptAvailable } from './global-hagiscript.js'
+import { findDesktopManagedNodePm2Assets, resolvePackagedRuntimeRootFromDotnetRoot } from './desktop-managed-runtime-assets.js'
 
 const args = process.argv.slice(2)
-const isVerbose = args.includes("--verbose")
-const requireRuntimePayload = args.includes("--require-runtime") || process.env.HAGICODE_SMOKE_TEST_REQUIRE_RUNTIME === "1"
-const requirePackagedRuntimePayload = requireRuntimePayload || [process.env.HAGICODE_SMOKE_TEST_PACKAGED_RUNTIME_ROOT].some((value) => typeof value === "string" && value.trim().length > 0)
+const isVerbose = args.includes('--verbose')
+const requireRuntimePayload = args.includes('--require-runtime') || process.env.HAGICODE_SMOKE_TEST_REQUIRE_RUNTIME === '1'
+const requirePackagedRuntimePayload = requireRuntimePayload || [process.env.HAGICODE_SMOKE_TEST_PACKAGED_RUNTIME_ROOT].some((value) => typeof value === 'string' && value.trim().length > 0)
 const runtimePlatform = process.env.HAGICODE_EMBEDDED_DOTNET_PLATFORM || detectRuntimePlatform()
 const runtimeConfig = readPinnedRuntimeConfig()
 const runtimeTarget = resolvePinnedRuntimeTarget(runtimePlatform, runtimeConfig)
 const dotnetExecutableName = getDotnetExecutableName(runtimePlatform)
-const stagedRuntimeRoot = resolveStagedDesktopRuntimeComponentRoot("dotnet", { cwd: process.cwd(), platform: runtimePlatform })
+const stagedRuntimeRoot = resolveStagedDesktopRuntimeComponentRoot('dotnet', { cwd: process.cwd(), platform: runtimePlatform })
 const packagedRuntimeCandidates = resolvePackagedRuntimeRoots(runtimePlatform)
 const packagedRuntimeRoot = resolveExistingPackagedRuntimeRoot(packagedRuntimeCandidates)
-const requiresExecutableDotnetHost = !runtimePlatform.startsWith("win-")
+const requiresExecutableDotnetHost = !runtimePlatform.startsWith('win-')
 const packagedSteamWrapperPath = resolvePackagedSteamWrapperPath()
 const packagedSteamSandboxPath = resolvePackagedSteamSandboxPath()
 const globalHagiscriptVersion = (() => {
@@ -44,21 +44,21 @@ const globalHagiscriptVersion = (() => {
     return error instanceof Error ? error.message : String(error)
   }
 })()
-const msixAssetDir = path.join(process.cwd(), "resources", "msix")
+const msixAssetDir = path.join(process.cwd(), 'resources', 'msix')
 const requiredMsixAssets = [
-  { fileName: "StoreLogo.png", width: 50, height: 50 },
-  { fileName: "Square44x44Logo.png", width: 44, height: 44 },
-  { fileName: "Square150x150Logo.png", width: 150, height: 150 },
-  { fileName: "Wide310x150Logo.png", width: 310, height: 150 },
+  { fileName: 'StoreLogo.png', width: 50, height: 50 },
+  { fileName: 'Square44x44Logo.png', width: 44, height: 44 },
+  { fileName: 'Square150x150Logo.png', width: 150, height: 150 },
+  { fileName: 'Wide310x150Logo.png', width: 310, height: 150 },
 ]
 
 const colors = {
-  reset: "\x1b[0m",
-  green: "\x1b[32m",
-  yellow: "\x1b[33m",
-  red: "\x1b[31m",
-  blue: "\x1b[34m",
-  gray: "\x1b[90m",
+  reset: '\x1b[0m',
+  green: '\x1b[32m',
+  yellow: '\x1b[33m',
+  red: '\x1b[31m',
+  blue: '\x1b[34m',
+  gray: '\x1b[90m',
 }
 
 const results = {
@@ -69,7 +69,7 @@ const results = {
 }
 
 function uniquePaths(paths) {
-  return [...new Set(paths.filter((candidate) => typeof candidate === "string" && candidate.length > 0))]
+  return [...new Set(paths.filter((candidate) => typeof candidate === 'string' && candidate.length > 0))]
 }
 
 function listImmediateChildDirectories(rootPath) {
@@ -89,15 +89,15 @@ function resolvePackagedRuntimeRoots(platform) {
     return [path.resolve(process.cwd(), override)]
   }
 
-  if (platform.startsWith("win-")) {
-    return [path.join(process.cwd(), "pkg", "win-unpacked", "resources", "extra", "runtime", "components", "dotnet", "runtime", platform, "current")]
+  if (platform.startsWith('win-')) {
+    return [path.join(process.cwd(), 'pkg', 'win-unpacked', 'resources', 'extra', 'runtime', 'components', 'dotnet', 'runtime', platform, 'current')]
   }
-  if (platform.startsWith("linux-")) {
-    return resolvePackagedLinuxUnpackedRoots().map((unpackedRoot) => path.join(unpackedRoot, "resources", "extra", "runtime", "components", "dotnet", "runtime", platform, "current"))
+  if (platform.startsWith('linux-')) {
+    return resolvePackagedLinuxUnpackedRoots().map((unpackedRoot) => path.join(unpackedRoot, 'resources', 'extra', 'runtime', 'components', 'dotnet', 'runtime', platform, 'current'))
   }
-  if (platform.startsWith("osx-")) {
-    const preferredArch = platform === "osx-arm64" ? "arm64" : platform === "osx-x64" ? "x64" : null
-    return resolvePackagedMacResourceRoots(preferredArch).map((resourceRoot) => path.join(resourceRoot, "extra", "runtime", "components", "dotnet", "runtime", platform, "current"))
+  if (platform.startsWith('osx-')) {
+    const preferredArch = platform === 'osx-arm64' ? 'arm64' : platform === 'osx-x64' ? 'x64' : null
+    return resolvePackagedMacResourceRoots(preferredArch).map((resourceRoot) => path.join(resourceRoot, 'extra', 'runtime', 'components', 'dotnet', 'runtime', platform, 'current'))
   }
   return []
 }
@@ -112,40 +112,40 @@ function resolvePackagedLinuxUnpackedRoots() {
     return [path.resolve(process.cwd(), override)]
   }
 
-  const defaultRoot = path.join(process.cwd(), "pkg", "linux-unpacked")
+  const defaultRoot = path.join(process.cwd(), 'pkg', 'linux-unpacked')
   return uniquePaths([defaultRoot, ...listImmediateChildDirectories(defaultRoot)])
 }
 
 function resolvePackagedMacResourceRoots(preferredArch) {
   return uniquePaths(
     resolvePackagedMacRootNames(preferredArch).flatMap((rootName) => {
-      const rootPath = path.join(process.cwd(), "pkg", rootName)
+      const rootPath = path.join(process.cwd(), 'pkg', rootName)
       return [
-        path.join(rootPath, "Hagicode Desktop.app", "Contents", "Resources"),
-        path.join(rootPath, "Contents", "Resources"),
+        path.join(rootPath, 'Hagicode Desktop.app', 'Contents', 'Resources'),
+        path.join(rootPath, 'Contents', 'Resources'),
         ...listImmediateChildDirectories(rootPath)
-          .filter((candidate) => candidate.endsWith(".app"))
-          .map((bundlePath) => path.join(bundlePath, "Contents", "Resources")),
+          .filter((candidate) => candidate.endsWith('.app'))
+          .map((bundlePath) => path.join(bundlePath, 'Contents', 'Resources')),
       ]
     }),
   )
 }
 
 function resolvePackagedMacRootNames(preferredArch) {
-  if (preferredArch === "arm64") {
-    return ["mac-arm64", "mac-universal", "mac", "mac-x64"]
+  if (preferredArch === 'arm64') {
+    return ['mac-arm64', 'mac-universal', 'mac', 'mac-x64']
   }
 
-  if (preferredArch === "x64") {
-    return ["mac", "mac-x64", "mac-universal", "mac-arm64"]
+  if (preferredArch === 'x64') {
+    return ['mac', 'mac-x64', 'mac-universal', 'mac-arm64']
   }
 
-  return ["mac", "mac-arm64", "mac-universal", "mac-x64"]
+  return ['mac', 'mac-arm64', 'mac-universal', 'mac-x64']
 }
 
 function resolvePackagedSteamWrapperPath() {
-  if (process.platform === "linux") {
-    const candidates = resolvePackagedLinuxUnpackedRoots().map((unpackedRoot) => path.join(unpackedRoot, "hagicode-steam-wrapper.sh"))
+  if (process.platform === 'linux') {
+    const candidates = resolvePackagedLinuxUnpackedRoots().map((unpackedRoot) => path.join(unpackedRoot, 'hagicode-steam-wrapper.sh'))
     return resolveExistingPackagedRuntimeRoot(candidates)
   }
 
@@ -153,8 +153,8 @@ function resolvePackagedSteamWrapperPath() {
 }
 
 function resolvePackagedSteamSandboxPath() {
-  if (process.platform === "linux") {
-    const candidates = resolvePackagedLinuxUnpackedRoots().map((unpackedRoot) => path.join(unpackedRoot, "hagicode-steam-sandbox.sh"))
+  if (process.platform === 'linux') {
+    const candidates = resolvePackagedLinuxUnpackedRoots().map((unpackedRoot) => path.join(unpackedRoot, 'hagicode-steam-sandbox.sh'))
     return resolveExistingPackagedRuntimeRoot(candidates)
   }
 
@@ -165,10 +165,10 @@ function extractWorkflowStepBlock(workflowContent, stepName) {
   const marker = `- name: ${stepName}`
   const startIndex = workflowContent.indexOf(marker)
   if (startIndex === -1) {
-    return ""
+    return ''
   }
 
-  const nextStepIndex = workflowContent.indexOf("\n      - name:", startIndex + marker.length)
+  const nextStepIndex = workflowContent.indexOf('\n      - name:', startIndex + marker.length)
   return workflowContent.slice(startIndex, nextStepIndex === -1 ? undefined : nextStepIndex)
 }
 
@@ -194,8 +194,8 @@ function listVersionDirectories(targetPath) {
 }
 
 function compareVersions(left, right) {
-  const leftParts = left.split(".").map((segment) => Number.parseInt(segment, 10))
-  const rightParts = right.split(".").map((segment) => Number.parseInt(segment, 10))
+  const leftParts = left.split('.').map((segment) => Number.parseInt(segment, 10))
+  const rightParts = right.split('.').map((segment) => Number.parseInt(segment, 10))
 
   for (let index = 0; index < Math.max(leftParts.length, rightParts.length); index += 1) {
     const leftValue = leftParts[index] || 0
@@ -212,10 +212,10 @@ function pickHighestVersion(versions) {
 }
 function readPngDimensions(targetPath) {
   const buffer = fs.readFileSync(targetPath)
-  const pngSignature = "89504e470d0a1a0a"
+  const pngSignature = '89504e470d0a1a0a'
 
-  if (buffer.length < 24 || buffer.subarray(0, 8).toString("hex") !== pngSignature) {
-    throw new Error("Invalid PNG file: " + targetPath)
+  if (buffer.length < 24 || buffer.subarray(0, 8).toString('hex') !== pngSignature) {
+    throw new Error('Invalid PNG file: ' + targetPath)
   }
 
   return {
@@ -233,16 +233,16 @@ function validateRuntimePayload(runtimeRoot) {
     missing.push(`${dotnetExecutableName} (not executable)`)
   }
 
-  if (listVersionDirectories(path.join(runtimeRoot, "host", "fxr")).length === 0) {
-    missing.push("host/fxr")
+  if (listVersionDirectories(path.join(runtimeRoot, 'host', 'fxr')).length === 0) {
+    missing.push('host/fxr')
   }
 
-  if (listVersionDirectories(path.join(runtimeRoot, "shared", "Microsoft.AspNetCore.App")).length === 0) {
-    missing.push("shared/Microsoft.AspNetCore.App")
+  if (listVersionDirectories(path.join(runtimeRoot, 'shared', 'Microsoft.AspNetCore.App')).length === 0) {
+    missing.push('shared/Microsoft.AspNetCore.App')
   }
 
-  if (listVersionDirectories(path.join(runtimeRoot, "shared", "Microsoft.NETCore.App")).length === 0) {
-    missing.push("shared/Microsoft.NETCore.App")
+  if (listVersionDirectories(path.join(runtimeRoot, 'shared', 'Microsoft.NETCore.App')).length === 0) {
+    missing.push('shared/Microsoft.NETCore.App')
   }
 
   return missing
@@ -250,9 +250,9 @@ function validateRuntimePayload(runtimeRoot) {
 
 function inspectRuntimeVersions(runtimeRoot) {
   return {
-    aspNetCoreVersion: pickHighestVersion(listVersionDirectories(path.join(runtimeRoot, "shared", "Microsoft.AspNetCore.App"))),
-    netCoreVersion: pickHighestVersion(listVersionDirectories(path.join(runtimeRoot, "shared", "Microsoft.NETCore.App"))),
-    hostFxrVersion: pickHighestVersion(listVersionDirectories(path.join(runtimeRoot, "host", "fxr"))),
+    aspNetCoreVersion: pickHighestVersion(listVersionDirectories(path.join(runtimeRoot, 'shared', 'Microsoft.AspNetCore.App'))),
+    netCoreVersion: pickHighestVersion(listVersionDirectories(path.join(runtimeRoot, 'shared', 'Microsoft.NETCore.App'))),
+    hostFxrVersion: pickHighestVersion(listVersionDirectories(path.join(runtimeRoot, 'host', 'fxr'))),
   }
 }
 
@@ -262,7 +262,7 @@ function readRuntimeMetadata(runtimeRoot) {
     throw new Error(`Runtime metadata file is missing: ${metadataPath}`)
   }
 
-  return JSON.parse(fs.readFileSync(metadataPath, "utf8"))
+  return JSON.parse(fs.readFileSync(metadataPath, 'utf8'))
 }
 
 function validatePinnedRuntimeMetadata(runtimeRoot) {
@@ -272,34 +272,34 @@ function validatePinnedRuntimeMetadata(runtimeRoot) {
   const errors = []
   const versions = inspectRuntimeVersions(runtimeRoot)
   if (metadata.provider !== runtimeConfig.source.provider) {
-    errors.push(`provider expected ${runtimeConfig.source.provider} but found ${metadata.provider || "missing"}`)
+    errors.push(`provider expected ${runtimeConfig.source.provider} but found ${metadata.provider || 'missing'}`)
   }
   if (metadata.platform !== runtimePlatform) {
-    errors.push(`platform expected ${runtimePlatform} but found ${metadata.platform || "missing"}`)
+    errors.push(`platform expected ${runtimePlatform} but found ${metadata.platform || 'missing'}`)
   }
   if (metadata.releaseVersion !== runtimeConfig.releaseVersion) {
-    errors.push(`releaseVersion expected ${runtimeConfig.releaseVersion} but found ${metadata.releaseVersion || "missing"}`)
+    errors.push(`releaseVersion expected ${runtimeConfig.releaseVersion} but found ${metadata.releaseVersion || 'missing'}`)
   }
   if (metadata.downloadUrl !== runtimeTarget.downloadUrl) {
-    errors.push("downloadUrl does not match the pinned runtime manifest")
+    errors.push('downloadUrl does not match the pinned runtime manifest')
   }
   if (metadata.aspNetCoreVersion !== runtimeTarget.aspNetCoreVersion) {
-    errors.push(`metadata ASP.NET Core version expected ${runtimeTarget.aspNetCoreVersion} but found ${metadata.aspNetCoreVersion || "missing"}`)
+    errors.push(`metadata ASP.NET Core version expected ${runtimeTarget.aspNetCoreVersion} but found ${metadata.aspNetCoreVersion || 'missing'}`)
   }
   if (metadata.netCoreVersion !== runtimeTarget.netCoreVersion) {
-    errors.push(`metadata Microsoft.NETCore.App version expected ${runtimeTarget.netCoreVersion} but found ${metadata.netCoreVersion || "missing"}`)
+    errors.push(`metadata Microsoft.NETCore.App version expected ${runtimeTarget.netCoreVersion} but found ${metadata.netCoreVersion || 'missing'}`)
   }
   if (metadata.hostFxrVersion !== runtimeTarget.hostFxrVersion) {
-    errors.push(`metadata host/fxr version expected ${runtimeTarget.hostFxrVersion} but found ${metadata.hostFxrVersion || "missing"}`)
+    errors.push(`metadata host/fxr version expected ${runtimeTarget.hostFxrVersion} but found ${metadata.hostFxrVersion || 'missing'}`)
   }
   if (versions.aspNetCoreVersion !== runtimeTarget.aspNetCoreVersion) {
-    errors.push(`staged ASP.NET Core version expected ${runtimeTarget.aspNetCoreVersion} but found ${versions.aspNetCoreVersion || "missing"}`)
+    errors.push(`staged ASP.NET Core version expected ${runtimeTarget.aspNetCoreVersion} but found ${versions.aspNetCoreVersion || 'missing'}`)
   }
   if (versions.netCoreVersion !== runtimeTarget.netCoreVersion) {
-    errors.push(`staged Microsoft.NETCore.App version expected ${runtimeTarget.netCoreVersion} but found ${versions.netCoreVersion || "missing"}`)
+    errors.push(`staged Microsoft.NETCore.App version expected ${runtimeTarget.netCoreVersion} but found ${versions.netCoreVersion || 'missing'}`)
   }
   if (versions.hostFxrVersion !== runtimeTarget.hostFxrVersion) {
-    errors.push(`staged host/fxr version expected ${runtimeTarget.hostFxrVersion} but found ${versions.hostFxrVersion || "missing"}`)
+    errors.push(`staged host/fxr version expected ${runtimeTarget.hostFxrVersion} but found ${versions.hostFxrVersion || 'missing'}`)
   }
 
   return errors
@@ -331,111 +331,111 @@ function assert(condition, message) {
   return false
 }
 
-test("dist directory exists", () => {
-  const distPath = path.join(process.cwd(), "dist")
+test('dist directory exists', () => {
+  const distPath = path.join(process.cwd(), 'dist')
   const exists = fs.existsSync(distPath)
-  assert(exists, "dist directory exists")
+  assert(exists, 'dist directory exists')
 
   if (exists) {
-    const bootstrapJs = path.join(distPath, "main", "bootstrap.js")
-    const mainJs = path.join(distPath, "main", "main.js")
-    const rendererPath = path.join(distPath, "renderer")
+    const bootstrapJs = path.join(distPath, 'main', 'bootstrap.js')
+    const mainJs = path.join(distPath, 'main', 'main.js')
+    const rendererPath = path.join(distPath, 'renderer')
     logVerbose(`dist/main/bootstrap.js exists: ${fs.existsSync(bootstrapJs)}`)
     logVerbose(`dist/main/main.js exists: ${fs.existsSync(mainJs)}`)
     logVerbose(`dist/renderer exists: ${fs.existsSync(rendererPath)}`)
   }
 })
 
-test("main process entry files exist", () => {
-  const bootstrapJs = path.join(process.cwd(), "dist", "main", "bootstrap.js")
-  const mainJs = path.join(process.cwd(), "dist", "main", "main.js")
+test('main process entry files exist', () => {
+  const bootstrapJs = path.join(process.cwd(), 'dist', 'main', 'bootstrap.js')
+  const mainJs = path.join(process.cwd(), 'dist', 'main', 'main.js')
   const bootstrapExists = fs.existsSync(bootstrapJs)
   const mainExists = fs.existsSync(mainJs)
-  assert(bootstrapExists, "dist/main/bootstrap.js exists")
-  assert(mainExists, "dist/main/main.js exists")
+  assert(bootstrapExists, 'dist/main/bootstrap.js exists')
+  assert(mainExists, 'dist/main/main.js exists')
 
   if (bootstrapExists) {
     const stats = fs.statSync(bootstrapJs)
     logVerbose(`bootstrap.js size: ${stats.size} bytes`)
-    assert(stats.size > 0, "bootstrap.js is not empty")
+    assert(stats.size > 0, 'bootstrap.js is not empty')
   }
 
   if (mainExists) {
     const stats = fs.statSync(mainJs)
     logVerbose(`main.js size: ${stats.size} bytes`)
-    assert(stats.size > 0, "main.js is not empty")
+    assert(stats.size > 0, 'main.js is not empty')
   }
 })
 
-test("legacy main process implementation exists", () => {
-  const mainJs = path.join(process.cwd(), "dist", "main", "main.js")
+test('legacy main process implementation exists', () => {
+  const mainJs = path.join(process.cwd(), 'dist', 'main', 'main.js')
   const exists = fs.existsSync(mainJs)
-  assert(exists, "dist/main/main.js exists")
+  assert(exists, 'dist/main/main.js exists')
 
   if (exists) {
     const stats = fs.statSync(mainJs)
     logVerbose(`main.js size: ${stats.size} bytes`)
-    assert(stats.size > 0, "main.js is not empty")
+    assert(stats.size > 0, 'main.js is not empty')
   }
 })
 
-test("renderer process files exist", () => {
-  const indexPath = path.join(process.cwd(), "dist", "renderer", "index.html")
+test('renderer process files exist', () => {
+  const indexPath = path.join(process.cwd(), 'dist', 'renderer', 'index.html')
   const exists = fs.existsSync(indexPath)
-  assert(exists, "dist/renderer/index.html exists")
+  assert(exists, 'dist/renderer/index.html exists')
 
   if (exists) {
-    const content = fs.readFileSync(indexPath, "utf8")
-    logVerbose(`index.html references scripts: ${content.includes("<script")}`)
+    const content = fs.readFileSync(indexPath, 'utf8')
+    logVerbose(`index.html references scripts: ${content.includes('<script')}`)
   }
 })
 
-test("preload script exists", () => {
-  const preloadPath = path.join(process.cwd(), "dist", "preload", "index.mjs")
+test('preload script exists', () => {
+  const preloadPath = path.join(process.cwd(), 'dist', 'preload', 'index.mjs')
   const exists = fs.existsSync(preloadPath)
-  assert(exists, "dist/preload/index.mjs exists")
+  assert(exists, 'dist/preload/index.mjs exists')
 
   if (exists) {
-    const content = fs.readFileSync(preloadPath, "utf8")
-    logVerbose(`preload script includes contextBridge: ${content.includes("contextBridge")}`)
+    const content = fs.readFileSync(preloadPath, 'utf8')
+    logVerbose(`preload script includes contextBridge: ${content.includes('contextBridge')}`)
   }
 })
 
-test("package.json is valid", () => {
-  const pkgPath = path.join(process.cwd(), "package.json")
+test('package.json is valid', () => {
+  const pkgPath = path.join(process.cwd(), 'package.json')
   const exists = fs.existsSync(pkgPath)
 
-  if (!assert(exists, "package.json exists")) {
+  if (!assert(exists, 'package.json exists')) {
     return
   }
 
   try {
-    const content = fs.readFileSync(pkgPath, "utf8")
+    const content = fs.readFileSync(pkgPath, 'utf8')
     const pkg = JSON.parse(content)
-    assert(pkg.name && pkg.version, "package.json has name and version")
-    assert(pkg.main === "dist/main/bootstrap.js", "package.json main points to dist/main/bootstrap.js")
+    assert(pkg.name && pkg.version, 'package.json has name and version')
+    assert(pkg.main === 'dist/main/bootstrap.js', 'package.json main points to dist/main/bootstrap.js')
     logVerbose(`name: ${pkg.name}, version: ${pkg.version}`)
   } catch (error) {
     assert(false, `package.json is valid JSON: ${error.message}`)
   }
 })
 
-test("main.js has content", () => {
-  const mainJs = path.join(process.cwd(), "dist", "main", "main.js")
+test('main.js has content', () => {
+  const mainJs = path.join(process.cwd(), 'dist', 'main', 'main.js')
 
   if (!fs.existsSync(mainJs)) {
-    log("  - Skipping: main.js does not exist", colors.yellow)
+    log('  - Skipping: main.js does not exist', colors.yellow)
     results.skipped++
     return
   }
 
   const stats = fs.statSync(mainJs)
-  assert(stats.size > 1000, "main.js has reasonable size (> 1KB)")
+  assert(stats.size > 1000, 'main.js has reasonable size (> 1KB)')
   logVerbose(`main.js size: ${stats.size} bytes`)
 })
 
-test("electron-forge configuration is valid", async () => {
-  const forgeConfigPath = path.join(process.cwd(), "forge.config.js")
+test('electron-forge configuration is valid', async () => {
+  const forgeConfigPath = path.join(process.cwd(), 'forge.config.js')
 
   if (!fs.existsSync(forgeConfigPath)) {
     results.skipped++
@@ -443,7 +443,7 @@ test("electron-forge configuration is valid", async () => {
   }
 
   let forgeConfig = null
-  const forgeConfigSource = fs.readFileSync(forgeConfigPath, "utf8")
+  const forgeConfigSource = fs.readFileSync(forgeConfigPath, 'utf8')
   try {
     forgeConfig = (await import(`${pathToFileURL(forgeConfigPath).href}?t=${Date.now()}`)).default
   } catch (error) {
@@ -455,24 +455,24 @@ test("electron-forge configuration is valid", async () => {
   const makerNames = Array.isArray(forgeConfig?.makers) ? forgeConfig.makers.map((maker) => maker?.name).filter(Boolean) : []
   const ignorePatterns = Array.isArray(packagerConfig.ignore) ? packagerConfig.ignore.map((pattern) => String(pattern)) : []
   const extraResources = Array.isArray(packagerConfig.extraResource) ? packagerConfig.extraResource : []
-  const windowIconExtraResource = extraResources.find((entry) => String(entry).endsWith(path.join("resources", "icon.png")))
+  const windowIconExtraResource = extraResources.find((entry) => String(entry).endsWith(path.join('resources', 'icon.png')))
   const runtimeGeneratedPathsExcludedFromAsar =
-    ignorePatterns.some((pattern) => pattern.includes("resources\\/bin") || pattern.includes("resources/bin")) &&
-    ignorePatterns.some((pattern) => pattern.includes("resources\\/components") || pattern.includes("resources/components"))
-  const portableFixedExcludedFromAsar = ignorePatterns.some((pattern) => pattern.includes("portable-fixed"))
+    ignorePatterns.some((pattern) => pattern.includes('resources\\/bin') || pattern.includes('resources/bin')) &&
+    ignorePatterns.some((pattern) => pattern.includes('resources\\/components') || pattern.includes('resources/components'))
+  const portableFixedExcludedFromAsar = ignorePatterns.some((pattern) => pattern.includes('portable-fixed'))
   const runtimeCopyHookRegistered = Array.isArray(packagerConfig.afterCopyExtraResources) && packagerConfig.afterCopyExtraResources.length > 0
   const runtimeRestoreHookRegistered = Array.isArray(packagerConfig.afterComplete) && packagerConfig.afterComplete.length > 0
   const macSignIgnore = packagerConfig?.osxSign?.ignore
   const runtimeSkippedByMacSigning =
-    typeof macSignIgnore === "function"
-      ? macSignIgnore("/Applications/Hagicode Desktop.app/Contents/Resources/extra/runtime/components/dotnet/runtime/osx-x64/current/dotnet")
-      : String(macSignIgnore || "").includes("extra/runtime") || forgeConfigSource.includes("extra/runtime")
-  const forgeIncludesAppImage = makerNames.includes("@reforged/maker-appimage")
-  const forgeIncludesZip = makerNames.includes("@electron-forge/maker-zip")
-  const forgeIncludesPortable = makerNames.includes("@rabbitholesyndrome/electron-forge-maker-portable")
-  const forgeIncludesNsis = makerNames.includes("@electron-addons/electron-forge-maker-nsis")
-  const forgeIncludesMsix = makerNames.includes("@electron-forge/maker-msix")
-  const forgeIncludesDmg = makerNames.includes("@electron-forge/maker-dmg")
+    typeof macSignIgnore === 'function'
+      ? macSignIgnore('/Applications/Hagicode Desktop.app/Contents/Resources/extra/runtime/components/dotnet/runtime/osx-x64/current/dotnet')
+      : String(macSignIgnore || '').includes('extra/runtime') || forgeConfigSource.includes('extra/runtime')
+  const forgeIncludesAppImage = makerNames.includes('@reforged/maker-appimage')
+  const forgeIncludesZip = makerNames.includes('@electron-forge/maker-zip')
+  const forgeIncludesPortable = makerNames.includes('@rabbitholesyndrome/electron-forge-maker-portable')
+  const forgeIncludesNsis = makerNames.includes('@electron-addons/electron-forge-maker-nsis')
+  const forgeIncludesMsix = makerNames.includes('@electron-forge/maker-msix')
+  const forgeIncludesDmg = makerNames.includes('@electron-forge/maker-dmg')
   const missingMsixAssets = requiredMsixAssets.filter((asset) => !fs.existsSync(path.join(msixAssetDir, asset.fileName))).map((asset) => asset.fileName)
   const invalidMsixAssets = requiredMsixAssets
     .filter((asset) => {
@@ -492,109 +492,109 @@ test("electron-forge configuration is valid", async () => {
 
   logVerbose(`asar enabled: ${packagerConfig?.asar === true}`)
   logVerbose(`msix asset directory: ${msixAssetDir}`)
-  logVerbose(`forge makers: ${makerNames.join(", ") || "none"}`)
+  logVerbose(`forge makers: ${makerNames.join(', ') || 'none'}`)
   logVerbose(`runtime extraResource entries: ${extraResources.length}`)
 
-  assert(Boolean(forgeConfig), "forge configuration exists")
-  assert(packagerConfig?.asar === true, "asar packaging is enabled")
-  assert(missingMsixAssets.length === 0, "msix tile assets override the default MSIX sample assets")
-  assert(invalidMsixAssets.length === 0, "msix tile assets use the expected Store dimensions")
-  assert(Boolean(windowIconExtraResource), "window icon is staged through Forge extraResource")
-  assert(runtimeGeneratedPathsExcludedFromAsar, "generated runtime directories are excluded from app.asar source files")
-  assert(portableFixedExcludedFromAsar, "portable fixed payload is excluded from app.asar source files")
-  assert(runtimeCopyHookRegistered, "desktop runtime staging hook is registered before packaging completes")
-  assert(runtimeRestoreHookRegistered, "macOS runtime restore hook is registered after packaging completes")
-  assert(runtimeSkippedByMacSigning, "desktop runtime is excluded from recursive macOS code signing")
-  assert(forgeIncludesAppImage, "linux packaging keeps AppImage output")
-  assert(forgeIncludesZip, "Forge keeps ZIP packaging for Linux and macOS")
-  assert(forgeIncludesPortable, "windows packaging keeps the portable target")
-  assert(forgeIncludesNsis, "windows packaging keeps the NSIS target")
-  assert(forgeIncludesMsix, "windows packaging keeps the MSIX target")
-  assert(forgeIncludesDmg, "macOS packaging keeps the DMG target")
+  assert(Boolean(forgeConfig), 'forge configuration exists')
+  assert(packagerConfig?.asar === true, 'asar packaging is enabled')
+  assert(missingMsixAssets.length === 0, 'msix tile assets override the default MSIX sample assets')
+  assert(invalidMsixAssets.length === 0, 'msix tile assets use the expected Store dimensions')
+  assert(Boolean(windowIconExtraResource), 'window icon is staged through Forge extraResource')
+  assert(runtimeGeneratedPathsExcludedFromAsar, 'generated runtime directories are excluded from app.asar source files')
+  assert(portableFixedExcludedFromAsar, 'portable fixed payload is excluded from app.asar source files')
+  assert(runtimeCopyHookRegistered, 'desktop runtime staging hook is registered before packaging completes')
+  assert(runtimeRestoreHookRegistered, 'macOS runtime restore hook is registered after packaging completes')
+  assert(runtimeSkippedByMacSigning, 'desktop runtime is excluded from recursive macOS code signing')
+  assert(forgeIncludesAppImage, 'linux packaging keeps AppImage output')
+  assert(forgeIncludesZip, 'Forge keeps ZIP packaging for Linux and macOS')
+  assert(forgeIncludesPortable, 'windows packaging keeps the portable target')
+  assert(forgeIncludesNsis, 'windows packaging keeps the NSIS target')
+  assert(forgeIncludesMsix, 'windows packaging keeps the MSIX target')
+  assert(forgeIncludesDmg, 'macOS packaging keeps the DMG target')
 })
 
-test("desktop build workflow uses reusable ZIP-aware packaging workflows and split release publication steps", () => {
-  const buildWorkflowPath = path.join(process.cwd(), ".github", "workflows", "build.yml")
-  const reusableWindowsWorkflowPath = path.join(process.cwd(), ".github", "workflows", "reusable-build-windows.yml")
-  const reusableUnixWorkflowPath = path.join(process.cwd(), ".github", "workflows", "reusable-build-unix.yml")
-  const legacyPublishPreviewWorkflowPath = path.join(process.cwd(), ".github", "workflows", "publish-dev.yml")
+test('desktop build workflow uses reusable ZIP-aware packaging workflows and split release publication steps', () => {
+  const buildWorkflowPath = path.join(process.cwd(), '.github', 'workflows', 'build.yml')
+  const reusableWindowsWorkflowPath = path.join(process.cwd(), '.github', 'workflows', 'reusable-build-windows.yml')
+  const reusableUnixWorkflowPath = path.join(process.cwd(), '.github', 'workflows', 'reusable-build-unix.yml')
+  const legacyPublishPreviewWorkflowPath = path.join(process.cwd(), '.github', 'workflows', 'publish-dev.yml')
   const buildExists = fs.existsSync(buildWorkflowPath)
   const reusableWindowsExists = fs.existsSync(reusableWindowsWorkflowPath)
   const reusableUnixExists = fs.existsSync(reusableUnixWorkflowPath)
   const legacyPublishPreviewExists = fs.existsSync(legacyPublishPreviewWorkflowPath)
 
-  if (!assert(buildExists, ".github/workflows/build.yml exists")) {
+  if (!assert(buildExists, '.github/workflows/build.yml exists')) {
     return
   }
 
-  assert(reusableWindowsExists, ".github/workflows/reusable-build-windows.yml exists")
-  assert(reusableUnixExists, ".github/workflows/reusable-build-unix.yml exists")
-  assert(!legacyPublishPreviewExists, ".github/workflows/publish-dev.yml is removed in favor of reusable build workflows")
+  assert(reusableWindowsExists, '.github/workflows/reusable-build-windows.yml exists')
+  assert(reusableUnixExists, '.github/workflows/reusable-build-unix.yml exists')
+  assert(!legacyPublishPreviewExists, '.github/workflows/publish-dev.yml is removed in favor of reusable build workflows')
 
-  const buildContent = fs.readFileSync(buildWorkflowPath, "utf8")
-  const reusableWindowsContent = fs.readFileSync(reusableWindowsWorkflowPath, "utf8")
-  const reusableUnixContent = fs.readFileSync(reusableUnixWorkflowPath, "utf8")
-  const packageJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8"))
-  const msixStoreStepContent = extractWorkflowStepBlock(reusableWindowsContent, "Build Windows MSIX Store package")
-  assert(msixStoreStepContent.includes("HAGICODE_RUNTIME_CONSUMER: windows-store"), "reusable Windows workflow passes the Store runtime consumer into Windows MSIX packaging")
+  const buildContent = fs.readFileSync(buildWorkflowPath, 'utf8')
+  const reusableWindowsContent = fs.readFileSync(reusableWindowsWorkflowPath, 'utf8')
+  const reusableUnixContent = fs.readFileSync(reusableUnixWorkflowPath, 'utf8')
+  const packageJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8'))
+  const msixStoreStepContent = extractWorkflowStepBlock(reusableWindowsContent, 'Build Windows MSIX Store package')
+  assert(msixStoreStepContent.includes('HAGICODE_RUNTIME_CONSUMER: windows-store'), 'reusable Windows workflow passes the Store runtime consumer into Windows MSIX packaging')
 
-  assert(reusableUnixContent.includes("strategy:"), "reusable Unix workflow uses a matrix strategy for non-Windows packaging")
-  assert(reusableUnixContent.includes("macos-arm64"), "reusable Unix workflow includes a dedicated macOS arm64 matrix target")
-  assert(reusableUnixContent.includes("Resolve macOS signing mode"), "reusable Unix workflow explicitly resolves macOS signing mode for production releases")
-  assert(reusableUnixContent.includes("Build macOS artifacts"), "reusable Unix workflow builds macOS artifacts for every macOS matrix job")
-  assert(reusableUnixContent.includes("Preserve unsigned macOS artifacts"), "reusable Unix workflow preserves unsigned macOS artifacts for production releases")
-  assert(reusableUnixContent.includes("Skip signed macOS upload surface"), "reusable Unix workflow skips signed macOS upload artifacts when signing material is present")
-  assert(reusableUnixContent.includes("Summarize Linux artifacts"), "reusable Unix workflow reports Linux ZIP diagnostics")
-  assert(reusableUnixContent.includes("Upload Linux release bundle"), "reusable Unix workflow uploads a Linux release bundle for later publication")
-  assert(!reusableUnixContent.includes("pkg/*.deb"), "reusable Unix workflow no longer references deb artifacts")
+  assert(reusableUnixContent.includes('strategy:'), 'reusable Unix workflow uses a matrix strategy for non-Windows packaging')
+  assert(reusableUnixContent.includes('macos-arm64'), 'reusable Unix workflow includes a dedicated macOS arm64 matrix target')
+  assert(reusableUnixContent.includes('Resolve macOS signing mode'), 'reusable Unix workflow explicitly resolves macOS signing mode for production releases')
+  assert(reusableUnixContent.includes('Build macOS artifacts'), 'reusable Unix workflow builds macOS artifacts for every macOS matrix job')
+  assert(reusableUnixContent.includes('Preserve unsigned macOS artifacts'), 'reusable Unix workflow preserves unsigned macOS artifacts for production releases')
+  assert(reusableUnixContent.includes('Skip signed macOS upload surface'), 'reusable Unix workflow skips signed macOS upload artifacts when signing material is present')
+  assert(reusableUnixContent.includes('Summarize Linux artifacts'), 'reusable Unix workflow reports Linux ZIP diagnostics')
+  assert(reusableUnixContent.includes('Upload Linux release bundle'), 'reusable Unix workflow uploads a Linux release bundle for later publication')
+  assert(!reusableUnixContent.includes('pkg/*.deb'), 'reusable Unix workflow no longer references deb artifacts')
 })
 
-test("global hagiscript prerequisite is available", () => {
-  assert(!globalHagiscriptVersion.includes("required") && !globalHagiscriptVersion.includes("missing"), `global hagiscript prerequisite resolved (${globalHagiscriptVersion})`)
+test('global hagiscript prerequisite is available', () => {
+  assert(!globalHagiscriptVersion.includes('required') && !globalHagiscriptVersion.includes('missing'), `global hagiscript prerequisite resolved (${globalHagiscriptVersion})`)
 })
 
-test("R2 sync build entry uses python invoke runtime", () => {
-  const syncWorkflowPath = path.join(process.cwd(), ".github", "workflows", "sync-r2-storage.yml")
-  const finalizeWorkflowPath = path.join(process.cwd(), ".github", "workflows", "finalize-r2-storage.yml")
-  const buildShellPath = path.join(process.cwd(), "build.sh")
-  const buildPowerShellPath = path.join(process.cwd(), "build.ps1")
-  const buildCmdPath = path.join(process.cwd(), "build.cmd")
+test('R2 sync build entry uses python invoke runtime', () => {
+  const syncWorkflowPath = path.join(process.cwd(), '.github', 'workflows', 'sync-r2-storage.yml')
+  const finalizeWorkflowPath = path.join(process.cwd(), '.github', 'workflows', 'finalize-r2-storage.yml')
+  const buildShellPath = path.join(process.cwd(), 'build.sh')
+  const buildPowerShellPath = path.join(process.cwd(), 'build.ps1')
+  const buildCmdPath = path.join(process.cwd(), 'build.cmd')
 
-  if (!assert(fs.existsSync(syncWorkflowPath), ".github/workflows/sync-r2-storage.yml exists")) {
+  if (!assert(fs.existsSync(syncWorkflowPath), '.github/workflows/sync-r2-storage.yml exists')) {
     return
   }
 
-  assert(fs.existsSync(finalizeWorkflowPath), ".github/workflows/finalize-r2-storage.yml exists")
-  assert(fs.existsSync(buildShellPath), "build.sh exists")
-  assert(fs.existsSync(buildPowerShellPath), "build.ps1 exists")
-  assert(fs.existsSync(buildCmdPath), "build.cmd exists")
+  assert(fs.existsSync(finalizeWorkflowPath), '.github/workflows/finalize-r2-storage.yml exists')
+  assert(fs.existsSync(buildShellPath), 'build.sh exists')
+  assert(fs.existsSync(buildPowerShellPath), 'build.ps1 exists')
+  assert(fs.existsSync(buildCmdPath), 'build.cmd exists')
 
-  const syncContent = fs.readFileSync(syncWorkflowPath, "utf8")
-  const finalizeContent = fs.readFileSync(finalizeWorkflowPath, "utf8")
-  const buildShellContent = fs.readFileSync(buildShellPath, "utf8")
-  const buildPowerShellContent = fs.readFileSync(buildPowerShellPath, "utf8")
-  const buildCmdContent = fs.readFileSync(buildCmdPath, "utf8")
+  const syncContent = fs.readFileSync(syncWorkflowPath, 'utf8')
+  const finalizeContent = fs.readFileSync(finalizeWorkflowPath, 'utf8')
+  const buildShellContent = fs.readFileSync(buildShellPath, 'utf8')
+  const buildPowerShellContent = fs.readFileSync(buildPowerShellPath, 'utf8')
+  const buildCmdContent = fs.readFileSync(buildCmdPath, 'utf8')
 
-  assert(syncContent.includes("actions/setup-python@v5"), "sync workflow provisions Python runtime")
-  assert(/python-version:\s*['"]?3\.11['"]?/.test(syncContent), "sync workflow pins Python 3.11")
-  assert(syncContent.includes("python -m pip install -r requirements.lock.txt"), "sync workflow installs locked Python dependencies")
-  assert(!syncContent.includes("actions/setup-dotnet@v4"), "sync workflow no longer provisions dotnet for build entry dispatch")
+  assert(syncContent.includes('actions/setup-python@v5'), 'sync workflow provisions Python runtime')
+  assert(/python-version:\s*['"]?3\.11['"]?/.test(syncContent), 'sync workflow pins Python 3.11')
+  assert(syncContent.includes('python -m pip install -r requirements.lock.txt'), 'sync workflow installs locked Python dependencies')
+  assert(!syncContent.includes('actions/setup-dotnet@v4'), 'sync workflow no longer provisions dotnet for build entry dispatch')
 
-  assert(finalizeContent.includes("actions/setup-python@v5"), "finalize workflow provisions Python runtime")
-  assert(/python-version:\s*['"]?3\.11['"]?/.test(finalizeContent), "finalize workflow pins Python 3.11")
-  assert(finalizeContent.includes("python -m pip install -r requirements.lock.txt"), "finalize workflow installs locked Python dependencies")
-  assert(!finalizeContent.includes("actions/setup-dotnet@v4"), "finalize workflow no longer provisions dotnet for build entry dispatch")
+  assert(finalizeContent.includes('actions/setup-python@v5'), 'finalize workflow provisions Python runtime')
+  assert(/python-version:\s*['"]?3\.11['"]?/.test(finalizeContent), 'finalize workflow pins Python 3.11')
+  assert(finalizeContent.includes('python -m pip install -r requirements.lock.txt'), 'finalize workflow installs locked Python dependencies')
+  assert(!finalizeContent.includes('actions/setup-dotnet@v4'), 'finalize workflow no longer provisions dotnet for build entry dispatch')
 
-  assert(buildShellContent.includes("python -m pybuild.entry") || buildShellContent.includes("-m pybuild.entry"), "build.sh dispatches to python pybuild entry module")
-  assert(buildPowerShellContent.includes("-m pybuild.entry"), "build.ps1 dispatches to python pybuild entry module")
-  assert(!buildShellContent.includes("dotnet run"), "build.sh does not invoke dotnet for build entry")
-  assert(!buildPowerShellContent.includes("dotnet run"), "build.ps1 does not invoke dotnet for build entry")
-  assert(buildCmdContent.includes("build.ps1"), "build.cmd remains a compatibility forwarder to build.ps1")
+  assert(buildShellContent.includes('python -m pybuild.entry') || buildShellContent.includes('-m pybuild.entry'), 'build.sh dispatches to python pybuild entry module')
+  assert(buildPowerShellContent.includes('-m pybuild.entry'), 'build.ps1 dispatches to python pybuild entry module')
+  assert(!buildShellContent.includes('dotnet run'), 'build.sh does not invoke dotnet for build entry')
+  assert(!buildPowerShellContent.includes('dotnet run'), 'build.ps1 does not invoke dotnet for build entry')
+  assert(buildCmdContent.includes('build.ps1'), 'build.cmd remains a compatibility forwarder to build.ps1')
 })
 
-test("staged embedded runtime payload is complete", () => {
+test('staged embedded runtime payload is complete', () => {
   if (!requireRuntimePayload && !fs.existsSync(stagedRuntimeRoot)) {
-    log("  - Skipping: staged runtime not required for this smoke-test run", colors.yellow)
+    log('  - Skipping: staged runtime not required for this smoke-test run', colors.yellow)
     results.skipped++
     return
   }
@@ -608,26 +608,26 @@ test("staged embedded runtime payload is complete", () => {
   assert(
     missingComponents.length === 0,
     missingComponents.length === 0
-      ? "staged runtime payload contains dotnet host, host/fxr, Microsoft.NETCore.App, and Microsoft.AspNetCore.App"
-      : `staged runtime payload is missing: ${missingComponents.join(", ")}`,
+      ? 'staged runtime payload contains dotnet host, host/fxr, Microsoft.NETCore.App, and Microsoft.AspNetCore.App'
+      : `staged runtime payload is missing: ${missingComponents.join(', ')}`,
   )
 
   const metadataErrors = validatePinnedRuntimeMetadata(stagedRuntimeRoot)
   assert(
     metadataErrors.length === 0,
-    metadataErrors.length === 0 ? "staged runtime metadata matches the pinned Microsoft runtime manifest" : `staged runtime metadata mismatch: ${metadataErrors.join("; ")}`,
+    metadataErrors.length === 0 ? 'staged runtime metadata matches the pinned Microsoft runtime manifest' : `staged runtime metadata mismatch: ${metadataErrors.join('; ')}`,
   )
 })
 
-test("packaged runtime payload is complete", () => {
+test('packaged runtime payload is complete', () => {
   if (!packagedRuntimeRoot) {
-    log("  - Skipping: packaged runtime checks are not defined for this platform", colors.yellow)
+    log('  - Skipping: packaged runtime checks are not defined for this platform', colors.yellow)
     results.skipped++
     return
   }
 
   if (!requirePackagedRuntimePayload) {
-    log("  - Skipping: packaged runtime not required for this smoke-test run", colors.yellow)
+    log('  - Skipping: packaged runtime not required for this smoke-test run', colors.yellow)
     results.skipped++
     return
   }
@@ -635,42 +635,42 @@ test("packaged runtime payload is complete", () => {
   const exists = fs.existsSync(packagedRuntimeRoot)
   if (!assert(exists, `packaged runtime directory exists (${packagedRuntimeRoot})`)) {
     if (packagedRuntimeCandidates.length > 1) {
-      logVerbose(`checked packaged runtime candidates: ${packagedRuntimeCandidates.join(", ")}`)
+      logVerbose(`checked packaged runtime candidates: ${packagedRuntimeCandidates.join(', ')}`)
     }
     return
   }
 
-  assert(!packagedRuntimeRoot.includes("app.asar"), "packaged runtime directory resolves outside app.asar")
+  assert(!packagedRuntimeRoot.includes('app.asar'), 'packaged runtime directory resolves outside app.asar')
 
   const missingComponents = validateRuntimePayload(packagedRuntimeRoot)
   assert(
     missingComponents.length === 0,
     missingComponents.length === 0
-      ? "packaged runtime payload contains dotnet host, host/fxr, Microsoft.NETCore.App, and Microsoft.AspNetCore.App"
-      : `packaged runtime payload is missing: ${missingComponents.join(", ")}`,
+      ? 'packaged runtime payload contains dotnet host, host/fxr, Microsoft.NETCore.App, and Microsoft.AspNetCore.App'
+      : `packaged runtime payload is missing: ${missingComponents.join(', ')}`,
   )
 
   const metadataErrors = validatePinnedRuntimeMetadata(packagedRuntimeRoot)
   assert(
     metadataErrors.length === 0,
-    metadataErrors.length === 0 ? "packaged runtime metadata matches the pinned Microsoft runtime manifest" : `packaged runtime metadata mismatch: ${metadataErrors.join("; ")}`,
+    metadataErrors.length === 0 ? 'packaged runtime metadata matches the pinned Microsoft runtime manifest' : `packaged runtime metadata mismatch: ${metadataErrors.join('; ')}`,
   )
 })
 
-test("Desktop-managed Node and PM2 assets are absent from staged and packaged runtimes", () => {
+test('Desktop-managed Node and PM2 assets are absent from staged and packaged runtimes', () => {
   const roots = [
     {
-      name: "staged",
-      root: path.join(process.cwd(), "resources"),
+      name: 'staged',
+      root: path.join(process.cwd(), 'resources'),
     },
   ]
   if (packagedRuntimeRoot) {
     roots.push({
-      name: "packaged",
+      name: 'packaged',
       root: resolvePackagedRuntimeRootFromDotnetRoot(packagedRuntimeRoot),
     })
   } else if (requirePackagedRuntimePayload) {
-    assert(false, "packaged runtime root is available for managed Node/PM2 asset checks")
+    assert(false, 'packaged runtime root is available for managed Node/PM2 asset checks')
     return
   }
 
@@ -680,20 +680,20 @@ test("Desktop-managed Node and PM2 assets are absent from staged and packaged ru
       remainingAssets.length === 0,
       remainingAssets.length === 0
         ? `${candidate.name} runtime does not contain Desktop-managed Node/PM2 assets`
-        : `${candidate.name} runtime contains forbidden Desktop-managed assets: ${remainingAssets.join(", ")}`,
+        : `${candidate.name} runtime contains forbidden Desktop-managed assets: ${remainingAssets.join(', ')}`,
     )
   }
 })
 
-test("packaged Steam wrapper is available for Linux launches", () => {
+test('packaged Steam wrapper is available for Linux launches', () => {
   if (!packagedSteamWrapperPath) {
-    log("  - Skipping: packaged Steam wrapper checks are only defined for Linux", colors.yellow)
+    log('  - Skipping: packaged Steam wrapper checks are only defined for Linux', colors.yellow)
     results.skipped++
     return
   }
 
   if (!requirePackagedRuntimePayload) {
-    log("  - Skipping: packaged Steam wrapper not required for this smoke-test run", colors.yellow)
+    log('  - Skipping: packaged Steam wrapper not required for this smoke-test run', colors.yellow)
     results.skipped++
     return
   }
@@ -702,31 +702,31 @@ test("packaged Steam wrapper is available for Linux launches", () => {
     return
   }
 
-  assert(isExecutable(packagedSteamWrapperPath), "packaged Steam wrapper is executable")
+  assert(isExecutable(packagedSteamWrapperPath), 'packaged Steam wrapper is executable')
 
-  const wrapperContent = fs.readFileSync(packagedSteamWrapperPath, "utf8")
-  assert(wrapperContent.includes("steam-runtime-launch-client"), "packaged Steam wrapper can relaunch pressure-vessel sessions on the host")
-  assert(wrapperContent.includes("--host"), "packaged Steam wrapper uses Steam Runtime host launcher mode")
-  assert(wrapperContent.includes("-- \\\n      /usr/bin/env"), "packaged Steam wrapper separates host launcher options from Electron options")
-  assert(wrapperContent.includes("HAGICODE_STEAM_HOST_REEXEC=1"), "packaged Steam wrapper prevents recursive host relaunch attempts")
-  assert(wrapperContent.includes("unset LD_PRELOAD"), "packaged Steam wrapper clears LD_PRELOAD before launch")
-  assert(wrapperContent.includes("unset LD_LIBRARY_PATH"), "packaged Steam wrapper clears Steam Runtime library overrides")
-  assert(wrapperContent.includes("unset GSETTINGS_SCHEMA_DIR"), "packaged Steam wrapper clears Steam Runtime GSettings overrides")
-  assert(wrapperContent.includes("export HAGICODE_STEAM_LINUX=1"), "packaged Steam wrapper marks Steam Linux launches")
-  assert(!wrapperContent.includes("HAGICODE_DISABLE_ELECTRON_SANDBOX=1"), "packaged Steam wrapper keeps Electron sandbox enabled by default")
-  assert(!wrapperContent.includes("--disable-setuid-sandbox"), "packaged Steam wrapper does not disable the setuid sandbox by default")
-  assert(!wrapperContent.includes("--no-sandbox"), "packaged Steam wrapper does not disable the Chromium sandbox by default")
+  const wrapperContent = fs.readFileSync(packagedSteamWrapperPath, 'utf8')
+  assert(wrapperContent.includes('steam-runtime-launch-client'), 'packaged Steam wrapper can relaunch pressure-vessel sessions on the host')
+  assert(wrapperContent.includes('--host'), 'packaged Steam wrapper uses Steam Runtime host launcher mode')
+  assert(wrapperContent.includes('-- \\\n      /usr/bin/env'), 'packaged Steam wrapper separates host launcher options from Electron options')
+  assert(wrapperContent.includes('HAGICODE_STEAM_HOST_REEXEC=1'), 'packaged Steam wrapper prevents recursive host relaunch attempts')
+  assert(wrapperContent.includes('unset LD_PRELOAD'), 'packaged Steam wrapper clears LD_PRELOAD before launch')
+  assert(wrapperContent.includes('unset LD_LIBRARY_PATH'), 'packaged Steam wrapper clears Steam Runtime library overrides')
+  assert(wrapperContent.includes('unset GSETTINGS_SCHEMA_DIR'), 'packaged Steam wrapper clears Steam Runtime GSettings overrides')
+  assert(wrapperContent.includes('export HAGICODE_STEAM_LINUX=1'), 'packaged Steam wrapper marks Steam Linux launches')
+  assert(!wrapperContent.includes('HAGICODE_DISABLE_ELECTRON_SANDBOX=1'), 'packaged Steam wrapper keeps Electron sandbox enabled by default')
+  assert(!wrapperContent.includes('--disable-setuid-sandbox'), 'packaged Steam wrapper does not disable the setuid sandbox by default')
+  assert(!wrapperContent.includes('--no-sandbox'), 'packaged Steam wrapper does not disable the Chromium sandbox by default')
 })
 
-test("packaged Steam sandbox helper is available for Linux launches", () => {
+test('packaged Steam sandbox helper is available for Linux launches', () => {
   if (!packagedSteamSandboxPath) {
-    log("  - Skipping: packaged Steam sandbox helper checks are only defined for Linux", colors.yellow)
+    log('  - Skipping: packaged Steam sandbox helper checks are only defined for Linux', colors.yellow)
     results.skipped++
     return
   }
 
   if (!requirePackagedRuntimePayload) {
-    log("  - Skipping: packaged Steam sandbox helper not required for this smoke-test run", colors.yellow)
+    log('  - Skipping: packaged Steam sandbox helper not required for this smoke-test run', colors.yellow)
     results.skipped++
     return
   }
@@ -735,14 +735,14 @@ test("packaged Steam sandbox helper is available for Linux launches", () => {
     return
   }
 
-  assert(isExecutable(packagedSteamSandboxPath), "packaged Steam sandbox helper is executable")
+  assert(isExecutable(packagedSteamSandboxPath), 'packaged Steam sandbox helper is executable')
 
-  const helperContent = fs.readFileSync(packagedSteamSandboxPath, "utf8")
-  assert(helperContent.includes("https://docs.hagicode.com"), "packaged Steam sandbox helper points to the sandbox documentation URL")
-  assert(helperContent.includes("xdg-open") || helperContent.includes("gio open"), "packaged Steam sandbox helper opens the documentation in a browser")
+  const helperContent = fs.readFileSync(packagedSteamSandboxPath, 'utf8')
+  assert(helperContent.includes('https://docs.hagicode.com'), 'packaged Steam sandbox helper points to the sandbox documentation URL')
+  assert(helperContent.includes('xdg-open') || helperContent.includes('gio open'), 'packaged Steam sandbox helper opens the documentation in a browser')
 })
 
-const ELECTRON_FUSE_SENTINEL = Buffer.from("dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX")
+const ELECTRON_FUSE_SENTINEL = Buffer.from('dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX')
 
 /**
  * Reads the Electron fuse wire (schema v1) from a packaged Electron executable.
@@ -758,44 +758,44 @@ function readElectronFuseWire(executablePath) {
 
   const wireStart = sentinelIndex + ELECTRON_FUSE_SENTINEL.length
   const wireLength = content[wireStart + 1]
-  return content.subarray(wireStart + 2, wireStart + 2 + wireLength).toString("latin1")
+  return content.subarray(wireStart + 2, wireStart + 2 + wireLength).toString('latin1')
 }
 
-test("packaged Linux executable has the RunAsNode fuse disabled", () => {
-  if (process.platform !== "linux") {
-    log("  - Skipping: packaged fuse check only reads the Linux unpacked output", colors.yellow)
+test('packaged Linux executable has the RunAsNode fuse disabled', () => {
+  if (process.platform !== 'linux') {
+    log('  - Skipping: packaged fuse check only reads the Linux unpacked output', colors.yellow)
     results.skipped++
     return
   }
 
   if (!requirePackagedRuntimePayload) {
-    log("  - Skipping: packaged fuse check not required for this smoke-test run", colors.yellow)
+    log('  - Skipping: packaged fuse check not required for this smoke-test run', colors.yellow)
     results.skipped++
     return
   }
 
-  const productName = JSON.parse(fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8")).productName
+  const productName = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8')).productName
   const candidates = resolvePackagedLinuxUnpackedRoots().map((unpackedRoot) => path.join(unpackedRoot, productName))
   const executablePath = resolveExistingPackagedRuntimeRoot(candidates)
-  if (!assert(Boolean(executablePath), `packaged executable exists (${candidates.join(", ")})`)) {
+  if (!assert(Boolean(executablePath), `packaged executable exists (${candidates.join(', ')})`)) {
     return
   }
 
   const fuseWire = readElectronFuseWire(executablePath)
-  if (!assert(fuseWire !== null, "packaged executable carries the Electron fuse wire")) {
+  if (!assert(fuseWire !== null, 'packaged executable carries the Electron fuse wire')) {
     return
   }
 
-  assert(fuseWire[0] === "0", "RunAsNode fuse is disabled so ELECTRON_RUN_AS_NODE cannot turn Desktop into a Node interpreter")
+  assert(fuseWire[0] === '0', 'RunAsNode fuse is disabled so ELECTRON_RUN_AS_NODE cannot turn Desktop into a Node interpreter')
 })
 
 async function main() {
   const startTime = Date.now()
 
-  log("=".repeat(60), colors.blue)
-  log("Smoke Test Suite", colors.blue)
-  log("=".repeat(60), colors.blue)
-  log("")
+  log('='.repeat(60), colors.blue)
+  log('Smoke Test Suite', colors.blue)
+  log('='.repeat(60), colors.blue)
+  log('')
 
   for (const { name, fn } of results.tests) {
     log(`Running: ${name}`, colors.blue)
@@ -805,13 +805,13 @@ async function main() {
       log(`  x Test error: ${error.message}`, colors.red)
       results.failed++
     }
-    log("")
+    log('')
   }
 
   const duration = ((Date.now() - startTime) / 1000).toFixed(2)
-  log("=".repeat(60), colors.blue)
-  log("Test Summary", colors.blue)
-  log("=".repeat(60), colors.blue)
+  log('='.repeat(60), colors.blue)
+  log('Test Summary', colors.blue)
+  log('='.repeat(60), colors.blue)
   log(`  Passed: ${results.passed}`, colors.green)
   if (results.skipped > 0) {
     log(`  Skipped: ${results.skipped}`, colors.yellow)
@@ -820,7 +820,7 @@ async function main() {
     log(`  Failed: ${results.failed}`, colors.red)
   }
   log(`  Duration: ${duration}s`, colors.blue)
-  log("=".repeat(60) + "\n", colors.blue)
+  log('='.repeat(60) + '\n', colors.blue)
 
   if (results.failed > 0) {
     process.exit(1)

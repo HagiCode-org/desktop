@@ -7,64 +7,64 @@
  * build reports for GitHub Actions and local CI troubleshooting.
  */
 
-import { execa } from "execa"
-import fs from "node:fs"
-import path from "node:path"
+import { execa } from 'execa'
+import fs from 'node:fs'
+import path from 'node:path'
 
 const args = process.argv.slice(2)
 
 const colors = {
-  reset: "\x1b[0m",
-  green: "\x1b[32m",
-  yellow: "\x1b[33m",
-  red: "\x1b[31m",
-  blue: "\x1b[34m",
-  cyan: "\x1b[36m",
-  gray: "\x1b[90m",
-  magenta: "\x1b[35m",
+  reset: '\x1b[0m',
+  green: '\x1b[32m',
+  yellow: '\x1b[33m',
+  red: '\x1b[31m',
+  blue: '\x1b[34m',
+  cyan: '\x1b[36m',
+  gray: '\x1b[90m',
+  magenta: '\x1b[35m',
 }
 
-const isCI = process.env.CI === "true"
-const isGitHubActions = process.env.GITHUB_ACTIONS === "true"
-const buildRoots = ["dist", "pkg"]
+const isCI = process.env.CI === 'true'
+const isGitHubActions = process.env.GITHUB_ACTIONS === 'true'
+const buildRoots = ['dist', 'pkg']
 const maxDeltaPreview = 5
 
 const config = {
-  platform: "",
+  platform: '',
   prod: false,
   targets: [],
 }
 
 const macArchAliases = new Map([
-  ["x64", "x64"],
-  ["amd64", "x64"],
-  ["intel", "x64"],
-  ["arm64", "arm64"],
-  ["aarch64", "arm64"],
-  ["apple-silicon", "arm64"],
+  ['x64', 'x64'],
+  ['amd64', 'x64'],
+  ['intel', 'x64'],
+  ['arm64', 'arm64'],
+  ['aarch64', 'arm64'],
+  ['apple-silicon', 'arm64'],
 ])
 
 function log(message, color = colors.reset) {
   console.log(`${color}${message}${colors.reset}`)
 }
 
-function logCI(message, type = "info") {
+function logCI(message, type = 'info') {
   if (isGitHubActions) {
     switch (type) {
-      case "error":
+      case 'error':
         log(`::error::${message}`, colors.red)
         break
-      case "warning":
+      case 'warning':
         log(`::warning::${message}`, colors.yellow)
         break
-      case "notice":
+      case 'notice':
         log(`::notice::${message}`, colors.blue)
         break
-      case "group":
+      case 'group':
         log(`::group::${message}`, colors.cyan)
         break
-      case "endgroup":
-        log("::endgroup::")
+      case 'endgroup':
+        log('::endgroup::')
         break
       default:
         log(message)
@@ -75,23 +75,23 @@ function logCI(message, type = "info") {
 }
 
 function printBanner() {
-  log("", colors.cyan)
-  log("=".repeat(72), colors.cyan)
-  log("CI Build Helper", colors.cyan)
-  log("=".repeat(72), colors.cyan)
-  log("", colors.cyan)
+  log('', colors.cyan)
+  log('='.repeat(72), colors.cyan)
+  log('CI Build Helper', colors.cyan)
+  log('='.repeat(72), colors.cyan)
+  log('', colors.cyan)
 
   if (isCI) {
-    log("Running in CI Environment", colors.green)
+    log('Running in CI Environment', colors.green)
     if (isGitHubActions) {
-      log(`Repository: ${process.env.GITHUB_REPOSITORY || "unknown"}`, colors.blue)
-      log(`Workflow:   ${process.env.GITHUB_WORKFLOW || "unknown"}`, colors.blue)
-      log(`Run ID:     ${process.env.GITHUB_RUN_ID || "unknown"}`, colors.blue)
+      log(`Repository: ${process.env.GITHUB_REPOSITORY || 'unknown'}`, colors.blue)
+      log(`Workflow:   ${process.env.GITHUB_WORKFLOW || 'unknown'}`, colors.blue)
+      log(`Run ID:     ${process.env.GITHUB_RUN_ID || 'unknown'}`, colors.blue)
     }
   } else {
-    log("Running in Local Environment", colors.yellow)
+    log('Running in Local Environment', colors.yellow)
   }
-  log("", colors.reset)
+  log('', colors.reset)
 }
 
 function showHelp() {
@@ -112,27 +112,27 @@ artifact delta reporting for automated build environments.
 function parseArgs() {
   for (let i = 0; i < args.length; i += 1) {
     switch (args[i]) {
-      case "--platform":
+      case '--platform':
         config.platform = args[++i]
         break
-      case "--prod":
+      case '--prod':
         config.prod = true
         break
-      case "--target": {
+      case '--target': {
         const value = args[++i]
         if (!value) {
-          log("Missing value for --target", colors.red)
+          log('Missing value for --target', colors.red)
           process.exit(1)
         }
         config.targets.push(
           ...value
-            .split(",")
+            .split(',')
             .map((target) => target.trim())
             .filter(Boolean),
         )
         break
       }
-      case "--help":
+      case '--help':
         showHelp()
         process.exit(0)
       default:
@@ -144,12 +144,12 @@ function parseArgs() {
 
   if (!config.platform) {
     const platform = process.platform
-    if (platform === "win32") {
-      config.platform = "win"
-    } else if (platform === "darwin") {
-      config.platform = "mac"
+    if (platform === 'win32') {
+      config.platform = 'win'
+    } else if (platform === 'darwin') {
+      config.platform = 'mac'
     } else {
-      config.platform = "linux"
+      config.platform = 'linux'
     }
     log(`Auto-detected platform: ${config.platform}`, colors.blue)
   }
@@ -163,17 +163,17 @@ function resolveWindowsPackageTargets() {
   const targets = resolveConfiguredTargets()
   if (targets.length === 0) {
     return {
-      forgeTargets: ["portable", "nsis", "msix"],
+      forgeTargets: ['portable', 'nsis', 'msix'],
       packageOnly: false,
     }
   }
 
-  const supportedTargets = new Set(["portable", "nsis", "msix"])
+  const supportedTargets = new Set(['portable', 'nsis', 'msix'])
   const normalizedTargets = targets.map((target) => String(target).trim().toLowerCase()).filter(Boolean)
   const unsupportedTargets = normalizedTargets.filter((target) => !supportedTargets.has(target))
 
   if (unsupportedTargets.length > 0) {
-    throw new Error(`Unsupported Windows package target(s): ${unsupportedTargets.join(", ")}. Supported targets: portable, nsis, msix.`)
+    throw new Error(`Unsupported Windows package target(s): ${unsupportedTargets.join(', ')}. Supported targets: portable, nsis, msix.`)
   }
 
   return {
@@ -185,15 +185,15 @@ function resolveWindowsPackageTargets() {
 function resolveLinuxPackageTargets() {
   const targets = resolveConfiguredTargets()
   if (targets.length === 0) {
-    return ["appimage", "tar.gz", "zip"]
+    return ['appimage', 'tar.gz', 'zip']
   }
 
-  const supportedTargets = new Set(["appimage", "tar.gz", "zip"])
+  const supportedTargets = new Set(['appimage', 'tar.gz', 'zip'])
   const normalizedTargets = targets.map((target) => String(target).trim().toLowerCase()).filter(Boolean)
   const unsupportedTargets = normalizedTargets.filter((target) => !supportedTargets.has(target))
 
   if (unsupportedTargets.length > 0) {
-    throw new Error(`Unsupported Linux package target(s): ${unsupportedTargets.join(", ")}. Supported targets: appimage, tar.gz, zip.`)
+    throw new Error(`Unsupported Linux package target(s): ${unsupportedTargets.join(', ')}. Supported targets: appimage, tar.gz, zip.`)
   }
 
   return [...new Set(normalizedTargets)]
@@ -201,33 +201,33 @@ function resolveLinuxPackageTargets() {
 
 function formatConfiguredTargets() {
   const targets = resolveConfiguredTargets()
-  return targets.length > 0 ? targets.join(", ") : "default"
+  return targets.length > 0 ? targets.join(', ') : 'default'
 }
 
 function getTargetSlug() {
   const targets = resolveConfiguredTargets()
   if (targets.length === 0) {
-    return ""
+    return ''
   }
 
   return targets
     .map((target) =>
       target
         .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, ""),
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, ''),
     )
     .filter(Boolean)
-    .join("-")
+    .join('-')
 }
 
 async function executeCommand(command, commandArgs, options = {}) {
-  log(`Executing: ${command} ${commandArgs.join(" ")}`, colors.gray)
+  log(`Executing: ${command} ${commandArgs.join(' ')}`, colors.gray)
 
   const result = await execa(command, commandArgs, {
-    stdin: "ignore",
-    stdout: "inherit",
-    stderr: "inherit",
+    stdin: 'ignore',
+    stdout: 'inherit',
+    stderr: 'inherit',
     shell: true,
     reject: false,
     ...options,
@@ -247,7 +247,7 @@ function collectArtifactsFromRoot(rootPath, sourceRoot, info) {
 
   info.roots.push({ sourceRoot, rootPath })
 
-  function walk(dir, basePath = "") {
+  function walk(dir, basePath = '') {
     const entries = fs.readdirSync(dir, { withFileTypes: true })
 
     for (const entry of entries) {
@@ -262,7 +262,7 @@ function collectArtifactsFromRoot(rootPath, sourceRoot, info) {
           sourceRoot,
           path: relativePath,
           fullPath,
-          relativeKey: `${sourceRoot}/${relativePath.replace(/\\/g, "/")}`,
+          relativeKey: `${sourceRoot}/${relativePath.replace(/\\/g, '/')}`,
           size: stats.size,
           mtimeMs: stats.mtimeMs,
         })
@@ -348,7 +348,7 @@ function formatSize(bytes) {
 }
 
 function formatSignedSize(bytes) {
-  const sign = bytes > 0 ? "+" : ""
+  const sign = bytes > 0 ? '+' : ''
   return `${sign}${formatSize(bytes)}`
 }
 
@@ -382,16 +382,16 @@ function renderArtifactPreview(label, entries, formatter) {
 function printArtifactDelta(delta) {
   const hasChanges = delta.added.length > 0 || delta.modified.length > 0 || delta.removed.length > 0
   if (!hasChanges) {
-    log("Artifact delta: no changes detected", colors.gray)
+    log('Artifact delta: no changes detected', colors.gray)
     return
   }
 
   log(`Artifact delta: +${delta.added.length} added, ~${delta.modified.length} modified, -${delta.removed.length} removed, size ${formatSignedSize(delta.sizeDelta)}`, colors.blue)
 
   const lines = [
-    ...renderArtifactPreview("Added", delta.added, formatArtifactLabel),
-    ...renderArtifactPreview("Modified", delta.modified, (entry) => `${entry.after.relativeKey} (${formatSize(entry.before.size)} -> ${formatSize(entry.after.size)})`),
-    ...renderArtifactPreview("Removed", delta.removed, formatArtifactLabel),
+    ...renderArtifactPreview('Added', delta.added, formatArtifactLabel),
+    ...renderArtifactPreview('Modified', delta.modified, (entry) => `${entry.after.relativeKey} (${formatSize(entry.before.size)} -> ${formatSize(entry.after.size)})`),
+    ...renderArtifactPreview('Removed', delta.removed, formatArtifactLabel),
   ]
 
   for (const line of lines) {
@@ -400,15 +400,15 @@ function printArtifactDelta(delta) {
 }
 
 function printBuildSummary(stepResults = [], reportPath = null) {
-  log("", colors.cyan)
-  log("=".repeat(72), colors.cyan)
-  log("Build Summary", colors.cyan)
-  log("=".repeat(72), colors.cyan)
+  log('', colors.cyan)
+  log('='.repeat(72), colors.cyan)
+  log('Build Summary', colors.cyan)
+  log('='.repeat(72), colors.cyan)
 
   const buildInfo = getBuildInfo()
 
-  log("", colors.cyan)
-  log("Configuration:", colors.cyan)
+  log('', colors.cyan)
+  log('Configuration:', colors.cyan)
   log(`  Platform:     ${config.platform}`, colors.green)
   log(`  Targets:      ${formatConfiguredTargets()}`, colors.green)
   log(`  Production:   ${config.prod}`, colors.green)
@@ -417,48 +417,48 @@ function printBuildSummary(stepResults = [], reportPath = null) {
   }
 
   if (stepResults.length > 0) {
-    log("", colors.cyan)
-    log("Step timings:", colors.cyan)
+    log('', colors.cyan)
+    log('Step timings:', colors.cyan)
     for (const step of stepResults) {
-      const color = step.status === "success" ? colors.green : step.status === "failed" ? colors.red : colors.yellow
-      const delta = step.artifactDelta ? `, +${step.artifactDelta.added.length}/~${step.artifactDelta.modified.length}/-${step.artifactDelta.removed.length}` : ""
+      const color = step.status === 'success' ? colors.green : step.status === 'failed' ? colors.red : colors.yellow
+      const delta = step.artifactDelta ? `, +${step.artifactDelta.added.length}/~${step.artifactDelta.modified.length}/-${step.artifactDelta.removed.length}` : ''
       log(`  ${step.status.padEnd(7)} ${step.name} (${formatDurationMs(step.durationMs)})${delta}`, color)
     }
   }
 
-  log("", colors.cyan)
-  log("Artifacts:", colors.cyan)
+  log('', colors.cyan)
+  log('Artifacts:', colors.cyan)
   if (buildInfo.artifacts.length > 0) {
     const installers = buildInfo.artifacts.filter(
       (artifact) =>
-        artifact.path.endsWith(".exe") ||
-        artifact.path.endsWith(".dmg") ||
-        artifact.path.endsWith(".AppImage") ||
-        artifact.path.endsWith(".msix") ||
-        artifact.path.endsWith(".rpm") ||
-        artifact.path.endsWith(".tar.gz") ||
-        artifact.path.endsWith(".zip"),
+        artifact.path.endsWith('.exe') ||
+        artifact.path.endsWith('.dmg') ||
+        artifact.path.endsWith('.AppImage') ||
+        artifact.path.endsWith('.msix') ||
+        artifact.path.endsWith('.rpm') ||
+        artifact.path.endsWith('.tar.gz') ||
+        artifact.path.endsWith('.zip'),
     )
 
     if (installers.length > 0) {
-      log("", colors.cyan)
-      log("Installers:", colors.cyan)
+      log('', colors.cyan)
+      log('Installers:', colors.cyan)
       for (const artifact of installers) {
         const fileName = path.basename(artifact.path)
         log(`  ${artifact.sourceRoot}/${fileName} (${formatSize(artifact.size)})`, colors.green)
       }
     }
 
-    log("", colors.cyan)
-    log(`Scanned roots: ${buildInfo.roots.map((root) => root.sourceRoot).join(", ")}`, colors.blue)
+    log('', colors.cyan)
+    log(`Scanned roots: ${buildInfo.roots.map((root) => root.sourceRoot).join(', ')}`, colors.blue)
     log(`Total artifacts: ${buildInfo.artifacts.length}`, colors.blue)
     log(`Total size: ${formatSize(buildInfo.totalSize)}`, colors.blue)
   } else {
-    log("  No artifacts found", colors.yellow)
+    log('  No artifacts found', colors.yellow)
   }
 
-  log("=".repeat(72), colors.cyan)
-  log("", colors.reset)
+  log('='.repeat(72), colors.cyan)
+  log('', colors.reset)
 }
 
 function setGitHubOutput(name, value) {
@@ -478,11 +478,11 @@ function appendGitHubStepSummary(lines) {
     return
   }
 
-  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`, "utf8")
+  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`, 'utf8')
 }
 
 function normalizeMacArch(value) {
-  const normalized = String(value || "")
+  const normalized = String(value || '')
     .trim()
     .toLowerCase()
   return macArchAliases.get(normalized) || null
@@ -513,15 +513,15 @@ function resolveMacBuildArchs() {
 function resolveMacPackageTargets() {
   const targets = resolveConfiguredTargets()
   if (targets.length === 0) {
-    return ["dmg", "zip"]
+    return ['dmg', 'zip']
   }
 
-  const supportedTargets = new Set(["dmg", "zip"])
+  const supportedTargets = new Set(['dmg', 'zip'])
   const normalizedTargets = targets.map((target) => String(target).trim().toLowerCase()).filter(Boolean)
   const unsupportedTargets = normalizedTargets.filter((target) => !supportedTargets.has(target))
 
   if (unsupportedTargets.length > 0) {
-    throw new Error(`Unsupported macOS package target(s): ${unsupportedTargets.join(", ")}. Supported targets: dmg, zip.`)
+    throw new Error(`Unsupported macOS package target(s): ${unsupportedTargets.join(', ')}. Supported targets: dmg, zip.`)
   }
 
   return [...new Set(normalizedTargets)]
@@ -532,52 +532,52 @@ function buildStep(command, commandArgs, name) {
     name,
     command,
     args: commandArgs,
-    commandLine: `${command} ${commandArgs.join(" ")}`,
+    commandLine: `${command} ${commandArgs.join(' ')}`,
   }
 }
 
 function getBuildSteps() {
-  if (config.platform === "win") {
+  if (config.platform === 'win') {
     const { forgeTargets } = resolveWindowsPackageTargets()
-    const steps = [buildStep("pnpm", ["run", "prepare:runtime"], "Prepare embedded runtime"), buildStep("pnpm", ["run", "build:prod"], "Build production assets")]
+    const steps = [buildStep('pnpm', ['run', 'prepare:runtime'], 'Prepare embedded runtime'), buildStep('pnpm', ['run', 'build:prod'], 'Build production assets')]
 
     steps.push(
       buildStep(
-        "node",
-        ["scripts/run-electron-forge.js", "--platform", "win32", "--arch", process.arch, "--targets", forgeTargets.join(",")],
-        `Package Windows artifacts (${forgeTargets.join(", ")})`,
+        'node',
+        ['scripts/run-electron-forge.js', '--platform', 'win32', '--arch', process.arch, '--targets', forgeTargets.join(',')],
+        `Package Windows artifacts (${forgeTargets.join(', ')})`,
       ),
     )
 
-    steps.push(buildStep("pnpm", ["run", "package:smoke-test"], "Run packaged smoke test"))
+    steps.push(buildStep('pnpm', ['run', 'package:smoke-test'], 'Run packaged smoke test'))
     return steps
   }
 
-  if (config.platform === "linux") {
+  if (config.platform === 'linux') {
     const targets = resolveLinuxPackageTargets()
     const steps = [
-      buildStep("pnpm", ["run", "prepare:runtime"], "Prepare embedded runtime"),
-      buildStep("pnpm", ["run", "build:prod"], "Build production assets"),
-      buildStep("node", ["scripts/run-electron-forge.js", "--platform", "linux", "--arch", process.arch, "--targets", targets.join(",")], `Package Linux artifacts (${targets.join(", ")})`),
-      buildStep("pnpm", ["run", "package:smoke-test"], "Run packaged smoke test"),
+      buildStep('pnpm', ['run', 'prepare:runtime'], 'Prepare embedded runtime'),
+      buildStep('pnpm', ['run', 'build:prod'], 'Build production assets'),
+      buildStep('node', ['scripts/run-electron-forge.js', '--platform', 'linux', '--arch', process.arch, '--targets', targets.join(',')], `Package Linux artifacts (${targets.join(', ')})`),
+      buildStep('pnpm', ['run', 'package:smoke-test'], 'Run packaged smoke test'),
     ]
 
     return steps
   }
 
-  if (config.platform === "mac") {
+  if (config.platform === 'mac') {
     const archs = resolveMacBuildArchs()
     if (archs.length === 0) {
-      throw new Error("No valid macOS build architectures were requested. Use HAGICODE_MAC_BUILD_ARCHS=x64,arm64.")
+      throw new Error('No valid macOS build architectures were requested. Use HAGICODE_MAC_BUILD_ARCHS=x64,arm64.')
     }
 
     const targets = resolveMacPackageTargets()
     return archs.flatMap((arch) => {
       const steps = [
-        buildStep("pnpm", ["run", "prepare:runtime"], "Prepare embedded runtime"),
-        buildStep("pnpm", ["run", "build:prod"], "Build production assets"),
-        buildStep("node", ["scripts/run-electron-forge.js", "--platform", "darwin", "--arch", arch, "--targets", targets.join(",")], `Package macOS artifacts (${arch} / ${targets.join(", ")})`),
-        buildStep("pnpm", ["run", `package:smoke-test:mac:${arch}`], `Run packaged smoke test (${arch})`),
+        buildStep('pnpm', ['run', 'prepare:runtime'], 'Prepare embedded runtime'),
+        buildStep('pnpm', ['run', 'build:prod'], 'Build production assets'),
+        buildStep('node', ['scripts/run-electron-forge.js', '--platform', 'darwin', '--arch', arch, '--targets', targets.join(',')], `Package macOS artifacts (${arch} / ${targets.join(', ')})`),
+        buildStep('pnpm', ['run', `package:smoke-test:mac:${arch}`], `Run packaged smoke test (${arch})`),
       ]
 
       return steps
@@ -589,17 +589,17 @@ function getBuildSteps() {
 
 function startGroup(title) {
   if (isGitHubActions) {
-    logCI(title, "group")
+    logCI(title, 'group')
     return
   }
 
-  log("", colors.cyan)
+  log('', colors.cyan)
   log(title, colors.cyan)
 }
 
 function endGroup() {
   if (isGitHubActions) {
-    logCI("", "endgroup")
+    logCI('', 'endgroup')
   }
 }
 
@@ -625,11 +625,11 @@ async function runBuildStep(step, index, total) {
     log(`Finished at: ${formatTimestamp(finishedAt)}`, colors.gray)
     log(`Artifacts after step: ${afterSnapshot.artifactCount} file(s), ${formatSize(afterSnapshot.totalSize)}`, colors.gray)
     printArtifactDelta(artifactDelta)
-    logCI(`${step.name} completed in ${formatDurationMs(durationMs)}`, "notice")
+    logCI(`${step.name} completed in ${formatDurationMs(durationMs)}`, 'notice')
 
     return {
       ...step,
-      status: "success",
+      status: 'success',
       startedAt: startedAtIso,
       finishedAt: formatTimestamp(finishedAt),
       durationMs,
@@ -644,13 +644,13 @@ async function runBuildStep(step, index, total) {
     log(`Finished at: ${formatTimestamp(finishedAt)}`, colors.gray)
     log(`Artifacts after failed step: ${afterSnapshot.artifactCount} file(s), ${formatSize(afterSnapshot.totalSize)}`, colors.gray)
     printArtifactDelta(artifactDelta)
-    logCI(`${step.name} failed after ${formatDurationMs(durationMs)}`, "error")
+    logCI(`${step.name} failed after ${formatDurationMs(durationMs)}`, 'error')
 
     throw {
       cause: error,
       stepResult: {
         ...step,
-        status: "failed",
+        status: 'failed',
         startedAt: startedAtIso,
         finishedAt: formatTimestamp(finishedAt),
         durationMs,
@@ -669,7 +669,7 @@ function fillNotRunSteps(stepResults, buildSteps) {
 
   const remaining = buildSteps.slice(stepResults.length).map((step) => ({
     ...step,
-    status: "not_run",
+    status: 'not_run',
     startedAt: null,
     finishedAt: null,
     durationMs: 0,
@@ -690,14 +690,14 @@ function fillNotRunSteps(stepResults, buildSteps) {
 }
 
 function printTimingSummary(stepResults, totalDurationMs) {
-  log("", colors.magenta)
-  log("Build timing breakdown:", colors.magenta)
+  log('', colors.magenta)
+  log('Build timing breakdown:', colors.magenta)
   for (const step of stepResults) {
-    const color = step.status === "success" ? colors.green : step.status === "failed" ? colors.red : colors.yellow
-    const window = step.startedAt && step.finishedAt ? ` ${step.startedAt} -> ${step.finishedAt}` : ""
+    const color = step.status === 'success' ? colors.green : step.status === 'failed' ? colors.red : colors.yellow
+    const window = step.startedAt && step.finishedAt ? ` ${step.startedAt} -> ${step.finishedAt}` : ''
     const delta = step.artifactDelta
       ? ` | +${step.artifactDelta.added.length}/~${step.artifactDelta.modified.length}/-${step.artifactDelta.removed.length} | ${formatSignedSize(step.artifactDelta.sizeDelta)}`
-      : ""
+      : ''
     log(`  ${step.status.padEnd(7)} ${step.name} ${formatDurationMs(step.durationMs)}${delta}${window}`, color)
   }
   log(`  total   Build total ${formatDurationMs(totalDurationMs)}`, colors.blue)
@@ -705,26 +705,26 @@ function printTimingSummary(stepResults, totalDurationMs) {
 
 function appendTimingSummary(stepResults, totalDurationMs, status, reportPath) {
   const lines = [
-    `## CI build timing (${config.platform}${resolveConfiguredTargets().length > 0 ? ` / ${formatConfiguredTargets()}` : ""})`,
-    "",
+    `## CI build timing (${config.platform}${resolveConfiguredTargets().length > 0 ? ` / ${formatConfiguredTargets()}` : ''})`,
+    '',
     `- Status: ${status}`,
     `- Total duration: ${formatDurationMs(totalDurationMs)}`,
     ...(reportPath ? [`- Report path: \`${reportPath}\``] : []),
-    "",
-    "| Step | Status | Started | Finished | Duration | Added | Modified | Removed | Size delta |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    '',
+    '| Step | Status | Started | Finished | Duration | Added | Modified | Removed | Size delta |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     ...stepResults.map((step) => {
       const delta = step.artifactDelta ?? { added: [], modified: [], removed: [], sizeDelta: 0 }
-      return `| ${step.name} | ${step.status} | ${step.startedAt ?? "-"} | ${step.finishedAt ?? "-"} | ${formatDurationMs(step.durationMs)} | ${delta.added.length} | ${delta.modified.length} | ${delta.removed.length} | ${formatSignedSize(delta.sizeDelta)} |`
+      return `| ${step.name} | ${step.status} | ${step.startedAt ?? '-'} | ${step.finishedAt ?? '-'} | ${formatDurationMs(step.durationMs)} | ${delta.added.length} | ${delta.modified.length} | ${delta.removed.length} | ${formatSignedSize(delta.sizeDelta)} |`
     }),
-    "",
+    '',
   ]
 
   appendGitHubStepSummary(lines)
 }
 
 function ensureReportDirectory() {
-  const candidateRoots = [path.join(process.cwd(), "pkg"), path.join(process.cwd(), ".generated", "ci-build")]
+  const candidateRoots = [path.join(process.cwd(), 'pkg'), path.join(process.cwd(), '.generated', 'ci-build')]
   for (const candidate of candidateRoots) {
     try {
       fs.mkdirSync(candidate, { recursive: true })
@@ -734,13 +734,13 @@ function ensureReportDirectory() {
     }
   }
 
-  throw new Error("Unable to create a writable CI build report directory.")
+  throw new Error('Unable to create a writable CI build report directory.')
 }
 
 function writeBuildReport(stepResults, totalDurationMs, status) {
   const reportDirectory = ensureReportDirectory()
   const targetSlug = getTargetSlug()
-  const reportPath = path.join(reportDirectory, `ci-build-report-${config.platform}${targetSlug ? `-${targetSlug}` : ""}.json`)
+  const reportPath = path.join(reportDirectory, `ci-build-report-${config.platform}${targetSlug ? `-${targetSlug}` : ''}.json`)
   const buildInfo = getBuildInfo()
   const payload = {
     platform: config.platform,
@@ -800,13 +800,13 @@ async function main() {
   printBanner()
   parseArgs()
 
-  logCI("Starting CI build process...", "info")
+  logCI('Starting CI build process...', 'info')
 
   const buildSteps = getBuildSteps()
   const stepResults = []
 
   try {
-    logCI(`Planned ${buildSteps.length} build step(s) for platform ${config.platform}`, "notice")
+    logCI(`Planned ${buildSteps.length} build step(s) for platform ${config.platform}`, 'notice')
 
     for (let index = 0; index < buildSteps.length; index += 1) {
       const stepResult = await runBuildStep(buildSteps[index], index, buildSteps.length)
@@ -815,22 +815,22 @@ async function main() {
 
     const durationMs = Date.now() - startTime
     const duration = (durationMs / 1000).toFixed(2)
-    const reportPath = writeBuildReport(stepResults, durationMs, "success")
+    const reportPath = writeBuildReport(stepResults, durationMs, 'success')
 
     printTimingSummary(stepResults, durationMs)
-    appendTimingSummary(stepResults, durationMs, "success", reportPath)
+    appendTimingSummary(stepResults, durationMs, 'success', reportPath)
 
-    logCI(`Build completed in ${duration}s`, "info")
+    logCI(`Build completed in ${duration}s`, 'info')
 
-    setGitHubOutput("build_duration", duration)
-    setGitHubOutput("build_platform", config.platform)
-    setGitHubOutput("build_targets", resolveConfiguredTargets().join(","))
-    setGitHubOutput("build_status", "success")
-    setGitHubOutput("build_report_path", reportPath)
+    setGitHubOutput('build_duration', duration)
+    setGitHubOutput('build_platform', config.platform)
+    setGitHubOutput('build_targets', resolveConfiguredTargets().join(','))
+    setGitHubOutput('build_status', 'success')
+    setGitHubOutput('build_report_path', reportPath)
 
     printBuildSummary(stepResults, reportPath)
 
-    logCI("Build process completed successfully", "info")
+    logCI('Build process completed successfully', 'info')
     process.exit(0)
   } catch (error) {
     const durationMs = Date.now() - startTime
@@ -842,19 +842,19 @@ async function main() {
     }
 
     const summarizedSteps = fillNotRunSteps(stepResults, buildSteps)
-    const reportPath = writeBuildReport(summarizedSteps, durationMs, "failed")
+    const reportPath = writeBuildReport(summarizedSteps, durationMs, 'failed')
     printTimingSummary(summarizedSteps, durationMs)
-    appendTimingSummary(summarizedSteps, durationMs, "failed", reportPath)
+    appendTimingSummary(summarizedSteps, durationMs, 'failed', reportPath)
 
-    const failureMessage = error?.cause?.message || error?.message || "Unknown build failure"
-    const failedStepName = failedStep?.name ? ` during ${failedStep.name}` : ""
-    logCI(`Build failed after ${duration}s${failedStepName}: ${failureMessage}`, "error")
+    const failureMessage = error?.cause?.message || error?.message || 'Unknown build failure'
+    const failedStepName = failedStep?.name ? ` during ${failedStep.name}` : ''
+    logCI(`Build failed after ${duration}s${failedStepName}: ${failureMessage}`, 'error')
 
-    setGitHubOutput("build_duration", duration)
-    setGitHubOutput("build_platform", config.platform)
-    setGitHubOutput("build_targets", resolveConfiguredTargets().join(","))
-    setGitHubOutput("build_status", "failed")
-    setGitHubOutput("build_report_path", reportPath)
+    setGitHubOutput('build_duration', duration)
+    setGitHubOutput('build_platform', config.platform)
+    setGitHubOutput('build_targets', resolveConfiguredTargets().join(','))
+    setGitHubOutput('build_status', 'failed')
+    setGitHubOutput('build_report_path', reportPath)
 
     printBuildSummary(summarizedSteps, reportPath)
     process.exit(1)

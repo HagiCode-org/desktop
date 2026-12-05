@@ -1,4 +1,4 @@
-import type { StorePackageConfig } from "./store-package-config.js"
+import type { StorePackageConfig } from './store-package-config.js'
 
 export interface EffectiveStoreConfig {
   storeConfig: StorePackageConfig
