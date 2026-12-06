@@ -27,3 +27,21 @@ Hagicode Desktop 把常用 HagiCode 操作集中到一个入口：首次配置�
 - `docs/artifact-signing.md` - Windows 签名配置
 - `docs/r2-storage-sync.md` - 后续发布同步说明
 - `docs/i18n-hagi18n.md` - 使用 hagi18n YAML 源和生成的运行时 JSON 维护 Desktop 语言包
+
+## 开发
+
+使用 Node.js 24（CI 使用的版本）。pnpm 版本已在 `package.json` 中固定，首次使用前先运行一次 `corepack enable`。
+
+```bash
+pnpm install
+pnpm run dev                  # 启动渲染进程、主进程和 preload 的监听构建，然后启动 Electron
+pnpm run build:tsc:check      # 对主进程和 preload 源码做类型检查
+pnpm run build:prod           # 完整构建，随后运行冒烟测试
+pnpm run test:source <files>  # 用 Node 自带的测试运行器运行指定的 TypeScript 测试文件
+```
+
+打包和运行时脚本的测试位于 `scripts/__tests__/`，详见 `docs/development.md`。
+
+## 许可证
+
+本项目采用 GNU Affero General Public License v3.0（AGPL-3.0）授权，详见 [LICENSE](./LICENSE)。
