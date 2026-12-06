@@ -28,3 +28,21 @@ Hagicode Desktop brings common HagiCode tasks into one place: first-run setup, d
 - `docs/artifact-signing.md` - Windows signing setup
 - `docs/r2-storage-sync.md` - downstream release synchronization details
 - `docs/i18n-hagi18n.md` - Desktop locale maintenance with hagi18n YAML sources and generated runtime JSON
+
+## Development
+
+Use Node.js 24 (the version CI uses). pnpm is pinned in `package.json`; run `corepack enable` once first.
+
+```bash
+pnpm install
+pnpm run dev                  # renderer, main and preload watchers, then Electron
+pnpm run build:tsc:check      # type-check the main and preload sources
+pnpm run build:prod           # full build, then smoke test
+pnpm run test:source <files>  # run specific TypeScript test files with Node's test runner
+```
+
+The packaging and runtime script tests live in `scripts/__tests__/`; see `docs/development.md` for details.
+
+## License
+
+Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). See [LICENSE](./LICENSE).
