@@ -180,8 +180,8 @@ importers:
   .:
     dependencies:
       '@hagicode/hagilight-core':
-        specifier: 0.25.0
-        version: 0.25.0
+        specifier: 0.26.0
+        version: 0.26.0
       adm-zip:
         specifier: ^0.5.17
         version: 0.5.18
@@ -904,8 +904,8 @@ packages:
     engines: {node: '>=24.0.0'}
     hasBin: true
 
-  '@hagicode/hagilight-core@0.25.0':
-    resolution: {integrity: sha512-Nvw3uRANPiD/fTj8bqz7Y3SMUBUf9YVNRUU7zbOXRjKoKU8yUbAgNEVcd2EWN5UBtOrOcXphfmWhFgpK24b9XA==}
+  '@hagicode/hagilight-core@0.26.0':
+    resolution: {integrity: sha512-lLBjNHA18jl9SdOVlHMykr3KNvi1lumLzB2ZUYcmcL2p0X2wP/lFN/EibvGNVzh1KLY8yPcLS2FBykCihh4zWA==}
     peerDependencies:
       astro: '>=7'
     peerDependenciesMeta:
@@ -7188,7 +7188,7 @@ snapshots:
       commander: 14.0.3
       js-yaml: 4.3.2
 
-  '@hagicode/hagilight-core@0.25.0':
+  '@hagicode/hagilight-core@0.26.0':
     dependencies:
       '@astrojs/rss': 4.0.19
 
