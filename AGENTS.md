@@ -57,7 +57,7 @@ pnpm run build:linux
 - Respect the Electron boundary between main, preload, and renderer code.
 - Do not bypass preload for renderer access to privileged Node or OS APIs.
 - Keep renderer changes aligned with existing React and Redux Toolkit patterns.
-- Route all user-facing strings through the repo's i18n flow: edit the YAML sources (en-US first), never the generated JSON, and run `pnpm run i18n:check`; it needs the global `hagi18n` CLI (see `docs/i18n-hagi18n.md`).
+- Route all user-facing strings through the repo's i18n flow: edit the YAML sources (en-US first), never the generated JSON, and run `pnpm run i18n:check`; the scripts use the `hagi18n` CLI from the `@hagicode/hagi18n` devDependency, so no global install is needed.
 - Do not hand-edit git-ignored generated files such as `src/main/generated/` or `src/renderer/i18n/generated-locales/`; the `prepare:*` scripts regenerate them.
 - Source tests run with `pnpm run test:source <test files>` (Node test runner with a TS loader); use Node 24, matching CI.
 - There is no `pnpm test` script. Tests for the packaging/runtime scripts live in `scripts/__tests__/*.test.mjs` and `scripts/*.test.js`; run one with `node --test <file>`.
