@@ -32,11 +32,13 @@ const BIN_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/u
 const SEMVER_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/u
 
 class AgentCliMetadataValidationError extends Error {
-  constructor(
-    readonly reason: AgentCliMetadataUnavailableReason,
-    detail: string,
-  ) {
+  readonly reason: AgentCliMetadataUnavailableReason
+
+  // Explicit field instead of a constructor parameter property: Node's type stripping
+  // (the only mode on Node 26) rejects parameter properties.
+  constructor(reason: AgentCliMetadataUnavailableReason, detail: string) {
     super(detail)
+    this.reason = reason
     this.name = 'AgentCliMetadataValidationError'
   }
 }
