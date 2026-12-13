@@ -205,7 +205,7 @@ jobs:
           GITHUB_ACTIONS: "true"
         run: |
           node --disable-warning=ExperimentalWarning --import ./scripts/register-ts-source-loader.mjs \
-            --experimental-transform-types scripts/agent-cli-probe/install-cli.mjs \
+            scripts/agent-cli-probe/install-cli.mjs \
             --case "$AGENT_CLI_CASE" --state "$AGENT_CLI_STATE"
 
       - name: oracle
@@ -239,7 +239,7 @@ jobs:
           strict_flag=""
           if [ "$AGENT_CLI_STRICT" = "true" ]; then strict_flag="--strict"; fi
           node --disable-warning=ExperimentalWarning --import ./scripts/register-ts-source-loader.mjs \
-            --experimental-transform-types scripts/agent-cli-probe/classify-result.mjs \
+            scripts/agent-cli-probe/classify-result.mjs \
             --case "$AGENT_CLI_CASE" --state "$AGENT_CLI_STATE" --out "$AGENT_CLI_RESULTS" --gate $strict_flag
 
       - name: Upload probe artifacts
