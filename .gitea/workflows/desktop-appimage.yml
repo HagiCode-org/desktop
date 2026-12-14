@@ -97,7 +97,7 @@ jobs:
 
           file=$(ls pkg/*.AppImage | head -n 1)
           [ -s "$file" ] || { echo "no AppImage in pkg/"; ls -la pkg | head -20; exit 1; }
-          name=$(basename "$file")
+          name=$(basename "$file" | tr " " "-")   # the file name has a space; a URL cannot
           cp "$file" "$work/$name"
           cd "$work"
           sha256sum "$name" > SHA256SUMS
