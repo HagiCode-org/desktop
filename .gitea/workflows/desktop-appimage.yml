@@ -1,7 +1,9 @@
 # Builds the HagiCode Desktop app (Electron) as a Linux x64 AppImage on the runner `controller-linux`
 # (label local-linux: a container on the local machine, Ubuntu 24.04, Node 24, Python 3.12, 16 cores,
 # 20 GB cap, host mode, no Docker) and publishes it as a Gitea Generic Package `hagicode-desktop`,
-# version <package.json version without prerelease>-dev.<run number>. Runs on every push to main and can also be started by hand.
+# version <base>-dev.<run number>, where <base> is the newest stable vX.Y.Z tag of this repository with the patch number
+# raised by one (v0.8.0 gives 0.8.1-dev.N), so a dev build always ranks above the last release. package.json is stamped
+# with the full version for the build; with no tag at all it falls back to package.json's own version. Runs on every push to main and can also be started by hand.
 #
 # It follows .github/workflows/reusable-build-unix.yml for the `linux-appimage` target: pnpm install,
 # `./build.sh --target Build -- --platform linux --target AppImage`, output in pkg/. Only Linux x64 AppImage
@@ -76,7 +78,9 @@ jobs:
           npm_config_registry=https://registry.npmjs.org/ npm install --prefix "$work/tools" @hagicode/hagiscript@latest >/dev/null
           hagiscript --version
 
-          base=$(node -p "require('./package.json').version.split('-')[0]")
+          latest=$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 | sed 's/^v//' || true)
+          if [ -n "$latest" ]; then base=$(echo "$latest" | awk -F. '{printf "%d.%d.%d", $1, $2, $3 + 1}'); else base=$(node -p "require('./package.json').version.split('-')[0]"); fi
+          echo "latest release ${latest:-none}, dev builds numbered from ${base}"
           version="${base}-dev.${RUN_NUMBER}"
           pnpm version "$version" --no-git-tag-version --no-git-checks >/dev/null
           npm_config_registry=https://registry.npmjs.org/ pnpm install --frozen-lockfile
