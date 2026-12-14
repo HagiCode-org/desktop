@@ -1,7 +1,7 @@
 # Builds the HagiCode Desktop app (Electron) as a Linux x64 AppImage on the runner `controller-linux`
 # (label local-linux: a container on the local machine, Ubuntu 24.04, Node 24, Python 3.12, 16 cores,
 # 20 GB cap, host mode, no Docker) and publishes it as a Gitea Generic Package `hagicode-desktop`,
-# version <package.json version without prerelease>-dev.<run number>. Manual only.
+# version <package.json version without prerelease>-dev.<run number>. Runs on every push to main and can also be started by hand.
 #
 # It follows .github/workflows/reusable-build-unix.yml for the `linux-appimage` target: pnpm install,
 # `./build.sh --target Build -- --platform linux --target AppImage`, output in pkg/. Only Linux x64 AppImage
@@ -13,6 +13,8 @@
 name: desktop-appimage
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       ref:
