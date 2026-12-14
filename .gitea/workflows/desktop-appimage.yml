@@ -82,6 +82,8 @@ jobs:
           "$work/venv/bin/pip" install -q -r requirements.lock.txt
           export PATH="$work/venv/bin:$PATH"
 
+          # Node resolves hosts IPv4-first: the container has no working IPv6 and the runtime download failed once without it.
+          export NODE_OPTIONS="--dns-result-order=ipv4first"
           xvfb-run -a ./build.sh --target Build -- --platform linux --target AppImage
 
           file=$(ls pkg/*.AppImage | head -n 1)
