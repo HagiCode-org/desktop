@@ -1,0 +1,104 @@
+# Builds the HagiCode Desktop app (Electron) as a Linux x64 AppImage on the runner `controller-linux`
+# (label local-linux: a container on the local machine, Ubuntu 24.04, Node 24, Python 3.12, 16 cores,
+# 20 GB cap, host mode, no Docker) and publishes it as a Gitea Generic Package `hagicode-desktop`,
+# version <package.json version without prerelease>-dev.<run number>. Manual only.
+#
+# It follows .github/workflows/reusable-build-unix.yml for the `linux-appimage` target: pnpm install,
+# `./build.sh --target Build -- --platform linux --target AppImage`, output in pkg/. Only Linux x64 AppImage
+# is built here: the Windows installers need a Windows host and the macOS packages a macOS host plus
+# signing secrets, which this runner does not have. Nothing is released to GitHub or R2.
+#
+# The organization secret PACKAGE_TOKEN (write:package) uploads; the job token only clones.
+# Guide: localcool/references/package-artifacts.md
+name: desktop-appimage
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to build
+        required: false
+        default: main
+
+concurrency:
+  group: desktop-appimage
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: local-linux
+    timeout-minutes: 90
+    steps:
+      - name: Build and publish
+        env:
+          PACKAGE: hagicode-desktop
+          CLONE_TOKEN: ${{ github.token }}
+          PACKAGE_TOKEN: ${{ secrets.PACKAGE_TOKEN }}
+          # Packages go to the user newbe36524 (cleanup rule: newest 25 per package); the token belongs to
+          # that user. The repository owner here is an organization, which cannot log in.
+          OWNER: newbe36524
+          REPO: ${{ github.repository }}
+          RUN_NUMBER: ${{ github.run_number }}
+          REF: ${{ inputs.ref }}
+          CI: "true"
+          HAGICODE_EMBEDDED_DOTNET_PLATFORM: linux-x64
+        run: |
+          set -eu
+          nas="${GITEA_INSTANCE_URL:-http://192.168.50.148:30500}"
+          [ -n "$PACKAGE_TOKEN" ] || { echo "secret PACKAGE_TOKEN is empty"; exit 1; }
+
+          # Libraries the packaged Electron app needs for its smoke test (the runner image has the build tools).
+          if ! command -v xvfb-run >/dev/null; then
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends xvfb libgtk-3-0t64 libnss3 libasound2t64 libgbm1 \
+              libxss1 libxtst6 libxkbcommon0 libdrm2 libatk-bridge2.0-0t64 libcups2t64 >/dev/null
+          fi
+
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          cd "$work"
+          export PATH="$work/tools/node_modules/.bin:$PATH"
+          git clone -q "http://x-access-token:${CLONE_TOKEN}@${nas#http://}/${REPO}.git" src
+          cd src
+          git checkout -q "${REF:-main}"
+          sha=$(git rev-parse HEAD)
+          # Use the pnpm the repository pins (packageManager), not the one above.
+          pnpm_version=$(node -p "(require('./package.json').packageManager||'pnpm@12.16.1').split('@')[1].split('+')[0]")
+          npm install --prefix "$work/tools" "pnpm@${pnpm_version}" >/dev/null
+          pnpm -v
+          echo "building ${sha}"
+
+          # The build calls hagiscript; install it next to pnpm, outside the checkout.
+          npm install --prefix "$work/tools" @hagicode/hagiscript@latest >/dev/null
+          hagiscript --version
+
+          base=$(node -p "require('./package.json').version.split('-')[0]")
+          version="${base}-dev.${RUN_NUMBER}"
+          pnpm version "$version" --no-git-tag-version --no-git-checks >/dev/null
+          pnpm install --frozen-lockfile
+          python3 -m venv "$work/venv"
+          "$work/venv/bin/pip" install -q -r requirements.lock.txt
+          export PATH="$work/venv/bin:$PATH"
+
+          xvfb-run -a ./build.sh --target Build -- --platform linux --target AppImage
+
+          file=$(ls pkg/*.AppImage | head -n 1)
+          [ -s "$file" ] || { echo "no AppImage in pkg/"; ls -la pkg | head -20; exit 1; }
+          name=$(basename "$file")
+          cp "$file" "$work/$name"
+          cd "$work"
+          sha256sum "$name" > SHA256SUMS
+          cat SHA256SUMS
+          ls -l "$name"
+
+          base_url="${nas}/api/packages/${OWNER}/generic/${PACKAGE}/${version}"
+          for f in "$name" SHA256SUMS; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X PUT \
+              --user "${OWNER}:${PACKAGE_TOKEN}" --upload-file "$f" "${base_url}/${f}")
+            echo "PUT ${f}: HTTP ${code}"
+            [ "$code" = 201 ] || { echo "upload failed (401/403: PACKAGE_TOKEN missing or wrong scope; 409: file exists)"; exit 1; }
+          done
+
+          # Download back anonymously and compare the checksum.
+          curl -fsS "${base_url}/${name}" | sha256sum | cut -d' ' -f1 > got.txt
+          cut -d' ' -f1 SHA256SUMS | diff - got.txt && echo "round trip ok: ${base_url}"
