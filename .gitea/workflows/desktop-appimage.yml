@@ -84,7 +84,16 @@ jobs:
 
           # Node resolves hosts IPv4-first: the container has no working IPv6 and the runtime download failed once without it.
           export NODE_OPTIONS="--dns-result-order=ipv4first"
-          xvfb-run -a ./build.sh --target Build -- --platform linux --target AppImage
+          # The Electron and runtime downloads reach GitHub and Microsoft through a Wi-Fi uplink that now and
+          # then answers "no route to host" for one address; keep downloads cached and retry the build.
+          export ELECTRON_CACHE=/cache/electron
+          mkdir -p "$ELECTRON_CACHE"
+          ok=0
+          for attempt in 1 2 3; do
+            if xvfb-run -a ./build.sh --target Build -- --platform linux --target AppImage; then ok=1; break; fi
+            echo "build attempt ${attempt} failed"; sleep 15
+          done
+          test "$ok" = 1
 
           file=$(ls pkg/*.AppImage | head -n 1)
           [ -s "$file" ] || { echo "no AppImage in pkg/"; ls -la pkg | head -20; exit 1; }
