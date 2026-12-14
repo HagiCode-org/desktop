@@ -69,13 +69,15 @@ jobs:
           echo "building ${sha}"
 
           # The build calls hagiscript; install it next to pnpm, outside the checkout.
-          npm install --prefix "$work/tools" @hagicode/hagiscript@latest >/dev/null
+          # The intranet Nexus npm proxy serves some metadata but 404s on some tarballs (7zip-bin), so
+          # these two installs go to the public registry.
+          npm_config_registry=https://registry.npmjs.org/ npm install --prefix "$work/tools" @hagicode/hagiscript@latest >/dev/null
           hagiscript --version
 
           base=$(node -p "require('./package.json').version.split('-')[0]")
           version="${base}-dev.${RUN_NUMBER}"
           pnpm version "$version" --no-git-tag-version --no-git-checks >/dev/null
-          pnpm install --frozen-lockfile
+          npm_config_registry=https://registry.npmjs.org/ pnpm install --frozen-lockfile
           python3 -m venv "$work/venv"
           "$work/venv/bin/pip" install -q -r requirements.lock.txt
           export PATH="$work/venv/bin:$PATH"
