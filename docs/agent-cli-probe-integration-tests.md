@@ -70,7 +70,7 @@ The expected-location matcher is lexical. It expands `$HOME`, `%USERPROFILE%`, `
 
 2. If the CLI is new to the catalog, add its id to `catalogCliIds` as well. The coverage guard fails until this is done, and it names the CLI.
 3. For a method that cannot run on a hosted runner, add an entry to `exclusions` with a non-empty `reason` and a `source`. Exclusions are never silent.
-4. Managed npm cases take their install command from `src/shared/npm-managed-packages.ts`, so a version pin change there is picked up without editing the registry.
+4. Managed npm cases take their install command from the Server package's `agent-cli-metadata.json` (read from `HAGICODE_SERVER_PACKAGE_ROOT`) through `src/shared/npm-managed-packages.ts`, so a version change in the Server metadata is picked up without editing the registry. Desktop holds no Agent CLI version pins.
 5. Run `pnpm run probe:agent-cli:plan --dry-run` and `node --test scripts/__tests__/agent-cli-probe-harness.test.mjs`.
 
 ### `knownIssue`
