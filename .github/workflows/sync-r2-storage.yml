@@ -55,8 +55,6 @@ on:
 permissions:
   contents: write
 
-env:
-
 jobs:
   plan:
     name: Plan R2 Upload Shards

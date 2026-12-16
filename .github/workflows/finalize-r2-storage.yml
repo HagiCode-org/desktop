@@ -9,8 +9,6 @@ on:
 permissions:
   contents: write
 
-env:
-
 jobs:
   finalize:
     name: Finalize R2 Storage Sync
