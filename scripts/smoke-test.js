@@ -20,7 +20,6 @@ import {
   resolvePinnedRuntimeTarget,
 } from './embedded-runtime-config.js'
 import { resolveStagedDesktopRuntimeComponentRoot } from './desktop-runtime-layout.js'
-import { assertGlobalHagiscriptAvailable } from './global-hagiscript.js'
 import { findDesktopManagedNodePm2Assets, resolvePackagedRuntimeRootFromDotnetRoot } from './desktop-managed-runtime-assets.js'
 
 const args = process.argv.slice(2)
@@ -37,13 +36,6 @@ const packagedRuntimeRoot = resolveExistingPackagedRuntimeRoot(packagedRuntimeCa
 const requiresExecutableDotnetHost = !runtimePlatform.startsWith('win-')
 const packagedSteamWrapperPath = resolvePackagedSteamWrapperPath()
 const packagedSteamSandboxPath = resolvePackagedSteamSandboxPath()
-const globalHagiscriptVersion = (() => {
-  try {
-    return assertGlobalHagiscriptAvailable()
-  } catch (error) {
-    return error instanceof Error ? error.message : String(error)
-  }
-})()
 const msixAssetDir = path.join(process.cwd(), 'resources', 'msix')
 const requiredMsixAssets = [
   { fileName: 'StoreLogo.png', width: 50, height: 50 },
@@ -547,10 +539,6 @@ test('desktop build workflow uses reusable ZIP-aware packaging workflows and spl
   assert(reusableUnixContent.includes('Summarize Linux artifacts'), 'reusable Unix workflow reports Linux ZIP diagnostics')
   assert(reusableUnixContent.includes('Upload Linux release bundle'), 'reusable Unix workflow uploads a Linux release bundle for later publication')
   assert(!reusableUnixContent.includes('pkg/*.deb'), 'reusable Unix workflow no longer references deb artifacts')
-})
-
-test('global hagiscript prerequisite is available', () => {
-  assert(!globalHagiscriptVersion.includes('required') && !globalHagiscriptVersion.includes('missing'), `global hagiscript prerequisite resolved (${globalHagiscriptVersion})`)
 })
 
 test('R2 sync build entry uses python invoke runtime', () => {

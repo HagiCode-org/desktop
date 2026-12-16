@@ -25,7 +25,6 @@ permissions:
 
 env:
   NODE_VERSION: "24"
-  HAGISCRIPT_VERSION: "latest"
   ELECTRON_CACHE: ${{ github.workspace }}/.cache/electron
   AZURE_SIGNING_PAUSED: "true"
 
@@ -182,18 +181,6 @@ jobs:
 
       - name: Install build Python dependencies
         run: python -m pip install -r requirements.lock.txt
-
-      - name: Install global hagiscript
-        shell: bash
-        run: |
-          export PNPM_HOME="$RUNNER_TEMP/pnpm-global"
-          mkdir -p "$PNPM_HOME/bin"
-          if command -v cygpath >/dev/null 2>&1; then home_posix="$(cygpath -u "$PNPM_HOME")"; else home_posix="$PNPM_HOME"; fi
-          export PATH="$home_posix:$home_posix/bin:$PATH"
-          pnpm add --global "@hagicode/hagiscript@${HAGISCRIPT_VERSION}"
-          echo "$(pnpm bin --global)" >> "$GITHUB_PATH"
-          hash -r
-          hagiscript --version
 
       - name: Cache build downloads
         uses: actions/cache@v4

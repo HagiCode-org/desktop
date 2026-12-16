@@ -47,7 +47,7 @@ pnpm run build:linux
 - `src/ipc/handlers/`, `src/services/`: IPC handlers and preset loading/caching services
 - `scripts/`: packaging, runtime preparation, and verification helpers
 - `config/`, `native/StorePurchaseAddon/`: release/store packaging config and the Windows Store native addon
-- `resources/manifest.yml`: Desktop hagiscript runtime manifest (managed .NET runtime pin); `schemas/`: JSON schemas (e.g. `index.schema.json`)
+- `resources/manifest.yml`: Desktop runtime manifest (managed .NET runtime pin, read by `scripts/prepare-embedded-runtime.js` and the main process); `schemas/`: JSON schemas (e.g. `index.schema.json`)
 - `build.sh`, `build.ps1`, `build.cmd`, `pybuild/`, `pyproject.toml`: Python Invoke build entry (`python -m pybuild.entry <Setup|Build|GenerateR2UploadPlan|GenerateR2Index|PublishToR2>`); `smoke-test` asserts the wrappers dispatch to it
 - `docs/`: development, i18n, telemetry, npm management, agent CLI probe, artifact signing, R2 storage sync, channel testing, macOS native-library troubleshooting, Microsoft Store rating prompt, and sharing acceleration guides (plus `docs/release-notes/`)
 - `PRODUCT.md`, `DESIGN.md`: product and design context for UI work
@@ -78,4 +78,4 @@ pnpm run build:linux
 - A local registry mirror belongs in `~/.npmrc` only. Never commit a `registry=` line or a mirror URL; `pnpm run check:registry` (also run in CI) fails on any non-`registry.npmjs.org` `tarball` in the lockfile and on mirror hosts in tracked files.
 - Undeclared imports fail under pnpm's strict layout: declare the package instead of hoisting it.
 - Desktop-specific: `pnpm-workspace.yaml` sets `nodeLinker: hoisted` because Electron Forge refuses to package under pnpm's isolated layout; it also keeps `asar`/`prune` walking a flat `node_modules`. Approvals: `fs-xattr` and `macos-alias` (macOS-only DMG native addons) are allowed to build; `core-js` (banner only) and `fsevents` are denied. Electron has no install script in this lockfile.
-- `scripts/` that manage the end-user runtime (`prepare-embedded-runtime.js`, `generate-managed-npm-packages.js`, `global-hagiscript.js`, `agent-cli-probe/`) deliberately keep calling `npm`: they install or probe npm packages for end users, not this repository's dependencies.
+- `scripts/` that manage the end-user runtime (`prepare-embedded-runtime.js`, `generate-managed-npm-packages.js`, `agent-cli-probe/`) deliberately keep calling `npm`: they install or probe npm packages for end users, not this repository's dependencies.

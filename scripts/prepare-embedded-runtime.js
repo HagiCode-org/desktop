@@ -14,42 +14,23 @@ import {
   resolvePinnedRuntimeTarget,
 } from './embedded-runtime-config.js'
 import { resolveStagedDesktopRuntimeComponentRoot, resolveStagedDesktopRuntimeProgramHome } from './desktop-runtime-layout.js'
-import { updateDesktopRuntimeComponents, isManagedDesktopRuntimeComponentExecution, resolveManagedDesktopRuntimeComponentRoot } from './desktop-runtime-hagiscript.js'
 import { retryAsync } from './retry-async.js'
 
 const runtimePlatform = process.env.HAGICODE_EMBEDDED_DOTNET_PLATFORM || detectRuntimePlatform()
 const runtimeConfig = readPinnedRuntimeConfig()
 const runtimeTarget = resolvePinnedRuntimeTarget(runtimePlatform, runtimeConfig)
 const dotnetExecutableName = getDotnetExecutableName(runtimePlatform)
-const managedExecution = isManagedDesktopRuntimeComponentExecution()
-const managedComponentRoot = managedExecution ? resolveManagedDesktopRuntimeComponentRoot() : null
-const stagedRuntimeRoot = managedComponentRoot
-  ? path.join(managedComponentRoot, 'current')
-  : resolveStagedDesktopRuntimeComponentRoot('dotnet', {
-      cwd: process.cwd(),
-      platform: runtimePlatform,
-    })
-const stageRoot = managedExecution ? path.resolve(stagedRuntimeRoot, '..', '..', '..', '..', '..') : resolveStagedDesktopRuntimeProgramHome(process.cwd())
+const stagedRuntimeRoot = resolveStagedDesktopRuntimeComponentRoot('dotnet', {
+  cwd: process.cwd(),
+  platform: runtimePlatform,
+})
+const stageRoot = resolveStagedDesktopRuntimeProgramHome(process.cwd())
 const downloadsRoot = path.join(process.cwd(), 'build', 'embedded-runtime', 'downloads')
 const overallStartedAt = Date.now()
 const forceRestage = process.env.HAGICODE_FORCE_EMBEDDED_RUNTIME_RESTAGE === '1'
 const metadataPath = path.join(stagedRuntimeRoot, EMBEDDED_RUNTIME_METADATA_FILE)
 
 const requiresExecutableDotnetHost = !runtimePlatform.startsWith('win-')
-
-if (!managedExecution) {
-  if (forceRestage) {
-    console.log('[embedded-runtime] Forced restage requested via HAGICODE_FORCE_EMBEDDED_RUNTIME_RESTAGE=1')
-  } else if (!fs.existsSync(stagedRuntimeRoot)) {
-    console.log(`[embedded-runtime] Existing staged runtime cannot be reused: runtime root is missing at ${stagedRuntimeRoot}`)
-  } else if (!fs.existsSync(metadataPath)) {
-    console.log(`[embedded-runtime] Existing staged runtime cannot be reused: runtime metadata is missing at ${metadataPath}`)
-  }
-  await updateDesktopRuntimeComponents(['dotnet'], {
-    force: forceRestage || !fs.existsSync(stagedRuntimeRoot) || !fs.existsSync(metadataPath),
-  })
-  process.exit(0)
-}
 
 main().catch((error) => {
   console.error('[embedded-runtime] Failed to install Desktop embedded runtime:', error instanceof Error ? error.stack || error.message : String(error))
@@ -58,6 +39,17 @@ main().catch((error) => {
 
 async function main() {
   ensureOfficialMicrosoftDownloadUrl(runtimeTarget.downloadUrl, runtimeConfig.source?.allowedDownloadHosts || [])
+  if (forceRestage) {
+    console.log('[embedded-runtime] Forced restage requested via HAGICODE_FORCE_EMBEDDED_RUNTIME_RESTAGE=1')
+  } else {
+    const reuseReason = findReusableStagedRuntime()
+    if (reuseReason.reusable) {
+      console.log(`[embedded-runtime] Reusing staged ASP.NET runtime ${runtimeConfig.releaseVersion} for ${runtimePlatform} at ${stagedRuntimeRoot}`)
+      return
+    }
+    console.log(`[embedded-runtime] Existing staged runtime cannot be reused: ${reuseReason.reason}`)
+  }
+
   console.log(`[embedded-runtime] Staging ASP.NET runtime ${runtimeConfig.releaseVersion} for ${runtimePlatform}`)
   console.log(`[embedded-runtime] Stage root: ${stagedRuntimeRoot}`)
   console.log(`[embedded-runtime] Downloads root: ${downloadsRoot}`)
@@ -143,6 +135,36 @@ async function ensureDotnetExecutable(runtimeRoot) {
   const currentMode = fs.statSync(dotnetPath).mode
   await chmod(dotnetPath, currentMode | 0o755)
   console.log(`[embedded-runtime] Ensured executable permissions for ${dotnetPath}`)
+}
+
+function findReusableStagedRuntime() {
+  if (!fs.existsSync(stagedRuntimeRoot)) {
+    return { reusable: false, reason: `runtime root is missing at ${stagedRuntimeRoot}` }
+  }
+  if (!fs.existsSync(metadataPath)) {
+    return { reusable: false, reason: `runtime metadata is missing at ${metadataPath}` }
+  }
+
+  let metadata
+  try {
+    metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'))
+  } catch (error) {
+    return { reusable: false, reason: `runtime metadata is unreadable (${error instanceof Error ? error.message : String(error)})` }
+  }
+  if (metadata?.platform !== runtimePlatform || metadata?.releaseVersion !== runtimeConfig.releaseVersion) {
+    return {
+      reusable: false,
+      reason: `staged ${metadata?.releaseVersion ?? 'unknown'} for ${metadata?.platform ?? 'unknown'} differs from pinned ${runtimeConfig.releaseVersion} for ${runtimePlatform}`,
+    }
+  }
+
+  try {
+    ensureExpectedPinnedVersions(validateRuntimeLayout(stagedRuntimeRoot))
+  } catch (error) {
+    return { reusable: false, reason: error instanceof Error ? error.message : String(error) }
+  }
+
+  return { reusable: true }
 }
 
 function listVersionDirectories(targetPath) {
@@ -262,7 +284,7 @@ function buildRuntimeMetadata(validation, archivePath) {
     netCoreVersion: validation.netCoreVersion,
     hostFxrVersion: validation.hostFxrVersion,
     stagedAt: new Date().toISOString(),
-    ownership: managedExecution ? 'desktop-direct-managed' : 'desktop-direct',
+    ownership: 'desktop-direct',
   }
 }
 

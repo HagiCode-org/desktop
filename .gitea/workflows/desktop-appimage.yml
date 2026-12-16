@@ -72,12 +72,6 @@ jobs:
           pnpm -v
           echo "building ${sha}"
 
-          # The build calls hagiscript; install it next to pnpm, outside the checkout.
-          # The intranet Nexus npm proxy serves some metadata but 404s on some tarballs (7zip-bin), so
-          # these two installs go to the public registry.
-          npm_config_registry=https://registry.npmjs.org/ npm install --prefix "$work/tools" @hagicode/hagiscript@latest >/dev/null
-          hagiscript --version
-
           latest=$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 | sed 's/^v//' || true)
           if [ -n "$latest" ]; then base=$(echo "$latest" | awk -F. '{printf "%d.%d.%d", $1, $2, $3 + 1}'); else base=$(node -p "require('./package.json').version.split('-')[0]"); fi
           echo "latest release ${latest:-none}, dev builds numbered from ${base}"

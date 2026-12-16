@@ -736,7 +736,7 @@ export class OnboardingManager {
       this.webServiceManager.setActiveVersion(versionId)
 
       // Preserve manifest-derived metadata for version reporting while the
-      // shared web service manager delegates actual launch ownership to hagiscript.
+      // shared web service manager owns the actual launch.
       const manifest = await manifestReader.readManifest(version.installedPath)
       if (manifest) {
         const entryPoint = manifestReader.parseEntryPoint(manifest)

@@ -231,10 +231,6 @@ async function validatePackagedAsar(unpackedRoot) {
     failures.push('app.asar is missing required bundled runtime manifest /resources/manifest.yml')
   }
 
-  if (!entries.some((entry) => entry.startsWith('/resources/hagiscript-runtime-scripts/'))) {
-    failures.push('app.asar is missing required resources/hagiscript-runtime-scripts payload')
-  }
-
   if (!entries.includes('/dist/main/bootstrap.js')) {
     failures.push('app.asar is missing required dist/main/bootstrap.js entry')
   }

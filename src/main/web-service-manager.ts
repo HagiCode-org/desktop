@@ -564,7 +564,7 @@ export class PCodeWebServiceManager {
    * base env (process env, console env, config env) and never prepends the managed npm bin directory, so a managed
    * copy cannot shadow the Server package's `bin/`.
    */
-  private buildHagiscriptServiceEnvironment(baseEnv: NodeJS.ProcessEnv | undefined): NodeJS.ProcessEnv {
+  private buildServiceEnvironment(baseEnv: NodeJS.ProcessEnv | undefined): NodeJS.ProcessEnv {
     return {
       ...this.config.env,
       ...baseEnv,
@@ -1283,7 +1283,7 @@ export class PCodeWebServiceManager {
 
       this.emitPhase(StartupPhase.CheckingDependencies, 'Preparing the managed .NET runtime and service environment...')
       const prepared = await this.prepareServiceEnvironment()
-      const serviceEnv = this.buildHagiscriptServiceEnvironment(prepared.mergedEnv)
+      const serviceEnv = this.buildServiceEnvironment(prepared.mergedEnv)
       this.lastResolvedServiceEnv = serviceEnv
       this.appendStartupLogLine(`ASPNETCORE_URLS=${serviceEnv.ASPNETCORE_URLS}`)
       this.appendStartupLogLine(`ASPNETCORE_ENVIRONMENT=${serviceEnv.ASPNETCORE_ENVIRONMENT}`)

@@ -190,7 +190,7 @@ pnpm run build:all
 pnpm run build:prod
 ```
 
-Platform packaging commands (`build:linux`, `build:win`, `build:mac:x64`, `build:mac:arm64`) stage the Desktop .NET runtime inputs through hagiscript before `electron-forge`. Node/npm remains external.
+Platform packaging commands (`build:linux`, `build:win`, `build:mac:x64`, `build:mac:arm64`) stage the Desktop .NET runtime inputs with `scripts/prepare-embedded-runtime.js` before `electron-forge`. No global hagiscript install is required. Node/npm remains external.
 
 ### Running Smoke Tests
 
@@ -536,8 +536,8 @@ node scripts/prepare-embedded-runtime.js
 
 Behavior:
 
-1. Uses `resources/manifest.yml` directly as the Desktop hagiscript runtime manifest
-2. Invokes `hagiscript runtime install --from-manifest ... --runtime-root resources`
+1. Reads `resources/manifest.yml` directly as the Desktop runtime manifest
+2. Downloads the pinned ASP.NET Core runtime archive itself (no hagiscript involved) and reuses an already staged runtime when its platform and release version match; set `HAGICODE_FORCE_EMBEDDED_RUNTIME_RESTAGE=1` to force a restage
 3. Uses the pinned Desktop runtime contract from `resources/manifest.yml` (`desktopExtensions.embeddedRuntime`)
 4. Stages the runtime into `resources/components/dotnet/runtime/<rid>/`
 5. Writes `.hagicode-runtime.json` and `.runtime-stage.json`
@@ -805,4 +805,4 @@ Run `corepack enable` once, then `pnpm install`. The repository pins pnpm in `pa
 - **Layout:** `pnpm-workspace.yaml` sets `nodeLinker: hoisted`. Electron Forge stops with "node-linker must be set to hoisted" under pnpm's default layout, and its `asar`/`prune` packaging walks a flat `node_modules`. A packaged `linux-unpacked` build was compared against the npm build: the same set of runtime and native packages, the same unpacked files, and `package:smoke-test` passes (88 checks).
 - **Build-script approvals** (`allowBuilds`): `fs-xattr` and `macos-alias` build on macOS only (DMG maker); `core-js` and `fsevents` are denied; Electron has no install script in the lockfile.
 - **Mirror:** configure a local registry mirror in `~/.npmrc` only. `pnpm run check:registry` fails if the lockfile or a tracked file names anything but `registry.npmjs.org`.
-- `scripts/prepare-embedded-runtime.js`, `scripts/generate-managed-npm-packages.js`, `scripts/global-hagiscript.js` and `scripts/agent-cli-probe/` still use `npm` on purpose: they manage the end-user runtime or install npm packages for probing.
+- `scripts/prepare-embedded-runtime.js`, `scripts/generate-managed-npm-packages.js` and `scripts/agent-cli-probe/` still use `npm` on purpose: they manage the end-user runtime or install npm packages for probing.
