@@ -14,7 +14,7 @@ export default defineConfig(() => {
       semi: false,
       singleQuote: true,
       printWidth: 200,
-      ignorePatterns: ['**/*.md', '**/*.json', '**/*.toml', '**/*.jsonc', '**/*.html', '**/*.yaml', '**/*.yml', 'pnpm-lock.yaml', 'src/shared/generated/**'],
+      ignorePatterns: ['**/*.md', '**/*.json', '**/*.toml', '**/*.jsonc', '**/*.html', '**/*.yaml', '**/*.yml', 'pnpm-lock.yaml'],
     },
     lint: {
       jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],

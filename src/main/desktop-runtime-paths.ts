@@ -43,9 +43,6 @@ export interface DesktopRuntimeManifest {
     }
   >
   services: Record<DesktopRuntimeServiceId, { dataRelativePath: string }>
-  npmSync?: {
-    packages: Record<string, { version: string; target?: string }>
-  }
 }
 
 export interface ResolveDesktopRuntimeProgramHomeOptions {

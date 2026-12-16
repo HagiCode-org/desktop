@@ -86,12 +86,6 @@ phases:
       - dotnet/runtime/osx-arm64
       - dotnet/runtime/win-x64
 
-npmSync:
-  # The Agent CLIs, OpenSpec, Skills and the HAGI CLI are no longer pinned here: their versions,
-  # install specs and installers come from agent-cli-metadata.json in the installed Server package.
-  # Add a package here only if it is outside that scope (see scripts/generate-managed-npm-packages.js).
-  packages: {}
-
 desktopExtensions:
   distribution:
     programHomes:

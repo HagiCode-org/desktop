@@ -13,7 +13,6 @@ export interface RuntimeManifestStore {
   paths?: unknown
   components?: unknown
   phases?: unknown
-  npmSync?: unknown
   desktopExtensions?: Record<string, unknown>
   [key: string]: unknown
 }
@@ -204,7 +203,6 @@ function synthesizeDesktopRuntimeSection(manifest: RuntimeManifestStore): Record
       },
     },
     services: {},
-    npmSync: asRecord(manifest.npmSync) ?? undefined,
   }
 }
 

@@ -11,7 +11,6 @@ import type {
   DependencyReadinessPackageSummary,
   DependencyReadinessSummary,
 } from '../types/dependency-management.js'
-import { runtimeManagedPackageManifestPackages, type RuntimeManagedPackageManifestEntry } from './generated/managed-package-manifest.js'
 
 /**
  * Desktop presentation data for the managed npm packages.
@@ -151,35 +150,11 @@ const staticManagedNpmPackages = [
   },
 ] as const satisfies readonly ManagedNpmPackageStaticDefinition[]
 
-function buildInstallSpecFromManifest(packageName: string, override: RuntimeManagedPackageManifestEntry): string {
-  const target = override.target?.trim()
-  if (!target) {
-    return packageName
-  }
-
-  if (target.startsWith('@') || /[@/:]/.test(target)) {
-    return target
-  }
-
-  return `${packageName}@${target}`
-}
-
-function applyRuntimeManagedPackageOverride(definition: ManagedNpmPackageStaticDefinition): ManagedNpmPackageDefinition {
-  const override = runtimeManagedPackageManifestPackages[definition.packageName]
-  const base: ManagedNpmPackageDefinition = {
+function buildStaticDefinition(definition: ManagedNpmPackageStaticDefinition): ManagedNpmPackageDefinition {
+  return {
     ...definition,
     installSpec: definition.installSpec,
     requirementsAvailable: true,
-  }
-  if (!override) {
-    return base
-  }
-
-  return {
-    ...base,
-    installSpec: buildInstallSpecFromManifest(definition.packageName, override),
-    installArgs: override.installArgs,
-    requiredVersionRange: override.version,
   }
 }
 
@@ -265,7 +240,7 @@ function buildScopedDefinition(presentation: ManagedNpmPackagePresentation, requ
  */
 export function buildManagedNpmPackageDefinitions(requirements: AgentCliMetadataReadResult): readonly ManagedNpmPackageDefinition[] {
   const scoped = managedNpmPackagePresentations.map((presentation) => buildScopedDefinition(presentation, requirements))
-  const staticDefinitions = staticManagedNpmPackages.map((definition) => applyRuntimeManagedPackageOverride(definition as ManagedNpmPackageStaticDefinition))
+  const staticDefinitions = staticManagedNpmPackages.map((definition) => buildStaticDefinition(definition as ManagedNpmPackageStaticDefinition))
   return [...scoped, ...staticDefinitions]
 }
 

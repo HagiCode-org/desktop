@@ -14,7 +14,6 @@ on:
       - "scripts/agent-cli-probe/**"
       - "scripts/__tests__/agent-cli-probe-*.mjs"
       - "src/main/__tests__/agent-cli-probe*.ts"
-      - "scripts/generate-managed-npm-packages.js"
       - ".github/workflows/agent-cli-probe-integration.yml"
   push:
     branches:
@@ -28,7 +27,6 @@ on:
       - "scripts/agent-cli-probe/**"
       - "scripts/__tests__/agent-cli-probe-*.mjs"
       - "src/main/__tests__/agent-cli-probe*.ts"
-      - "scripts/generate-managed-npm-packages.js"
       - ".github/workflows/agent-cli-probe-integration.yml"
   schedule:
     - cron: "17 3 * * 1"
@@ -96,9 +94,6 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --prod --ignore-scripts
-
-      - name: Prepare managed npm package definitions
-        run: pnpm run prepare:managed-npm-packages
 
       - name: Harness unit tests
         run: node --test scripts/__tests__/agent-cli-probe-harness.test.mjs scripts/__tests__/agent-cli-probe-workflow.test.mjs
@@ -189,7 +184,6 @@ jobs:
         id: deps
         run: |
           pnpm install --frozen-lockfile --prod --ignore-scripts
-          pnpm run prepare:managed-npm-packages
 
       - name: control
         id: control

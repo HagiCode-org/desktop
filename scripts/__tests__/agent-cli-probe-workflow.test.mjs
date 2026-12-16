@@ -17,7 +17,6 @@ const REQUIRED_PATH_FILTERS = [
   'src/shared/npm-managed-packages.ts',
   'src/types/agent-cli-catalog.ts',
   'scripts/agent-cli-probe/**',
-  'scripts/generate-managed-npm-packages.js',
   '.github/workflows/agent-cli-probe-integration.yml',
 ]
 

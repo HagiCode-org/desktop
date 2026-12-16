@@ -3,7 +3,6 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { describe, it } from 'node:test'
 import { desktopAgentCliCatalog } from '../agent-cli-catalog.js'
-import { runtimeManagedPackageManifestPackages } from '../generated/managed-package-manifest.js'
 import { buildManagedNpmPackageDefinitions, findManagedNpmPackage, getSupportedSelectedAgentCliPackageIds, isManagedNpmPackageId, isNpmInstallableAgentCliPackageId } from '../npm-managed-packages.js'
 import { readyAgentCliRequirements } from './agent-cli-metadata.fixture.js'
 
@@ -33,14 +32,13 @@ describe('retired Gemini CLI', () => {
     )
   })
 
-  it('agrees across the catalog, package definitions and the generated runtime manifest', () => {
+  it('agrees across the catalog and the package definitions', () => {
     assert.equal(findManagedNpmPackage(managedNpmPackages, 'gemini'), null)
     assert.equal(isManagedNpmPackageId('gemini'), false)
     assert.equal(
       managedNpmPackages.some((definition) => definition.packageName === '@google/gemini-cli'),
       false,
     )
-    assert.equal(runtimeManagedPackageManifestPackages['@google/gemini-cli'], undefined)
   })
 
   it('ignores a persisted gemini id without throwing', () => {

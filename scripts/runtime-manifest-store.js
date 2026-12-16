@@ -222,7 +222,6 @@ function synthesizeDesktopRuntimeSection(manifest) {
       },
     },
     services: {},
-    npmSync: asRecord(manifest.npmSync) || undefined,
   }
 }
 
