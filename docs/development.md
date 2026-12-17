@@ -805,4 +805,4 @@ Run `corepack enable` once, then `pnpm install`. The repository pins pnpm in `pa
 - **Layout:** `pnpm-workspace.yaml` sets `nodeLinker: hoisted`. Electron Forge stops with "node-linker must be set to hoisted" under pnpm's default layout, and its `asar`/`prune` packaging walks a flat `node_modules`. A packaged `linux-unpacked` build was compared against the npm build: the same set of runtime and native packages, the same unpacked files, and `package:smoke-test` passes (88 checks).
 - **Build-script approvals** (`allowBuilds`): `fs-xattr` and `macos-alias` build on macOS only (DMG maker); `core-js` and `fsevents` are denied; Electron has no install script in the lockfile.
 - **Mirror:** configure a local registry mirror in `~/.npmrc` only. `pnpm run check:registry` fails if the lockfile or a tracked file names anything but `registry.npmjs.org`.
-- `scripts/prepare-embedded-runtime.js` and `scripts/agent-cli-probe/` still use `npm` on purpose: they manage the end-user runtime or install npm packages for probing.
+- `scripts/prepare-embedded-runtime.js` still uses `npm` on purpose: it manages the end-user runtime.

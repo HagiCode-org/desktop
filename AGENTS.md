@@ -24,7 +24,6 @@ pnpm run smoke-test
 pnpm run package:smoke-test   # smoke test against a packaged build (requires the embedded runtime)
 pnpm run test:source <test files>
 pnpm run test:main:non-interactive
-pnpm run test:agent-cli-probe
 pnpm run verify:libs          # native library verification
 pnpm run check:telemetry-bundle
 pnpm run i18n:check
@@ -78,4 +77,4 @@ pnpm run build:linux
 - A local registry mirror belongs in `~/.npmrc` only. Never commit a `registry=` line or a mirror URL; `pnpm run check:registry` (also run in CI) fails on any non-`registry.npmjs.org` `tarball` in the lockfile and on mirror hosts in tracked files.
 - Undeclared imports fail under pnpm's strict layout: declare the package instead of hoisting it.
 - Desktop-specific: `pnpm-workspace.yaml` sets `nodeLinker: hoisted` because Electron Forge refuses to package under pnpm's isolated layout; it also keeps `asar`/`prune` walking a flat `node_modules`. Approvals: `fs-xattr` and `macos-alias` (macOS-only DMG native addons) are allowed to build; `core-js` (banner only) and `fsevents` are denied. Electron has no install script in this lockfile.
-- `scripts/` that manage the end-user runtime (`prepare-embedded-runtime.js`, `agent-cli-probe/`) deliberately keep calling `npm`: they install or probe npm packages for end users, not this repository's dependencies.
+- `scripts/prepare-embedded-runtime.js` deliberately keeps calling `npm`: it installs npm packages for end users, not this repository's dependencies.
