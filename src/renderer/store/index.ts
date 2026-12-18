@@ -12,7 +12,6 @@ import settingsReducer, { setNotificationClicked, setNotificationShown } from '.
 import subscriptionReducer, { loadSubscriptionSnapshot, verifySubscriptionStartup, setSubscriptionSnapshotFromEvent } from './slices/subscriptionSlice'
 import turboEngineLicenseReducer, { loadTurboEngineLicenseSnapshot, verifyTurboEngineLicenseStartup, setTurboEngineLicenseSnapshotFromEvent } from './slices/turboEngineLicenseSlice'
 import msstoreDonationItemReducer, { loadMsstoreDonationItemState, setMsstoreDonationItemState } from './slices/msstoreDonationItemSlice'
-import homePromoteReducer from './slices/homePromoteSlice'
 import versionUpdateReducer, { fetchVersionAutoUpdateSettings, fetchVersionUpdateSnapshot, setVersionUpdateSnapshotFromEvent } from './slices/versionUpdateSlice'
 import listenerMiddleware from './listenerMiddleware'
 import { registerTelemetryListeners } from './telemetryListeners'
@@ -62,7 +61,6 @@ export const store = configureStore({
     subscription: subscriptionReducer,
     turboEngineLicense: turboEngineLicenseReducer,
     msstoreDonationItem: msstoreDonationItemReducer,
-    homePromote: homePromoteReducer,
     versionUpdate: versionUpdateReducer,
   },
   middleware: (getDefaultMiddleware) =>

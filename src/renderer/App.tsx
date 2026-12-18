@@ -32,7 +32,6 @@ import type { DesktopBootstrapSnapshot } from '../types/bootstrap'
 import type { LogDirectoryOpenResult } from '../types/log-directory'
 import type { SubscriptionBridge } from '../types/subscription'
 import type { TurboEngineLicenseBridge } from '../types/turboengine-license'
-import type { PromoteBridge } from '../types/promote'
 import { trackEvent } from './telemetry'
 import { useSidebarLayout } from './hooks/useSidebarLayout'
 
@@ -86,7 +85,6 @@ declare global {
       getDistributionModeState: () => Promise<DistributionModeState>
       getMsstoreRatingPromptState: () => Promise<{ installDate?: string }>
       msstoreDonationItem?: MsstoreDonationItemBridge
-      promote?: PromoteBridge
       showWindow: () => Promise<void>
       hideWindow: () => Promise<void>
       onServerStatusChange: (callback: (status: 'running' | 'stopped' | 'error') => void) => void

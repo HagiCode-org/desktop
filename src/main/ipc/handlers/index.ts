@@ -46,8 +46,6 @@ export { registerDebugOptionsHandlers } from './debugOptionsHandlers.js'
 // Runtime data path handlers
 export { registerRuntimeDataPathHandlers } from './runtimeDataPathHandlers.js'
 
-// Promote handlers
-export { registerPromoteHandlers } from './promoteHandlers.js'
 
 // View handlers
 export { registerViewHandlers, initViewHandlers } from './viewHandlers.js'

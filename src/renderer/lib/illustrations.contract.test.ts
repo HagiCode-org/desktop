@@ -18,7 +18,7 @@ async function listAvif(dir: string): Promise<string[]> {
 describe('desktop illustrations', () => {
   it('ships only AVIF files, each small, and a small total', async () => {
     const files = await listAvif(illustrationsDir)
-    assert.equal(files.length, 14)
+    assert.equal(files.length, 11)
 
     let total = 0
     for (const file of files) {
@@ -49,14 +49,14 @@ describe('desktop illustrations', () => {
       if (!source.includes('@/assets/illustrations')) continue
       used.push(relative)
       const tags = source.match(/<img\b[\s\S]*?\/>/g) ?? []
-      const picture = tags.filter((tag) => /_IMAGES|PROMOTE_FALLBACK_COVERS/.test(tag))
+      const picture = tags.filter((tag) => /_IMAGES/.test(tag))
       assert.ok(picture.length > 0, `${relative} imports illustrations but renders none`)
       for (const tag of picture) {
         assert.match(tag, /alt=""/, `${relative}: an illustration needs alt=""`)
         assert.match(tag, /aria-hidden="true"/, `${relative}: an illustration needs aria-hidden`)
       }
     }
-    assert.equal(used.length, 10)
+    assert.equal(used.length, 9)
   })
 
   it('no longer uses emoji or glyph characters as pictures in the covered components', async () => {

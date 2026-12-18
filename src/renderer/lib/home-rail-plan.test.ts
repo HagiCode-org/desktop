@@ -50,42 +50,29 @@ describe('resolveHomeEntitlementTier', () => {
 })
 
 describe('planHomeRail', () => {
-  const withHighlights = { hasHighlights: true }
-  const withoutHighlights = { hasHighlights: false }
-
-  it('guides free users: purchase beside the operations, Highlights and rating below', () => {
-    const plan = planHomeRail('free', withHighlights)
+  it('guides free users: purchase beside the operations, rating below', () => {
+    const plan = planHomeRail('free')
     assert.deepEqual(plan.side, ['offer', 'donation'])
-    assert.deepEqual(plan.band, ['highlights', 'rating'])
+    assert.deepEqual(plan.band, ['rating'])
     assert.equal(plan.offerCompact, false)
   })
 
-  it('serves paid users: no purchase panel in the rail, a one-line license row under Highlights', () => {
-    const plan = planHomeRail('paid', withHighlights)
+  it('serves paid users: no purchase panel in the rail, a one-line license row below', () => {
+    const plan = planHomeRail('paid')
     assert.deepEqual(plan.side, ['donation'])
-    assert.deepEqual(plan.band, ['highlights', 'offer', 'rating'])
+    assert.deepEqual(plan.band, ['offer', 'rating'])
     assert.equal(plan.offerCompact, true)
   })
 
   it('shows no commerce slot while the tier is unknown', () => {
-    const plan = planHomeRail('unknown', withHighlights)
-    assert.deepEqual(plan.side, [])
-    assert.deepEqual(plan.band, ['highlights'])
-  })
-
-  it('drops Highlights when there is nothing to show, without leaving gaps', () => {
-    assert.deepEqual(planHomeRail('free', withoutHighlights).band, ['rating'])
-    assert.deepEqual(planHomeRail('paid', withoutHighlights).band, ['offer', 'rating'])
-    assert.deepEqual(planHomeRail('unknown', withoutHighlights), { side: [], band: [], offerCompact: false })
+    assert.deepEqual(planHomeRail('unknown'), { side: [], band: [], offerCompact: false })
   })
 
   it('places every slot at most once', () => {
     for (const tier of ['free', 'paid', 'unknown'] as const) {
-      for (const options of [withHighlights, withoutHighlights]) {
-        const plan = planHomeRail(tier, options)
-        const slots = [...plan.side, ...plan.band]
-        assert.equal(new Set(slots).size, slots.length)
-      }
+      const plan = planHomeRail(tier)
+      const slots = [...plan.side, ...plan.band]
+      assert.equal(new Set(slots).size, slots.length)
     }
   })
 })

@@ -5,7 +5,6 @@ import { useNavigate } from '../hooks/useNavigate'
 import { useHomeEntitlementTier } from '../hooks/useHomeEntitlementTier'
 import { shortBuildCommit, useDesktopBuildInfo } from '../hooks/useDesktopBuildInfo'
 import { planHomeRail, type HomeRailSlot } from '../lib/home-rail-plan'
-import { selectHomePromoteItems } from '../store/slices/homePromoteSlice'
 import { Package, FolderOpen, Globe, Monitor, LoaderCircle, BellRing, ArrowRight, type LucideIcon } from 'lucide-react'
 import { useSelector, useDispatch } from 'react-redux'
 import { toast } from 'sonner'
@@ -13,7 +12,6 @@ import WebServiceStatusCard from './WebServiceStatusCard'
 import HomeStoreOfferPanel from './HomeStoreOfferPanel'
 import HomeStoreRatingPrompt from './HomeStoreRatingPrompt'
 import HomeStoreDonationItem from './HomeStoreDonationItem'
-import HomePromotePanel from './HomePromotePanel'
 import { PageShell } from './ui/page-shell'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
@@ -423,10 +421,8 @@ export default function SystemManagementView({ distributionState = createDefault
 
   const entitlementTier = useHomeEntitlementTier()
   const buildInfo = useDesktopBuildInfo()
-  const hasHighlights = useSelector((state: RootState) => selectHomePromoteItems(state).length > 0)
-  const railPlan = planHomeRail(entitlementTier, { hasHighlights })
+  const railPlan = planHomeRail(entitlementTier)
   const railSlots: Record<HomeRailSlot, ReactNode> = {
-    highlights: <HomePromotePanel />,
     offer: <HomeStoreOfferPanel isWindowsStoreRuntime={distributionState.winStoreMode} compact={railPlan.offerCompact} />,
     donation: <HomeStoreDonationItem isWindowsStoreRuntime={distributionState.winStoreMode} />,
     rating: <HomeStoreRatingPrompt />,
@@ -594,7 +590,7 @@ export default function SystemManagementView({ distributionState = createDefault
         {/*
         Priority tiers (see lib/home-rail-plan). Daily operations (service, version, logs) own
         the main column. A side rail beside it holds only the heavy commerce cards, so the two
-        columns stay close in height; Highlights and the quieter asks sit in a full-width band
+        columns stay close in height; the quieter asks sit in a full-width band
         below. Free users get the purchase panel in the rail, paid users get the full width and
         a one-line license row. In a narrow window the order is the same: operations, rail, band.
         The rail drops out entirely when it has nothing to show.

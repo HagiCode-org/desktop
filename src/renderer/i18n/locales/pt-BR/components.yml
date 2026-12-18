@@ -329,16 +329,6 @@ tray:
   openInBrowser: Abrir no navegador
   startService: Iniciar serviço
   stopService: Parar serviço
-homePromote:
-  title: Destaques do Hagicode
-  regionLabel: Destaques do Hagicode
-  previous: Anterior
-  next: Próximo
-  pause: Pausar rotação
-  resume: Retomar rotação
-  position: "{{current}}/{{total}}"
-  defaultCta: Saiba mais
-  openFailed: Não foi possível abrir o link
 serviceRegion:
   title: Região do serviço
   resetTitle: Testar novamente a seleção de região

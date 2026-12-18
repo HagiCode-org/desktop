@@ -239,12 +239,6 @@ export const TELEMETRY_EVENT_CATALOG = {
       region: enumProp(TELEMETRY_SERVICE_REGIONS),
     },
   },
-  promote_link_opened: {
-    sampling: 'session',
-    properties: {
-      source: enumProp(['home_promote']),
-    },
-  },
   store_rating_prompt_actioned: {
     sampling: 'session',
     properties: {

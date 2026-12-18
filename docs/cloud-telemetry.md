@@ -58,7 +58,6 @@ dependencies.
 | `language_changed` | session | `language`: `zh-CN`, `zh-Hant`, `en-US`, `ja-JP`, `ko-KR`, `de-DE`, `fr-FR`, `es-ES`, `pt-BR`, `ru-RU` | Listener on `changeLanguage` success |
 | `package_source_switched` | session | `sourceKind`: `local-folder`, `http-index` | Listener on `switchSource` success |
 | `service_region_changed` | session | `region`: `CN`, `INTERNATIONAL` | Listener on `setServiceRegion` success |
-| `promote_link_opened` | session | `source`: `home_promote` | `HomePromotePanel.tsx`, after the link opens |
 | `store_rating_prompt_actioned` | session | `action`: `rate` | `HomeStoreRatingPrompt.tsx`, after the store opens |
 | `donation_item_actioned` | session | `action`: `purchase`, `dismiss`; `tier` (optional): `coffee`, `dinner`, `candy` | `HomeStoreDonationItem.tsx`, purchase start and dismiss |
 
@@ -233,7 +232,7 @@ Behavior events never include:
 2. Perform each flow once: launch the app, switch views, complete onboarding
    (language, welcome, legal, download, complete), skip onboarding in a second
    run, start, stop, and restart the web service, install a version, change the
-   language, package source, and service region, open the promote link, use the
+   language, package source, and service region, use the
    rating prompt, and use a donation item.
 3. Relaunch after quitting normally and confirm `app_started.previousExit` is
    `normal`. Then end a launch without quitting (kill the process), relaunch, and

@@ -11,9 +11,6 @@ import stateDependencyMissing from './states/dependency-missing.avif'
 import onboardingWelcome from './onboarding/welcome.avif'
 import onboardingLanguage from './onboarding/language.avif'
 import onboardingLegal from './onboarding/legal.avif'
-import promoteDefault from './promote/highlight-default.avif'
-import promoteRelease from './promote/highlight-release.avif'
-import promoteCommunity from './promote/highlight-community.avif'
 import bannerSubscription from './banners/subscription.avif'
 import bannerTurboEngine from './banners/turboengine.avif'
 import bannerStoreOffer from './banners/store-offer.avif'
@@ -37,9 +34,6 @@ export const ONBOARDING_IMAGES = {
   language: onboardingLanguage,
   legal: onboardingLegal,
 } as const
-
-/** Covers for a home highlight that has no usable image of its own, 640 x 360. */
-export const PROMOTE_FALLBACK_COVERS: readonly string[] = [promoteDefault, promoteRelease, promoteCommunity]
 
 /** Page banners, 960 x 288. */
 export const BANNER_IMAGES = {

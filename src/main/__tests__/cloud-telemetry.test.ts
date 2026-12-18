@@ -208,7 +208,7 @@ describe('cloud telemetry', () => {
       const { manager, events } = await startManager({ config: { sampleRate }, random: () => draw })
       await manager.track('view_entered', { view: 'system', previousView: 'none' })
       await manager.track('language_changed', { language: 'zh-CN' })
-      await manager.track('promote_link_opened', { source: 'home_promote' })
+      await manager.track('store_rating_prompt_actioned', { action: 'rate' })
       assert.equal(events.length, delivered ? 3 : 0, `sampleRate=${sampleRate} draw=${draw}`)
     }
   })

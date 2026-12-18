@@ -27,8 +27,6 @@ import { manifestReader } from './manifest-reader.js'
 import { buildStartupFailurePayload } from './startup-failure-payload.js'
 import { applyElectronSandboxOverride, buildElectronSandboxOverrideLogContext, ELECTRON_SANDBOX_OVERRIDE_ENV_KEY } from './electron-sandbox-override.js'
 import { applySteamLinuxStartupCompatibility, buildSteamLinuxStartupCompatibilityLogContext, relaunchSteamLinuxOnHostIfNeeded } from './steam-linux-startup-compatibility.js'
-import { PromoteImageCache } from './promote-image-cache.js'
-import { PROMOTE_DOCUMENT_TIMEOUT_MS, PROMOTE_INDEX_ORIGIN, PromoteManager } from './promote-manager.js'
 import { openAboutWindow, openHagicodeInAppWindow, WIZARD_LAST_STEP_ABOUT_POPUP_MARKER_KEY } from './hagicode-url.js'
 import { isValidServiceUrl, openPreferredInterface } from './interface-opening-preference.js'
 import { installWebServicePackageWithAutoSwitch } from './install-web-service-package.js'
@@ -59,7 +57,6 @@ import {
   registerDependencyManagementHandlers,
   registerDebugOptionsHandlers,
   registerRuntimeDataPathHandlers,
-  registerPromoteHandlers,
   registerSubscriptionHandlers,
   disposeSubscriptionHandlers,
   registerTurboEngineLicenseHandlers,
@@ -2791,17 +2788,6 @@ app.whenReady().then(async () => {
 
   const initialLanguage = configManager.getCurrentLanguage() || 'zh-CN'
   setTrayLanguage(initialLanguage)
-
-  const promoteManager = new PromoteManager({
-    store: configManager.getStore() as unknown as Store,
-    imageCache: new PromoteImageCache({
-      imageDir: path.join(app.getPath('userData'), 'promote-cache', 'images'),
-      indexOrigin: PROMOTE_INDEX_ORIGIN,
-      budgetMs: PROMOTE_DOCUMENT_TIMEOUT_MS,
-    }),
-  })
-  registerPromoteHandlers(promoteManager)
-  log.info('[App] Promote manager initialized')
 
   // Set active version before initial status hydration so recovery can use it.
   try {

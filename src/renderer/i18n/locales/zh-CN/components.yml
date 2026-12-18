@@ -329,16 +329,6 @@ tray:
   openInBrowser: 浏览器打开
   startService: 启动服务
   stopService: 停止服务
-homePromote:
-  title: Hagicode 精选
-  regionLabel: Hagicode 精选推荐
-  previous: 上一条
-  next: 下一条
-  pause: 暂停轮播
-  resume: 继续轮播
-  position: "{{current}}/{{total}}"
-  defaultCta: 了解更多
-  openFailed: 打开链接失败
 serviceRegion:
   title: 服务区域
   promptTitle: 选择服务器服务区域
