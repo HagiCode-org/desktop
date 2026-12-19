@@ -32,6 +32,7 @@ import type { SubscriptionBridge } from '../types/subscription.js'
 import { subscriptionChannels } from '../types/subscription.js'
 import type { TurboEngineLicenseBridge } from '../types/turboengine-license.js'
 import { turboEngineChannels } from '../types/turboengine-license.js'
+import { CONSOLE_CHANNELS, type ConsoleOutputEvent, type ConsoleResult, type ConsoleState, type ConsoleVisibilityEvent } from '../shared/console-types.js'
 import type { MsstoreDonationItemBridge } from '../types/msstore-donation-item.js'
 import { msstoreDonationItemChannels } from '../types/msstore-donation-item.js'
 import type { DesktopBootstrapSnapshot } from '../types/bootstrap.js'
@@ -207,6 +208,13 @@ interface InterfaceOpenResult {
 // ElectronAPI interface combines all individual interfaces defined above
 // The electronAPI constant below implements this interface
 interface ElectronAPI {
+  // Keyboard console: the renderer submits lines and subscribes to output; it never reaches the HID device directly.
+  consoleSubmit: (
+    line: string,
+  ) => Promise<{ success: true; result: ConsoleResult | null } | { success: false; error: string }>
+  consoleGetState: () => Promise<ConsoleState>
+  onConsoleOutput: (callback: (event: ConsoleOutputEvent) => void) => () => void
+  onConsoleVisibility: (callback: (event: ConsoleVisibilityEvent) => void) => () => void
   cloudTelemetry: {
     status: () => Promise<unknown>
     error: () => Promise<void>
@@ -677,8 +685,26 @@ const electronAPI: ElectronAPI = {
     return () => ipcRenderer.removeListener('onboarding:open-hagicode', listener)
   },
 
+  // Keyboard console APIs
+  consoleSubmit: (line: string) => ipcRenderer.invoke(CONSOLE_CHANNELS.submit, line),
+  consoleGetState: () => ipcRenderer.invoke(CONSOLE_CHANNELS.getState),
+  onConsoleOutput: (callback) => {
+    const listener = (_event, payload) => {
+      callback(payload)
+    }
+    ipcRenderer.on(CONSOLE_CHANNELS.output, listener)
+    return () => ipcRenderer.removeListener(CONSOLE_CHANNELS.output, listener)
+  },
+  onConsoleVisibility: (callback) => {
+    const listener = (_event, payload) => {
+      callback(payload)
+    }
+    ipcRenderer.on(CONSOLE_CHANNELS.visibility, listener)
+    return () => ipcRenderer.removeListener(CONSOLE_CHANNELS.visibility, listener)
+  },
+
   // View Management APIs
-  switchView: (view: 'system' | 'web' | 'version' | 'diagnostic' | 'dependency-management' | 'settings' | 'subscription' | 'turboengine') => ipcRenderer.invoke('switch-view', view),
+  switchView: (view:'system' | 'web' | 'version' | 'diagnostic' | 'dependency-management' | 'settings' | 'subscription' | 'turboengine') => ipcRenderer.invoke('switch-view', view),
   getCurrentView: () => ipcRenderer.invoke('get-current-view'),
   onViewChange: (callback) => {
     const listener = (_event, view) => {

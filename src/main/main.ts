@@ -10,6 +10,9 @@ import { createTray, destroyTray, setServerStatus, setServiceUrl, updateTrayMenu
 import { HagicoServerClient, type ServerStatus } from './server.js'
 import { ConfigManager } from './config.js'
 import { PCodeWebServiceManager, StartupPhase, type ProcessInfo, type WebServiceConfig } from './web-service-manager.js'
+import { startKeyboardConsole } from './console/keyboard-console.js'
+import type { ConsoleManager } from './console/console-manager.js'
+import { runRestartWebService, runStartWebService, runStopWebService } from './ipc/handlers/webServiceHandlers.js'
 import { createWebServiceStatusPublisher, startWebServiceStatusPoller } from './status-publisher.js'
 import { DependencyManager, type DependencyCheckResult, DependencyType } from './dependency-manager.js'
 import { MenuManager } from './menu-manager.js'
@@ -101,7 +104,7 @@ import { resolveEffectiveServiceRegion } from '../shared/service-region.js'
 import { executeWindowsStorePurchaseAddon, resolveWindowsStorePurchaseAddonPath } from './subscription/windows-store-purchase-addon.js'
 import { MSSTORE_DONATION_TIP_PRODUCT_IDS, type MsstoreDonationTipProductId } from '../types/msstore-donation-item.js'
 
-const { app, BrowserWindow: ElectronBrowserWindow, ipcMain, nativeImage, screen, shell } = electron
+const { app, BrowserWindow: ElectronBrowserWindow, globalShortcut, ipcMain, nativeImage, screen, shell } = electron
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DEV_RENDERER_HOST = '127.0.0.1'
 const DEV_RENDERER_PORT = 36598
@@ -333,6 +336,7 @@ let subscriptionFeatureEnabled = false
 let turboEngineLicenseFeatureEnabled = false
 let msstoreDonationItemFeatureEnabled = false
 let telemetryManager: TelemetryManager | null = null
+let consoleManager: ConsoleManager | null = null
 const telemetrySessionStartedAt = Date.now()
 /** Set only in the instance that holds the single-instance lock and has telemetry enabled. */
 let telemetryLifecycle: { runState: RunState } | null = null
@@ -2806,6 +2810,51 @@ app.whenReady().then(async () => {
   }
 
   createWindow()
+
+  // Keyboard console: hidden until its hotkey is pressed. A refused hotkey or a failing transport is logged, not thrown.
+  consoleManager = await startKeyboardConsole({
+    shortcut: globalShortcut,
+    getWindow: () => mainWindow,
+    onboarding: {
+      isSkipped: () => Boolean(onboardingManager?.getStoredState().isSkipped),
+      skip: async () => {
+        if (!onboardingManager) {
+          throw new Error('onboarding is not available')
+        }
+        await onboardingManager.skipOnboarding()
+      },
+    },
+    webService: {
+      start: async () => {
+        const response = await runStartWebService()
+        if (response.success) {
+          return { ok: true }
+        }
+        const message =
+          response.error?.type === 'no-active-version'
+            ? 'no version is available; install and activate a version first'
+            : (response.error?.details ?? 'web service did not start')
+        return { ok: false, message }
+      },
+      stop: () => runStopWebService(),
+      restart: async () => {
+        const result = await runRestartWebService()
+        return result !== false && result.success
+      },
+    },
+    settings: {
+      setVersionAutoUpdateEnabled: (enabled) => {
+        configManager.setVersionAutoUpdateSettings({ enabled })
+      },
+      setRetainedArchiveCount: (count) => {
+        configManager.setVersionAutoUpdateSettings({ retainedArchiveCount: count })
+      },
+    },
+    trackCommand: (event) => {
+      void telemetryManager?.track('console_command_applied', { command: event.command, outcome: event.outcome })
+    },
+    logger: log,
+  })
   initializeSubscriptionService()
   initializeTurboEngineLicenseService()
   initializeMsstoreDonationItemService()
@@ -2927,6 +2976,11 @@ const exitSequence = createExitSequence({
   },
   exit: (code) => app.exit(code),
   log: (message, error) => console.error(message, error),
+})
+
+app.on('will-quit', () => {
+  // Releases the global hotkey and transports. Idempotent with the quit sequence below.
+  void consoleManager?.dispose()
 })
 
 app.on('before-quit', (event) => {

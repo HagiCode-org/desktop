@@ -7,6 +7,7 @@ import packageSourceReducer from './slices/packageSourceSlice'
 import serviceRegionReducer, { setServiceRegionState } from './slices/serviceRegionSlice'
 import { loadServiceRegion } from './thunks/serviceRegionThunks'
 import onboardingReducer from './slices/onboardingSlice'
+import consoleReducer from './slices/consoleSlice'
 import claudeConfigReducer from './slices/claudeConfigSlice'
 import settingsReducer, { setNotificationClicked, setNotificationShown } from './slices/settingsSlice'
 import subscriptionReducer, { loadSubscriptionSnapshot, verifySubscriptionStartup, setSubscriptionSnapshotFromEvent } from './slices/subscriptionSlice'
@@ -62,6 +63,7 @@ export const store = configureStore({
     turboEngineLicense: turboEngineLicenseReducer,
     msstoreDonationItem: msstoreDonationItemReducer,
     versionUpdate: versionUpdateReducer,
+    console: consoleReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

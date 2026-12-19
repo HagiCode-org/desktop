@@ -14,10 +14,13 @@ import SubscriptionPage from './components/subscription/SubscriptionPage'
 import TurboEnginePage from './components/turboengine/TurboEnginePage'
 import InstallConfirmDialog from './components/InstallConfirmDialog'
 import OnboardingWizard from './components/onboarding/OnboardingWizard'
+import { ConsoleOverlay } from './components/console/ConsoleOverlay'
+import { applyConsoleOutput, type ConsoleBridgeActions } from './components/console/console-logic'
+import { appendConsoleLines, setConsoleState, setConsoleVisible } from './store/slices/consoleSlice'
 import { Alert, AlertDescription, AlertTitle } from './components/ui/alert'
 import { Button } from './components/ui/button'
 import { switchView } from './store/slices/viewSlice'
-import { restartOnboardingFlow, setOnboardingDistributionState } from './store/slices/onboardingSlice'
+import { restartOnboardingFlow, setActive, setOnboardingDistributionState } from './store/slices/onboardingSlice'
 import { selectWebServiceInfo } from './store/slices/webServiceSlice'
 import { runCriticalStartupInitialization, startBackgroundStartupInitialization } from './store'
 import type { RootState, AppDispatch } from './store'
@@ -128,6 +131,13 @@ function buildRendererBootstrapErrorSnapshot(summary: string, details: string, s
   }
 }
 
+/** Store actions the keyboard console bridge dispatches. */
+const consoleBridgeActions: ConsoleBridgeActions = {
+  appendConsoleLines: (lines) => appendConsoleLines(lines),
+  setOnboardingActive: (active) => setActive(active),
+  switchView: (view) => switchView(view),
+}
+
 function DesktopAppContent({ distributionState }: { distributionState: DistributionModeState }) {
   const dispatch = useDispatch<AppDispatch>()
   const { collapsed: sidebarCollapsed } = useSidebarLayout()
@@ -166,6 +176,30 @@ function DesktopAppContent({ distributionState }: { distributionState: Distribut
     }
   }, [dispatch])
 
+  // Keyboard console: mirror the main-process state, output and visibility. The guide stays untouched on open.
+  useEffect(() => {
+    const api = window.electronAPI
+    if (typeof api?.onConsoleOutput !== 'function') {
+      return
+    }
+    let disposed = false
+    void api.consoleGetState().then((state) => {
+      if (!disposed) {
+        dispatch(setConsoleState(state))
+      }
+    })
+    const unsubscribeOutput = api.onConsoleOutput((event) => applyConsoleOutput(event, dispatch, consoleBridgeActions))
+    const unsubscribeVisibility = api.onConsoleVisibility(({ visible }) => {
+      dispatch(setConsoleVisible(visible))
+    })
+
+    return () => {
+      disposed = true
+      unsubscribeOutput()
+      unsubscribeVisibility()
+    }
+  }, [dispatch])
+
   useEffect(() => {
     dispatch(setOnboardingDistributionState(distributionState))
   }, [dispatch, distributionState])
@@ -195,6 +229,7 @@ function DesktopAppContent({ distributionState }: { distributionState: Distribut
 
       <InstallConfirmDialog />
       <OnboardingWizard />
+      <ConsoleOverlay />
     </div>
   )
 }

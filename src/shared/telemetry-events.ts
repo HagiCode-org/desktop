@@ -3,6 +3,7 @@ import type { DependencyType } from '../main/dependency-manager.js'
 import type { StartupPhase } from '../main/web-service-manager.js'
 import type { ViewType } from '../renderer/store/slices/viewSlice.js'
 import type { DistributionMode } from '../types/distribution-mode.js'
+import type { ConsoleCommandWord } from './console-types.js'
 import type { ServiceRegion } from '../types/service-region.js'
 import { MSSTORE_DONATION_TIP_TIER_IDS } from '../types/msstore-donation-item.js'
 import type { VersionDownloadMode } from '../types/version-download.js'
@@ -34,6 +35,21 @@ export const TELEMETRY_MISSING_DEPENDENCIES = ['dotnet-runtime', 'nodejs', 'java
 export type TelemetryMissingDependenciesMatchDependencyType = Assert<Equals<Exclude<(typeof TELEMETRY_MISSING_DEPENDENCIES)[number], 'unknown'>, `${DependencyType}`>>
 
 export const TELEMETRY_WEB_SERVICE_START_TRIGGERS = ['onboarding', 'home_button', 'auto', 'restart'] as const
+/** Command words of the keyboard console. Only the word is sent, never a `set` value or a `view` name. */
+export const TELEMETRY_CONSOLE_COMMAND_WORDS = [
+  'guide skip',
+  'defaults load',
+  'setup fast',
+  'service start',
+  'service stop',
+  'service restart',
+  'set',
+  'view',
+  'help',
+  'close',
+] as const
+export type TelemetryConsoleCommandWordsMatchConsoleCommandWord = Assert<Equals<(typeof TELEMETRY_CONSOLE_COMMAND_WORDS)[number], ConsoleCommandWord>>
+export const TELEMETRY_CONSOLE_OUTCOMES = ['success', 'error'] as const
 export const TELEMETRY_APP_ERROR_KINDS = ['main_uncaught', 'main_rejection', 'renderer_gone', 'child_gone', 'renderer_uncaught'] as const
 export const TELEMETRY_APP_ERROR_REASONS = ['crashed', 'oom', 'killed', 'launch_failed', 'other'] as const
 export const TELEMETRY_GONE_ERROR_KINDS = ['renderer_gone', 'child_gone'] as const
@@ -250,6 +266,13 @@ export const TELEMETRY_EVENT_CATALOG = {
     properties: {
       action: enumProp(['purchase', 'dismiss']),
       tier: optionalProp(enumProp(MSSTORE_DONATION_TIP_TIER_IDS)),
+    },
+  },
+  console_command_applied: {
+    sampling: 'always',
+    properties: {
+      command: enumProp(TELEMETRY_CONSOLE_COMMAND_WORDS),
+      outcome: enumProp(TELEMETRY_CONSOLE_OUTCOMES),
     },
   },
 } as const satisfies Record<string, TelemetryEventSpec>

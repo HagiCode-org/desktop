@@ -46,6 +46,9 @@ export { registerDebugOptionsHandlers } from './debugOptionsHandlers.js'
 // Runtime data path handlers
 export { registerRuntimeDataPathHandlers } from './runtimeDataPathHandlers.js'
 
+// Keyboard console handlers
+export { registerConsoleHandlers, createConsoleWindowSender } from './consoleHandlers.js'
+
 
 // View handlers
 export { registerViewHandlers, initViewHandlers } from './viewHandlers.js'
