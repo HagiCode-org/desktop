@@ -60,6 +60,7 @@ dependencies.
 | `service_region_changed` | session | `region`: `CN`, `INTERNATIONAL` | Listener on `setServiceRegion` success |
 | `store_rating_prompt_actioned` | session | `action`: `rate` | `HomeStoreRatingPrompt.tsx`, after the store opens |
 | `donation_item_actioned` | session | `action`: `purchase`, `dismiss`; `tier` (optional): `coffee`, `dinner`, `candy` | `HomeStoreDonationItem.tsx`, purchase start and dismiss |
+| `console_command_applied` | always | `command`: `guide skip`, `defaults load`, `setup fast`, `service start`, `service stop`, `service restart`, `set`, `view`, `help`, `close`; `outcome`: `success`, `error` | Keyboard console manager, after a parsed command runs; empty and unparseable lines send nothing. Only the command word is sent: no `set` key or value and no `view` name |
 
 ## Dimensions
 
