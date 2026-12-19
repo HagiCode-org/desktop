@@ -30,7 +30,7 @@ export const i18nConfig = {
   defaultNS: 'common',
 
   // Available namespaces
-  ns: ['common', 'components', 'pages', 'ui', 'onboarding', 'installation', 'prompt-guidance'],
+  ns: ['common', 'components', 'pages', 'ui', 'onboarding', 'installation', 'prompt-guidance', 'console'],
 
   // Namespace separator
   nsSeparator: ':',

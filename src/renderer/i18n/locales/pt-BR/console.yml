@@ -1,0 +1,12 @@
+title: Console de comandos
+hid:
+  label: Dispositivo HID
+  connected: conectado
+  disconnected: desconectado
+  unavailable: indisponível
+close: Fechar console
+empty: Digite help para listar os comandos.
+input: Comando do console
+placeholder: "comando, por exemplo setup fast"
+run: Executar
+hint: "Enter executa · Esc fecha · help lista os comandos"

@@ -1,0 +1,12 @@
+title: Console de commandes
+hid:
+  label: Périphérique HID
+  connected: connecté
+  disconnected: non connecté
+  unavailable: indisponible
+close: Fermer la console
+empty: Saisissez help pour lister les commandes.
+input: Commande de la console
+placeholder: "commande, par ex. setup fast"
+run: Exécuter
+hint: "Entrée exécute · Échap ferme · help liste les commandes"

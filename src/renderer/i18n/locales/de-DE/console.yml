@@ -1,0 +1,12 @@
+title: Konsole
+hid:
+  label: HID-Gerät
+  connected: verbunden
+  disconnected: nicht verbunden
+  unavailable: nicht verfügbar
+close: Konsole schließen
+empty: Gib help ein, um die Befehle aufzulisten.
+input: Konsolenbefehl
+placeholder: "Befehl, z. B. setup fast"
+run: Ausführen
+hint: "Enter führt aus · Esc schließt · help listet Befehle"

@@ -1,0 +1,12 @@
+title: Console
+hid:
+  label: HID device
+  connected: connected
+  disconnected: not connected
+  unavailable: unavailable
+close: Close console
+empty: Type help to list the commands.
+input: Console command
+placeholder: "command, for example setup fast"
+run: Run
+hint: "Enter runs · Esc closes · help lists commands"

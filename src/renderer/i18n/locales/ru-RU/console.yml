@@ -1,0 +1,12 @@
+title: Консоль
+hid:
+  label: HID-устройство
+  connected: подключено
+  disconnected: не подключено
+  unavailable: недоступно
+close: Закрыть консоль
+empty: Введите help, чтобы увидеть список команд.
+input: Команда консоли
+placeholder: "команда, например setup fast"
+run: Выполнить
+hint: "Enter — выполнить · Esc — закрыть · help — список команд"

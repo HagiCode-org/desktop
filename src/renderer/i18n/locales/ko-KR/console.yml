@@ -1,0 +1,12 @@
+title: 콘솔
+hid:
+  label: HID 장치
+  connected: 연결됨
+  disconnected: 연결 안 됨
+  unavailable: 사용 불가
+close: 콘솔 닫기
+empty: help를 입력하면 명령 목록을 볼 수 있습니다.
+input: 콘솔 명령
+placeholder: "명령, 예: setup fast"
+run: 실행
+hint: "Enter 실행 · Esc 닫기 · help 명령 목록"

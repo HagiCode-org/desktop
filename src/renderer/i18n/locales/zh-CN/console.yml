@@ -1,0 +1,12 @@
+title: 控制台
+hid:
+  label: HID 设备
+  connected: 已连接
+  disconnected: 未连接
+  unavailable: 不可用
+close: 关闭控制台
+empty: 输入 help 查看可用命令。
+input: 控制台命令
+placeholder: "命令，例如 setup fast"
+run: 运行
+hint: "Enter 运行 · Esc 关闭 · help 列出命令"

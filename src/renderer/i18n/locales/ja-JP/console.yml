@@ -1,0 +1,12 @@
+title: コンソール
+hid:
+  label: HID デバイス
+  connected: 接続済み
+  disconnected: 未接続
+  unavailable: 利用できません
+close: コンソールを閉じる
+empty: help と入力するとコマンドの一覧を表示します。
+input: コンソールコマンド
+placeholder: "コマンド（例: setup fast）"
+run: 実行
+hint: "Enter で実行 · Esc で閉じる · help でコマンド一覧"

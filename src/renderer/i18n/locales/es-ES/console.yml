@@ -1,0 +1,12 @@
+title: Consola
+hid:
+  label: Dispositivo HID
+  connected: conectado
+  disconnected: no conectado
+  unavailable: no disponible
+close: Cerrar consola
+empty: Escribe help para listar los comandos.
+input: Comando de la consola
+placeholder: "comando, p. ej. setup fast"
+run: Ejecutar
+hint: "Intro ejecuta · Esc cierra · help lista los comandos"
