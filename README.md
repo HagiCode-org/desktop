@@ -20,6 +20,7 @@ Hagicode Desktop brings common HagiCode tasks into one place: first-run setup, d
 - In Dependency Management, required packages are marked and selected packages can be combined into a batch install command that users can view and copy
 - Choose agent executors such as Claude Code, Codex, and GitHub Copilot CLI
 - Use tray integration for quick background access
+- Open a hidden keyboard command console with `CommandOrControl+Alt+Shift+K` to run onboarding, default-settings, web service and view commands
 - Use the UI in 10 languages, including English and Simplified Chinese
 
 ## Related guides
@@ -27,6 +28,7 @@ Hagicode Desktop brings common HagiCode tasks into one place: first-run setup, d
 - `docs/development.md` - local development notes and update-source configuration
 - `docs/artifact-signing.md` - Windows signing setup
 - `docs/r2-storage-sync.md` - downstream release synchronization details
+- `docs/keyboard-console.md` - keyboard command console: hotkey, command list and allow-listed settings
 - `docs/i18n-hagi18n.md` - Desktop locale maintenance with hagi18n YAML sources and generated runtime JSON
 
 ## Development
