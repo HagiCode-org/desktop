@@ -35,7 +35,7 @@ export class PresetLoader {
     }
 
     // Use default URL
-    return 'https://docs.hagicode.com/presets/index.json'
+    return 'https://index.hagicode.com/presets/index.json'
   }
 
   /**
@@ -206,7 +206,7 @@ export class PresetLoader {
   }
 
   /**
-   * Fetch individual provider JSON file from docs site
+   * Fetch individual provider JSON file from the index site
    * @param relativePath Relative path to provider file (e.g., 'claude-code/providers/anthropic.json')
    * @returns Full provider preset data
    */

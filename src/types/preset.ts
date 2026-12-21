@@ -131,7 +131,7 @@ export interface PresetSourceConfig {
  * Default preset source configurations
  */
 export const DEFAULT_PRESET_SOURCE: PresetSourceConfig = {
-  baseUrl: 'https://docs.hagicode.com/presets/index.json',
+  baseUrl: 'https://index.hagicode.com/presets/index.json',
   fallbackEnabled: true,
   cacheEnabled: true,
   cacheTtlMs: 24 * 60 * 60 * 1000, // 24 hours
