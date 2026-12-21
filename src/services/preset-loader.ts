@@ -286,18 +286,6 @@ export class PresetLoader {
               description: '官方 Anthropic API',
               recommended: false,
             },
-            zai: {
-              path: 'claude-code/providers/zai.json',
-              name: '智谱 AI',
-              description: '智谱 AI 提供的 Claude API 兼容服务',
-              recommended: true,
-            },
-            aliyun: {
-              path: 'claude-code/providers/aliyun.json',
-              name: '阿里云 DashScope',
-              description: '阿里云灵积平台提供的 Claude API 兼容服务',
-              recommended: true,
-            },
           },
         },
       },

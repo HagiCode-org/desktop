@@ -25,18 +25,6 @@ export const PROMO_LINKS: Record<string, PromoLinkConfig> = {
     title: 'Anthropic Official API',
     description: 'Anthropic Official API',
   },
-  zai: {
-    url: 'https://www.bigmodel.cn/claude-code?ic=14BY54APZA',
-    label: 'Get API Token',
-    title: 'Zhipu AI Claude Code',
-    description: '智谱 AI Claude Code',
-  },
-  aliyun: {
-    url: 'https://www.aliyun.com/benefit/ai/aistar?userCode=vmx5szbq&clubBiz=subTask..12384055..10263..',
-    label: 'Get API Token',
-    title: 'Aliyun Qianwen Coding Plan',
-    description: '阿里云千问 Coding Plan 已上线',
-  },
   minimax: {
     url: 'https://platform.minimaxi.com/subscribe/coding-plan?code=8wNck4etDM&source=link',
     label: 'Get API Token',
