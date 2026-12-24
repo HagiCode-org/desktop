@@ -1,12 +1,15 @@
 /**
  * The web demo: the app's renderer build with `src/web-demo/main.ts` as its entry, written to `dist-web-demo/`.
  * The output stays out of `dist/`, which is packaged into the desktop app. See docs/web-demo.md.
+ * Web analytics is added here only, so the installed app never loads it.
  *
  *   pnpm build:demo
  */
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { hagilightAnalytics } from '@hagicode/hagilight-core/vite'
 
 import base from './vite.config.mjs'
 
@@ -26,6 +29,7 @@ export default (env) => {
         resolveId: (id) => (id === '/main.tsx' ? entry : null),
       },
       config.plugins,
+      hagilightAnalytics({ siteId: 'desktop-demo.hagicode.com' }),
     ],
     // The release version the demo shows; package.json is only synced to it in the installer builds.
     define: { ...config.define, __WEB_DEMO_VERSION__: JSON.stringify(process.env.WEB_DEMO_VERSION || packageVersion) },

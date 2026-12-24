@@ -5,12 +5,21 @@ The web demo runs the app's renderer in a browser, so people can try Hagicode De
 - The renderer is not modified. `src/web-demo/bridges.ts` stands in for the preload bridges with made-up data.
 - Starting and stopping the service, installing, switching and removing versions, the diagnostic and the settings are simulated. They are kept in `sessionStorage`; the reset button or closing the tab brings the seed back.
 - Actions that need the desktop app (opening HagiCode, log folders, a local address, onboarding) are refused with a message in the banner.
-- The demo code calls no service and sends no app telemetry. Cloudflare adds its Web Analytics script to pages on the domain.
+- The demo sends no app telemetry. It does send web analytics, see [Web analytics](#web-analytics). Cloudflare also adds its Web Analytics script to pages on the domain.
 - The subscription and TurboEngine license bridges are left out, so those pages show what a copy without a Microsoft Store license shows.
 
 ## Language
 
 The demo follows the first browser language the app supports, and falls back to the app's default (Simplified Chinese). The banner follows a language change in the app. Its text is in `src/web-demo/strings.ts`, in all ten languages.
+
+## Web analytics
+
+`vite.demo.config.mjs` adds `hagilightAnalytics()` from `@hagicode/hagilight-core/vite`: Google Analytics, 51LA and PostHog (`site_id` is `desktop-demo.hagicode.com`, `site_framework` is `vite`).
+
+- Nothing loads until the visitor accepts in the consent popup. "Cookie settings" in the banner reopens it; after the banner is closed, reloading brings it back.
+- The banner's download link is tagged, so a click is reported as `download_click` (Google Analytics) and `cta_click` (PostHog).
+- Only production builds carry it, and the domain is not checked: a `build:demo` output served from anywhere reports once accepted. Block the analytics hosts when testing locally.
+- The installed app is built by `vite.config.mjs`, which does not use the plugin.
 
 ## Build and check
 
