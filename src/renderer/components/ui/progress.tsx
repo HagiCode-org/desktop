@@ -1,15 +1,14 @@
 'use client'
 
 import * as React from 'react'
-import * as ProgressPrimitive from '@radix-ui/react-progress'
+import { Progress as HagiProgress } from '@hagicode/ui/progress'
 
 import { cn } from '@/lib/utils'
 
-const Progress = React.forwardRef<React.ElementRef<typeof ProgressPrimitive.Root>, React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>>(({ className, value, ...props }, ref) => (
-  <ProgressPrimitive.Root ref={ref} className={cn('relative h-4 w-full overflow-hidden rounded-full bg-secondary', className)} {...props}>
-    <ProgressPrimitive.Indicator className="h-full w-full flex-1 bg-primary transition-all" style={{ transform: `translateX(-${100 - (value || 0)}%)` }} />
-  </ProgressPrimitive.Root>
+// Keeps the app's 16px secondary-track progress bar; @hagicode/ui defaults to a 4px muted track.
+const Progress = React.forwardRef<React.ElementRef<typeof HagiProgress>, React.ComponentProps<typeof HagiProgress>>(({ className, ...props }, ref) => (
+  <HagiProgress ref={ref} className={cn('h-4 bg-secondary', className)} {...props} />
 ))
-Progress.displayName = ProgressPrimitive.Root.displayName
+Progress.displayName = 'Progress'
 
 export { Progress }

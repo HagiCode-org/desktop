@@ -21,7 +21,10 @@ describe('sidebar related sites under the official website entry', () => {
   it('keeps the scroll region and removes duplicated hard-coded links', async () => {
     const source = await fs.readFile(sidebarPath, 'utf8')
 
-    assert.match(source, /<ScrollArea\s+className="h-full"\s+type="auto"\s+scrollBarClassName="w-1\.5 p-0\.5"\s+scrollThumbClassName="bg-border\/65"\s+viewportClassName="\[&>div]:block!"/)
+    assert.match(
+      source,
+      /<ScrollArea\s+className="h-full \[&_\[data-slot=scroll-area-scrollbar\]\]:w-1\.5! \[&_\[data-slot=scroll-area-scrollbar\]\]:p-0\.5! \[&_\[data-slot=scroll-area-thumb\]\]:bg-border\/65! \[&_\[data-slot=scroll-area-viewport\]>div\]:block!"\s+type="auto"/,
+    )
     assert.doesNotMatch(source, /tech-support/)
     assert.doesNotMatch(source, /discord-community/)
     assert.doesNotMatch(source, /github-project/)

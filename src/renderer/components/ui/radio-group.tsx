@@ -1,30 +1,24 @@
 import * as React from 'react'
-import * as RadioGroupPrimitive from '@radix-ui/react-radio-group'
-import { Circle } from 'lucide-react'
+import { RadioGroup as HagiRadioGroup, RadioGroupItem as HagiRadioGroupItem } from '@hagicode/ui/radio-group'
 
 import { cn } from '@/lib/utils'
 
-const RadioGroup = React.forwardRef<React.ElementRef<typeof RadioGroupPrimitive.Root>, React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root>>(({ className, ...props }, ref) => {
-  return <RadioGroupPrimitive.Root className={cn('grid gap-2', className)} {...props} ref={ref} />
-})
-RadioGroup.displayName = RadioGroupPrimitive.Root.displayName
+// Thin look layer over @hagicode/ui's radio group: a 16px primary ring, transparent, with a 10px primary dot when
+// checked (the package fills the circle instead), as before.
+function RadioGroup({ className, ...props }: React.ComponentProps<typeof HagiRadioGroup>) {
+  return <HagiRadioGroup className={cn('grid gap-2', className)} {...props} />
+}
 
-const RadioGroupItem = React.forwardRef<React.ElementRef<typeof RadioGroupPrimitive.Item>, React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Item>>(({ className, ...props }, ref) => {
+function RadioGroupItem({ className, ...props }: React.ComponentProps<typeof HagiRadioGroupItem>) {
   return (
-    <RadioGroupPrimitive.Item
-      ref={ref}
+    <HagiRadioGroupItem
       className={cn(
-        'aspect-square h-4 w-4 rounded-full border border-primary text-primary ring-offset-background focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+        'aspect-square size-4 border border-primary bg-transparent text-primary ring-offset-background focus:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-transparent data-checked:border-primary data-checked:bg-transparent data-checked:text-primary dark:data-checked:bg-transparent [&_[data-slot=radio-group-indicator]_span]:size-2.5 [&_[data-slot=radio-group-indicator]_span]:bg-primary',
         className,
       )}
       {...props}
-    >
-      <RadioGroupPrimitive.Indicator className="flex items-center justify-center">
-        <Circle className="h-2.5 w-2.5 fill-current text-current" />
-      </RadioGroupPrimitive.Indicator>
-    </RadioGroupPrimitive.Item>
+    />
   )
-})
-RadioGroupItem.displayName = RadioGroupPrimitive.Item.displayName
+}
 
 export { RadioGroup, RadioGroupItem }

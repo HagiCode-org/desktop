@@ -1,14 +1,11 @@
 import * as React from 'react'
-import * as LabelPrimitive from '@radix-ui/react-label'
-import { cva, type VariantProps } from 'class-variance-authority'
+import { Label as HagiLabel } from '@hagicode/ui/label'
 
 import { cn } from '@/lib/utils'
 
-const labelVariants = cva('text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70')
-
-const Label = React.forwardRef<React.ElementRef<typeof LabelPrimitive.Root>, React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root> & VariantProps<typeof labelVariants>>(
-  ({ className, ...props }, ref) => <LabelPrimitive.Root ref={ref} className={cn(labelVariants(), className)} {...props} />,
-)
-Label.displayName = LabelPrimitive.Root.displayName
+// Thin look layer over @hagicode/ui's Label: an inline text label with a tight line height, as before.
+function Label({ className, ...props }: React.ComponentProps<typeof HagiLabel>) {
+  return <HagiLabel className={cn('inline select-text text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70', className)} {...props} />
+}
 
 export { Label }

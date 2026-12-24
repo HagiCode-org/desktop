@@ -333,7 +333,7 @@ export default function SidebarNavigation({ distributionState }: SidebarNavigati
           (official card, related-site cards) is laid out against the sidebar width instead of widening past it.
         */}
         <nav className="min-h-0 flex-1">
-          <ScrollArea className="h-full" type="auto" scrollBarClassName="w-1.5 p-0.5" scrollThumbClassName="bg-border/65" viewportClassName="[&>div]:block!">
+          <ScrollArea className="h-full [&_[data-slot=scroll-area-scrollbar]]:w-1.5! [&_[data-slot=scroll-area-scrollbar]]:p-0.5! [&_[data-slot=scroll-area-thumb]]:bg-border/65! [&_[data-slot=scroll-area-viewport]>div]:block!" type="auto">
             <div className="px-2 py-3">
               <div className="space-y-0.5">{workspaceItems.map(renderNavItem)}</div>
 

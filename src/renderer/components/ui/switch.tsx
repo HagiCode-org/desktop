@@ -1,24 +1,20 @@
-'use client'
-
 import * as React from 'react'
-import * as SwitchPrimitives from '@radix-ui/react-switch'
+import { Switch as HagiSwitch } from '@hagicode/ui/switch'
 
 import { cn } from '@/lib/utils'
 
-const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Root>, React.ComponentPropsWithoutRef<typeof SwitchPrimitives.Root>>(({ className, ...props }, ref) => (
-  <SwitchPrimitives.Root
+// Thin look layer over @hagicode/ui's Switch: a 44x24 track with a 20px thumb, as before. The thumb is rendered by the
+// package, so its size and travel are set through its data-slot from the root.
+const Switch = React.forwardRef<HTMLButtonElement, React.ComponentProps<typeof HagiSwitch>>(({ className, ...props }, ref) => (
+  <HagiSwitch
+    ref={ref}
     className={cn(
-      'peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input',
+      'h-6 w-11 cursor-pointer border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-6 data-[size=default]:w-11 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input *:data-[slot=switch-thumb]:size-5! *:data-[slot=switch-thumb]:bg-background *:data-[slot=switch-thumb]:shadow-lg *:data-[slot=switch-thumb]:ring-0 dark:*:data-[slot=switch-thumb]:bg-background *:data-[slot=switch-thumb]:data-checked:translate-x-5! *:data-[slot=switch-thumb]:data-unchecked:translate-x-0!',
       className,
     )}
     {...props}
-    ref={ref}
-  >
-    <SwitchPrimitives.Thumb
-      className={cn('pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg ring-0 transition-transform data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0')}
-    />
-  </SwitchPrimitives.Root>
+  />
 ))
-Switch.displayName = SwitchPrimitives.Root.displayName
+Switch.displayName = 'Switch'
 
 export { Switch }

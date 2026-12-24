@@ -1,7 +1,28 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
+@import '@hagicode/ui/source.css';
 @import '@fontsource-variable/jetbrains-mono';
+
+/* @hagicode/ui shell surfaces are unlayered and read these tokens. Map them to the app's palette so dialogs, sheets and
+   tooltips keep their previous colours in both themes. Declared after the package import, so these values win. */
+:root {
+  --shell-drawer-overlay-bg: rgb(0 0 0 / 0.8);
+  --shell-floating-surface-bg: var(--background);
+  --shell-tooltip-bg: var(--popover);
+  --shell-tooltip-fg: var(--popover-foreground);
+}
+
+/* The two drawer overlays share .shell-drawer-overlay, but the app's dialogs and sheets never used the same look:
+   dialogs dim with black/80 and no blur; sheets wash with background/80 and a small blur. Keep each as it was. */
+[data-slot='dialog-overlay'] {
+  backdrop-filter: none;
+}
+
+[data-slot='sheet-overlay'] {
+  background: color-mix(in oklab, var(--background) 80%, transparent);
+  backdrop-filter: blur(4px);
+}
 
 :root {
   color-scheme: light;
