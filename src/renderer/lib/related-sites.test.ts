@@ -43,11 +43,17 @@ describe('related sites model', () => {
   })
 
   it('omits description when the core data has none', () => {
-    const model = buildRelatedSitesModel('en-US')
-    const awesome = model?.entries.find((entry) => entry.id === 'awesome-sites')
+    const resolver = ((locale) => ({
+      ...resolveSiteLinks(locale),
+      relatedSites: resolveSiteLinks(locale).relatedSites.map((site) => ({ ...site, description: undefined })),
+    })) as RelatedSitesResolver
+    const model = buildRelatedSitesModel('en-US', resolver)
 
-    assert.ok(awesome)
-    assert.equal(awesome.description, undefined)
+    assert.ok(model)
+    assert.ok(model.entries.length > 0)
+    for (const entry of model.entries) {
+      assert.equal(entry.description, undefined, `entry ${entry.id}`)
+    }
   })
 
   it('returns null when the resolver yields an empty list', () => {
