@@ -1,7 +1,7 @@
 // Telemetry contract for web service start/restart requests (tasks 5.2, 5.5, 5.6).
 // Payloads are asserted at window.electronAPI.cloudTelemetry.event, the same bridge trackEvent uses.
 import assert from 'node:assert/strict'
-import { register } from 'node:module'
+import { registerHooks } from 'node:module'
 import { before, beforeEach, after, describe, it } from 'node:test'
 import { configureStore } from '@reduxjs/toolkit'
 import webServiceReducer from '../slices/webServiceSlice.js'
@@ -9,25 +9,24 @@ import webServiceReducer from '../slices/webServiceSlice.js'
 // The thunk imports '../../i18n' (a directory) and extensionless sibling modules, which Node ESM cannot
 // resolve through the TS source loader. This hook stubs the i18n import and appends '.ts' to extensionless
 // relative imports under src/renderer. It is registered per test file because node --test isolates each file.
-const i18nStubHook = `
-export async function resolve(specifier, context, nextResolve) {
-  if (specifier === '../../i18n' && context.parentURL?.endsWith('/store/thunks/webServiceThunks.ts')) {
-    return {
-      url: 'data:text/javascript,' + encodeURIComponent('export default { t: (key) => key };'),
-      shortCircuit: true,
-    };
-  }
-  if (/^\\.{1,2}\\//.test(specifier) && !/\\.[cm]?[jt]sx?$|\\.json$/.test(specifier) && context.parentURL?.includes('/src/renderer/')) {
-    try {
-      return await nextResolve(specifier + '.ts', context);
-    } catch {
-      // fall through to the default resolution below
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier === '../../i18n' && context.parentURL?.endsWith('/store/thunks/webServiceThunks.ts')) {
+      return {
+        url: 'data:text/javascript,' + encodeURIComponent('export default { t: (key) => key };'),
+        shortCircuit: true,
+      }
     }
-  }
-  return nextResolve(specifier, context);
-}
-`
-register(`data:text/javascript,${encodeURIComponent(i18nStubHook)}`)
+    if (/^\.{1,2}\//.test(specifier) && !/\.[cm]?[jt]sx?$|\.json$/.test(specifier) && context.parentURL?.includes('/src/renderer/')) {
+      try {
+        return nextResolve(specifier + '.ts', context)
+      } catch {
+        // fall through to the default resolution below
+      }
+    }
+    return nextResolve(specifier, context)
+  },
+})
 
 type Thunks = typeof import('../thunks/webServiceThunks.js')
 

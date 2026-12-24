@@ -1,3 +1,5 @@
-import { register } from 'node:module'
+import { registerHooks } from 'node:module'
 
-register('./renderer-i18n-stub-hooks.mjs', import.meta.url)
+import { resolve } from './renderer-i18n-stub-hooks.mjs'
+
+registerHooks({ resolve })

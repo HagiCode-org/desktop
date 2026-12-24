@@ -1,3 +1,6 @@
-import { register } from 'node:module'
+import { registerHooks, setSourceMapsSupport } from 'node:module'
 
-register('./ts-source-loader.mjs', import.meta.url)
+import { load, resolve } from './ts-source-loader.mjs'
+
+setSourceMapsSupport(true)
+registerHooks({ resolve, load })
