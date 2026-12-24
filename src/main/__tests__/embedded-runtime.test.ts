@@ -224,11 +224,12 @@ describe('embedded runtime support', () => {
 
   it('treats a valid macOS bundled runtime as satisfying the Desktop runtime contract', async () => {
     const { runtimeRoot, target } = await createBundledRuntimeFixture('osx-arm64')
+    const requiredVersion = `${target.aspNetCoreVersion.split('.')[0]}.0.0`
     const requirement = resolveAspNetCoreRuntimeRequirement(
-      '10.0.0',
+      requiredVersion,
       {
-        min: '10.0.0',
-        recommended: '10.0.0',
+        min: requiredVersion,
+        recommended: requiredVersion,
       },
       target.aspNetCoreVersion,
     )
