@@ -2810,6 +2810,9 @@ app.whenReady().then(async () => {
   }
 
   createWindow()
+  initializeSubscriptionService()
+  initializeTurboEngineLicenseService()
+  initializeMsstoreDonationItemService()
 
   // Keyboard console: hidden until its hotkey is pressed. A refused hotkey or a failing transport is logged, not thrown.
   consoleManager = await startKeyboardConsole({
@@ -2855,9 +2858,6 @@ app.whenReady().then(async () => {
     },
     logger: log,
   })
-  initializeSubscriptionService()
-  initializeTurboEngineLicenseService()
-  initializeMsstoreDonationItemService()
   triggerStartupStoreLicenseRefresh()
   createTray()
   setServerStatus('stopped')
