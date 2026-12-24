@@ -7,6 +7,8 @@
 
 Hagicode Desktop helps developers set up, run, and manage HagiCode Server from a desktop app.
 
+To look around before installing, open the [web demo](https://desktop-demo.hagicode.com) in a desktop browser. Its data is made up.
+
 ## Product overview
 
 Hagicode Desktop brings common HagiCode tasks into one place: first-run setup, daily startup, service checks, version updates, package management, and AI agent selection.

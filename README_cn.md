@@ -7,6 +7,8 @@
 
 Hagicode Desktop 帮助开发者通过桌面应用完成 HagiCode Server 的安装、启动和日常管理。
 
+想在安装前看看界面，可以用电脑浏览器打开[网页演示版](https://desktop-demo.hagicode.com)，里面的数据是虚构的。
+
 ## 产品概览
 
 Hagicode Desktop 把常用 HagiCode 操作集中到一个入口：首次配置、日常启动、服务检查、版本更新、包管理和 AI 执行器选择。

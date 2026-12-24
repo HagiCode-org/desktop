@@ -1,11 +1,11 @@
 # Web demo
 
-The web demo runs the app's renderer in a browser, so people can try Hagicode Desktop without installing it. Its address is `https://desktop-demo.hagicode.com` (see [First-time setup](#first-time-setup)).
+The web demo runs the app's renderer in a browser, so people can try Hagicode Desktop without installing it. Its address is `https://desktop-demo.hagicode.com`.
 
 - The renderer is not modified. `src/web-demo/bridges.ts` stands in for the preload bridges with made-up data.
 - Starting and stopping the service, installing, switching and removing versions, the diagnostic and the settings are simulated. They are kept in `sessionStorage`; the reset button or closing the tab brings the seed back.
 - Actions that need the desktop app (opening HagiCode, log folders, a local address, onboarding) are refused with a message in the banner.
-- The demo calls no service and sends no telemetry.
+- The demo code calls no service and sends no app telemetry. Cloudflare adds its Web Analytics script to pages on the domain.
 - The subscription and TurboEngine license bridges are left out, so those pages show what a copy without a Microsoft Store license shows.
 
 ## Language
@@ -26,9 +26,6 @@ When the renderer starts using a new bridge method, `check:demo` fails until `br
 
 `.github/workflows/demo-deploy.yml` publishes `src/web-demo/wrangler.jsonc` and the built files to the `gh-pages` branch on GitHub. `build.yml` runs it after a tag release; it can also be dispatched by hand.
 
-## First-time setup
+## Cloudflare
 
-Done once, in the Cloudflare dashboard, after the `gh-pages` branch exists:
-
-1. Create a Worker named `hagicode-desktop-demo` with Workers Builds, connected to this repository's `gh-pages` branch, with the deploy command `npx wrangler deploy`.
-2. The custom domain comes from `wrangler.jsonc`.
+The Worker `hagicode-desktop-demo` serves the site. Workers Builds is connected to this repository's `gh-pages` branch, with the deploy command `npx wrangler deploy` and branch previews off. The custom domain, and `workers.dev` and preview URLs being off, come from `wrangler.jsonc`.
