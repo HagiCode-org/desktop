@@ -123,6 +123,7 @@ export default {
       /^\/\.impeccable\//,
       /^\/build\//,
       /^\/config\//,
+      /^\/dist-web-demo($|\/)/,
       /^\/docs\//,
       /^\/out\//,
       /^\/pkg\//,

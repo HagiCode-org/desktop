@@ -27,6 +27,8 @@ pnpm run test:main:non-interactive
 pnpm run verify:libs          # native library verification
 pnpm run check:telemetry-bundle
 pnpm run i18n:check
+pnpm run check:demo           # web demo bridges: type check and tests
+pnpm run build:demo           # web demo, into dist-web-demo/
 pnpm run build:win
 pnpm run build:mac
 pnpm run build:linux
@@ -43,13 +45,14 @@ pnpm run build:linux
 - `src/renderer/assets/cat-sprite/`: cat-head sprite sheet (AVIF) used by the sidebar logo and start button; regenerate with `node scripts/build-cat-sprite.mjs` (needs `ffmpeg` and ImageMagick `magick`, `--check` verifies)
 - `src/main/telemetry/`: PostHog telemetry (see `docs/cloud-telemetry.md`)
 - `src/main/console/`, `src/renderer/components/console/`: keyboard command console. Its commands, views and allow-listed settings are documented in `docs/keyboard-console.md`; `src/main/console/__tests__/keyboard-console-doc.test.ts` checks that document against the code, so update both together
+- `src/web-demo/`: stands in for the preload bridges so the renderer runs in a browser as the online demo (see `docs/web-demo.md`). A new bridge call in the renderer needs an implementation there; `check:demo` fails otherwise
 - `src/shared/`: types and catalogs shared by main and renderer (agent CLI catalog, telemetry events, package-source defaults)
 - `src/ipc/handlers/`, `src/services/`: IPC handlers and preset loading/caching services
 - `scripts/`: packaging, runtime preparation, and verification helpers
 - `config/`, `native/StorePurchaseAddon/`: release/store packaging config and the Windows Store native addon
 - `resources/manifest.yml`: Desktop runtime manifest (managed .NET runtime pin, read by `scripts/prepare-embedded-runtime.js` and the main process); `schemas/`: JSON schemas (e.g. `index.schema.json`)
 - `build.sh`, `build.ps1`, `build.cmd`, `pybuild/`, `pyproject.toml`: Python Invoke build entry (`python -m pybuild.entry <Setup|Build|GenerateR2UploadPlan|GenerateR2Index|PublishToR2>`); `smoke-test` asserts the wrappers dispatch to it
-- `docs/`: development, i18n, telemetry, npm management, artifact signing, R2 storage sync, channel testing, macOS native-library troubleshooting, Microsoft Store rating prompt, and sharing acceleration and keyboard console guides (plus `docs/release-notes/`)
+- `docs/`: development, i18n, telemetry, npm management, artifact signing, R2 storage sync, channel testing, macOS native-library troubleshooting, Microsoft Store rating prompt, and sharing acceleration, keyboard console and web demo guides (plus `docs/release-notes/`)
 - `PRODUCT.md`, `DESIGN.md`: product and design context for UI work
 
 ## Agent Guidelines

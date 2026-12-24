@@ -471,3 +471,17 @@ jobs:
     if: ${{ always() && needs.sync-storage-upload.result == 'success' }}
     uses: ./.github/workflows/finalize-r2-storage.yml
     secrets: inherit
+
+  # The web demo follows the released version. A failure here does not fail the release.
+  web-demo:
+    name: Publish Web Demo
+    needs:
+      - prepare-release
+      - build-summary
+    if: ${{ always() && needs.build-summary.outputs.sync_eligible == 'true' && needs.build-summary.outputs.release_status == 'success' }}
+    uses: ./.github/workflows/demo-deploy.yml
+    permissions:
+      contents: write
+    with:
+      ref: ${{ needs.prepare-release.outputs.release_tag }}
+      version: ${{ needs.prepare-release.outputs.version }}

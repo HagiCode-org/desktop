@@ -1,0 +1,12 @@
+{
+  // Published to the root of the gh-pages branch next to dist/ by .github/workflows/demo-deploy.yml.
+  // Cloudflare Workers Builds deploys it from there with `npx wrangler deploy`.
+  "name": "hagicode-desktop-demo",
+  "compatibility_date": "2026-05-04",
+  "assets": {
+    "directory": "./dist"
+  },
+  "routes": [{ "pattern": "desktop-demo.hagicode.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

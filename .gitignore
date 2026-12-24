@@ -4,6 +4,7 @@ client/node_modules/
 
 # Build outputs
 dist/
+dist-web-demo/
 pkg/
 *.log
 src/renderer/i18n/generated-locales/

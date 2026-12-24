@@ -38,6 +38,8 @@
     "build:preload": "cross-env NODE_OPTIONS=--max-old-space-size=8192 vp build --config vite.preload.config.ts",
     "build:tsc:check": "pnpm run prepare:build-metadata && pnpm run check:ts-import-extensions && cross-env NODE_OPTIONS=--max-old-space-size=4096 tsc --noEmit",
     "build:renderer": "cross-env NODE_OPTIONS=--max-old-space-size=8192 vp build",
+    "build:demo": "pnpm run prepare:i18n && vp build --config vite.demo.config.mjs",
+    "check:demo": "tsc -p src/web-demo && pnpm run test:source src/web-demo/__tests__/bridges.test.ts",
     "check:telemetry-bundle": "node scripts/check-telemetry-bundle.mjs",
     "build:all": "pnpm run build:tsc && pnpm run build:preload && pnpm run build:renderer",
     "build:check": "pnpm run build:tsc:check && pnpm run build:renderer",
