@@ -60,7 +60,11 @@ describe('Desktop backend process owner', () => {
 
     try {
       const [first, second] = await Promise.all([owner.start(fixture.launch), owner.start(fixture.launch)])
-      await new Promise((resolve) => setTimeout(resolve, 25))
+      // The child's first output takes as long as Node takes to start, so wait for it instead of a fixed delay.
+      const deadline = Date.now() + 5_000
+      while (!output.join('').includes('backend-started') && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 10))
+      }
       assert.equal(first.pid, second.pid)
       assert.equal(first.isAlive(), true)
       assert.match(output.join(''), /backend-started/)
@@ -71,6 +75,8 @@ describe('Desktop backend process owner', () => {
       assert.equal(await owner.stop(2_000), true)
       await assert.rejects(fs.access(stateFile), { code: 'ENOENT' })
     } finally {
+      // A failed assertion must not leave the child running, which would hang the test process.
+      await owner.stop(2_000)
       await fs.rm(fixture.root, { recursive: true, force: true })
     }
   })
