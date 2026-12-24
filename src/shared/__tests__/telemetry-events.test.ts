@@ -11,7 +11,9 @@ const entries = Object.entries(catalog)
 const SOURCE_ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const DOCS_PATH = fileURLToPath(new URL('../../../docs/cloud-telemetry.md', import.meta.url))
 const DOCS_TABLE_HEADER = '| Event | Class | Properties | Emit site |'
-const PAST_TENSE_SUFFIXES = ['started', 'exited', 'entered', 'decided', 'skipped', 'completed', 'finished', 'changed', 'switched', 'opened', 'actioned']
+const PAST_TENSE_SUFFIXES = ['started', 'exited', 'entered', 'decided', 'skipped', 'completed', 'finished', 'changed', 'switched', 'opened', 'actioned', 'upgraded', 'requested', 'applied']
+// A periodic signal and an error report, not actions. Renaming either would split its history in analytics.
+const NOUN_EVENT_NAMES = new Set(['app_heartbeat', 'app_error'])
 const EMITTED_EVENT_NAME = /(?:\btrackEvent|\btrack|(?<![.\w])emit)\(\s*'([a-z_]+)'/g
 
 interface DocumentedEvent {
@@ -21,28 +23,36 @@ interface DocumentedEvent {
 
 function describeProperty(prop: TelemetryPropertySpec): string {
   const shape = prop.type === 'enum' ? [...prop.values].sort().join(', ') : prop.type
-  return prop.optional ? `optional ${shape}` : shape
+  if (!prop.optional) return shape
+  const onlyWhen = prop.type === 'enum' ? prop.onlyWhen : undefined
+  return onlyWhen ? `optional when ${onlyWhen.property} is ${[...onlyWhen.values].sort().join(' or ')}: ${shape}` : `optional ${shape}`
 }
 
 function describeProperties(properties: Readonly<Record<string, TelemetryPropertySpec>>): Record<string, string> {
   return Object.fromEntries(Object.entries(properties).map(([key, prop]) => [key, describeProperty(prop)] as const))
 }
 
+// An optional property may carry a note: `name` (optional, note): values. A note of the form
+// "only for `a` and `b`" states the catalog's onlyWhen condition on `kind`; other notes are prose.
 function parseDocumentedProperties(cell: string): Record<string, string> {
   if (cell === 'none') return {}
   return Object.fromEntries(
     cell.split(';').map((item) => {
-      const match = /^`([A-Za-z]+)`( \(optional\))?: (.+)$/.exec(item.trim())
+      const match = /^`([A-Za-z]+)`( \(optional(?:, ([^)]+))?\))?: (.+)$/.exec(item.trim())
       assert.ok(match, `unparseable property cell: ${item.trim()}`)
-      const [, key, optional, value] = match
-      const shape =
-        value === 'number' || value === 'boolean'
-          ? value
-          : [...value.matchAll(/`([^`]+)`/g)]
-              .map((token) => token[1])
-              .sort()
-              .join(', ')
-      return [key, optional ? `optional ${shape}` : shape] as const
+      const [, key, optional, note, value] = match
+      // Numbers may carry their bounds in prose ("whole number from 0 to 100"); only the type is compared.
+      const scalar = /^(?:(?:whole )?(number)\b|(boolean|semver)$)/.exec(value)
+      const shape = scalar
+        ? (scalar[1] ?? scalar[2])
+        : [...value.matchAll(/`([^`]+)`/g)]
+            .map((token) => token[1])
+            .sort()
+            .join(', ')
+      if (!optional) return [key, shape] as const
+      const onlyFor = note?.startsWith('only for ') ? [...note.matchAll(/`([^`]+)`/g)].map((token) => token[1]).sort() : null
+      const condition = onlyFor ? ` when kind is ${onlyFor.join(' or ')}:` : ''
+      return [key, `optional${condition} ${shape}`] as const
     }),
   )
 }
@@ -79,6 +89,7 @@ describe('telemetry event catalog', () => {
   it('names are snake_case past-tense events', () => {
     for (const [name] of entries) {
       assert.match(name, /^[a-z]+(_[a-z]+)+$/, name)
+      if (NOUN_EVENT_NAMES.has(name)) continue
       assert.ok(
         PAST_TENSE_SUFFIXES.some((suffix) => name.endsWith(`_${suffix}`)),
         `${name} does not end in a past-tense action`,
