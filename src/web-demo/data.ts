@@ -404,6 +404,43 @@ export const START_ERROR_PORTS: Readonly<Record<number, { stage: StartupStage; t
 }
 
 /**
+ * The service starts on these ports, but the web view's first load of it fails. Retry (the view's own button) loads
+ * the page, as the app does after a refused connection is fixed.
+ */
+export const WEB_LOAD_FAILS_PORT = 36572
+/** The web view's first load on this port crashes. Retry loads the page. */
+export const WEB_CRASH_PORT = 36573
+export type WebViewFirstLoad = 'load-fails' | 'crashes' | null
+
+/** What the web view does on its first load of the running service's port. `null` loads the page at once. */
+export function webViewFirstLoad(port: number): WebViewFirstLoad {
+  if (port === WEB_LOAD_FAILS_PORT) return 'load-fails'
+  return port === WEB_CRASH_PORT ? 'crashes' : null
+}
+/** The reason the failed load reports, as Electron names it for a refused connection. */
+export const WEB_VIEW_ERROR_DESCRIPTION = 'ERR_CONNECTION_REFUSED'
+/** Time the web view takes to load the page (the spinner shows meanwhile). */
+export const WEB_VIEW_LOAD_MS = 600
+/** Time the desktop's startup shell waits for the snapshot, so its loading state shows on a cold start. */
+export const BOOTSTRAP_LOADING_MS = 1200
+/** Time a background update check takes (the update card shows Checking meanwhile). */
+export const UPDATE_CHECK_MS = 1500
+
+/**
+ * The result of Open Logs on an installed version: the folder opens, is not found, or cannot be opened. Versions not
+ * listed open. Versions that are not installed have no folder, which the app reports as not found.
+ */
+export const VERSION_LOG_RESULTS: Readonly<Partial<Record<string, 'opened' | 'not-found' | 'error'>>> = {
+  '0.2.15': 'opened',
+  '0.2.14': 'not-found',
+  '0.2.12': 'error',
+}
+
+/** The startup shell's error after "Show startup error" (demo only). The text is the app's own kind of message. */
+export const STARTUP_ERROR_SUMMARY = 'The data directory could not be prepared'
+export const STARTUP_ERROR_DETAILS = `Hagicode Desktop could not write to ${demoPaths.data}. Check the folder permissions, then retry.`
+
+/**
  * The version the list shows as installed, which its files no longer hold when the visitor first switches to it
  * (the folder was cleaned by another program after the list read it). The switch then says it is not installed, and
  * the list drops it. Installing it again works. Versions not listed here never vanish.

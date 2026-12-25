@@ -39,6 +39,16 @@ export interface DemoStrings {
   uninstallActiveButton: string
   /** Demo only: the banner button that reloads the page as the next platform. `{platform}` is that platform's name. */
   showPlatform: string
+  /** Demo only: the banner button that starts a background update check, which the card shows as Checking. */
+  checkUpdates: string
+  /** The banner notice when a check is asked while Background Updates is off. */
+  checkUpdatesOff: string
+  /** Demo only: the banner button that makes the next page load show the startup error shell. */
+  startupError: string
+  /** The banner notice when Open Logs succeeds: the demo shows the result but opens no folder. */
+  logsOpened: string
+  /** Shown in the web view where the page would be, once it has loaded. */
+  webViewPlaceholder: string
 }
 
 export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
@@ -63,6 +73,11 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveNeedsStop: '请先停止网页服务，再清除使用中的版本。',
     uninstallActiveButton: '卸载使用中的版本（仅演示）',
     showPlatform: '以 {platform} 显示（仅演示）',
+    checkUpdates: '检查更新（仅演示）',
+    checkUpdatesOff: '后台更新已关闭，请先在设置中开启后再检查更新。',
+    startupError: '显示启动错误（仅演示）',
+    logsOpened: '网页演示版不会打开文件夹。桌面应用会打开该版本的日志文件夹。',
+    webViewPlaceholder: '运行中的服务网页会显示在桌面应用中。在网页演示版中，“打开 Hagicode”会打开演示站点。',
     consoleUnavailable: '网页演示中不可用',
     consoleSettingsNote: '（set、guide、defaults 与 setup 在网页演示中不可用）',
   },
@@ -87,6 +102,11 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveNeedsStop: '請先停止網頁服務，再清除使用中的版本。',
     uninstallActiveButton: '解除安裝使用中的版本（僅示範）',
     showPlatform: '以 {platform} 顯示（僅示範）',
+    checkUpdates: '檢查更新（僅示範）',
+    checkUpdatesOff: '背景更新已關閉，請先在設定中開啟後再檢查更新。',
+    startupError: '顯示啟動錯誤（僅示範）',
+    logsOpened: '網頁示範版不會開啟資料夾。桌面應用程式會開啟該版本的日誌資料夾。',
+    webViewPlaceholder: '執行中的服務網頁會顯示在桌面應用程式中。在網頁示範版中，「開啟 Hagicode」會開啟示範網站。',
     consoleUnavailable: '網頁示範中無法使用',
     consoleSettingsNote: '（set、guide、defaults 與 setup 在網頁示範中無法使用）',
   },
@@ -111,6 +131,11 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveNeedsStop: 'Stop the web service before clearing the active version.',
     uninstallActiveButton: 'Uninstall active version (demo only)',
     showPlatform: 'Show as {platform} (demo only)',
+    checkUpdates: 'Check for updates (demo only)',
+    checkUpdatesOff: 'Background updates are off. Turn them on in Settings to check for updates.',
+    startupError: 'Show startup error (demo only)',
+    logsOpened: 'The web demo opens no folder. The desktop app opens this version\'s logs folder.',
+    webViewPlaceholder: 'The running service\'s web app appears here in the desktop app. Open Hagicode opens the web demo.',
     consoleUnavailable: 'not available in the web demo',
     consoleSettingsNote: '(set, guide, defaults and setup are not available in the web demo)',
   },
@@ -135,6 +160,11 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveNeedsStop: '使用中のバージョンを解除する前に、Web サービスを停止してください。',
     uninstallActiveButton: '使用中のバージョンをアンインストール（デモのみ）',
     showPlatform: '{platform} として表示（デモのみ）',
+    checkUpdates: 'アップデートを確認（デモのみ）',
+    checkUpdatesOff: 'バックグラウンドアップデートがオフです。確認するには設定でオンにしてください。',
+    startupError: '起動エラーを表示（デモのみ）',
+    logsOpened: 'ウェブデモではフォルダーは開きません。デスクトップアプリがこのバージョンのログフォルダーを開きます。',
+    webViewPlaceholder: '実行中のサービスの Web アプリは、デスクトップアプリでここに表示されます。「Hagicode を開く」でデモサイトを開きます。',
     consoleUnavailable: 'Web デモでは利用できません',
     consoleSettingsNote: '（set、guide、defaults、setup は Web デモでは利用できません）',
   },
@@ -159,6 +189,11 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveNeedsStop: '사용 중인 버전을 해제하기 전에 웹 서비스를 중지하세요.',
     uninstallActiveButton: '사용 중인 버전 제거(데모 전용)',
     showPlatform: '{platform}으로 보기(데모 전용)',
+    checkUpdates: '업데이트 확인 (데모 전용)',
+    checkUpdatesOff: '백그라운드 업데이트가 꺼져 있습니다. 업데이트를 확인하려면 설정에서 켜세요.',
+    startupError: '시작 오류 표시 (데모 전용)',
+    logsOpened: '웹 데모에서는 폴더를 열지 않습니다. 데스크톱 앱이 이 버전의 로그 폴더를 엽니다.',
+    webViewPlaceholder: '실행 중인 서비스의 웹 앱은 데스크톱 앱에서 여기에 표시됩니다. "Hagicode 열기"는 데모 사이트를 엽니다.',
     consoleUnavailable: '웹 데모에서는 사용할 수 없습니다',
     consoleSettingsNote: '(set, guide, defaults, setup 명령은 웹 데모에서 사용할 수 없습니다)',
   },
@@ -183,6 +218,11 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveNeedsStop: 'Beenden Sie den Webdienst, bevor Sie die aktive Version aufheben.',
     uninstallActiveButton: 'Aktive Version deinstallieren (nur Demo)',
     showPlatform: 'Als {platform} anzeigen (nur Demo)',
+    checkUpdates: 'Auf Updates prüfen (nur Demo)',
+    checkUpdatesOff: 'Hintergrund-Updates sind ausgeschaltet. Schalten Sie sie in den Einstellungen ein, um nach Updates zu suchen.',
+    startupError: 'Startfehler anzeigen (nur Demo)',
+    logsOpened: 'Die Web-Demo öffnet keinen Ordner. Die Desktop-App öffnet den Protokollordner dieser Version.',
+    webViewPlaceholder: 'Die Web-App des laufenden Dienstes wird hier in der Desktop-App angezeigt. „Hagicode öffnen“ öffnet die Demo-Seite.',
     consoleUnavailable: 'in der Web-Demo nicht verfügbar',
     consoleSettingsNote: '(set, guide, defaults und setup sind in der Web-Demo nicht verfügbar)',
   },
@@ -207,6 +247,11 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveNeedsStop: 'Arrêtez le service web avant de retirer la version active.',
     uninstallActiveButton: 'Désinstaller la version active (démo uniquement)',
     showPlatform: 'Afficher comme {platform} (démo uniquement)',
+    checkUpdates: 'Rechercher des mises à jour (démo uniquement)',
+    checkUpdatesOff: 'Les mises à jour en arrière-plan sont désactivées. Activez-les dans les paramètres pour rechercher des mises à jour.',
+    startupError: 'Afficher l\'erreur de démarrage (démo uniquement)',
+    logsOpened: 'La démo web n\'ouvre aucun dossier. L\'application de bureau ouvre le dossier des journaux de cette version.',
+    webViewPlaceholder: 'L\'application web du service en cours s\'affiche ici dans l\'application de bureau. « Ouvrir Hagicode » ouvre la démo web.',
     consoleUnavailable: 'non disponible dans la démo web',
     consoleSettingsNote: '(set, guide, defaults et setup ne sont pas disponibles dans la démo web)',
   },
@@ -231,6 +276,11 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveNeedsStop: 'Detén el servicio web antes de quitar la versión activa.',
     uninstallActiveButton: 'Desinstalar la versión activa (solo demo)',
     showPlatform: 'Mostrar como {platform} (solo demo)',
+    checkUpdates: 'Buscar actualizaciones (solo demo)',
+    checkUpdatesOff: 'Las actualizaciones en segundo plano están desactivadas. Actívelas en Ajustes para buscar actualizaciones.',
+    startupError: 'Mostrar error de inicio (solo demo)',
+    logsOpened: 'La demo web no abre ninguna carpeta. La aplicación de escritorio abre la carpeta de registros de esta versión.',
+    webViewPlaceholder: 'La aplicación web del servicio en ejecución aparece aquí en la aplicación de escritorio. Abrir Hagicode abre la demo web.',
     consoleUnavailable: 'no disponible en la demo web',
     consoleSettingsNote: '(set, guide, defaults y setup no están disponibles en la demo web)',
   },
@@ -255,6 +305,11 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveNeedsStop: 'Pare o serviço web antes de remover a versão ativa.',
     uninstallActiveButton: 'Desinstalar a versão ativa (só demo)',
     showPlatform: 'Mostrar como {platform} (só demo)',
+    checkUpdates: 'Verificar atualizações (somente demo)',
+    checkUpdatesOff: 'As atualizações em segundo plano estão desativadas. Ative-as em Configurações para verificar atualizações.',
+    startupError: 'Mostrar erro de inicialização (somente demo)',
+    logsOpened: 'A demo web não abre nenhuma pasta. O aplicativo de desktop abre a pasta de logs desta versão.',
+    webViewPlaceholder: 'O aplicativo web do serviço em execução aparece aqui no aplicativo de desktop. Abrir Hagicode abre a demo web.',
     consoleUnavailable: 'não disponível na demo web',
     consoleSettingsNote: '(set, guide, defaults e setup não estão disponíveis na demo web)',
   },
@@ -279,6 +334,11 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveNeedsStop: 'Остановите веб-сервис, прежде чем снимать активную версию.',
     uninstallActiveButton: 'Удалить активную версию (только демо)',
     showPlatform: 'Показать как {platform} (только демо)',
+    checkUpdates: 'Проверить обновления (только демо)',
+    checkUpdatesOff: 'Фоновые обновления выключены. Включите их в настройках, чтобы проверять обновления.',
+    startupError: 'Показать ошибку запуска (только демо)',
+    logsOpened: 'Веб-демо не открывает папки. Настольное приложение откроет папку журналов этой версии.',
+    webViewPlaceholder: 'Веб-приложение запущенной службы отображается здесь в настольном приложении. «Открыть Hagicode» открывает веб-демо.',
     consoleUnavailable: 'недоступно в веб-демо',
     consoleSettingsNote: '(set, guide, defaults и setup недоступны в веб-демо)',
   },

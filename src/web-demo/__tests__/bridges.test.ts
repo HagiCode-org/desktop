@@ -34,6 +34,7 @@ import {
 import * as data from '../data.js'
 import { versionId } from '../data.js'
 import { STRINGS } from '../strings.js'
+import { standInForWebView, type WebViewElementLike } from '../web-view.js'
 import type { DownloadProgress } from '../../types/onboarding.js'
 import { storeLicenseAvailabilityValues, storeLicensePurchaseOutcomeValues, storeLicenseStatusValues } from '../../types/store-license.js'
 
@@ -180,14 +181,21 @@ describe('web demo bridges', () => {
     assert.equal(isPublicWebUrl('not a url'), false)
   })
 
-  it('open the web demo where the app would open its own service', async () => {
+  it('show the in-app web view for the running service, and open the web demo in a browser', async () => {
     const opened: string[] = []
+    const views: string[] = []
     const { electronAPI } = createBridges({ delay: async () => {}, openUrl: (url) => opened.push(url) })
+    electronAPI.onViewChange((view) => views.push(view))
     await electronAPI.startWebService()
     const { url } = await electronAPI.getWebServiceStatus()
 
-    assert.equal((await electronAPI.openHagicodeInApp()).success, true)
+    // In the app, the service's own address switches the view to the web view; no tab opens.
+    assert.equal((await electronAPI.openHagicodeInApp(url!)).success, true)
+    assert.deepEqual(views, ['web'])
+    assert.deepEqual(opened, [])
+    // In a browser, and for any other address, the web demo opens in a new tab.
     assert.equal((await electronAPI.openExternal(url!)).success, true)
+    assert.equal((await electronAPI.openHagicodeInApp()).success, true)
     assert.deepEqual(opened, [WEB_DEMO_URL, WEB_DEMO_URL])
   })
 
@@ -196,7 +204,7 @@ describe('web demo bridges', () => {
     const notices: string[] = []
     const { electronAPI } = createBridges({ onLanguage: (language) => changes.push(language), onNotice: (message) => notices.push(message) })
     await electronAPI.languageChanged('ja-JP')
-    await electronAPI.versionOpenLogs()
+    await electronAPI.logDirectory.open('desktop')
     assert.deepEqual(changes, ['ja-JP'])
     assert.deepEqual(notices, [STRINGS['ja-JP'].openFolder])
   })
@@ -546,9 +554,9 @@ describe('web demo bridges', () => {
     const logs = await electronAPI.logDirectory.open('desktop')
     assert.equal(logs.success, false)
     assert.equal(logs.error, 'open_failed')
-    assert.equal((await electronAPI.versionOpenLogs(versionId('0.2.15', 'linux'))).success, false)
+    // Version logs open in the demo (see the version logs test below), so only the log quick access and the startup shell refuse.
     assert.equal((await electronAPI.bootstrap.openDesktopLogs()).success, false)
-    assert.deepEqual(notices, [STRINGS['en-US'].openFolder, STRINGS['en-US'].openFolder, STRINGS['en-US'].openFolder])
+    assert.deepEqual(notices, [STRINGS['en-US'].openFolder, STRINGS['en-US'].openFolder])
     assert.notEqual(STRINGS['en-US'].openFolder, STRINGS['en-US'].unsupported)
   })
 
@@ -1106,5 +1114,164 @@ describe('web demo bridges', () => {
     const state = await electronAPI.getMsstoreRatingPromptState()
     assert.ok(state.installDate, 'an install date is given')
     assert.ok(Date.now() - Date.parse(state.installDate) >= 7 * 86_400_000)
+  })
+})
+
+/** Runs the queued waits until none is left, so a load and the retry after it both finish. */
+function waitQueue() {
+  const jobs: Array<() => void> = []
+  return {
+    wait: (_ms: number, callback: () => void) => void jobs.push(callback),
+    flush: () => {
+      for (let job = jobs.shift(); job; job = jobs.shift()) job()
+    },
+  }
+}
+
+const settle = () => new Promise((done) => setImmediate(done))
+
+describe('web demo: web view, startup shell, version logs and update check', () => {
+  it('fail the first web view load on its port, and let Retry load the page', () => {
+    const view: WebViewElementLike = new EventTarget()
+    const events: string[] = []
+    const failures: Array<{ isTopLevel?: boolean; errorDescription?: string }> = []
+    for (const type of ['did-start-loading', 'did-stop-loading', 'did-finish-load', 'did-fail-load', 'crashed']) {
+      view.addEventListener(type, (event) => {
+        events.push(type)
+        if (type === 'did-fail-load') {
+          const { isTopLevel, errorDescription } = event as Event & { isTopLevel?: boolean; errorDescription?: string }
+          failures.push({ isTopLevel, errorDescription })
+        }
+      })
+    }
+    const queue = waitQueue()
+    let loaded = 0
+    standInForWebView(view, { firstLoad: data.webViewFirstLoad(data.WEB_LOAD_FAILS_PORT), wait: queue.wait, onLoaded: () => (loaded += 1) })
+    queue.flush()
+    assert.deepEqual(events, ['did-start-loading', 'did-fail-load', 'did-stop-loading'])
+    assert.deepEqual(failures, [{ isTopLevel: true, errorDescription: data.WEB_VIEW_ERROR_DESCRIPTION }])
+    assert.equal(loaded, 0, 'no page while the load fails')
+
+    view.reload?.()
+    queue.flush()
+    assert.deepEqual(events.slice(3), ['did-start-loading', 'did-stop-loading', 'did-finish-load'], 'Retry loads the page')
+    assert.equal(loaded, 1)
+  })
+
+  it('crash the first web view load on its port, and let Retry load the page', () => {
+    const view: WebViewElementLike = new EventTarget()
+    const events: string[] = []
+    for (const type of ['did-start-loading', 'did-stop-loading', 'did-finish-load', 'crashed']) view.addEventListener(type, () => events.push(type))
+    const queue = waitQueue()
+    standInForWebView(view, { firstLoad: data.webViewFirstLoad(data.WEB_CRASH_PORT), wait: queue.wait })
+    queue.flush()
+    assert.deepEqual(events, ['did-start-loading', 'crashed'])
+
+    view.reload?.()
+    queue.flush()
+    assert.deepEqual(events.slice(2), ['did-start-loading', 'did-stop-loading', 'did-finish-load'])
+  })
+
+  it('load the page at once on any other port', () => {
+    const view: WebViewElementLike = new EventTarget()
+    const events: string[] = []
+    for (const type of ['did-start-loading', 'did-stop-loading', 'did-finish-load', 'did-fail-load', 'crashed']) view.addEventListener(type, () => events.push(type))
+    const queue = waitQueue()
+    standInForWebView(view, { firstLoad: data.webViewFirstLoad(36557), wait: queue.wait })
+    queue.flush()
+    assert.deepEqual(events, ['did-start-loading', 'did-stop-loading', 'did-finish-load'])
+    assert.equal(typeof view.reload, 'function', 'Refresh has a reload to call')
+    assert.equal(data.webViewFirstLoad(data.WEB_LOAD_FAILS_PORT), 'load-fails')
+    assert.equal(data.webViewFirstLoad(data.WEB_CRASH_PORT), 'crashes')
+  })
+
+  it('start the service on the web view ports, so the web view is shown', async () => {
+    for (const port of [data.WEB_LOAD_FAILS_PORT, data.WEB_CRASH_PORT]) {
+      const { electronAPI } = createBridges({ delay: immediately, storage: memoryStorage() })
+      await electronAPI.setWebServiceConfig({ port })
+      assert.equal((await electronAPI.startWebService()).success, true, `port ${port} starts`)
+    }
+  })
+
+  it('show the cold start loading state, then the ready snapshot', async () => {
+    const { electronAPI, webViewFirstLoad } = createBridges({ delay: immediately, storage: memoryStorage() })
+    assert.equal(electronAPI.bootstrap.getCachedSnapshot(), null, 'no cached snapshot on a cold start')
+    assert.equal((await electronAPI.bootstrap.getSnapshot()).status, 'ready')
+    assert.equal(webViewFirstLoad(), null, 'the default port loads the page at once')
+  })
+
+  it('show the startup error shell until Retry clears it, and keep that across a reload', async () => {
+    const storage = memoryStorage()
+    const first = createBridges({ delay: immediately, storage })
+    first.showStartupError()
+
+    const reloaded = createBridges({ delay: immediately, storage })
+    const snapshot = await reloaded.electronAPI.bootstrap.getSnapshot()
+    assert.equal(snapshot.status, 'error')
+    assert.equal(snapshot.summary, data.STARTUP_ERROR_SUMMARY)
+    assert.equal(snapshot.details, data.STARTUP_ERROR_DETAILS)
+    assert.deepEqual(snapshot.recovery, { canRetry: true, canOpenDesktopLogs: true })
+    assert.equal(snapshot.diagnostics[0]?.normalizedPath, data.demoPaths.data)
+
+    assert.equal((await reloaded.electronAPI.bootstrap.refresh()).status, 'ready', 'Retry gives the ready snapshot')
+    assert.equal((await createBridges({ delay: immediately, storage }).electronAPI.bootstrap.getSnapshot()).status, 'ready')
+  })
+
+  it('open a version logs folder with the result the app gets: opened, not found or an error', async () => {
+    const notices: string[] = []
+    const { electronAPI } = createBridges({ delay: immediately, storage: memoryStorage(), language: 'en-US', onNotice: (message) => notices.push(message) })
+    const opened = await electronAPI.versionOpenLogs(versionId('0.2.15', 'linux'))
+    assert.deepEqual(opened, { success: true })
+    assert.deepEqual(notices, [STRINGS['en-US'].logsOpened], 'the banner says no folder opens in the demo')
+
+    assert.deepEqual(await electronAPI.versionOpenLogs(versionId('0.2.14', 'linux')), { success: false, error: 'logs_not_found' })
+    assert.deepEqual(await electronAPI.versionOpenLogs(versionId('0.2.13', 'linux')), { success: false, error: 'logs_not_found' }, 'not installed has no folder')
+
+    assert.equal((await electronAPI.installWebServicePackage(versionId('0.2.12', 'linux'))).success, true)
+    assert.deepEqual(await electronAPI.versionOpenLogs(versionId('0.2.12', 'linux')), { success: false, error: 'open_failed' })
+    assert.equal(notices.length, 1, 'the failure adds no banner notice')
+  })
+
+  it('never report no_active_version for the logs folder (the app never assigns it)', async () => {
+    const { electronAPI } = createBridges({ delay: immediately, storage: memoryStorage() })
+    for (const version of data.SERVER_VERSIONS) {
+      const result = await electronAPI.versionOpenLogs(versionId(version, 'linux'))
+      assert.notEqual(result.error, 'no_active_version')
+    }
+    await electronAPI.versionSwitch(versionId('0.2.14', 'linux'))
+    assert.equal((await electronAPI.versionOpenLogs(versionId('0.2.14', 'linux'))).error, 'logs_not_found')
+  })
+
+  it('show the update card as checking for a while after the check starts, then what the check found', async () => {
+    const waits: Array<() => void> = []
+    const { electronAPI, checkForUpdates } = createBridges({ delay: () => new Promise<void>((done) => waits.push(done)), storage: memoryStorage() })
+    const statuses: string[] = []
+    electronAPI.onVersionUpdateChanged((snapshot) => statuses.push(snapshot.status))
+
+    assert.equal(checkForUpdates(), true)
+    assert.equal((await electronAPI.versionGetUpdateSnapshot()).status, 'checking')
+    assert.equal(checkForUpdates(), false, 'a second check waits for the first')
+    waits.splice(0).forEach((done) => done())
+    await settle()
+    assert.deepEqual(statuses, ['checking', 'ready'])
+    assert.equal((await electronAPI.versionGetUpdateSnapshot()).status, 'ready')
+  })
+
+  it('leave the update card disabled, with no check, when Background Updates is off', async () => {
+    const notices: string[] = []
+    const { electronAPI, checkForUpdates } = createBridges({ delay: immediately, storage: memoryStorage(), language: 'en-US', onNotice: (message) => notices.push(message) })
+    await electronAPI.versionSetAutoUpdateSettings({ enabled: false, retainedArchiveCount: 2 })
+    assert.equal((await electronAPI.versionGetUpdateSnapshot()).status, 'disabled')
+    assert.equal(checkForUpdates(), false)
+    assert.deepEqual(notices, [STRINGS['en-US'].checkUpdatesOff])
+    assert.equal((await electronAPI.versionGetUpdateSnapshot()).status, 'disabled')
+  })
+
+  it('have the new demo text in every Desktop language', () => {
+    for (const language of SUPPORTED_DESKTOP_LANGUAGE_CODES) {
+      for (const key of ['checkUpdates', 'checkUpdatesOff', 'startupError', 'logsOpened', 'webViewPlaceholder'] as const) {
+        assert.ok(STRINGS[language][key].trim().length > 0, `${language} ${key}`)
+      }
+    }
   })
 })

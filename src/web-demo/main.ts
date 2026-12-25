@@ -11,6 +11,7 @@ import { normalizeDesktopLanguageCode, type DesktopLanguageCode } from '../share
 import { addressForPlatform, browserLanguage, browserPlatform, createBridges, isConsoleShortcut, nextDemoPlatform, platformFromSearch, STORAGE_KEY } from './bridges.js'
 import { DEMO_PLATFORM_NAMES, type DemoPlatform } from './data.js'
 import { STRINGS } from './strings.js'
+import { standInForWebView } from './web-view.js'
 
 /** Defined by `vite.demo.config.mjs`. */
 declare const __WEB_DEMO_VERSION__: string
@@ -34,6 +35,16 @@ function barProps() {
     { label: text.clearActive, onClick: () => void bridges.clearActiveVersion() },
     // Demo only: the app has no control for uninstalling the version it runs, so this asks its uninstall anyway. The app refuses.
     { label: text.uninstallActiveButton, onClick: () => void bridges.uninstallActiveVersion() },
+    // Demo only: starts a background update check, which the update card shows as Checking for a moment.
+    { label: text.checkUpdates, onClick: () => void bridges.checkForUpdates() },
+    // Demo only: the next page load shows the startup error shell, so the page reloads now.
+    {
+      label: text.startupError,
+      onClick: () => {
+        bridges.showStartupError()
+        window.location.reload()
+      },
+    },
     // Demo only: each platform's diagnostic and batch shell are its own, so this reloads the page as the next platform.
     {
       label: text.showPlatform.replace('{platform}', DEMO_PLATFORM_NAMES[nextDemoPlatform(platform)]),
@@ -88,5 +99,24 @@ window.addEventListener('keydown', (event) => {
   bridges.toggleConsole()
 })
 document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'icon', href: iconUrl }))
+
+// The in-app web view is an Electron `<webview>`, which a browser does not run. Each one that appears gets the app's
+// events and reload (`web-view.ts`), and shows a placeholder once loaded, since the service's page is not in the demo.
+const standInViews = new WeakSet<Element>()
+const showWebViewPage = (view: HTMLElement): void => {
+  const page = document.createElement('div')
+  page.style.padding = '24px'
+  page.style.color = '#6b7280'
+  page.textContent = STRINGS[language].webViewPlaceholder
+  view.style.display = 'block'
+  view.replaceChildren(page)
+}
+new MutationObserver(() => {
+  for (const view of document.querySelectorAll<HTMLElement>('webview')) {
+    if (standInViews.has(view)) continue
+    standInViews.add(view)
+    standInForWebView(view, { firstLoad: bridges.webViewFirstLoad(), onLoaded: () => showWebViewPage(view) })
+  }
+}).observe(document.body, { childList: true, subtree: true })
 
 void import('../renderer/main')

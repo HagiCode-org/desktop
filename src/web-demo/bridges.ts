@@ -137,6 +137,8 @@ interface DemoState {
   stopFailurePending: boolean
   /** The web app has written its logs: the service has started once (the logs folder exists from then on). */
   logsWritten: boolean
+  /** The next page load shows the startup error shell (demo only, see `showStartupError`); Retry clears it. */
+  startupError: boolean
   /** The vanishing version (`data.VANISHING_VERSION`) has gone once, so the list dropped it. */
   vanished: boolean
   host: string
@@ -262,6 +264,7 @@ export function createBridges({
     restartCount: 0,
     stopFailurePending: false,
     logsWritten: false,
+    startupError: false,
     vanished: false,
     host: DEFAULT_WEB_SERVICE_HOST,
     port: DEFAULT_WEB_SERVICE_PORT,
@@ -322,6 +325,8 @@ export function createBridges({
   }
 
   const statusChanged = events<[DemoProcessInfo]>()
+  /** The view the app should show (`view-change`); the in-app web view is one of them. */
+  const viewChanged = events<[string]>()
   const phaseChanged = events<[StartupPhaseEvent]>()
   const installedChanged = events<[ReturnType<typeof installedVersions>]>()
   const activeChanged = events<[ReturnType<typeof activeVersion>]>()
@@ -350,6 +355,8 @@ export function createBridges({
     platform: v.platform,
     sourceType: v.sourceType,
   })
+  /** A background update check is running (not kept: a reload ends it). See `checkForUpdates`. */
+  let checking = false
   const updateSnapshot = (): UpdateSnapshot => {
     const latest = data.availableVersion(data.SERVER_VERSIONS[0], platform)
     const current = activeVersion()
@@ -365,6 +372,7 @@ export function createBridges({
       failure: null,
     }
     if (!state.autoUpdate.enabled) return { ...base, status: 'disabled', disabledReason: 'settings-disabled' }
+    if (checking) return { ...base, status: 'checking' }
     if (updating) return { ...base, status: 'downloading' }
     if (state.updateFailure) return { ...base, status: 'failed', failure: state.updateFailure }
     if (current?.version === latest.version) return base
@@ -404,6 +412,32 @@ export function createBridges({
     publishVersions()
     onNotice(text().clearActiveDone)
     return true
+  }
+
+  /**
+   * Demo only: the app checks for newer versions in the background, and the update card shows Checking while it does.
+   * The banner's button starts a check. It takes `UPDATE_CHECK_MS`, then the card shows what the check found. With
+   * Background Updates off the app does not check, so the demo says so.
+   */
+  const checkForUpdates = (): boolean => {
+    if (!state.autoUpdate.enabled) {
+      onNotice(text().checkUpdatesOff)
+      return false
+    }
+    if (checking) return false
+    checking = true
+    updateChanged.emit(updateSnapshot())
+    void delay(data.UPDATE_CHECK_MS).then(() => {
+      checking = false
+      updateChanged.emit(updateSnapshot())
+    })
+    return true
+  }
+
+  /** Demo only: the next page load shows the startup error shell (`startupErrorSnapshot`). The banner reloads the page. */
+  const showStartupError = (): void => {
+    state.startupError = true
+    save()
   }
 
   const processInfo = (): DemoProcessInfo => ({
@@ -871,6 +905,21 @@ export function createBridges({
     },
   }
 
+  /**
+   * Opens a version's logs folder, with the result the app gets for it (`data.VERSION_LOG_RESULTS`). A version that is
+   * not installed has no folder. The demo cannot open a folder, so a success says so in the banner, and the app shows
+   * its own toast. The app never returns `no_active_version` here, so the demo does not either.
+   */
+  const openVersionLogs = (versionId: string): Promise<{ success: boolean; error?: string }> => {
+    const version = findVersion(versionId)
+    if (!version || !state.installed.includes(version)) return resolve({ success: false, error: 'logs_not_found' as const })
+    const result = data.VERSION_LOG_RESULTS[version] ?? 'opened'
+    if (result === 'not-found') return resolve({ success: false, error: 'logs_not_found' as const })
+    if (result === 'error') return resolve({ success: false, error: 'open_failed' as const })
+    onNotice(text().logsOpened)
+    return resolve({ success: true })
+  }
+
   const runtimeDataSettings = (): RuntimeDataPathSettingsSnapshot => {
     const path = state.runtimeDataPreset === 'home-runtime-data' ? `${data.DEMO_HOME}/hagicode-runtime-data` : data.demoPaths.runtimeData
     const root = { logicalPath: path, displayPath: path, physicalPath: null, virtualizationKind: 'none' as const }
@@ -938,6 +987,31 @@ export function createBridges({
     generatedAt: new Date().toISOString(),
   })
 
+  /**
+   * Demo only: the shell's error after "Show startup error". The data directory cannot be written, so the app's shell
+   * offers Retry (which clears it) and the desktop logs.
+   */
+  const startupErrorSnapshot = (): DesktopBootstrapSnapshot => ({
+    status: 'error',
+    stage: 'data-directory-ready',
+    summary: data.STARTUP_ERROR_SUMMARY,
+    details: data.STARTUP_ERROR_DETAILS,
+    dataDirectory: null,
+    diagnostics: [
+      {
+        code: 'write-test-failed',
+        operation: 'write-test',
+        summary: 'Write test failed',
+        detail: 'EACCES: permission denied (demo)',
+        requestedPath: null,
+        normalizedPath: data.demoPaths.data,
+        fallbackUsed: false,
+      },
+    ],
+    recovery: { canRetry: true, canOpenDesktopLogs: true },
+    generatedAt: new Date().toISOString(),
+  })
+
   /** Whether the first-run wizard is due at this start. */
   const triggerResult = (): OnboardingTriggerResult =>
     state.onboardingPending
@@ -946,9 +1020,17 @@ export function createBridges({
 
   const electronAPI = {
     bootstrap: {
-      getCachedSnapshot: bootstrapSnapshot,
-      getSnapshot: () => resolve(bootstrapSnapshot()),
-      refresh: () => resolve(bootstrapSnapshot()),
+      // A cold start has no cached snapshot, so the shell shows its loading state until the snapshot is read.
+      getCachedSnapshot: () => null,
+      getSnapshot: async () => {
+        await delay(data.BOOTSTRAP_LOADING_MS)
+        return state.startupError ? startupErrorSnapshot() : bootstrapSnapshot()
+      },
+      refresh: () => {
+        state.startupError = false
+        save()
+        return resolve(bootstrapSnapshot())
+      },
       openDesktopLogs: () => logDirectory.open('desktop'),
     },
     cloudTelemetry: {
@@ -978,11 +1060,20 @@ export function createBridges({
       openUrl(url)
       return resolve({ success: true })
     },
-    openHagicodeInApp: openWebDemo,
+    // Opening the running service in the app shows the in-app web view (the page is a placeholder, see `web-view.ts`).
+    // Any other address, or none, opens the web demo in a new tab.
+    openHagicodeInApp: (url?: string) => {
+      const serviceUrl = processInfo().url
+      if (serviceUrl && url?.startsWith(serviceUrl)) {
+        viewChanged.emit('web')
+        return resolve({ success: true })
+      }
+      return openWebDemo()
+    },
     recordInterfaceOpeningMethod: () => resolve(undefined),
     switchView: () => resolve({ success: true }),
     getCurrentView: () => resolve('system'),
-    onViewChange: subscribe,
+    onViewChange: viewChanged.on,
 
     // Server and web service
     startServer: async () => (await startService()).success,
@@ -1072,7 +1163,7 @@ export function createBridges({
       publishVersions()
       return resolve(true)
     },
-    versionOpenLogs: refusedOpenFolder,
+    versionOpenLogs: openVersionLogs,
     versionSetChannel: () => resolve({ success: true }),
     versionGetUpdateSnapshot: () => resolve(updateSnapshot()),
     versionGetAutoUpdateSettings: () => resolve(state.autoUpdate),
@@ -1282,5 +1373,16 @@ export function createBridges({
    */
   const uninstallActiveVersion = () => (state.active ? electronAPI.versionUninstall(data.versionId(state.active, platform)) : resolve(false))
 
-  return { electronAPI, hagiNode: electronAPI.hagiNode, hagihub, toggleConsole, clearActiveVersion, uninstallActiveVersion }
+  return {
+    electronAPI,
+    hagiNode: electronAPI.hagiNode,
+    hagihub,
+    toggleConsole,
+    clearActiveVersion,
+    uninstallActiveVersion,
+    checkForUpdates,
+    showStartupError,
+    /** The web view's first load on the running port (see `web-view.ts`). */
+    webViewFirstLoad: (): data.WebViewFirstLoad => data.webViewFirstLoad(state.port),
+  }
 }
