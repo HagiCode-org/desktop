@@ -3,6 +3,7 @@
 The web demo runs the app's renderer in a browser, so people can try Hagicode Desktop without installing it. Its address is `https://desktop-demo.hagicode.com`.
 
 - The renderer is not modified. `src/web-demo/bridges.ts` stands in for the preload bridges with made-up data.
+- The banner is `mountDemoBar` from `@hagicode/ui/demo-bar`; `src/web-demo/main.ts` supplies its texts and actions.
 - Starting and stopping the service, installing, switching and removing versions, the diagnostic and the settings are simulated. They are kept in `sessionStorage`; the reset button or closing the tab brings the seed back.
 - Opening HagiCode, in the app or in a browser, opens the web demo at `https://web-demo.hagicode.com` in a new tab. It is the web app with its own made-up data (`repos/web`, `web/docs/web-demo.md`); the two demos share no state.
 - Actions that need the desktop app (log folders, another local address, onboarding) are refused with a message in the banner.
