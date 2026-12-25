@@ -6,13 +6,17 @@
  */
 import { buildManagedNpmPackageDefinitions } from '../shared/npm-managed-packages.js'
 import { desktopAgentCliCatalog } from '../shared/agent-cli-catalog.js'
-import type { AgentCliMetadataEntry, AgentCliMetadataReadResult } from '../types/agent-cli-metadata.js'
+import type { AgentCliMetadataEntry, AgentCliMetadataReadResult, AgentCliMetadataUnavailableReason } from '../types/agent-cli-metadata.js'
 import type { DependencyManagementSnapshot, ManagedNpmPackageId } from '../types/dependency-management.js'
 import type {
   SystemDiagnosticBuiltinRuntimeInfo,
+  SystemDiagnosticCommandProbe,
   SystemDiagnosticCommandStatus,
   SystemDiagnosticIssue,
+  SystemDiagnosticIssueKind,
+  SystemDiagnosticNpmConfigInfo,
   SystemDiagnosticResult,
+  SystemDiagnosticRuntimeRow,
 } from '../types/system-diagnostic.js'
 
 export const DEMO_PLATFORMS = ['linux', 'windows', 'osx'] as const
@@ -147,10 +151,26 @@ export function invalidValidation(status: InstalledStatus, version: string, plat
   }
 }
 
-/** The CLIs the demo shows as installed; the rest can be installed on the dependency page. */
+// --- Dependencies -------------------------------------------------------------------------------------------
+
+/**
+ * The CLIs the demo shows as installed; the rest can be installed on the dependency page. Codex is installed below
+ * its minimum (`MINIMUM_VERSIONS`), so the page shows it as needing an upgrade.
+ */
 export const INSTALLED_PACKAGES: Partial<Record<ManagedNpmPackageId, string>> = {
   'claude-code': '2.1.63',
-  codex: '0.111.0',
+  codex: '0.98.0',
+}
+
+/** Minimum versions the Server metadata sets. A package installed below its minimum is shown as needing an upgrade. */
+const MINIMUM_VERSIONS: Partial<Record<string, string>> = {
+  'claude-code': '2.0.0',
+  codex: '0.100.0',
+}
+
+/** Packages whose installed state the probe could not read. They show as unknown, with this reason. */
+export const UNKNOWN_PACKAGE_MESSAGES: Partial<Record<ManagedNpmPackageId, string>> = {
+  tokscale: 'npm ls did not answer within 10 seconds.',
 }
 
 const PACKAGE_NAMES: Record<string, [packageName: string, binName: string, version: string]> = {
@@ -172,7 +192,7 @@ function metadataEntry([id, [packageName, binName, version]]: [string, (typeof P
     packageName,
     binName,
     required: false,
-    minimumVersion: version,
+    minimumVersion: MINIMUM_VERSIONS[id] ?? version,
     recommendedVersion: version,
     progression: [],
     install: { kind: 'npm', spec: `${packageName}@${version}`, args: [] },
@@ -191,9 +211,61 @@ const requirements: AgentCliMetadataReadResult = {
     .map(metadataEntry),
 }
 
-export function dependencySnapshot(mirrorEnabled: boolean): DependencyManagementSnapshot {
+/**
+ * What the Server metadata reader reports on each visit to Dependency management, in order: the first visit is the
+ * happy path, the next one fails to load, then each reason the reader gives, one per visit, and then it repeats.
+ */
+export type DependencyReading = 'ready' | 'load-failed' | AgentCliMetadataUnavailableReason
+export const DEPENDENCY_READINGS: readonly DependencyReading[] = [
+  'ready',
+  'load-failed',
+  'no-server-package',
+  'file-missing',
+  'file-unreadable',
+  'invalid-json',
+  'invalid-metadata',
+  'unsupported-schema-version',
+  'disallowed-installer',
+]
+
+/** The reading of a visit, counted from 1. Before the first visit the reading is ready. */
+export function dependencyReadingForVisit(visit: number): DependencyReading {
+  return visit < 1 ? 'ready' : DEPENDENCY_READINGS[(visit - 1) % DEPENDENCY_READINGS.length]
+}
+
+/** Machine text for each reason, as the metadata reader writes it (English, like the app's own logs). */
+export const REQUIREMENTS_UNAVAILABLE_MESSAGES: Record<AgentCliMetadataUnavailableReason, string> = {
+  'no-server-package': 'No Server package is installed, so there is no agent-cli.json to read.',
+  'file-missing': `ENOENT: no such file or directory, open '${DATA_ROOT}/server/agent-cli.json'`,
+  'file-unreadable': `EACCES: permission denied, open '${DATA_ROOT}/server/agent-cli.json'`,
+  'invalid-json': `Unexpected token } in JSON at position 412 in '${DATA_ROOT}/server/agent-cli.json'`,
+  'invalid-metadata': "Entry 'codex' has no installSpec.",
+  'unsupported-schema-version': 'schemaVersion 3 is not supported; this Desktop reads schemaVersion 1.',
+  'disallowed-installer': "Installer command 'sh' for 'claude-code' is not in the Desktop catalog.",
+}
+
+/** How long the page waits for its snapshot, so that the loading state shows. */
+export const DEPENDENCY_LOADING_MS = 600
+export const DEPENDENCY_LOAD_FAILURE_MESSAGE = 'Failed to read the dependency snapshot: the npm probe timed out.'
+
+/** The first save that turns the npm mirror on fails; the retry saves. */
+export const MIRROR_SAVE_FAILURES = 1
+
+/** The Server metadata read result of a reading. */
+function metadataRead(reading: DependencyReading): AgentCliMetadataReadResult {
+  if (reading === 'ready' || reading === 'load-failed') return requirements
+  return {
+    status: 'unavailable',
+    reason: reading,
+    message: REQUIREMENTS_UNAVAILABLE_MESSAGES[reading],
+    path: reading === 'no-server-package' ? null : requirements.path,
+  }
+}
+
+export function dependencySnapshot(mirrorEnabled: boolean, reading: DependencyReading = 'ready'): DependencyManagementSnapshot {
   const nodeRoot = `${DATA_ROOT}/toolchain/node`
   const globalRoot = `${DATA_ROOT}/toolchain/npm-global`
+  const read = metadataRead(reading)
   return {
     environment: {
       available: true,
@@ -209,25 +281,35 @@ export function dependencySnapshot(mirrorEnabled: boolean): DependencyManagement
       node: { status: 'available', executablePath: `${nodeRoot}/bin/node`, version: NODE_VERSION },
       npm: { status: 'available', executablePath: `${nodeRoot}/bin/npm`, version: NPM_VERSION },
     },
-    requirements: { status: 'ready', path: requirements.status === 'ready' ? requirements.path : '' },
-    packages: buildManagedNpmPackageDefinitions(requirements).map((definition) => {
+    requirements:
+      read.status === 'ready'
+        ? { status: 'ready', path: read.path }
+        : { status: 'unavailable', reason: read.reason, message: read.message, path: read.path },
+    packages: buildManagedNpmPackageDefinitions(read).map((definition) => {
       const version = INSTALLED_PACKAGES[definition.id] ?? null
+      const unknownMessage = UNKNOWN_PACKAGE_MESSAGES[definition.id]
       return {
         id: definition.id,
         definition,
-        status: version ? 'installed' : 'not-installed',
-        version,
+        status: unknownMessage ? 'unknown' : version ? 'installed' : 'not-installed',
+        version: unknownMessage ? null : version,
         packageRoot: `${globalRoot}/lib/node_modules/${definition.packageName}`,
-        executablePath: version ? `${globalRoot}/bin/${definition.binName}` : null,
+        executablePath: version && !unknownMessage ? `${globalRoot}/bin/${definition.binName}` : null,
+        ...(unknownMessage ? { message: unknownMessage } : {}),
       }
     }),
     vendoredRuntimes: [],
     mirrorSettings: { enabled: mirrorEnabled, registryUrl: mirrorEnabled ? 'https://registry.npmmirror.com/' : null },
     activeRuntimeActivation: null,
-    bundledTools: [
-      { id: 'openspec', displayName: 'OpenSpec', version: '1.6.0' },
-      { id: 'skills', displayName: 'Skills', version: '1.5.6' },
-    ],
+    // Information only: the page says an npm-installed hagi exists beside the Desktop one, and never blocks anything.
+    existingNpmHagi: { packageRoot: `${globalRoot}/lib/node_modules/@hagicode/cli` },
+    bundledTools:
+      reading === 'no-server-package'
+        ? []
+        : [
+            { id: 'openspec', displayName: 'OpenSpec', version: '1.6.0' },
+            { id: 'skills', displayName: 'Skills', version: '1.5.6' },
+          ],
     generatedAt: new Date().toISOString(),
   }
 }
@@ -326,19 +408,98 @@ export function startupFailureDetail(stage: StartupStage, version: string, platf
 
 export const DOWNLOAD_FAILURE_MESSAGE = 'Download interrupted: connection reset by the mirror.'
 
+// --- First-run wizard -------------------------------------------------------------------------------------
+
+/** The published legal documents. The pages are public; the wizard only opens them in a new tab. */
+export const LEGAL_PUBLISHED_AT = '2026-11-01T00:00:00.000Z'
+export const LEGAL_EFFECTIVE_DATE = '2026-11-01'
+export const LEGAL_REVISIONS = { eula: '2026.11.1', 'privacy-policy': '2026.11.1' } as const
+/** The canonical public page of each document, as the published legal metadata lists it. */
+export const LEGAL_PAGES = {
+  eula: 'https://docs.hagicode.com/legal/eula/',
+  'privacy-policy': 'https://docs.hagicode.com/legal/privacy-policy/',
+} as const
+export type LegalDocumentKind = keyof typeof LEGAL_PAGES
+
+/** The page a document opens at in a locale: English lives under `/en/`, the other locales use the canonical page. */
+export function legalPageUrl(documentType: LegalDocumentKind, locale: string): string {
+  const canonical = LEGAL_PAGES[documentType]
+  return locale === 'en-US' ? canonical.replace('https://docs.hagicode.com/', 'https://docs.hagicode.com/en/') : canonical
+}
+
+/** The payload of `getLegalDocuments`: both documents, the remote source the app reports, and the titles in the visitor's language. */
+export function legalDocumentsPayload(locale: string, titles: Record<LegalDocumentKind, string>) {
+  const kinds: LegalDocumentKind[] = ['eula', 'privacy-policy']
+  return {
+    schemaVersion: '1',
+    publishedAt: LEGAL_PUBLISHED_AT,
+    resolvedLocale: locale,
+    source: 'remote' as const,
+    cachedAt: null,
+    lastSuccessfulFetchAt: LEGAL_PUBLISHED_AT,
+    documents: kinds.map((documentType) => ({
+      documentType,
+      title: titles[documentType],
+      effectiveDate: LEGAL_EFFECTIVE_DATE,
+      revision: LEGAL_REVISIONS[documentType],
+      canonicalUrl: LEGAL_PAGES[documentType],
+      browserOpenUrl: legalPageUrl(documentType, locale),
+    })),
+  }
+}
+
+/** The simulated transfer of the newest package: progress steps (percent), and the speed it moves at. */
+export const DOWNLOAD_PROGRESS_STEPS = [8, 19, 33, 47, 58, 71, 84, 96, 100] as const
+export const DOWNLOAD_STEP_MS = 700
+export const DOWNLOAD_BYTES_PER_SECOND = 11_800_000
+
+/** One progress event of the transfer: how much is in, how fast it moves, and the time left at that speed. */
+export function downloadProgressEvent(version: string, platform: DemoPlatform, progress: number) {
+  const { size, version: packageVersion } = availableVersion(version, platform)
+  const downloadedBytes = Math.round((size * progress) / 100)
+  return {
+    progress,
+    downloadedBytes,
+    totalBytes: size,
+    speed: progress === 100 ? 0 : DOWNLOAD_BYTES_PER_SECOND,
+    remainingSeconds: Math.ceil((size - downloadedBytes) / DOWNLOAD_BYTES_PER_SECOND),
+    version: packageVersion,
+  }
+}
+
 // --- Diagnostic ---------------------------------------------------------------------------------------------
 
 export const DIAGNOSTIC_RUN_FAILURE_MESSAGE = 'The diagnostic probes did not finish: a probe timed out.'
 
-export type DiagnosticOutcome = 'success' | 'partial-failure'
+/** What a finished diagnostic run reports. */
+export type DiagnosticOutcome = 'success' | 'partial-failure' | 'toolchain-problems'
+
+/**
+ * The outcome of each run, in order, and then the cycle repeats. `run-failed` is a run whose probes never finish.
+ */
+export const DIAGNOSTIC_CYCLE: readonly (DiagnosticOutcome | 'run-failed')[] = ['partial-failure', 'run-failed', 'success', 'toolchain-problems']
+
+type ToolchainCommand = 'node' | 'npm' | 'git'
+interface ToolchainProblem {
+  status: 'missing' | 'error'
+  message: string
+}
+/** The toolchain probes that fail in each outcome. A probe that is not listed is available. */
+const TOOLCHAIN_PROBLEMS: Partial<Record<DiagnosticOutcome, Partial<Record<ToolchainCommand, ToolchainProblem>>>> = {
+  'partial-failure': { git: { status: 'missing', message: 'git was not found on PATH.' } },
+  'toolchain-problems': {
+    node: { status: 'error', message: 'node --version exited with code 1.' },
+    npm: { status: 'missing', message: 'npm was not found on PATH.' },
+    git: { status: 'error', message: 'git --version timed out after 5 seconds.' },
+  },
+}
 
 export function diagnosticResult(platform: NodeJS.Platform, outcome: DiagnosticOutcome, mirrorEnabled: boolean): SystemDiagnosticResult {
   const now = new Date().toISOString()
   const snapshot = dependencySnapshot(mirrorEnabled)
-  const partial = outcome === 'partial-failure'
   const agentCli = desktopAgentCliCatalog.map((cli) => {
     const installed = snapshot.packages.find((item) => item.definition.agentCliId === cli.id && item.status === 'installed')
-    if (partial && cli.id === 'codex') {
+    if (outcome === 'partial-failure' && cli.id === 'codex') {
       return {
         cliType: cli.id,
         displayName: cli.displayName,
@@ -359,30 +520,82 @@ export function diagnosticResult(platform: NodeJS.Platform, outcome: DiagnosticO
       message: null,
     }
   })
-  const toolchain = [
+  const toolchainProblems: Partial<Record<ToolchainCommand, ToolchainProblem>> = TOOLCHAIN_PROBLEMS[outcome] ?? {}
+  const toolchain: SystemDiagnosticCommandProbe[] = [
     ['node', 'Node.js', NODE_VERSION],
     ['npm', 'npm', NPM_VERSION],
     ['git', 'Git', '2.52.0'],
   ].map(([command, displayName, version]) => {
-    const missing = partial && command === 'git'
+    const problem = toolchainProblems[command as ToolchainCommand]
+    const status: SystemDiagnosticCommandStatus = problem?.status ?? 'available'
     return {
       command,
       displayName,
       scope: 'required-by-core-runtime' as const,
-      status: (missing ? 'missing' : 'available') as SystemDiagnosticCommandStatus,
+      status,
       candidateCommands: [command],
-      resolvedPath: missing ? null : `/usr/bin/${command}`,
-      version: missing ? null : version,
-      message: missing ? 'git was not found on PATH.' : null,
+      resolvedPath: status === 'missing' ? null : `/usr/bin/${command}`,
+      version: status === 'available' ? version : null,
+      message: problem?.message ?? null,
     }
   })
-  const issues: SystemDiagnosticIssue[] = partial
-    ? [
-        { section: 'toolchain', key: 'git', kind: 'missing', message: 'git was not found on PATH.' },
-        { section: 'agentCli', key: 'codex', kind: 'error', message: 'codex --version exited with code 1.' },
-      ]
-    : []
+  // The issues are the probes that are not available, and the agent CLIs that errored. A missing agent CLI is not an issue.
+  const issues: SystemDiagnosticIssue[] = [
+    ...toolchain
+      .filter((tool) => tool.status !== 'available')
+      .map((tool): SystemDiagnosticIssue => ({
+        section: 'toolchain',
+        key: tool.command,
+        kind: (tool.status === 'missing' ? 'missing' : 'error') as SystemDiagnosticIssueKind,
+        message: tool.message ?? '',
+      })),
+    ...agentCli
+      .filter((probe) => probe.status === 'error')
+      .map((probe): SystemDiagnosticIssue => ({ section: 'agentCli', key: probe.cliType, kind: 'error', message: probe.message ?? '' })),
+  ]
+  const nodeProblem = toolchainProblems.node
+  const npmProblem = toolchainProblems.npm
+  const nodeRow: SystemDiagnosticRuntimeRow = nodeProblem
+    ? { id: 'node', name: 'Node.js', source: 'external', status: 'invalid', version: null, executablePath: '/usr/bin/node', manifestPath: null, summary: 'External Node.js command exited with an error.' }
+    : { id: 'node', name: 'Node.js', source: 'external', status: 'healthy', version: NODE_VERSION, executablePath: '/usr/bin/node', manifestPath: null, summary: 'External Node.js command was checked.' }
+  const npmRow: SystemDiagnosticRuntimeRow = npmProblem
+    ? { id: 'npm', name: 'npm', source: 'external', status: 'missing', version: null, executablePath: null, manifestPath: null, summary: 'External npm command was not found.' }
+    : {
+        id: 'npm',
+        name: 'npm',
+        source: 'external',
+        status: mirrorEnabled ? 'warning' : 'healthy',
+        version: NPM_VERSION,
+        executablePath: '/usr/bin/npm',
+        manifestPath: null,
+        summary: mirrorEnabled ? 'npm is configured to use a mirror registry.' : 'External npm command was checked.',
+      }
   const npmRegistry = mirrorEnabled ? (snapshot.mirrorSettings.registryUrl ?? null) : 'https://registry.npmjs.org/'
+  const npmConfig: SystemDiagnosticNpmConfigInfo = npmProblem
+    ? {
+        registry: null,
+        cachePath: null,
+        prefixPath: null,
+        binRootPath: null,
+        packageRootPath: null,
+        nodeMajorVersion: null,
+        mirrorEnabled: null,
+        source: 'unknown',
+        status: 'unknown',
+        message: 'npm was not found, so its configuration was not read.',
+      }
+    : {
+        registry: npmRegistry,
+        cachePath: snapshot.environment.npmCacheRoot,
+        prefixPath: snapshot.environment.npmGlobalPrefix,
+        binRootPath: snapshot.environment.npmGlobalBinRoot,
+        packageRootPath: snapshot.environment.npmGlobalModulesRoot,
+        nodeMajorVersion: '24',
+        mirrorEnabled,
+        source: 'npm-config',
+        status: mirrorEnabled ? 'warning' : 'healthy',
+        message: mirrorEnabled ? 'A mirror registry is configured.' : null,
+      }
   const builtinRuntimes: SystemDiagnosticBuiltinRuntimeInfo = {
     rows: [
       {
@@ -394,50 +607,20 @@ export function diagnosticResult(platform: NodeJS.Platform, outcome: DiagnosticO
         executablePath: null,
         summary: '.NET runtime metadata was not resolved from the current environment.',
       },
-      {
-        id: 'node',
-        name: 'Node.js',
-        source: 'external',
-        status: 'healthy',
-        version: NODE_VERSION,
-        executablePath: '/usr/bin/node',
-        manifestPath: null,
-        summary: 'External Node.js command was checked.',
-      },
-      {
-        id: 'npm',
-        name: 'npm',
-        source: 'external',
-        status: mirrorEnabled ? 'warning' : 'healthy',
-        version: NPM_VERSION,
-        executablePath: '/usr/bin/npm',
-        manifestPath: null,
-        summary: mirrorEnabled ? 'npm is configured to use a mirror registry.' : 'External npm command was checked.',
-      },
+      nodeRow,
+      npmRow,
     ],
-    npmConfig: {
-      registry: npmRegistry,
-      cachePath: snapshot.environment.npmCacheRoot,
-      prefixPath: snapshot.environment.npmGlobalPrefix,
-      binRootPath: snapshot.environment.npmGlobalBinRoot,
-      packageRootPath: snapshot.environment.npmGlobalModulesRoot,
-      nodeMajorVersion: '24',
-      mirrorEnabled,
-      source: 'npm-config',
-      status: mirrorEnabled ? 'warning' : 'healthy',
-      message: mirrorEnabled ? 'A mirror registry is configured.' : null,
-    },
+    npmConfig,
     managedCommands: [],
   }
-  const status = partial ? 'partial-failure' : 'success'
+  const status = outcome === 'success' ? 'success' : 'partial-failure'
   const report = [
     'Hagicode Desktop system diagnostic (web demo, made-up data)',
     '',
-    ...toolchain.map((tool) => `${tool.displayName}: ${tool.version ?? 'missing'}`),
+    ...toolchain.map((tool) => `${tool.displayName}: ${tool.status === 'available' ? tool.version : tool.status}`),
     ...agentCli.map((cli) => `${cli.displayName}: ${cli.version ?? cli.message ?? 'not installed'}`),
     ...issues.map((issue) => `Issue [${issue.kind}] ${issue.section}/${issue.key}: ${issue.message}`),
   ].join('\n')
-
   return {
     report,
     summary: { status, completedAt: now, errorCount: issues.length, sectionCount: 4 },

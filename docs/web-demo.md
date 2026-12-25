@@ -61,9 +61,43 @@ The card at the top of the dashboard follows the newest version, 0.2.16.
 
 Each press of **Start Diagnostic** or **Run Again** moves on one step of this cycle, and then repeats:
 
-1. Partial failure: "Partial Failure", two issues (git is missing, the Codex CLI check errored).
+1. Partial failure: "Partial Failure", two issues (git is missing, the Codex CLI check errored). The Codex row is in error and has no version.
 2. Error: "Diagnostic run failed", with a probe-timeout message. The page shows no report, and Copy Result is disabled.
-3. Completed: the full report, with **Copy Result** enabled.
+3. Completed: the full report, with **Copy Result** enabled. Claude Code and Codex are available with their versions and paths, and OpenCode is not installed.
+4. Toolchain problems: three issues. Node.js reports an error (`node --version` exited with code 1), npm is missing from PATH, and Git times out. The runtime matrix shows Node.js as invalid and npm as missing.
+
+### Service region prompt
+
+The prompt opens on the dashboard after the homepage tour, on each load of the demo, until a region is chosen. **Later** hides it for that load only, so a reload asks again, as the desktop app does. Choosing CN or INTERNATIONAL stops the prompt for the rest of the visit, and the choice shows in Settings → 服务区域. **Reset** in the banner asks again.
+
+### Dependency management
+
+Each time the Dependency management page is opened, its reading moves on one step, in this order, and then repeats:
+
+1. Ready: the CLI packages list with their requirements.
+2. Load failed: the page shows "Failed to read the dependency snapshot: the npm probe timed out." and no package list.
+3. Requirements unavailable, seven reasons in turn (no server package, file missing, file unreadable, invalid JSON, invalid metadata, unsupported schema version, disallowed installer). The banner shows the reason's message, and **Generate batch command** is blocked. Agent CLIs cannot be selected. The static developer tool, Impeccable, stays selectable.
+
+**Refresh** on this page reads the ready metadata, so the banner clears until the page is opened again. The dashboard's own readiness check also reads the ready metadata, so Start is not affected.
+
+The CLI packages list shows:
+
+- Claude Code 2.1.63, installed.
+- Codex 0.98.0, installed but below its minimum 0.100.0, so it shows as needing an upgrade. The recommended version is 0.111.0.
+- Impeccable, not installed.
+- Tokscale, shown as unknown. The page does not display the reason in the list, so only the status is checked.
+
+The page also shows the notice that an npm-installed `hagi` exists at the demo's global npm path. It never blocks anything.
+
+**Turn on the npm mirror** in the CLI packages tab: the first save fails with "The npm mirror setting could not be saved. Try again." and the setting stays off. The retry saves, and the setting survives a reload. Turning the mirror off never fails.
+
+### First-run wizard
+
+Settings → 启动向导 → restart the wizard. The wizard opens at the language step and goes through welcome, legal consent, package download and finish.
+
+- **Legal consent**: the two documents (EULA and Privacy Policy) are listed in the visitor's language. Each opens its public page in a new tab on docs.hagicode.com, with English under `/en/`. **Accept** moves on. **Decline** closes the wizard with the notice that in the desktop app declining quits the app, and the wizard is due again at the next visit.
+- **Package download**: the newest package, 0.2.16, moves through nine steps from 8% to 100%, each 0.7 s apart, at the 11.3 MB/s the page shows. The speed and time left update as it goes. Nothing is installed: Downloaded Versions is unchanged.
+- **Finish** or **Skip** (after the skip confirmation) ends the wizard, and it is not due again. Until one of them is pressed, the wizard opens again on each load of the demo in this visit.
 
 ### Notifications
 

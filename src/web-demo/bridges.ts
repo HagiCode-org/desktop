@@ -12,9 +12,10 @@ import { OFFICIAL_SERVER_HTTP_INDEX_URL } from '../shared/package-source-default
 import type { NotificationParams, NotificationResult, NotificationShownPayload, NotificationTransport } from '../shared/api.js'
 import type { DesktopBootstrapSnapshot } from '../types/bootstrap.js'
 import type { DebugOptionsBridge, DebugOptionsSettings } from '../types/debug-options.js'
-import type { DependencyManagementBridge } from '../types/dependency-management.js'
+import type { DependencyManagementBridge, DependencyManagementSnapshot } from '../types/dependency-management.js'
 import { createDefaultDistributionModeState } from '../types/distribution-mode.js'
 import type { LogDirectoryBridge, LogDirectoryTarget } from '../types/log-directory.js'
+import type { DownloadProgress, LegalDocumentType, OnboardingShowPayload, OnboardingTriggerResult } from '../types/onboarding.js'
 import type { RuntimeDataPathBridge, RuntimeDataPathPreset, RuntimeDataPathSettingsSnapshot } from '../types/runtime-data-path.js'
 import type { ServiceRegion, ServiceRegionState } from '../types/service-region.js'
 import type { SystemDiagnosticBridge, SystemDiagnosticResult } from '../types/system-diagnostic.js'
@@ -103,6 +104,12 @@ interface DemoState {
   diagnostic: SystemDiagnosticResult | null
   /** Diagnostic runs so far: the outcome follows the run number (see `systemDiagnostic.run`). */
   diagnosticRuns: number
+  /** Visits to Dependency management so far: each visit reads the metadata afresh (see `data.DEPENDENCY_READINGS`). */
+  dependencyVisits: number
+  /** Npm mirror saves that failed so far (see `data.MIRROR_SAVE_FAILURES`). */
+  mirrorSaveFailures: number
+  /** The first-run wizard is due: it shows at the next start, until the visitor finishes or skips it. */
+  onboardingPending: boolean
 }
 
 export type DemoStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
@@ -190,8 +197,8 @@ export function createBridges({
     stopFailurePending: false,
     host: DEFAULT_WEB_SERVICE_HOST,
     port: DEFAULT_WEB_SERVICE_PORT,
-    // Explicit, so that the app does not open with its region question.
-    region: { region: language.startsWith('zh') ? 'CN' : 'INTERNATIONAL', isExplicit: true },
+    // Not explicit: the dashboard asks for the region once per launch, as it does on a fresh install.
+    region: { region: language.startsWith('zh') ? 'CN' : 'INTERNATIONAL', isExplicit: false },
     mirrorEnabled: false,
     autoUpdate: { enabled: true, retainedArchiveCount: 2 },
     runtimeDataPreset: 'userData-runtime-data',
@@ -199,6 +206,9 @@ export function createBridges({
     sourceId: 'official',
     diagnostic: null,
     diagnosticRuns: 0,
+    dependencyVisits: 0,
+    mirrorSaveFailures: 0,
+    onboardingPending: false,
   })
   const load = (): DemoState => {
     try {
@@ -247,6 +257,8 @@ export function createBridges({
   const notificationShown = events<[NotificationShownPayload]>()
   const sourceChanged = events<[unknown]>()
   const regionChanged = events<[ServiceRegionState]>()
+  const onboardingShow = events<[OnboardingShowPayload]>()
+  const wizardDownload = events<[DownloadProgress]>()
   const subscribe = () => () => {}
 
   /** The install that is downloading the newest version right now, which the update card shows as downloading. */
@@ -452,14 +464,31 @@ export function createBridges({
     return resolve({ success: true })
   }
 
+  /** The reading of the visit the page is on. Saves made on the page keep it, so the page does not change under the visitor. */
+  const pageReading = () => data.dependencyReadingForVisit(state.dependencyVisits)
   const dependencyManagement: DependencyManagementBridge = {
-    getSnapshot: () => resolve(data.dependencySnapshot(state.mirrorEnabled)),
+    // The page reads its snapshot once per visit, so each visit follows the next reading of the cycle.
+    getSnapshot: async (): Promise<DependencyManagementSnapshot> => {
+      state.dependencyVisits += 1
+      save()
+      await delay(data.DEPENDENCY_LOADING_MS)
+      if (pageReading() === 'load-failed') throw new Error(data.DEPENDENCY_LOAD_FAILURE_MESSAGE)
+      return data.dependencySnapshot(state.mirrorEnabled, pageReading())
+    },
+    // The dashboard reads its readiness through this call too, so it always reports the ready metadata.
     refresh: () => resolve(data.dependencySnapshot(state.mirrorEnabled)),
     getMirrorSettings: () => resolve(data.dependencySnapshot(state.mirrorEnabled).mirrorSettings),
-    setMirrorSettings: ({ enabled }) => {
+    setMirrorSettings: async ({ enabled }): Promise<DependencyManagementSnapshot> => {
+      await delay(400)
+      // The first save that turns the mirror on fails; the page shows the message and the retry saves.
+      if (enabled && state.mirrorSaveFailures < data.MIRROR_SAVE_FAILURES) {
+        state.mirrorSaveFailures += 1
+        save()
+        throw new Error(text().mirrorSaveFailed)
+      }
       state.mirrorEnabled = enabled
       save()
-      return resolve(data.dependencySnapshot(enabled))
+      return data.dependencySnapshot(enabled, pageReading())
     },
     // The app has no vendored runtime (`VendoredRuntimeId` is `never`), so these are never reached.
     enableVendoredRuntime: () => Promise.reject(new Error(unsupported())),
@@ -527,15 +556,15 @@ export function createBridges({
 
   const systemDiagnostic: SystemDiagnosticBridge = {
     getLast: () => resolve(state.diagnostic),
-    // The outcome follows the run number: partial failure, failed run, success, then the cycle repeats.
+    // The outcome follows the run number (see `data.DIAGNOSTIC_CYCLE`), and the cycle repeats.
     run: async () => {
       const run = state.diagnosticRuns
       state.diagnosticRuns += 1
       save()
       await delay(900)
-      const step = run % 3
-      if (step === 1) throw new Error(data.DIAGNOSTIC_RUN_FAILURE_MESSAGE)
-      state.diagnostic = data.diagnosticResult(NODE_PLATFORMS[platform], step === 0 ? 'partial-failure' : 'success', state.mirrorEnabled)
+      const outcome = data.DIAGNOSTIC_CYCLE[run % data.DIAGNOSTIC_CYCLE.length]
+      if (outcome === 'run-failed') throw new Error(data.DIAGNOSTIC_RUN_FAILURE_MESSAGE)
+      state.diagnostic = data.diagnosticResult(NODE_PLATFORMS[platform], outcome, state.mirrorEnabled)
       save()
       return state.diagnostic
     },
@@ -550,6 +579,12 @@ export function createBridges({
     recovery: { canRetry: true, canOpenDesktopLogs: false },
     generatedAt: new Date().toISOString(),
   })
+
+  /** Whether the first-run wizard is due at this start. */
+  const triggerResult = (): OnboardingTriggerResult =>
+    state.onboardingPending
+      ? { shouldShow: true, mode: 'full', runtimeProvisioned: false, metadataSource: 'remote' }
+      : { shouldShow: false, mode: 'none', runtimeProvisioned: true, metadataSource: 'remote' }
 
   const electronAPI = {
     bootstrap: {
@@ -758,22 +793,54 @@ export function createBridges({
     llmGetPromptGuidance: () =>
       resolve({ success: false as const, error: unsupported(), errorCode: 'PROMPT_NOT_FOUND' as const, entryPoint: 'smartConfig' as const, attemptedPaths: [], supportedTools: [] }),
 
-    // First-run onboarding is finished in the demo, and resetting it needs the desktop app.
-    checkTriggerCondition: () => resolve({ shouldShow: false, mode: 'local-version-consent' as const, runtimeProvisioned: true, metadataSource: 'bundled' as const }),
-    resetOnboarding: refused,
-    getLegalDocuments: refused,
-    openLegalDocument: refused,
-    acceptLegalDocuments: refused,
-    declineLegalDocuments: refused,
-    skipOnboarding: refused,
-    completeOnboarding: refused,
-    downloadPackage: refused,
+    // The first-run wizard is not due on a fresh visit. Restarting it from Settings makes it due, and it stays due
+    // until the visitor finishes or skips it. Its download only simulates the transfer: nothing is installed.
+    checkTriggerCondition: () => resolve(triggerResult()),
+    resetOnboarding: () => {
+      state.onboardingPending = true
+      save()
+      onboardingShow.emit({ mode: 'full', runtimeProvisioned: false })
+      return resolve({ success: true })
+    },
+    getLegalDocuments: (locale: string) => {
+      const language = normalizeDesktopLanguageCode(locale) ?? currentLanguage
+      const titles = STRINGS[language]
+      return resolve(data.legalDocumentsPayload(language, { eula: titles.eulaTitle, 'privacy-policy': titles.privacyTitle }))
+    },
+    openLegalDocument: (documentType: LegalDocumentType) => {
+      openUrl(data.legalPageUrl(documentType, currentLanguage))
+      return resolve({ success: true })
+    },
+    acceptLegalDocuments: () => resolve({ success: true }),
+    declineLegalDocuments: () => {
+      // The app quits here; the demo only closes the wizard, and it is due again at the next start.
+      onNotice(text().legalDeclined)
+      return resolve({ success: true })
+    },
+    skipOnboarding: () => {
+      state.onboardingPending = false
+      save()
+      return resolve({ success: true })
+    },
+    completeOnboarding: () => {
+      state.onboardingPending = false
+      save()
+      return resolve({ success: true })
+    },
+    downloadPackage: async () => {
+      const version = data.SERVER_VERSIONS[0]
+      for (const progress of data.DOWNLOAD_PROGRESS_STEPS) {
+        await delay(data.DOWNLOAD_STEP_MS)
+        wizardDownload.emit(data.downloadProgressEvent(version, platform, progress))
+      }
+      return { success: true, version }
+    },
     startService: refused,
     recoverServiceStartup: refused,
-    onOnboardingShow: subscribe,
+    onOnboardingShow: onboardingShow.on,
     onOnboardingOpenHagicode: subscribe,
     onOnboardingSwitchToWeb: subscribe,
-    onDownloadProgress: subscribe,
+    onDownloadProgress: wizardDownload.on,
     onDependencyProgress: subscribe,
     onServiceProgress: subscribe,
     onScriptOutput: subscribe,

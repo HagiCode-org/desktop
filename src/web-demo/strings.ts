@@ -18,6 +18,13 @@ export interface DemoStrings {
   uninstallActive: string
   /** Uninstalling a version whose files another program holds. */
   uninstallLocked: string
+  /** The titles of the two legal documents the first-run wizard lists. */
+  eulaTitle: string
+  privacyTitle: string
+  /** Declining the legal documents: the desktop app quits, the demo only closes the wizard. */
+  legalDeclined: string
+  /** Saving the npm mirror setting fails (the first save of the demo). */
+  mirrorSaveFailed: string
 }
 
 export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
@@ -33,6 +40,10 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     switchRefused: '网页演示版无法切换到此版本，它的运行时与演示环境不兼容。',
     uninstallActive: '正在使用的版本不能卸载，请先切换到其他版本。',
     uninstallLocked: '此版本的文件正被其他程序占用，请关闭占用的程序后重试。',
+    eulaTitle: '最终用户许可协议',
+    privacyTitle: '隐私政策',
+    legalDeclined: '在桌面应用中拒绝后，应用会退出。网页演示版只会关闭向导，下次访问时仍会显示。',
+    mirrorSaveFailed: '无法保存 npm 镜像设置，请重试。',
   },
   'zh-Hant': {
     title: '網頁示範版',
@@ -46,6 +57,10 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     switchRefused: '網頁示範版無法切換到此版本，它的執行環境與示範環境不相容。',
     uninstallActive: '目前使用中的版本不能解除安裝，請先切換到其他版本。',
     uninstallLocked: '此版本的檔案正被其他程式占用，請關閉占用的程式後再試。',
+    eulaTitle: '最終使用者授權合約',
+    privacyTitle: '隱私權政策',
+    legalDeclined: '在桌面應用程式中拒絕後，應用程式會結束。網頁示範版只會關閉導覽，下次造訪時仍會顯示。',
+    mirrorSaveFailed: '無法儲存 npm 鏡像設定，請再試一次。',
   },
   'en-US': {
     title: 'Web demo',
@@ -59,6 +74,10 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     switchRefused: 'The web demo cannot switch to this version: its runtime does not match the demo environment.',
     uninstallActive: 'The active version cannot be uninstalled. Switch to another version first.',
     uninstallLocked: 'The files of this version are in use by another program. Close it and try again.',
+    eulaTitle: 'End User License Agreement',
+    privacyTitle: 'Privacy Policy',
+    legalDeclined: 'In the desktop app, declining quits the application. The demo only closes the setup, which shows again on the next visit.',
+    mirrorSaveFailed: 'The npm mirror setting could not be saved. Try again.',
   },
   'ja-JP': {
     title: 'Web デモ版',
@@ -72,6 +91,10 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     switchRefused: 'この版は実行環境がデモ環境と合わないため、Web デモ版では切り替えられません。',
     uninstallActive: '使用中のバージョンはアンインストールできません。先に別のバージョンに切り替えてください。',
     uninstallLocked: 'このバージョンのファイルは別のプログラムが使用中です。そのプログラムを閉じてから再試行してください。',
+    eulaTitle: 'エンドユーザー使用許諾契約',
+    privacyTitle: 'プライバシーポリシー',
+    legalDeclined: 'デスクトップアプリでは、拒否するとアプリが終了します。Web デモ版ではセットアップを閉じるだけで、次回の訪問時にまた表示されます。',
+    mirrorSaveFailed: 'npm ミラーの設定を保存できませんでした。もう一度お試しください。',
   },
   'ko-KR': {
     title: '웹 데모',
@@ -85,6 +108,10 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     switchRefused: '이 버전은 런타임이 데모 환경과 맞지 않아 웹 데모에서 전환할 수 없습니다.',
     uninstallActive: '사용 중인 버전은 제거할 수 없습니다. 먼저 다른 버전으로 전환하세요.',
     uninstallLocked: '이 버전의 파일을 다른 프로그램이 사용 중입니다. 해당 프로그램을 닫고 다시 시도하세요.',
+    eulaTitle: '최종 사용자 라이선스 계약',
+    privacyTitle: '개인정보 처리방침',
+    legalDeclined: '데스크톱 앱에서 거부하면 앱이 종료됩니다. 웹 데모에서는 설정 창만 닫히며, 다음 방문 때 다시 표시됩니다.',
+    mirrorSaveFailed: 'npm 미러 설정을 저장하지 못했습니다. 다시 시도하세요.',
   },
   'de-DE': {
     title: 'Web-Demo',
@@ -98,6 +125,10 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     switchRefused: 'Die Web-Demo kann auf diese Version nicht umschalten: Ihre Laufzeit passt nicht zur Demo-Umgebung.',
     uninstallActive: 'Die aktive Version kann nicht deinstalliert werden. Wechseln Sie zuerst zu einer anderen Version.',
     uninstallLocked: 'Die Dateien dieser Version werden von einem anderen Programm verwendet. Schließen Sie es und versuchen Sie es erneut.',
+    eulaTitle: 'Endbenutzer-Lizenzvereinbarung',
+    privacyTitle: 'Datenschutzerklärung',
+    legalDeclined: 'In der Desktop-App beendet Ablehnen die Anwendung. Die Web-Demo schließt nur die Einrichtung, die beim nächsten Besuch wieder erscheint.',
+    mirrorSaveFailed: 'Die npm-Spiegel-Einstellung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.',
   },
   'fr-FR': {
     title: 'Démo web',
@@ -111,6 +142,10 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     switchRefused: 'La démo web ne peut pas basculer sur cette version : son environnement d’exécution ne correspond pas à celui de la démo.',
     uninstallActive: 'La version active ne peut pas être désinstallée. Passez d’abord à une autre version.',
     uninstallLocked: 'Les fichiers de cette version sont utilisés par un autre programme. Fermez-le et réessayez.',
+    eulaTitle: 'Contrat de licence utilisateur final',
+    privacyTitle: 'Politique de confidentialité',
+    legalDeclined: 'Dans l’application de bureau, refuser ferme l’application. La démo web ferme seulement l’assistant, qui s’affichera de nouveau à la prochaine visite.',
+    mirrorSaveFailed: 'Le réglage du miroir npm n’a pas pu être enregistré. Réessayez.',
   },
   'es-ES': {
     title: 'Demo web',
@@ -124,6 +159,10 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     switchRefused: 'La demo web no puede cambiar a esta versión: su entorno de ejecución no coincide con el de la demo.',
     uninstallActive: 'No se puede desinstalar la versión activa. Cambia primero a otra versión.',
     uninstallLocked: 'Otro programa está usando los archivos de esta versión. Ciérralo e inténtalo de nuevo.',
+    eulaTitle: 'Contrato de licencia de usuario final',
+    privacyTitle: 'Política de privacidad',
+    legalDeclined: 'En la aplicación de escritorio, rechazar cierra la aplicación. La demo web solo cierra la configuración, que volverá a aparecer en la próxima visita.',
+    mirrorSaveFailed: 'No se pudo guardar la configuración del espejo de npm. Inténtalo de nuevo.',
   },
   'pt-BR': {
     title: 'Demonstração web',
@@ -137,6 +176,10 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     switchRefused: 'A demonstração web não pode mudar para esta versão: o ambiente de execução dela não corresponde ao da demonstração.',
     uninstallActive: 'Não é possível desinstalar a versão ativa. Troque primeiro para outra versão.',
     uninstallLocked: 'Os arquivos desta versão estão em uso por outro programa. Feche-o e tente novamente.',
+    eulaTitle: 'Contrato de Licença de Usuário Final',
+    privacyTitle: 'Política de Privacidade',
+    legalDeclined: 'No aplicativo para desktop, recusar fecha o aplicativo. A demonstração web apenas fecha a configuração, que aparece de novo na próxima visita.',
+    mirrorSaveFailed: 'Não foi possível salvar a configuração do espelho do npm. Tente novamente.',
   },
   'ru-RU': {
     title: 'Веб-демо',
@@ -150,5 +193,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     switchRefused: 'Веб-демо не может переключиться на эту версию: её среда выполнения не совпадает со средой демо.',
     uninstallActive: 'Активную версию нельзя удалить. Сначала переключитесь на другую версию.',
     uninstallLocked: 'Файлы этой версии заняты другой программой. Закройте её и повторите попытку.',
+    eulaTitle: 'Лицензионное соглашение с конечным пользователем',
+    privacyTitle: 'Политика конфиденциальности',
+    legalDeclined: 'В настольном приложении отказ закрывает приложение. В веб-демо закрывается только мастер настройки, он снова появится при следующем визите.',
+    mirrorSaveFailed: 'Не удалось сохранить настройку зеркала npm. Повторите попытку.',
   },
 }

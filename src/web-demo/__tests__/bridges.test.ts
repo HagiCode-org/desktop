@@ -10,10 +10,17 @@ import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { SUPPORTED_DESKTOP_LANGUAGE_CODES } from '../../shared/desktop-languages.js'
+import {
+  filterBatchDefinitions,
+  getManagedPackageDisplayStatus,
+  getManagedPackageRequiredVersion,
+  isPackageSelectable,
+} from '../../renderer/components/dependency-management/dependencyManagementPageModel.js'
 import { browserLanguage, createBridges, isPublicWebUrl, WEB_DEMO_URL, type DemoStorage } from '../bridges.js'
 import * as data from '../data.js'
 import { versionId } from '../data.js'
 import { STRINGS } from '../strings.js'
+import type { DownloadProgress } from '../../types/onboarding.js'
 
 const SOURCE_ROOT = fileURLToPath(new URL('../..', import.meta.url))
 
@@ -387,6 +394,8 @@ describe('web demo bridges', () => {
 
   it('show the npm mirror as a warning in the runtime matrix', async () => {
     const { electronAPI } = createBridges({ delay: immediately })
+    // The first save that turns the mirror on fails once, so the visitor retries before the diagnostic runs.
+    await assert.rejects(electronAPI.dependencyManagement.setMirrorSettings({ enabled: true }))
     await electronAPI.dependencyManagement.setMirrorSettings({ enabled: true })
     // A fresh demo: this is the first run of the cycle, a partial failure, and the npm row shows the mirror.
     const result = await electronAPI.systemDiagnostic.run()
@@ -422,5 +431,227 @@ describe('web demo bridges', () => {
     assert.equal((await electronAPI.bootstrap.openDesktopLogs()).success, false)
     assert.deepEqual(notices, [STRINGS['en-US'].openFolder, STRINGS['en-US'].openFolder, STRINGS['en-US'].openFolder])
     assert.notEqual(STRINGS['en-US'].openFolder, STRINGS['en-US'].unsupported)
+  })
+
+  // --- Round 2 scenarios (docs/web-demo.md) ------------------------------------------------------------------
+
+  it('ask for the service region until the visitor chooses, and keep the choice across a reload', async () => {
+    const storage = memoryStorage()
+    const { electronAPI } = createBridges({ storage, delay: immediately, language: 'zh-CN' })
+    assert.deepEqual(await electronAPI.serviceRegion.get(), { region: 'CN', isExplicit: false })
+    assert.deepEqual(await createBridges({ storage }).electronAPI.serviceRegion.get(), { region: 'CN', isExplicit: false }, 'a reload asks again')
+
+    const changes: unknown[] = []
+    electronAPI.serviceRegion.onDidChange((state) => changes.push(state))
+    assert.equal((await electronAPI.serviceRegion.set('INTERNATIONAL')).success, true)
+    assert.deepEqual(changes, [{ region: 'INTERNATIONAL', isExplicit: true }])
+    assert.deepEqual(await createBridges({ storage }).electronAPI.serviceRegion.get(), { region: 'INTERNATIONAL', isExplicit: true })
+
+    await electronAPI.serviceRegion.resetPreference()
+    assert.equal((await electronAPI.serviceRegion.get()).isExplicit, false, 'resetting the preference asks again')
+  })
+
+  it('read the dependency page once per visit: ready, a failed load, each reason of the metadata reader, then ready', async () => {
+    const { electronAPI } = createBridges({ delay: immediately })
+    const readings: string[] = []
+    for (let visit = 1; visit <= data.DEPENDENCY_READINGS.length + 1; visit += 1) {
+      try {
+        const snapshot = await electronAPI.dependencyManagement.getSnapshot()
+        readings.push(snapshot.requirements.status === 'ready' ? 'ready' : snapshot.requirements.reason)
+      } catch (error) {
+        assert.equal((error as Error).message, data.DEPENDENCY_LOAD_FAILURE_MESSAGE)
+        readings.push('load-failed')
+      }
+    }
+    assert.deepEqual(readings, [...data.DEPENDENCY_READINGS, 'ready'])
+    assert.equal(new Set(readings).size, data.DEPENDENCY_READINGS.length, 'every reason is reached')
+  })
+
+  it('show the unavailable metadata of each reason with no package selectable, so the batch command stays closed', async () => {
+    const { electronAPI } = createBridges({ delay: immediately, language: 'en-US' })
+    const visit = () => electronAPI.dependencyManagement.getSnapshot().catch(() => null)
+    assert.equal((await visit())?.requirements.status, 'ready')
+    assert.equal(await visit(), null, 'the second visit fails to load')
+
+    const reasons = data.DEPENDENCY_READINGS.filter((reading) => reading !== 'ready' && reading !== 'load-failed')
+    for (const reason of reasons) {
+      const snapshot = await visit()
+      const requirements = snapshot?.requirements
+      if (requirements?.status !== 'unavailable') throw new Error(`visit reads ${reason}`)
+      assert.equal(requirements.reason, reason)
+      assert.equal(requirements.message, data.REQUIREMENTS_UNAVAILABLE_MESSAGES[reason])
+      assert.equal(requirements.path === null, reason === 'no-server-package')
+      // Agent CLIs need the Server metadata, so none of them can be picked or batched. The static developer tool does not.
+      const agentClis = snapshot?.packages.filter((item) => item.definition.category === 'agent-cli') ?? []
+      assert.ok(agentClis.length > 0 && agentClis.every((item) => !isPackageSelectable(item) && item.definition.installSpec === ''))
+      assert.deepEqual(
+        filterBatchDefinitions(snapshot?.packages.map((item) => item.definition) ?? []).map((definition) => definition.id),
+        ['impeccable'],
+      )
+    }
+  })
+
+  it('show an installed CLI below its minimum as needing an upgrade, an unknown package, a recommended version and an npm hagi', async () => {
+    const { electronAPI } = createBridges({ delay: immediately, language: 'en-US' })
+    const snapshot = await electronAPI.dependencyManagement.getSnapshot()
+
+    const codex = snapshot.packages.find((item) => item.id === 'codex')
+    assert.equal(codex?.status, 'installed')
+    assert.equal(getManagedPackageDisplayStatus(codex!), 'outdated')
+    assert.equal(getManagedPackageRequiredVersion(codex!), '0.100.0')
+    assert.equal(codex?.definition.recommendedVersion, '0.111.0')
+    assert.equal(getManagedPackageDisplayStatus(snapshot.packages.find((item) => item.id === 'claude-code')!), 'installed')
+
+    const tokscale = snapshot.packages.find((item) => item.id === 'tokscale')
+    assert.equal(tokscale?.status, 'unknown')
+    assert.equal(tokscale?.version, null)
+    assert.equal(tokscale?.message, data.UNKNOWN_PACKAGE_MESSAGES.tokscale)
+
+    assert.equal(snapshot.existingNpmHagi?.packageRoot, `${data.demoPaths.data}/toolchain/npm-global/lib/node_modules/@hagicode/cli`)
+    assert.ok(filterBatchDefinitions(snapshot.packages.map((item) => item.definition)).some((definition) => definition.id === 'codex'), 'codex can go into a batch command')
+  })
+
+  it('fail the first save that turns the npm mirror on, and let the retry save', async () => {
+    const storage = memoryStorage()
+    const { electronAPI } = createBridges({ storage, delay: immediately, language: 'en-US' })
+    await assert.rejects(electronAPI.dependencyManagement.setMirrorSettings({ enabled: true }), { message: STRINGS['en-US'].mirrorSaveFailed })
+    assert.equal((await electronAPI.dependencyManagement.getMirrorSettings()).enabled, false, 'the failed save changes nothing')
+
+    const saved = await electronAPI.dependencyManagement.setMirrorSettings({ enabled: true })
+    assert.equal(saved.mirrorSettings.enabled, true)
+    assert.equal((await createBridges({ storage }).electronAPI.dependencyManagement.getMirrorSettings()).enabled, true, 'the saved setting survives a reload')
+    assert.equal((await electronAPI.dependencyManagement.setMirrorSettings({ enabled: false })).mirrorSettings.enabled, false, 'turning it off never fails')
+  })
+
+  it('keep the visit the page is on when the mirror is saved, so the reading does not change under the visitor', async () => {
+    const { electronAPI } = createBridges({ delay: immediately })
+    await electronAPI.dependencyManagement.getSnapshot().catch(() => null)
+    await electronAPI.dependencyManagement.getSnapshot().catch(() => null)
+    const reading = await electronAPI.dependencyManagement.getSnapshot()
+    assert.equal(reading.requirements.status, 'unavailable', 'the third visit reads the first reason')
+
+    await assert.rejects(electronAPI.dependencyManagement.setMirrorSettings({ enabled: true }))
+    const saved = await electronAPI.dependencyManagement.setMirrorSettings({ enabled: true })
+    assert.equal(saved.requirements.status, 'unavailable')
+    assert.equal((await electronAPI.dependencyManagement.refresh()).requirements.status, 'ready', 'the dashboard readiness reads the ready metadata')
+  })
+
+  it('show the first-run wizard after a restart from Settings, and keep it due until the visitor finishes or skips it', async () => {
+    const storage = memoryStorage()
+    const { electronAPI } = createBridges({ storage, delay: immediately, language: 'en-US' })
+    assert.equal((await electronAPI.checkTriggerCondition()).shouldShow, false, 'a fresh visit does not show it')
+
+    const shown: unknown[] = []
+    electronAPI.onOnboardingShow((payload) => shown.push(payload))
+    assert.equal((await electronAPI.resetOnboarding()).success, true)
+    assert.deepEqual(shown, [{ mode: 'full', runtimeProvisioned: false }])
+    assert.equal((await createBridges({ storage }).electronAPI.checkTriggerCondition()).shouldShow, true, 'the next start shows it again')
+
+    await electronAPI.skipOnboarding()
+    assert.equal((await createBridges({ storage }).electronAPI.checkTriggerCondition()).shouldShow, false, 'skipping ends it')
+
+    await electronAPI.resetOnboarding()
+    await electronAPI.completeOnboarding('0.2.16')
+    assert.equal((await createBridges({ storage }).electronAPI.checkTriggerCondition()).shouldShow, false, 'finishing ends it')
+  })
+
+  it('keep the wizard due after declining the legal documents, and say what declining does in the desktop app', async () => {
+    const notices: string[] = []
+    const storage = memoryStorage()
+    const { electronAPI } = createBridges({ storage, delay: immediately, language: 'en-US', onNotice: (message) => notices.push(message) })
+    await electronAPI.resetOnboarding()
+
+    assert.equal((await electronAPI.declineLegalDocuments()).success, true)
+    assert.deepEqual(notices, [STRINGS['en-US'].legalDeclined])
+    assert.equal((await createBridges({ storage }).electronAPI.checkTriggerCondition()).shouldShow, true)
+  })
+
+  it('list the two legal documents in the visitor language, open their public pages, and accept them', async () => {
+    const opened: string[] = []
+    const { electronAPI } = createBridges({ delay: immediately, language: 'en-US', openUrl: (url) => opened.push(url) })
+    const payload = await electronAPI.getLegalDocuments('ja-JP')
+
+    assert.equal(payload.resolvedLocale, 'ja-JP')
+    assert.deepEqual(
+      payload.documents.map((document) => document.documentType),
+      ['eula', 'privacy-policy'],
+    )
+    assert.deepEqual(
+      payload.documents.map((document) => document.title),
+      [STRINGS['ja-JP'].eulaTitle, STRINGS['ja-JP'].privacyTitle],
+    )
+    assert.ok(payload.documents.every((document) => isPublicWebUrl(document.browserOpenUrl)))
+    assert.deepEqual(
+      payload.documents.map((document) => document.browserOpenUrl),
+      [data.LEGAL_PAGES.eula, data.LEGAL_PAGES['privacy-policy']],
+      'a locale without its own page gets the canonical page',
+    )
+
+    assert.equal((await electronAPI.openLegalDocument('privacy-policy')).success, true)
+    assert.deepEqual(opened, ['https://docs.hagicode.com/en/legal/privacy-policy/'], 'English opens the /en/ page')
+    assert.equal(data.legalPageUrl('eula', 'en-US'), 'https://docs.hagicode.com/en/legal/eula/')
+    assert.equal(data.legalPageUrl('eula', 'zh-CN'), 'https://docs.hagicode.com/legal/eula/')
+    assert.equal((await electronAPI.acceptLegalDocuments({ mode: 'full', locale: 'ja-JP', documents: [] })).success, true)
+  })
+
+  it('simulate the package download with progress, speed and time left, and install nothing', async () => {
+    const { electronAPI } = createBridges({ delay: immediately })
+    const events: DownloadProgress[] = []
+    electronAPI.onDownloadProgress((event: DownloadProgress) => events.push(event))
+
+    assert.deepEqual(await electronAPI.downloadPackage(), { success: true, version: '0.2.16' })
+    assert.deepEqual(
+      events.map((event) => event.progress),
+      [...data.DOWNLOAD_PROGRESS_STEPS],
+    )
+    const middle = events[2]
+    assert.ok(middle.speed > 0 && middle.remainingSeconds > 0 && middle.downloadedBytes < middle.totalBytes, 'a step in the middle moves and has time left')
+    assert.ok(events.every((event, index) => index === 0 || event.downloadedBytes > events[index - 1].downloadedBytes), 'the bytes only grow')
+    assert.deepEqual(
+      { speed: events.at(-1)?.speed, remainingSeconds: events.at(-1)?.remainingSeconds, version: events.at(-1)?.version },
+      { speed: 0, remainingSeconds: 0, version: '0.2.16' },
+    )
+    assert.deepEqual(
+      (await electronAPI.versionGetInstalled()).map((item) => item.version),
+      ['0.2.15', '0.2.14'],
+    )
+  })
+
+  it('run the diagnostic cycle, and its toolchain run shows node in error, npm missing and git in error', async () => {
+    const { electronAPI } = createBridges({ delay: immediately, language: 'en-US' })
+    const partial = await electronAPI.systemDiagnostic.run()
+    const codex = partial.data.agentCli.probes.find((probe) => probe.cliType === 'codex')
+    assert.equal(codex?.status, 'error')
+    assert.ok(codex?.resolvedPath && codex.version === null, 'an errored probe keeps its path, without a version')
+    await assert.rejects(electronAPI.systemDiagnostic.run(), { message: data.DIAGNOSTIC_RUN_FAILURE_MESSAGE })
+    await electronAPI.systemDiagnostic.run()
+
+    const problems = await electronAPI.systemDiagnostic.run()
+    assert.equal(problems.summary.status, 'partial-failure')
+    assert.deepEqual(
+      problems.data.toolchain.map((tool) => [tool.command, tool.status]),
+      [
+        ['node', 'error'],
+        ['npm', 'missing'],
+        ['git', 'error'],
+      ],
+    )
+    assert.deepEqual(
+      problems.data.issues.map((issue) => [issue.kind, issue.section, issue.key]),
+      [
+        ['error', 'toolchain', 'node'],
+        ['missing', 'toolchain', 'npm'],
+        ['error', 'toolchain', 'git'],
+      ],
+    )
+    assert.equal(problems.data.builtinRuntimes?.rows.find((row) => row.id === 'node')?.status, 'invalid')
+    assert.equal(problems.data.builtinRuntimes?.rows.find((row) => row.id === 'npm')?.status, 'missing')
+
+    const probes = problems.data.agentCli.probes
+    const claude = probes.find((probe) => probe.cliType === 'claude-code')
+    assert.ok(claude?.status === 'available' && claude.version && claude.resolvedPath, 'an available probe has a version and a path')
+    assert.equal(probes.find((probe) => probe.cliType === 'opencode')?.status, 'missing')
+
+    assert.equal((await electronAPI.systemDiagnostic.run()).summary.status, 'partial-failure', 'the cycle repeats')
   })
 })
