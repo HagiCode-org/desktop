@@ -8,7 +8,6 @@
  * make the failure states reachable.
  */
 import { DEFAULT_DESKTOP_LANGUAGE, normalizeDesktopLanguageCode, type DesktopLanguageCode } from '../shared/desktop-languages.js'
-import { OFFICIAL_SERVER_HTTP_INDEX_URL } from '../shared/package-source-defaults.js'
 import type { NotificationParams, NotificationResult, NotificationShownPayload, NotificationTransport } from '../shared/api.js'
 import type { DesktopBootstrapSnapshot } from '../types/bootstrap.js'
 import type { DebugOptionsBridge, DebugOptionsSettings } from '../types/debug-options.js'
@@ -18,13 +17,44 @@ import type { LogDirectoryBridge, LogDirectoryTarget } from '../types/log-direct
 import type { DownloadProgress, LegalDocumentType, OnboardingShowPayload, OnboardingTriggerResult } from '../types/onboarding.js'
 import type { RuntimeDataPathBridge, RuntimeDataPathPreset, RuntimeDataPathSettingsSnapshot } from '../types/runtime-data-path.js'
 import type { ServiceRegion, ServiceRegionState } from '../types/service-region.js'
+import type { StoreLicenseSnapshot, StoreLicensePurchaseOutcome } from '../types/store-license.js'
+import { createDefaultSubscriptionSnapshot, type SubscriptionBridge, type SubscriptionSnapshot } from '../types/subscription.js'
+import { createDefaultTurboEngineLicenseSnapshot, type TurboEngineLicenseBridge, type TurboEngineLicenseSnapshot } from '../types/turboengine-license.js'
 import type { SystemDiagnosticBridge, SystemDiagnosticResult } from '../types/system-diagnostic.js'
 import type { VersionDownloadMode, VersionInstallStage, VersionDownloadProgress } from '../types/version-download.js'
 import { buildAccessUrl, DEFAULT_WEB_SERVICE_HOST, DEFAULT_WEB_SERVICE_PORT, normalizeListenHost } from '../types/web-service-network.js'
+import { CONSOLE_VIEW_NAMES, type ConsoleOutputEvent, type ConsoleResult, type ConsoleState, type ConsoleTransportStatus } from '../shared/console-types.js'
 import * as data from './data.js'
 import { STRINGS } from './strings.js'
 
 export const STORAGE_KEY = 'hagicode-desktop-web-demo-v1'
+
+/** The console shortcut of the desktop app: `CommandOrControl+Alt+Shift+K` (Cmd on macOS, Ctrl elsewhere). */
+export const CONSOLE_ACCELERATOR = 'CommandOrControl+Alt+Shift+K'
+
+/** The keyboard event fields the console shortcut reads. */
+export interface ConsoleKeyEvent {
+  key: string
+  ctrlKey: boolean
+  altKey: boolean
+  shiftKey: boolean
+  metaKey: boolean
+}
+
+/** Whether a key press is the console shortcut on this platform: Cmd+Alt+Shift+K on macOS, Ctrl+Alt+Shift+K elsewhere. */
+export function isConsoleShortcut(event: ConsoleKeyEvent, platform: data.DemoPlatform): boolean {
+  if (event.key.toLowerCase() !== 'k' || !event.altKey || !event.shiftKey) return false
+  return platform === 'osx' ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey
+}
+
+/**
+ * A platform the visitor asks for in the address (`?platform=windows`), so a Linux or macOS browser can show the
+ * Windows view (the code page block, the Windows platform strings). Unknown values are ignored.
+ */
+export function platformFromSearch(search: string): data.DemoPlatform | null {
+  const value = new URLSearchParams(search).get('platform')?.toLowerCase()
+  return data.DEMO_PLATFORMS.find((platform) => platform === value) ?? null
+}
 
 /** The shape of `get-web-service-status`; `src/preload/` is not type-checked, so it is not imported from there. */
 export interface DemoProcessInfo {
@@ -110,6 +140,21 @@ interface DemoState {
   mirrorSaveFailures: number
   /** The first-run wizard is due: it shows at the next start, until the visitor finishes or skips it. */
   onboardingPending: boolean
+  /** The sponsor plan's license as the page reads it, and how many refreshes and purchases the visit made. */
+  subscription: LicenseProgress<SubscriptionSnapshot>
+  /** TurboEngine's license, counted the same way. */
+  turboEngine: LicenseProgress<TurboEngineLicenseSnapshot>
+  /** The saved package sources (the list the source tab shows), and the id of the one in use. */
+  sources: data.DemoPackageSource[]
+  /** Switches to the custom source that failed so far (see `data.CUSTOM_SOURCE_ID`). */
+  sourceSwitchFailures: number
+}
+
+/** A license as the visitor has seen it: the snapshot once read, and the steps taken so far. */
+export interface LicenseProgress<TSnapshot> {
+  snapshot: TSnapshot | null
+  refreshes: number
+  purchases: number
 }
 
 export type DemoStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
@@ -203,12 +248,16 @@ export function createBridges({
     autoUpdate: { enabled: true, retainedArchiveCount: 2 },
     runtimeDataPreset: 'userData-runtime-data',
     debug: { useIgnoreScriptsForManagedNpm: false, skipPurchaseSimulateSuccess: false },
-    sourceId: 'official',
+    sourceId: data.MAINLAND_SOURCE_ID,
     diagnostic: null,
     diagnosticRuns: 0,
     dependencyVisits: 0,
     mirrorSaveFailures: 0,
     onboardingPending: false,
+    subscription: { snapshot: null, refreshes: 0, purchases: 0 },
+    turboEngine: { snapshot: null, refreshes: 0, purchases: 0 },
+    sources: data.seedPackageSources(),
+    sourceSwitchFailures: 0,
   })
   const load = (): DemoState => {
     try {
@@ -238,7 +287,7 @@ export function createBridges({
     return resolve({ success: false, error: unsupported() })
   }
   // Opening a folder needs the desktop app; the banner says so, and the app shows its own "could not open" toast.
-  const refusedOpenFolder = () => {
+  const refusedOpenFolder = (_target?: unknown) => {
     onNotice(text().openFolder)
     return resolve({ success: false, error: 'open_failed' as const })
   }
@@ -457,12 +506,254 @@ export function createBridges({
     return result
   }
 
-  const sourceConfig = () => ({ id: state.sourceId, type: 'http-index' as const, createdAt: data.daysAgo(60), indexUrl: OFFICIAL_SERVER_HTTP_INDEX_URL })
   const availableVersions = () => data.SERVER_VERSIONS.map((v) => data.availableVersion(v, platform))
-  const applySource = () => {
-    sourceChanged.emit(sourceConfig())
-    return resolve({ success: true })
+
+  // --- Package sources: the saved list, the one in use, a folder that activates or fails -----------------------
+  const sourceConfig = (source: data.DemoPackageSource) => ({
+    id: source.id,
+    type: source.type,
+    name: source.name,
+    createdAt: source.createdAt,
+    ...(source.type === 'http-index' ? { indexUrl: source.indexUrl } : { path: source.path }),
+  })
+  const activeSource = () => state.sources.find((source) => source.id === state.sourceId) ?? state.sources[0]
+  /** Makes a source the one in use, and tells the source tab. */
+  const activateSource = (source: data.DemoPackageSource) => {
+    state.sourceId = source.id
+    save()
+    sourceChanged.emit(sourceConfig(source))
+    return resolve({ success: true as const })
   }
+  /** Saves a source, replacing the one with the same id, and makes it the one in use. */
+  const saveSource = (source: data.DemoPackageSource) => {
+    state.sources = [...state.sources.filter((item) => item.id !== source.id), source]
+    return activateSource(source)
+  }
+
+  // --- Store licenses: the sponsor plan and TurboEngine. Each refresh and purchase moves one step on. -----------
+  const subscriptionChanged = events<[SubscriptionSnapshot]>()
+  const turboEngineChanged = events<[TurboEngineLicenseSnapshot]>()
+  const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
+
+  /** The snapshot a successful call leaves: the patch over the defaults of a successful call (`supported`, fresh, no diagnostics). */
+  function licenseAfter<T extends StoreLicenseSnapshot>(current: T, patch: data.LicenseSnapshotPatch, entitlements: readonly string[]): T {
+    const now = new Date().toISOString()
+    const status = patch.status ?? current.status
+    const source = patch.source ?? current.source
+    return {
+      ...current,
+      availability: patch.availability ?? 'supported',
+      status,
+      isStale: patch.isStale ?? false,
+      source,
+      entitlements: status === 'active' ? [...entitlements] : [],
+      expirationDate: patch.expirationDate !== undefined ? patch.expirationDate : current.expirationDate,
+      renewalDate: patch.renewalDate !== undefined ? patch.renewalDate : current.renewalDate,
+      lastCheckedAt: now,
+      lastSuccessfulSyncAt: source === 'store' ? now : current.lastSuccessfulSyncAt,
+      diagnostics: (patch.diagnostics ?? []).map((diagnostic) => ({ ...diagnostic, recordedAt: now })),
+    }
+  }
+
+  const subscriptionSnapshot = (): SubscriptionSnapshot => {
+    if (!state.subscription.snapshot) {
+      state.subscription.snapshot = createDefaultSubscriptionSnapshot({ source: 'initial', status: 'inactive' })
+      save()
+    }
+    return state.subscription.snapshot
+  }
+  const turboEngineSnapshot = (): TurboEngineLicenseSnapshot => {
+    if (!state.turboEngine.snapshot) {
+      state.turboEngine.snapshot = createDefaultTurboEngineLicenseSnapshot({ source: 'initial', status: 'inactive' })
+      save()
+    }
+    return state.turboEngine.snapshot
+  }
+
+  /** The first read of a visit takes a moment, so the page shows its loading state; later reads answer at once. */
+  const licenseRead = async <T>(read: () => T, firstRead: boolean): Promise<T> => {
+    if (firstRead) await delay(data.LICENSE_LOADING_MS)
+    return clone(read())
+  }
+
+  /** Runs one refresh step of a license: a failed call throws, a successful one leaves the snapshot the step gives. */
+  // `read` is called after the delay, so overlapping calls never overwrite each other's progress.
+  const licenseRefresh = async <T extends StoreLicenseSnapshot>(
+    read: () => LicenseProgress<T>,
+    steps: readonly data.LicenseRefreshStep[],
+    current: () => T,
+    entitlements: readonly string[],
+    emit: (snapshot: T) => void,
+    write: (next: LicenseProgress<T>) => void,
+  ): Promise<T> => {
+    await delay(data.LICENSE_REFRESH_MS)
+    const progress = read()
+    const step = steps[progress.refreshes % steps.length]
+    if ('reject' in step) {
+      write({ ...progress, refreshes: progress.refreshes + 1 })
+      save()
+      throw new Error(step.reject)
+    }
+    const next = licenseAfter(current(), step.patch, entitlements)
+    write({ ...progress, refreshes: progress.refreshes + 1, snapshot: next })
+    save()
+    emit(next)
+    return clone(next)
+  }
+
+  /** Runs one purchase step: the Store reports its outcome; a successful one may make the license active. */
+  const licensePurchase = async <T extends StoreLicenseSnapshot>(
+    read: () => LicenseProgress<T>,
+    steps: readonly data.LicensePurchaseStep[],
+    current: () => T,
+    entitlements: readonly string[],
+    emit: (snapshot: T) => void,
+    write: (next: LicenseProgress<T>) => void,
+  ): Promise<{ outcome: StoreLicensePurchaseOutcome; message: string; snapshot: T }> => {
+    await delay(data.LICENSE_PURCHASE_MS)
+    const progress = read()
+    const step = steps[progress.purchases % steps.length]
+    if ('reject' in step) {
+      write({ ...progress, purchases: progress.purchases + 1 })
+      save()
+      throw new Error(step.reject)
+    }
+    const next = step.patch ? licenseAfter(current(), step.patch, entitlements) : current()
+    write({ ...progress, purchases: progress.purchases + 1, snapshot: next })
+    save()
+    emit(next)
+    return { outcome: step.outcome, message: data.PURCHASE_MESSAGES[step.outcome] ?? '', snapshot: clone(next) }
+  }
+
+  const subscriptionBridge: SubscriptionBridge = {
+    getSnapshot: () => licenseRead(subscriptionSnapshot, !state.subscription.snapshot),
+    verifyStartup: async () => {
+      await delay(data.LICENSE_PURCHASE_MS)
+      return clone(subscriptionSnapshot())
+    },
+    refresh: () =>
+      licenseRefresh(
+        () => state.subscription,
+        data.SUBSCRIPTION_REFRESH_STEPS,
+        subscriptionSnapshot,
+        data.SUBSCRIPTION_ENTITLEMENTS,
+        subscriptionChanged.emit,
+        (next) => {
+          state.subscription = next
+        },
+      ),
+    purchase: () =>
+      licensePurchase(
+        () => state.subscription,
+        data.SUBSCRIPTION_PURCHASE_STEPS,
+        subscriptionSnapshot,
+        data.SUBSCRIPTION_ENTITLEMENTS,
+        subscriptionChanged.emit,
+        (next) => {
+          state.subscription = next
+        },
+      ),
+    onDidChange: subscriptionChanged.on,
+  }
+
+  const turboEngineLicenseBridge: TurboEngineLicenseBridge = {
+    getSnapshot: () => licenseRead(turboEngineSnapshot, !state.turboEngine.snapshot),
+    verifyStartup: async () => {
+      await delay(data.LICENSE_PURCHASE_MS)
+      return clone(turboEngineSnapshot())
+    },
+    refresh: () =>
+      licenseRefresh(
+        () => state.turboEngine,
+        data.TURBOENGINE_REFRESH_STEPS,
+        turboEngineSnapshot,
+        data.TURBOENGINE_ENTITLEMENTS,
+        turboEngineChanged.emit,
+        (next) => {
+          state.turboEngine = next
+        },
+      ),
+    purchase: () =>
+      licensePurchase(
+        () => state.turboEngine,
+        data.TURBOENGINE_PURCHASE_STEPS,
+        turboEngineSnapshot,
+        data.TURBOENGINE_ENTITLEMENTS,
+        turboEngineChanged.emit,
+        (next) => {
+          state.turboEngine = next
+        },
+      ),
+    onDidChange: turboEngineChanged.on,
+  }
+
+  // --- Keyboard console: the same output and commands as the desktop app's console, with the demo's services -----
+  const consoleOutput = events<[ConsoleOutputEvent]>()
+  const consoleVisibility = events<[{ visible: boolean }]>()
+  let consoleVisible = false
+  // The desktop app's transports: the overlay is connected, and there is no HID device behind the demo.
+  const consoleState = (): ConsoleState => ({
+    visible: consoleVisible,
+    accelerator: CONSOLE_ACCELERATOR,
+    shortcutRegistered: true,
+    transports: { overlay: 'connected', hid: 'disconnected' as ConsoleTransportStatus },
+  })
+  const setConsoleVisible = (visible: boolean) => {
+    if (visible === consoleVisible) return
+    consoleVisible = visible
+    consoleVisibility.emit({ visible })
+  }
+  /** Writes a result as the app does: `ok  ` or `err ` on the first row, the rest indented. */
+  const emitConsoleResult = (result: ConsoleResult) => {
+    const [first, ...rest] = result.message.split('\n')
+    consoleOutput.emit({ type: 'line', text: `${result.ok ? 'ok  ' : 'err '}${first}` })
+    for (const row of rest) consoleOutput.emit({ type: 'line', text: `      ${row}` })
+    for (const effect of result.effects) consoleOutput.emit({ type: 'effect', effect })
+  }
+  const consoleHelp = () =>
+    [
+      'service start                  start the web service with the active version',
+      'service stop                   stop the web service',
+      'service restart                restart the web service',
+      'view <name>                    switch to a view',
+      'help                           show this list (also "?")',
+      'close                          hide the console',
+      'settings:',
+      `  ${text().consoleSettingsNote}`,
+    ].join('\n')
+  /** The commands the demo answers. The others name the product's command, which needs the desktop app. */
+  const runConsoleCommand = async (line: string): Promise<ConsoleResult> => {
+    const [word = '', ...args] = line.split(/\s+/)
+    const name = word.toLowerCase()
+    if (name === 'help' || name === '?') return args.length === 0 ? { ok: true, message: consoleHelp(), effects: [] } : { ok: false, message: 'usage: help', effects: [] }
+    if (name === 'close') return { ok: true, message: 'console closed', effects: [] }
+    if (name === 'service') {
+      const action = args[0]?.toLowerCase()
+      if (args.length !== 1 || !['start', 'stop', 'restart'].includes(action)) return { ok: false, message: 'usage: service start|stop|restart', effects: [] }
+      if (action === 'start') {
+        const started = await startService()
+        return started.success
+          ? { ok: true, message: 'web service starting', effects: [] }
+          : { ok: false, message: started.startupFailure?.summary ?? 'web service start failed', effects: [] }
+      }
+      if (action === 'stop') return (await stopService()) ? { ok: true, message: 'web service stopped', effects: [] } : { ok: false, message: 'web service stop failed', effects: [] }
+      const restarted = await electronAPI.restartWebService()
+      return restarted ? { ok: true, message: 'web service restarted', effects: [] } : { ok: false, message: 'web service restart failed', effects: [] }
+    }
+    if (name === 'view') {
+      if (args.length !== 1) return { ok: false, message: 'usage: view <name>', effects: [] }
+      const view = args[0].toLowerCase()
+      if (!(CONSOLE_VIEW_NAMES as readonly string[]).includes(view)) {
+        return { ok: false, message: `unknown view "${view}" (valid views: ${CONSOLE_VIEW_NAMES.join(', ')})`, effects: [] }
+      }
+      return { ok: true, message: `switched to ${view}`, effects: [{ type: 'switch-view', view: view as (typeof CONSOLE_VIEW_NAMES)[number] }] }
+    }
+    if (['guide', 'defaults', 'setup', 'set'].includes(name)) return { ok: false, message: text().consoleUnavailable, effects: [] }
+    return { ok: false, message: `unknown command "${word}", type help`, effects: [] }
+  }
+
+  /** Toggles the console, as the shortcut does in the app. */
+  const toggleConsole = () => setConsoleVisible(!consoleVisible)
 
   /** The reading of the visit the page is on. Saves made on the page keep it, so the page does not change under the visitor. */
   const pageReading = () => data.dependencyReadingForVisit(state.dependencyVisits)
@@ -603,7 +894,8 @@ export function createBridges({
     getVersionInfo: () => resolve({ desktopVersion, windowsStoreVersion: null, buildBranch: 'main', buildCommit: 'web-demo' }),
     getDistributionMode: () => resolve('normal' as const),
     getDistributionModeState: () => resolve(createDefaultDistributionModeState()),
-    getMsstoreRatingPromptState: () => resolve({}),
+    // Ten days after the install, so the rating prompt is due (the app shows it a week after the install).
+    getMsstoreRatingPromptState: () => resolve({ installDate: data.daysAgo(10) }),
     getPlatform: () => resolve(NODE_PLATFORMS[platform]),
     showWindow: () => resolve(undefined),
     hideWindow: () => resolve(undefined),
@@ -728,16 +1020,38 @@ export function createBridges({
     getAvailableVersions: () => resolve([...data.SERVER_VERSIONS]),
     onPackageInstallProgress: installProgress.on,
     packageSource: {
-      getConfig: () => resolve(sourceConfig()),
-      getAllConfigs: () => resolve([sourceConfig()]),
-      setConfig: applySource,
+      getConfig: () => resolve(sourceConfig(activeSource())),
+      getAllConfigs: () => resolve(state.sources.map(sourceConfig)),
+      // The local folder is saved as it is typed, as the app does (it does not validate the path). The failing folder
+      // is refused at activation, so the source tab shows the activation failure.
+      setConfig: (config: { type: data.DemoPackageSourceType; name?: string; path?: string; indexUrl?: string }) => {
+        if (config.type === 'local-folder') {
+          if (config.path === data.BROKEN_FOLDER_PATH) return resolve({ success: false as const, error: data.SOURCE_ACTIVATION_FAILURE })
+          return saveSource({ id: data.LOCAL_FOLDER_SOURCE_ID, type: 'local-folder', name: config.name ?? 'Local folder', createdAt: data.daysAgo(0), path: config.path ?? '' })
+        }
+        const existing = state.sources.find((source) => source.type === 'http-index' && source.indexUrl === config.indexUrl)
+        if (existing) return activateSource(existing)
+        return saveSource({ id: `http-index-custom-${state.sources.length + 1}`, type: 'http-index', name: config.name ?? config.indexUrl ?? '', createdAt: data.daysAgo(0), indexUrl: config.indexUrl })
+      },
+      // The first switch to the custom index fails, as an index that cannot be activated does; the next one works.
       switchSource: (sourceId: string) => {
-        state.sourceId = sourceId
-        save()
-        return applySource()
+        const source = state.sources.find((item) => item.id === sourceId)
+        if (!source) return resolve({ success: false as const })
+        if (source.id === data.CUSTOM_SOURCE_ID && state.sourceSwitchFailures < 1) {
+          state.sourceSwitchFailures += 1
+          save()
+          return resolve({ success: false as const })
+        }
+        return activateSource(source)
       },
       validateConfig: () => resolve({ valid: true, isValid: true }),
-      scanFolder: refused,
+      // The app's folder scan. The source tab does not call it in the app, so only its own tests reach it.
+      scanFolder: (folder: string) =>
+        resolve(
+          folder === data.LOCAL_FOLDER_PATH
+            ? { success: true as const, versions: data.folderPackages(platform), count: data.LOCAL_FOLDER_VERSIONS.length }
+            : { success: false as const, error: data.FOLDER_NOT_FOUND, versions: [] },
+        ),
       fetchHttpIndex: () => resolve({ success: true, versions: availableVersions(), count: data.SERVER_VERSIONS.length }),
       onConfigChange: sourceChanged.on,
     },
@@ -757,6 +1071,10 @@ export function createBridges({
       },
       onDidChange: regionChanged.on,
     },
+
+    // Store licenses: the sponsor plan and TurboEngine (the app creates these only in the Store build; the demo offers them).
+    subscription: subscriptionBridge,
+    turboEngineLicense: turboEngineLicenseBridge,
 
     // Dependencies and tools
     dependencyManagement,
@@ -811,7 +1129,7 @@ export function createBridges({
       openUrl(data.legalPageUrl(documentType, currentLanguage))
       return resolve({ success: true })
     },
-    acceptLegalDocuments: () => resolve({ success: true }),
+    acceptLegalDocuments: (_payload?: unknown) => resolve({ success: true }),
     declineLegalDocuments: () => {
       // The app quits here; the demo only closes the wizard, and it is due again at the next start.
       onNotice(text().legalDeclined)
@@ -822,7 +1140,7 @@ export function createBridges({
       save()
       return resolve({ success: true })
     },
-    completeOnboarding: () => {
+    completeOnboarding: (_version?: string) => {
       state.onboardingPending = false
       save()
       return resolve({ success: true })
@@ -845,14 +1163,24 @@ export function createBridges({
     onServiceProgress: subscribe,
     onScriptOutput: subscribe,
 
-    // Keyboard console: there is no device behind the demo.
-    consoleSubmit: () => {
-      notify()
-      return resolve({ success: false, error: unsupported() })
+    // Keyboard console: the shortcut toggles it (see `toggleConsole`), and its commands answer as the app's do.
+    consoleSubmit: async (line: string) => {
+      if (typeof line !== 'string') return { success: false as const, error: 'console line must be a string' }
+      const trimmed = line.trim()
+      if (!trimmed) return { success: true as const, result: null }
+      consoleOutput.emit({ type: 'line', text: `> ${trimmed}` })
+      if (trimmed.toLowerCase() === 'close') {
+        setConsoleVisible(false)
+        emitConsoleResult({ ok: true, message: 'console closed', effects: [] })
+        return { success: true as const, result: { ok: true, message: 'console closed', effects: [] } }
+      }
+      const result = await runConsoleCommand(trimmed)
+      emitConsoleResult(result)
+      return { success: true as const, result }
     },
-    consoleGetState: () => resolve({ visible: false, accelerator: '', shortcutRegistered: false, transports: {} }),
-    onConsoleOutput: subscribe,
-    onConsoleVisibility: subscribe,
+    consoleGetState: () => resolve(consoleState()),
+    onConsoleOutput: consoleOutput.on,
+    onConsoleVisibility: consoleVisibility.on,
   }
 
   // Notifications reach the operating system in the app. The demo has none to show, so it reports the send and
@@ -871,5 +1199,5 @@ export function createBridges({
     onNotificationShown: notificationShown.on,
   }
 
-  return { electronAPI, hagiNode: electronAPI.hagiNode, hagihub }
+  return { electronAPI, hagiNode: electronAPI.hagiNode, hagihub, toggleConsole }
 }

@@ -8,7 +8,7 @@ import { mountDemoBar, type DemoBarItem } from '@hagicode/ui/demo-bar'
 import iconUrl from './favicon.png'
 import { HOMEPAGE_TOUR_STORAGE_KEY } from '../renderer/lib/homepageInteractiveTour'
 import { normalizeDesktopLanguageCode, type DesktopLanguageCode } from '../shared/desktop-languages.js'
-import { browserLanguage, browserPlatform, createBridges, STORAGE_KEY } from './bridges.js'
+import { browserLanguage, browserPlatform, createBridges, isConsoleShortcut, platformFromSearch, STORAGE_KEY } from './bridges.js'
 import { STRINGS } from './strings.js'
 
 /** Defined by `vite.demo.config.mjs`. */
@@ -50,23 +50,30 @@ const clearBar = (collapsed: boolean): void => {
 const bar = mountDemoBar({ ...barProps(), onCollapsedChange: clearBar })
 clearBar(bar.collapsed)
 
-Object.assign(
-  window,
-  createBridges({
-    storage: sessionStorage,
-    platform: browserPlatform(navigator.userAgent),
-    version: __WEB_DEMO_VERSION__,
-    language,
-    // Says in the bar that an action needs the desktop app.
-    onNotice: (message) => bar.flash(message),
-    onLanguage: (next) => {
-      if (next === language) return
-      language = next
-      bar.update(barProps())
-    },
-    openUrl: (url) => void window.open(url, '_blank', 'noopener'),
-  }),
-)
+// `?platform=windows` shows the Windows view from any browser (see `docs/web-demo.md`, Scenarios).
+const platform = platformFromSearch(window.location.search) ?? browserPlatform(navigator.userAgent)
+const bridges = createBridges({
+  storage: sessionStorage,
+  platform,
+  version: __WEB_DEMO_VERSION__,
+  language,
+  // Says in the bar that an action needs the desktop app.
+  onNotice: (message) => bar.flash(message),
+  onLanguage: (next) => {
+    if (next === language) return
+    language = next
+    bar.update(barProps())
+  },
+  openUrl: (url) => void window.open(url, '_blank', 'noopener'),
+})
+// Only the bridges go on `window`; the console toggle is the demo's own.
+Object.assign(window, { electronAPI: bridges.electronAPI, hagiNode: bridges.hagiNode, hagihub: bridges.hagihub })
+// The desktop app's console shortcut: Ctrl+Alt+Shift+K, Cmd+Alt+Shift+K on macOS.
+window.addEventListener('keydown', (event) => {
+  if (!isConsoleShortcut(event, platform)) return
+  event.preventDefault()
+  bridges.toggleConsole()
+})
 document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'icon', href: iconUrl }))
 
 void import('../renderer/main')

@@ -6,10 +6,15 @@
  */
 import { buildManagedNpmPackageDefinitions } from '../shared/npm-managed-packages.js'
 import { desktopAgentCliCatalog } from '../shared/agent-cli-catalog.js'
+import { OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL, OFFICIAL_MAINLAND_SERVER_HTTP_INDEX_URL } from '../shared/package-source-defaults.js'
 import type { AgentCliMetadataEntry, AgentCliMetadataReadResult, AgentCliMetadataUnavailableReason } from '../types/agent-cli-metadata.js'
 import type { DependencyManagementSnapshot, ManagedNpmPackageId } from '../types/dependency-management.js'
+import type { StoreLicenseAvailability, StoreLicenseDiagnostic, StoreLicensePurchaseOutcome, StoreLicenseStatus, StoreLicenseSyncSource } from '../types/store-license.js'
+import { subscriptionEntitlementNames } from '../types/subscription.js'
+import { turboEngineEntitlementNames } from '../types/turboengine-license.js'
 import type {
   SystemDiagnosticBuiltinRuntimeInfo,
+  SystemDiagnosticWindowsCodePageInfo,
   SystemDiagnosticCommandProbe,
   SystemDiagnosticCommandStatus,
   SystemDiagnosticIssue,
@@ -614,11 +619,23 @@ export function diagnosticResult(platform: NodeJS.Platform, outcome: DiagnosticO
     managedCommands: [],
   }
   const status = outcome === 'success' ? 'success' : 'partial-failure'
+  // The product reads the code page only on Windows (`system-diagnostic-manager.ts`, `collectWindowsCodePageInfo`).
+  const windowsCodePage: SystemDiagnosticWindowsCodePageInfo | undefined =
+    platform === 'win32' ? { activeCodePage: '936', outputEncoding: 'gb2312', shell: 'C:\\Program Files\\PowerShell\\7\\pwsh.exe' } : undefined
   const report = [
     'Hagicode Desktop system diagnostic (web demo, made-up data)',
     '',
     ...toolchain.map((tool) => `${tool.displayName}: ${tool.status === 'available' ? tool.version : tool.status}`),
     ...agentCli.map((cli) => `${cli.displayName}: ${cli.version ?? cli.message ?? 'not installed'}`),
+    ...(windowsCodePage
+      ? [
+          '',
+          '[windows-code-page]',
+          `activeCodePage=${windowsCodePage.activeCodePage}`,
+          `outputEncoding=${windowsCodePage.outputEncoding}`,
+          `shell=${windowsCodePage.shell}`,
+        ]
+      : []),
     ...issues.map((issue) => `Issue [${issue.kind}] ${issue.section}/${issue.key}: ${issue.message}`),
   ].join('\n')
   return {
@@ -631,8 +648,206 @@ export function diagnosticResult(platform: NodeJS.Platform, outcome: DiagnosticO
       agentCli: { probes: agentCli },
       toolchain,
       builtinRuntimes,
+      ...(windowsCodePage ? { windowsCodePage } : {}),
       issues,
     },
     coverage: { auditedConsumers: ['web-demo'], requiredCommands: toolchain.map((tool) => tool.command), notes: [] },
   }
 }
+
+// --- Store licenses: the sponsor plan and TurboEngine --------------------------------------------------------
+
+/** The fields a license step changes. Anything left out is the default of a successful call (see `bridges.ts`). */
+export interface LicenseSnapshotPatch {
+  availability?: StoreLicenseAvailability
+  status?: StoreLicenseStatus
+  isStale?: boolean
+  source?: StoreLicenseSyncSource
+  expirationDate?: string | null
+  renewalDate?: string | null
+  diagnostics?: Array<Pick<StoreLicenseDiagnostic, 'code' | 'message' | 'detail'>>
+}
+
+/** One refresh call: the state it reads, or a call that fails with this text. */
+export type LicenseRefreshStep = { patch: LicenseSnapshotPatch } | { reject: string }
+
+/** One purchase call: the outcome the Store reports, with the state it leaves, or a call that fails with this text. */
+export type LicensePurchaseStep = { outcome: StoreLicensePurchaseOutcome; patch?: LicenseSnapshotPatch } | { reject: string }
+
+/** The first snapshot of a visit takes this long, so the page can show its loading state. */
+export const LICENSE_LOADING_MS = 1200
+export const LICENSE_REFRESH_MS = 1500
+export const LICENSE_PURCHASE_MS = 900
+
+/** The text the Store reports when it does not answer (machine text, English, like the other failures). */
+const STORE_TIMEOUT = 'Microsoft Store did not answer within 10 seconds.'
+
+const syncNote = (source: StoreLicenseSyncSource) => `sync source: ${source}`
+
+/**
+ * What each refresh of the sponsor plan reads, in order, then it repeats. Every state the Store can give is here,
+ * so the page shows each one after a few refreshes: stale, a failed call, unavailable and error availability, each
+ * status, and then active.
+ */
+export const SUBSCRIPTION_REFRESH_STEPS: readonly LicenseRefreshStep[] = [
+  {
+    patch: {
+      isStale: true,
+      source: 'fallback',
+      status: 'inactive',
+      diagnostics: [{ code: 'store-stale', message: 'The Store did not confirm this state. The last known state is shown.', detail: syncNote('fallback') }],
+    },
+  },
+  { reject: STORE_TIMEOUT },
+  {
+    patch: {
+      availability: 'store-unavailable',
+      status: 'unknown',
+      source: 'fallback',
+      diagnostics: [{ code: 'store-unavailable', message: 'The Store cannot be reached from this device.', detail: syncNote('fallback') }],
+    },
+  },
+  {
+    patch: {
+      availability: 'error',
+      status: 'unknown',
+      source: 'fallback',
+      diagnostics: [{ code: 'store-query-failed', message: 'The license query returned an error.', detail: syncNote('fallback') }],
+    },
+  },
+  { patch: { status: 'unknown', source: 'store' } },
+  { patch: { status: 'grace-period', source: 'store', expirationDate: daysAgo(-5) } },
+  { patch: { status: 'expired', source: 'store', expirationDate: daysAgo(3) } },
+  { patch: { status: 'canceled', source: 'store', expirationDate: daysAgo(-20) } },
+  { patch: { status: 'pending', source: 'store' } },
+  { patch: { status: 'inactive', source: 'store' } },
+  { patch: { status: 'active', source: 'store', expirationDate: daysAgo(-30), renewalDate: daysAgo(-30) } },
+]
+
+/**
+ * What each refresh of TurboEngine reads, in order, then it repeats. TurboEngine is a perpetual license, so it has
+ * no expiry steps; its unsupported-runtime availability is shown here.
+ */
+export const TURBOENGINE_REFRESH_STEPS: readonly LicenseRefreshStep[] = [
+  {
+    patch: {
+      isStale: true,
+      source: 'fallback',
+      status: 'inactive',
+      diagnostics: [{ code: 'store-stale', message: 'The Store did not confirm this license. The last known state is shown.', detail: syncNote('fallback') }],
+    },
+  },
+  { reject: STORE_TIMEOUT },
+  {
+    patch: {
+      availability: 'store-unavailable',
+      status: 'unknown',
+      source: 'fallback',
+      diagnostics: [{ code: 'store-unavailable', message: 'The Store cannot be reached from this device.', detail: syncNote('fallback') }],
+    },
+  },
+  {
+    patch: {
+      availability: 'unsupported-runtime',
+      status: 'unknown',
+      source: 'fallback',
+      diagnostics: [{ code: 'runtime-unsupported', message: 'This runtime cannot read Store licenses.', detail: syncNote('fallback') }],
+    },
+  },
+  { patch: { status: 'unknown', source: 'store' } },
+  { patch: { status: 'inactive', source: 'store' } },
+  { patch: { status: 'active', source: 'store' } },
+]
+
+/**
+ * What each purchase of the sponsor plan does, in order, then it repeats. The purchase is only offered while the
+ * plan is not active, so the success step (which makes it active) is the last one of a cycle.
+ */
+export const SUBSCRIPTION_PURCHASE_STEPS: readonly LicensePurchaseStep[] = [
+  { outcome: 'canceled' },
+  { outcome: 'network-error' },
+  { outcome: 'not-purchased' },
+  { outcome: 'server-error' },
+  { reject: 'The purchase window could not be opened.' },
+  { outcome: 'succeeded', patch: { status: 'active', source: 'store', expirationDate: daysAgo(-30), renewalDate: daysAgo(-30) } },
+]
+
+/** What each purchase of TurboEngine does, in order, then it repeats. */
+export const TURBOENGINE_PURCHASE_STEPS: readonly LicensePurchaseStep[] = [
+  { outcome: 'not-supported' },
+  { outcome: 'failed' },
+  { outcome: 'already-purchased', patch: { status: 'active', source: 'store' } },
+]
+
+/** Fictional license messages the purchase result carries (machine text, English). */
+export const PURCHASE_MESSAGES: Partial<Record<StoreLicensePurchaseOutcome, string>> = {
+  succeeded: 'The purchase completed in the Microsoft Store.',
+  'already-purchased': 'The Microsoft Store reports that this license is already owned.',
+  canceled: 'The purchase was canceled before it completed.',
+  'not-purchased': 'The Microsoft Store did not complete the purchase.',
+  'network-error': 'The Microsoft Store could not be reached during the purchase.',
+  'server-error': 'The Microsoft Store returned a server error.',
+  'not-supported': 'Purchases are not supported in this runtime.',
+  failed: 'The purchase failed.',
+}
+
+// --- Package sources ----------------------------------------------------------------------------------------
+
+export type DemoPackageSourceType = 'http-index' | 'local-folder'
+
+export interface DemoPackageSource {
+  id: string
+  type: DemoPackageSourceType
+  name: string
+  createdAt: string
+  indexUrl?: string
+  path?: string
+}
+
+export const MAINLAND_SOURCE_ID = 'http-index-default'
+export const INTERNATIONAL_SOURCE_ID = 'http-index-international'
+/** A saved custom HTTP index. The first switch to it fails, the next one works (see `docs/web-demo.md`). */
+export const CUSTOM_SOURCE_ID = 'http-index-team-mirror'
+export const CUSTOM_SOURCE_INDEX_URL = 'https://packages.example.test/hagicode/index.json'
+export const LOCAL_FOLDER_SOURCE_ID = 'local-folder-demo'
+
+/** The folder the Apply button accepts, and the one whose activation fails. Any other path is refused as missing. */
+export const LOCAL_FOLDER_PATH = `${DEMO_HOME}/packages`
+export const BROKEN_FOLDER_PATH = `${DEMO_HOME}/packages-broken`
+export const SOURCE_ACTIVATION_FAILURE = 'Failed to activate package source'
+export const FOLDER_NOT_FOUND = 'Folder does not exist or is not accessible'
+
+/** The packages of the fictional folder. Their names follow the folder layout the app reads (`hagicode-{version}-{platform}-nort.zip`). */
+export const LOCAL_FOLDER_VERSIONS = ['0.2.15', '0.2.14', '0.2.12'] as const
+
+const PLATFORM_SUFFIX: Record<DemoPlatform, string> = { linux: 'linux-x64', windows: 'win-x64', osx: 'osx-x64' }
+
+export function folderPackages(platform: DemoPlatform) {
+  return LOCAL_FOLDER_VERSIONS.map((version) => {
+    const packageFilename = `hagicode-${version}-${PLATFORM_SUFFIX[platform]}-nort.zip`
+    return {
+      id: `${version}-${platform}-local`,
+      version,
+      platform,
+      packageFilename,
+      releasedAt: daysAgo(versionAge(version)),
+      size: 236_000_000,
+      channel: 'stable',
+      sourceType: 'local-folder' as const,
+    }
+  })
+}
+
+/** The saved sources the demo starts with: the two official indexes and one custom index. */
+export function seedPackageSources(): DemoPackageSource[] {
+  const createdAt = daysAgo(60)
+  return [
+    { id: MAINLAND_SOURCE_ID, type: 'http-index', name: 'HagiCode Official - Mainland', createdAt, indexUrl: OFFICIAL_MAINLAND_SERVER_HTTP_INDEX_URL },
+    { id: INTERNATIONAL_SOURCE_ID, type: 'http-index', name: 'HagiCode Official - International', createdAt, indexUrl: OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL },
+    { id: CUSTOM_SOURCE_ID, type: 'http-index', name: 'Team mirror (demo)', createdAt, indexUrl: CUSTOM_SOURCE_INDEX_URL },
+  ]
+}
+
+/** The license feature list each product exposes, as the snapshot's entitlements. */
+export const SUBSCRIPTION_ENTITLEMENTS = [...subscriptionEntitlementNames]
+export const TURBOENGINE_ENTITLEMENTS = [...turboEngineEntitlementNames]

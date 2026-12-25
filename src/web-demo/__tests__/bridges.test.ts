@@ -16,16 +16,21 @@ import {
   getManagedPackageRequiredVersion,
   isPackageSelectable,
 } from '../../renderer/components/dependency-management/dependencyManagementPageModel.js'
-import { browserLanguage, createBridges, isPublicWebUrl, WEB_DEMO_URL, type DemoStorage } from '../bridges.js'
+import { OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL } from '../../shared/package-source-defaults.js'
+import { browserLanguage, createBridges, isConsoleShortcut, isPublicWebUrl, platformFromSearch, STORAGE_KEY, WEB_DEMO_URL, type DemoStorage } from '../bridges.js'
 import * as data from '../data.js'
 import { versionId } from '../data.js'
 import { STRINGS } from '../strings.js'
 import type { DownloadProgress } from '../../types/onboarding.js'
+import { storeLicenseAvailabilityValues, storeLicensePurchaseOutcomeValues, storeLicenseStatusValues } from '../../types/store-license.js'
 
 const SOURCE_ROOT = fileURLToPath(new URL('../..', import.meta.url))
 
-/** Left out on purpose: features an edition may not have, and calls `src/preload/` does not expose either. */
-const ABSENT = new Set(['subscription', 'turboEngineLicense', 'msstoreDonationItem', 'showOpenDialog', 'openDirectoryPicker', 'version.setChannel'])
+/**
+ * Left out on purpose: the donation item (only the Store build has it, and `docs/web-demo-coverage.md` row 58 keeps it
+ * out), and calls `src/preload/` does not expose either.
+ */
+const ABSENT = new Set(['msstoreDonationItem', 'showOpenDialog', 'openDirectoryPicker', 'version.setChannel'])
 
 const isAbsent = (call: string) => ABSENT.has(call) || ABSENT.has(call.split('.')[0])
 
@@ -85,6 +90,10 @@ function memoryStorage(): DemoStorage {
 
 const immediately = () => Promise.resolve()
 
+function httpIndexUrl(config: { type: string; indexUrl?: string }): string | undefined {
+  return config.type === 'http-index' ? config.indexUrl : undefined
+}
+
 /** Records the startup phase events the app receives, in order. */
 function recordPhases(electronAPI: ReturnType<typeof createBridges>['electronAPI']) {
   const phases: Array<{ phase: string; message?: string; slow?: boolean; elapsedMs?: number }> = []
@@ -103,9 +112,11 @@ describe('web demo bridges', () => {
     )
   })
 
-  it('leave out the features an edition may not have', () => {
+  it('leave out the donation item, and offer the sponsor plan and TurboEngine license bridges', () => {
     const api = createBridges().electronAPI as Record<string, unknown>
-    for (const feature of ['subscription', 'turboEngineLicense', 'msstoreDonationItem']) assert.equal(api[feature], undefined)
+    assert.equal(api.msstoreDonationItem, undefined)
+    assert.equal(typeof (api.subscription as { getSnapshot?: unknown }).getSnapshot, 'function')
+    assert.equal(typeof (api.turboEngineLicense as { getSnapshot?: unknown }).getSnapshot, 'function')
   })
 
   it('start and stop the service, and keep it across a reload', async () => {
@@ -653,5 +664,210 @@ describe('web demo bridges', () => {
     assert.equal(probes.find((probe) => probe.cliType === 'opencode')?.status, 'missing')
 
     assert.equal((await electronAPI.systemDiagnostic.run()).summary.status, 'partial-failure', 'the cycle repeats')
+  })
+
+  it('show the sponsor plan and TurboEngine license, and read the first snapshot of a visit after a delay', async () => {
+    const waits: number[] = []
+    const { electronAPI } = createBridges({ storage: memoryStorage(), delay: (ms) => (waits.push(ms), Promise.resolve()) })
+    const first = await electronAPI.subscription.getSnapshot()
+    const second = await electronAPI.subscription.getSnapshot()
+    assert.equal(first.status, 'inactive')
+    assert.equal(first.availability, 'supported')
+    assert.equal(first.source, 'initial')
+    assert.equal(second.source, 'initial')
+    assert.deepEqual(waits, [data.LICENSE_LOADING_MS], 'only the first read waits, so the page can show its loading state')
+    const turbo = await electronAPI.turboEngineLicense.getSnapshot()
+    assert.equal(turbo.productId, 'Hagicode.TurboEngine')
+    assert.equal(turbo.licenseKind, 'perpetual')
+  })
+
+  it('walk the sponsor plan and TurboEngine through every Store state the enums list, then repeat', async () => {
+    const { electronAPI } = createBridges({ storage: memoryStorage(), delay: immediately })
+    const availability = new Set<string>()
+    const status = new Set<string>()
+    const source = new Set<string>()
+    let rejected = 0
+    const read = async (refresh: () => Promise<{ availability: string; status: string; source: string }>, steps: number) => {
+      for (let i = 0; i < steps; i += 1) {
+        try {
+          const snapshot = await refresh()
+          availability.add(snapshot.availability)
+          status.add(snapshot.status)
+          source.add(snapshot.source)
+        } catch {
+          rejected += 1
+        }
+      }
+    }
+    await read(() => electronAPI.subscription.refresh(), data.SUBSCRIPTION_REFRESH_STEPS.length)
+    await read(() => electronAPI.turboEngineLicense.refresh(), data.TURBOENGINE_REFRESH_STEPS.length)
+    for (const value of storeLicenseAvailabilityValues) assert.ok(availability.has(value), `availability ${value} is reached`)
+    for (const value of storeLicenseStatusValues) assert.ok(status.has(value), `status ${value} is reached`)
+    assert.deepEqual([...source].sort(), ['fallback', 'store'], 'the sync sources the refreshes give (initial is the first read)')
+    assert.equal(rejected, 2, 'each license has one refresh that fails, at its second step')
+    // The cycle repeats: the next refresh is the stale step again.
+    assert.equal((await electronAPI.subscription.refresh()).isStale, true)
+  })
+
+  it('show each purchase outcome, a failed purchase call included, and make the license active on success', async () => {
+    const { electronAPI } = createBridges({ storage: memoryStorage(), delay: immediately })
+    const outcomes: string[] = []
+    let rejected = 0
+    for (let i = 0; i < data.SUBSCRIPTION_PURCHASE_STEPS.length; i += 1) {
+      try {
+        outcomes.push((await electronAPI.subscription.purchase()).outcome)
+      } catch {
+        rejected += 1
+      }
+    }
+    for (let i = 0; i < data.TURBOENGINE_PURCHASE_STEPS.length; i += 1) {
+      try {
+        outcomes.push((await electronAPI.turboEngineLicense.purchase()).outcome)
+      } catch {
+        rejected += 1
+      }
+    }
+    assert.deepEqual([...new Set(outcomes)].sort(), [...storeLicensePurchaseOutcomeValues].sort())
+    assert.equal(rejected, 1)
+    const subscription = await electronAPI.subscription.getSnapshot()
+    assert.equal(subscription.status, 'active')
+    assert.ok(subscription.entitlements.includes('sponsorBadge'))
+    assert.equal((await electronAPI.turboEngineLicense.getSnapshot()).status, 'active')
+  })
+
+  it('keep the license steps across a reload, and a reset brings the first step back', async () => {
+    const storage = memoryStorage()
+    await createBridges({ storage, delay: immediately }).electronAPI.subscription.refresh()
+    const reloaded = createBridges({ storage, delay: immediately }).electronAPI
+    assert.equal((await reloaded.subscription.getSnapshot()).isStale, true)
+    await assert.rejects(reloaded.subscription.refresh(), /did not answer/)
+    assert.equal((await createBridges({ storage, delay: immediately }).electronAPI.subscription.refresh()).availability, 'store-unavailable')
+
+    storage.removeItem(STORAGE_KEY)
+    const reset = createBridges({ storage, delay: immediately }).electronAPI
+    const snapshot = await reset.subscription.getSnapshot()
+    assert.equal(snapshot.isStale, false)
+    assert.equal(snapshot.status, 'inactive')
+    assert.equal(snapshot.source, 'initial')
+  })
+
+  it('switch between the official indexes and the saved custom one, and fail the first switch to the custom one', async () => {
+    const { electronAPI } = createBridges({ storage: memoryStorage(), delay: immediately })
+    assert.deepEqual(
+      (await electronAPI.packageSource.getAllConfigs()).map((config) => config.id),
+      [data.MAINLAND_SOURCE_ID, data.INTERNATIONAL_SOURCE_ID, data.CUSTOM_SOURCE_ID],
+    )
+    assert.equal((await electronAPI.packageSource.switchSource(data.INTERNATIONAL_SOURCE_ID)).success, true)
+    assert.equal(httpIndexUrl(await electronAPI.packageSource.getConfig()), OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL)
+    assert.equal((await electronAPI.packageSource.switchSource(data.CUSTOM_SOURCE_ID)).success, false, 'the first switch fails')
+    assert.equal((await electronAPI.packageSource.getConfig()).id, data.INTERNATIONAL_SOURCE_ID, 'the source in use stays')
+    assert.equal((await electronAPI.packageSource.switchSource(data.CUSTOM_SOURCE_ID)).success, true, 'the next switch works')
+    assert.equal((await electronAPI.packageSource.getConfig()).id, data.CUSTOM_SOURCE_ID)
+  })
+
+  it('save a local folder, refuse the activation of the broken folder, and scan the folder for its packages', async () => {
+    const { electronAPI } = createBridges({ storage: memoryStorage(), delay: immediately })
+    const refused = await electronAPI.packageSource.setConfig({ type: 'local-folder', name: 'Local folder', path: data.BROKEN_FOLDER_PATH })
+    assert.deepEqual(refused, { success: false, error: data.SOURCE_ACTIVATION_FAILURE })
+    assert.equal((await electronAPI.packageSource.getConfig()).id, data.MAINLAND_SOURCE_ID, 'a refused folder changes nothing')
+
+    assert.equal((await electronAPI.packageSource.setConfig({ type: 'local-folder', name: 'Local folder', path: data.LOCAL_FOLDER_PATH })).success, true)
+    const config = await electronAPI.packageSource.getConfig()
+    assert.equal(config.type, 'local-folder')
+    assert.equal('path' in config ? config.path : undefined, data.LOCAL_FOLDER_PATH)
+
+    const scan = await electronAPI.packageSource.scanFolder(data.LOCAL_FOLDER_PATH)
+    assert.equal(scan.success, true)
+    assert.deepEqual(
+      scan.versions.map((item) => item.version),
+      [...data.LOCAL_FOLDER_VERSIONS],
+    )
+    assert.ok(scan.versions.every((item) => item.packageFilename === `hagicode-${item.version}-linux-x64-nort.zip`))
+    assert.equal((await electronAPI.packageSource.scanFolder(`${data.DEMO_HOME}/missing`)).success, false)
+  })
+
+  it('open the console with the shortcut, answer its help, service and view commands, and close it', async () => {
+    const bridges = createBridges({ storage: memoryStorage(), delay: immediately, language: 'en-US' })
+    const { electronAPI } = bridges
+    const lines: string[] = []
+    const effects: unknown[] = []
+    const visible: boolean[] = []
+    electronAPI.onConsoleOutput((event) => (event.type === 'line' ? lines.push(event.text) : effects.push(event.effect)))
+    electronAPI.onConsoleVisibility((event) => visible.push(event.visible))
+
+    assert.equal((await electronAPI.consoleGetState()).visible, false)
+    bridges.toggleConsole()
+    const state = await electronAPI.consoleGetState()
+    assert.equal(state.visible, true)
+    assert.equal(state.accelerator, 'CommandOrControl+Alt+Shift+K')
+    assert.deepEqual(state.transports, { overlay: 'connected', hid: 'disconnected' })
+
+    await electronAPI.consoleSubmit('help')
+    assert.ok(lines.includes('> help'), 'the input is echoed')
+    assert.ok(lines.some((line) => line.startsWith('ok  service start')), 'help lists the service commands')
+    await electronAPI.consoleSubmit('service start')
+    assert.equal((await electronAPI.getWebServiceStatus()).status, 'running')
+    assert.ok(lines.includes('ok  web service starting'))
+    await electronAPI.consoleSubmit('service stop')
+    assert.equal((await electronAPI.getWebServiceStatus()).status, 'stopped')
+    assert.ok(lines.includes('ok  web service stopped'))
+    await electronAPI.consoleSubmit('view subscription')
+    assert.deepEqual(effects, [{ type: 'switch-view', view: 'subscription' }])
+    await electronAPI.consoleSubmit('set versionAutoUpdate.enabled=off')
+    assert.ok(lines.includes('err not available in the web demo'))
+    await electronAPI.consoleSubmit('service sideways')
+    assert.ok(lines.includes('err usage: service start|stop|restart'))
+    await electronAPI.consoleSubmit('nonsense')
+    assert.ok(lines.includes('err unknown command "nonsense", type help'))
+
+    await electronAPI.consoleSubmit('close')
+    assert.deepEqual(visible, [true, false])
+    assert.equal((await electronAPI.consoleGetState()).visible, false)
+    assert.deepEqual(await electronAPI.consoleSubmit('   '), { success: true, result: null })
+
+    const zh: string[] = []
+    const zhConsole = createBridges({ storage: memoryStorage(), delay: immediately, language: 'zh-CN' }).electronAPI
+    zhConsole.onConsoleOutput((event) => (event.type === 'line' ? zh.push(event.text) : undefined))
+    await zhConsole.consoleSubmit('help')
+    assert.ok(zh.some((line) => line.includes(STRINGS['zh-CN'].consoleSettingsNote)), 'the help note is in the visitor language')
+    await zhConsole.consoleSubmit('guide')
+    assert.ok(zh.includes(`err ${STRINGS['zh-CN'].consoleUnavailable}`), 'the unavailable command is in the visitor language')
+  })
+
+  it('take the console shortcut on Ctrl+Alt+Shift+K, and on Cmd+Alt+Shift+K on macOS only', () => {
+    const ctrl = { ctrlKey: true, altKey: true, shiftKey: true, metaKey: false }
+    const cmd = { ctrlKey: false, altKey: true, shiftKey: true, metaKey: true }
+    assert.equal(isConsoleShortcut({ key: 'K', ...ctrl }, 'linux'), true)
+    assert.equal(isConsoleShortcut({ key: 'k', ...ctrl }, 'windows'), true)
+    assert.equal(isConsoleShortcut({ key: 'k', ...ctrl }, 'osx'), false)
+    assert.equal(isConsoleShortcut({ key: 'k', ...cmd }, 'osx'), true)
+    assert.equal(isConsoleShortcut({ key: 'k', ...cmd }, 'linux'), false)
+    assert.equal(isConsoleShortcut({ key: 'j', ...ctrl }, 'linux'), false)
+    assert.equal(isConsoleShortcut({ key: 'k', ...ctrl, shiftKey: false }, 'linux'), false)
+  })
+
+  it('show the Windows view from the address, and ignore other values', () => {
+    assert.equal(platformFromSearch('?platform=windows'), 'windows')
+    assert.equal(platformFromSearch('?platform=OSX'), 'osx')
+    assert.equal(platformFromSearch('?platform=plan9'), null)
+    assert.equal(platformFromSearch(''), null)
+  })
+
+  it('show the code page block in the diagnostic on Windows only', async () => {
+    const windows = createBridges({ platform: 'windows', storage: memoryStorage(), delay: immediately }).electronAPI
+    const onWindows = await windows.systemDiagnostic.run()
+    assert.deepEqual(onWindows.data.windowsCodePage, { activeCodePage: '936', outputEncoding: 'gb2312', shell: 'C:\\Program Files\\PowerShell\\7\\pwsh.exe' })
+    assert.match(onWindows.report, /\[windows-code-page\]\nactiveCodePage=936\n/)
+
+    const onLinux = await createBridges({ storage: memoryStorage(), delay: immediately }).electronAPI.systemDiagnostic.run()
+    assert.equal(onLinux.data.windowsCodePage, undefined)
+    assert.doesNotMatch(onLinux.report, /windows-code-page/)
+  })
+
+  it('ask the rating prompt for an install ten days old, so the prompt is due as the app shows it after a week', async () => {
+    const { electronAPI } = createBridges({ storage: memoryStorage() })
+    const state = await electronAPI.getMsstoreRatingPromptState()
+    assert.ok(state.installDate, 'an install date is given')
+    assert.ok(Date.now() - Date.parse(state.installDate) >= 7 * 86_400_000)
   })
 })

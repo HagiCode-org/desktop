@@ -8,7 +8,7 @@ The web demo runs the app's renderer in a browser, so people can try Hagicode De
 - Opening HagiCode, in the app or in a browser, opens the web demo at `https://web-demo.hagicode.com` in a new tab. It is the web app with its own made-up data (`repos/web`, `web/docs/web-demo.md`); the two demos share no state.
 - Actions that need the desktop app (log folders, another local address, onboarding) are refused with a message in the banner.
 - The demo sends no app telemetry. It does send web analytics, see [Web analytics](#web-analytics). Cloudflare also adds its Web Analytics script to pages on the domain.
-- The subscription and TurboEngine license bridges are left out, so those pages show what a copy without a Microsoft Store license shows.
+- The subscription and TurboEngine license bridges give made-up license states, which the visitor walks through with the buttons on those pages (see [Sponsor plan and TurboEngine](#sponsor-plan-and-turboengine)). The Microsoft Store donation item is left out, so the donation card is not shown.
 
 ## Language
 
@@ -103,6 +103,74 @@ Settings → 启动向导 → restart the wizard. The wizard opens at the langua
 
 In Settings → Notification Center, press **Send Test Notification**. The success toast appears and "Latest shown event" shows the notification id and the transport for the visitor's platform (Linux in headless tests). Clicks are not simulated: the browser has no notification to click, so "Latest click event" stays empty.
 
+### Sponsor plan and TurboEngine
+
+Open **Hagicode Sponsor Plan** or **TurboEngine** in the sidebar. The first read takes 1.2 s and shows the plan as not active. Each page has two buttons, and each press moves on one step of its own cycle, in the order below, then repeats. A refresh takes 1.5 s and a purchase 0.9 s, so wait for the status to change before pressing again.
+
+**Refresh status**, sponsor plan (11 steps):
+
+| Press | Status line | Other result |
+| --- | --- | --- |
+| 1 | Last known state | The stale notice: the Store did not complete the refresh. |
+| 2 | Last known state | The refresh fails with a toast, and the last state stays. |
+| 3 | Microsoft Store edition required | The availability is store-unavailable. |
+| 4 | Microsoft Store edition required | The availability is error. |
+| 5 | Unknown | |
+| 6 | Grace period | |
+| 7 | Expired | |
+| 8 | Canceled | |
+| 9 | Pending | |
+| 10 | Not active | |
+| 11 | Active | The hero reads "Thank you for your support". |
+
+**Refresh status**, TurboEngine (7 steps): last known state (its diagnostics list "The Store did not confirm this license"), a failed refresh with a toast, Microsoft Store edition required (store-unavailable, then unsupported-runtime), unknown, not active, active. The diagnostics section lists each diagnostic with its code, message and a detail line such as `sync source: fallback`; the sponsor page does not show the sync source.
+
+**Buy sponsor plan** and **Buy TurboEngine license** are shown only when the license is not active and the availability is supported. Each press gives the next purchase outcome, and the "Purchase result" alert names it:
+
+| Press | Sponsor plan | TurboEngine |
+| --- | --- | --- |
+| 1 | Canceled: the purchase dialog was canceled. | Not supported. |
+| 2 | Network error. | Failed. |
+| 3 | Not purchased: the flow closed without payment. | Already purchased: the license becomes active, and the button goes away. |
+| 4 | Server error. | |
+| 5 | The purchase window could not be opened, shown as a failed purchase. | |
+| 6 | Succeeded: the plan becomes active, and the button goes away. | |
+
+After a sponsor purchase that succeeds, the sponsor thank-you animation does not open. Only the donation item opens it, and the demo leaves that item out.
+
+### Store rating prompt
+
+The dashboard band shows "Rate us" when the install is at least seven days old. The demo sets the install date to ten days before the visit. **Rate us** opens the Microsoft Store review page in a new tab. The product has no dismiss action, so the demo has none either.
+
+### Commerce preview debugger
+
+On the dashboard, tap the **Licenses and Sponsorship** title five times, less than 1.4 s apart. The debugger opens with four choices: follow live state, a non-Store runtime, the Store edition before purchase, and the Store edition after activation. The choice changes only the preview in this tab; it does not change the Store state or start a purchase.
+
+### Package sources
+
+Open Version Management and choose **Source Management**.
+
+- **Mainland** (the default) and **International** switch at once. The index field shows the official index for the chosen source.
+- **Team mirror (demo)**, the saved custom index: the first switch fails with an error toast, and the source in use stays. The next switch works.
+- **Local folder**: type `/home/demo/packages` and press **Apply Configuration** to apply it. `/home/demo/packages-broken` fails to activate, with an error toast.
+
+The product does not scan the folder from this tab, so the packages the demo can list in a folder are not shown. The index field is read-only in the product.
+
+### Keyboard console
+
+Press Ctrl+Alt+Shift+K (Cmd+Alt+Shift+K on macOS, or with `?platform=osx`) to open the console, and Esc to close it. The overlay runs:
+
+- `help` (or `?`): the command list.
+- `service start`, `service stop`, `service restart`: the web service, with the same results as the dashboard. A start takes a few seconds before its result line appears.
+- `view <name>`: switches the view, for example `view subscription`.
+- `close`: hides the console.
+
+`set`, `guide`, `defaults` and `setup` answer "not available in the web demo". Any other word answers "unknown command". The overlay header shows the HID device as not connected, because the demo has no HID device. The product has no HID command, so `hid status` is not answered.
+
+### Windows diagnostic
+
+Open the demo with `?platform=windows` (any browser), then run the diagnostic until the report appears, which takes three presses. The report then has a `[windows-code-page]` section with the active code page 936, the output encoding gb2312 and the PowerShell shell. Without the parameter, the browser's own platform is used: a Windows browser shows the section, and other browsers do not.
+
 ### Refused actions
 
 Opening a folder is refused everywhere it is offered: Open Web Logs on the dashboard, Open in Log Quick Access, and Open Logs in Version Management. The banner says that the web demo cannot open folders on this computer and points to the desktop app.
@@ -113,6 +181,8 @@ Opening a folder is refused everywhere it is offered: Open Web Logs on the dashb
 - The update card's checking state, the no-active-version and no-installed-version empty states, and the dependency problems that block Start.
 - The tray and the portable build.
 - The switching stage of an install. The page never installs with auto-switch on, so the stage is not shown.
+- The sponsor thank-you animation. The product opens it only from the donation item, which the demo leaves out.
+- Scanning a local package folder. The product's source tab does not call the scan.
 
 ## Web analytics
 

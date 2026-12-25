@@ -24,6 +24,10 @@ export interface DemoStrings {
   /** Declining the legal documents: the desktop app quits, the demo only closes the wizard. */
   legalDeclined: string
   /** Saving the npm mirror setting fails (the first save of the demo). */
+  /** Console commands the web demo does not run (set, guide, defaults, setup). */
+  consoleUnavailable: string
+  /** The console help line that lists the commands the web demo does not run. */
+  consoleSettingsNote: string
   mirrorSaveFailed: string
 }
 
@@ -44,6 +48,8 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: '隐私政策',
     legalDeclined: '在桌面应用中拒绝后，应用会退出。网页演示版只会关闭向导，下次访问时仍会显示。',
     mirrorSaveFailed: '无法保存 npm 镜像设置，请重试。',
+    consoleUnavailable: '网页演示中不可用',
+    consoleSettingsNote: '（set、guide、defaults 与 setup 在网页演示中不可用）',
   },
   'zh-Hant': {
     title: '網頁示範版',
@@ -61,6 +67,8 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: '隱私權政策',
     legalDeclined: '在桌面應用程式中拒絕後，應用程式會結束。網頁示範版只會關閉導覽，下次造訪時仍會顯示。',
     mirrorSaveFailed: '無法儲存 npm 鏡像設定，請再試一次。',
+    consoleUnavailable: '網頁示範中無法使用',
+    consoleSettingsNote: '（set、guide、defaults 與 setup 在網頁示範中無法使用）',
   },
   'en-US': {
     title: 'Web demo',
@@ -78,6 +86,8 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: 'Privacy Policy',
     legalDeclined: 'In the desktop app, declining quits the application. The demo only closes the setup, which shows again on the next visit.',
     mirrorSaveFailed: 'The npm mirror setting could not be saved. Try again.',
+    consoleUnavailable: 'not available in the web demo',
+    consoleSettingsNote: '(set, guide, defaults and setup are not available in the web demo)',
   },
   'ja-JP': {
     title: 'Web デモ版',
@@ -95,6 +105,8 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: 'プライバシーポリシー',
     legalDeclined: 'デスクトップアプリでは、拒否するとアプリが終了します。Web デモ版ではセットアップを閉じるだけで、次回の訪問時にまた表示されます。',
     mirrorSaveFailed: 'npm ミラーの設定を保存できませんでした。もう一度お試しください。',
+    consoleUnavailable: 'Web デモでは利用できません',
+    consoleSettingsNote: '（set、guide、defaults、setup は Web デモでは利用できません）',
   },
   'ko-KR': {
     title: '웹 데모',
@@ -112,6 +124,8 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: '개인정보 처리방침',
     legalDeclined: '데스크톱 앱에서 거부하면 앱이 종료됩니다. 웹 데모에서는 설정 창만 닫히며, 다음 방문 때 다시 표시됩니다.',
     mirrorSaveFailed: 'npm 미러 설정을 저장하지 못했습니다. 다시 시도하세요.',
+    consoleUnavailable: '웹 데모에서는 사용할 수 없습니다',
+    consoleSettingsNote: '(set, guide, defaults, setup 명령은 웹 데모에서 사용할 수 없습니다)',
   },
   'de-DE': {
     title: 'Web-Demo',
@@ -129,6 +143,8 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: 'Datenschutzerklärung',
     legalDeclined: 'In der Desktop-App beendet Ablehnen die Anwendung. Die Web-Demo schließt nur die Einrichtung, die beim nächsten Besuch wieder erscheint.',
     mirrorSaveFailed: 'Die npm-Spiegel-Einstellung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.',
+    consoleUnavailable: 'in der Web-Demo nicht verfügbar',
+    consoleSettingsNote: '(set, guide, defaults und setup sind in der Web-Demo nicht verfügbar)',
   },
   'fr-FR': {
     title: 'Démo web',
@@ -146,6 +162,8 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: 'Politique de confidentialité',
     legalDeclined: 'Dans l’application de bureau, refuser ferme l’application. La démo web ferme seulement l’assistant, qui s’affichera de nouveau à la prochaine visite.',
     mirrorSaveFailed: 'Le réglage du miroir npm n’a pas pu être enregistré. Réessayez.',
+    consoleUnavailable: 'non disponible dans la démo web',
+    consoleSettingsNote: '(set, guide, defaults et setup ne sont pas disponibles dans la démo web)',
   },
   'es-ES': {
     title: 'Demo web',
@@ -163,6 +181,8 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: 'Política de privacidad',
     legalDeclined: 'En la aplicación de escritorio, rechazar cierra la aplicación. La demo web solo cierra la configuración, que volverá a aparecer en la próxima visita.',
     mirrorSaveFailed: 'No se pudo guardar la configuración del espejo de npm. Inténtalo de nuevo.',
+    consoleUnavailable: 'no disponible en la demo web',
+    consoleSettingsNote: '(set, guide, defaults y setup no están disponibles en la demo web)',
   },
   'pt-BR': {
     title: 'Demonstração web',
@@ -180,6 +200,8 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: 'Política de Privacidade',
     legalDeclined: 'No aplicativo para desktop, recusar fecha o aplicativo. A demonstração web apenas fecha a configuração, que aparece de novo na próxima visita.',
     mirrorSaveFailed: 'Não foi possível salvar a configuração do espelho do npm. Tente novamente.',
+    consoleUnavailable: 'não disponível na demo web',
+    consoleSettingsNote: '(set, guide, defaults e setup não estão disponíveis na demo web)',
   },
   'ru-RU': {
     title: 'Веб-демо',
@@ -197,5 +219,7 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: 'Политика конфиденциальности',
     legalDeclined: 'В настольном приложении отказ закрывает приложение. В веб-демо закрывается только мастер настройки, он снова появится при следующем визите.',
     mirrorSaveFailed: 'Не удалось сохранить настройку зеркала npm. Повторите попытку.',
+    consoleUnavailable: 'недоступно в веб-демо',
+    consoleSettingsNote: '(set, guide, defaults и setup недоступны в веб-демо)',
   },
 }
