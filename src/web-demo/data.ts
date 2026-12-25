@@ -482,24 +482,40 @@ export interface StartupFailureDetail {
   truncated: boolean
 }
 
-/** The failure a start reports at `stage`: a summary for the card and the log lines for the failure dialog. */
-export function startupFailureDetail(stage: StartupStage, version: string, platform: DemoPlatform, port: number): StartupFailureDetail {
+/** The demo's own summaries for the three failures that are not the product's (ports 36557 to 36559), in the visitor's language. */
+export interface StartupFailureText {
+  startupFailedVersion: string
+  startupFailedDependency: string
+  startupFailedSpawn: string
+}
+
+/**
+ * The failure a start reports at `stage`: a summary for the card and the log lines for the failure dialog. The summaries
+ * of the first three stages are the demo's own text, passed in `text`; the last two are the product's own summaries.
+ */
+export function startupFailureDetail(
+  stage: StartupStage,
+  version: string,
+  platform: DemoPlatform,
+  port: number,
+  text: StartupFailureText,
+): StartupFailureDetail {
   switch (stage) {
     case 'checking_version':
       return {
-        summary: 'The installed version could not be read.',
+        summary: text.startupFailedVersion,
         lines: [`Error: ENOENT: no such file or directory, open '${serverDir(version, platform)}/package.json'`],
         truncated: false,
       }
     case 'checking_dependencies':
       return {
-        summary: 'A managed dependency is missing.',
+        summary: text.startupFailedDependency,
         lines: ["Error: managed dependency 'opencode' is required by this version but is not installed"],
         truncated: false,
       }
     case 'spawning':
       return {
-        summary: 'Failed to start the server process.',
+        summary: text.startupFailedSpawn,
         lines: [`Error: spawn ${DATA_ROOT}/toolchain/node/bin/node EACCES`],
         truncated: false,
       }

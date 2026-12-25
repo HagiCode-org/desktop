@@ -247,6 +247,23 @@ describe('web demo bridges', () => {
     }
   })
 
+  it('give the demo summaries of ports 36557 to 36559 in every Desktop language', async () => {
+    const summaryKeys = { 36557: 'startupFailedVersion', 36558: 'startupFailedDependency', 36559: 'startupFailedSpawn' } as const
+    for (const language of SUPPORTED_DESKTOP_LANGUAGE_CODES) {
+      for (const key of Object.values(summaryKeys)) {
+        assert.ok(STRINGS[language][key].length > 0, `${language} ${key} has text`)
+        if (language !== 'en-US') assert.notEqual(STRINGS[language][key], STRINGS['en-US'][key], `${language} ${key} is translated`)
+      }
+      const { electronAPI } = createBridges({ delay: immediately, language })
+      for (const [port, key] of Object.entries(summaryKeys)) {
+        await electronAPI.setWebServiceConfig({ port: Number(port) })
+        const result = await electronAPI.startWebService()
+        assert.equal(result.startupFailure?.summary, STRINGS[language][key], `${language} port ${port} summary`)
+        assert.equal(result.error?.details, STRINGS[language][key], `${language} port ${port} banner`)
+      }
+    }
+  })
+
   it('keep only the last lines of a truncated log, and say so first', async () => {
     const { electronAPI } = createBridges({ delay: immediately })
     await electronAPI.setWebServiceConfig({ port: 36561 })

@@ -487,7 +487,7 @@ export function createBridges({
         await delay(350)
       }
       if (stage === failStage) {
-        const detail = data.startupFailureDetail(stage, version, platform, port)
+        const detail = data.startupFailureDetail(stage, version, platform, port, text())
         const lines = [...log, ...detail.lines.map(stamp)]
         const kept = detail.truncated ? lines.slice(-data.TRUNCATED_LOG_LINES) : lines
         phaseChanged.emit({ phase: 'error', message: detail.summary, timestamp: Date.now() })

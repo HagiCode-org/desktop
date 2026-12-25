@@ -45,6 +45,12 @@ export interface DemoStrings {
   checkUpdatesOff: string
   /** Demo only: the banner button that makes the next page load show the startup error shell. */
   startupError: string
+  /** Demo only: the summary of a start that fails while the installed version is read (port 36557). */
+  startupFailedVersion: string
+  /** Demo only: the summary of a start that fails on a missing managed dependency (port 36558). */
+  startupFailedDependency: string
+  /** Demo only: the summary of a start that fails when the server process cannot be spawned (port 36559). */
+  startupFailedSpawn: string
   /** The banner notice when Open Logs succeeds: the demo shows the result but opens no folder. */
   logsOpened: string
   /** Shown in the web view where the page would be, once it has loaded. */
@@ -76,6 +82,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     checkUpdates: '检查更新（仅演示）',
     checkUpdatesOff: '后台更新已关闭，请先在设置中开启后再检查更新。',
     startupError: '显示启动错误（仅演示）',
+    startupFailedVersion: '无法读取已安装的版本。',
+    startupFailedDependency: '缺少托管依赖项。',
+    startupFailedSpawn: '无法启动服务进程。',
     logsOpened: '网页演示版不会打开文件夹。桌面应用会打开该版本的日志文件夹。',
     webViewPlaceholder: '运行中的服务网页会显示在桌面应用中。在网页演示版中，“打开 Hagicode”会打开演示站点。',
     consoleUnavailable: '网页演示中不可用',
@@ -105,6 +114,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     checkUpdates: '檢查更新（僅示範）',
     checkUpdatesOff: '背景更新已關閉，請先在設定中開啟後再檢查更新。',
     startupError: '顯示啟動錯誤（僅示範）',
+    startupFailedVersion: '無法讀取已安裝的版本。',
+    startupFailedDependency: '缺少受管理的依賴項。',
+    startupFailedSpawn: '無法啟動服務程序。',
     logsOpened: '網頁示範版不會開啟資料夾。桌面應用程式會開啟該版本的日誌資料夾。',
     webViewPlaceholder: '執行中的服務網頁會顯示在桌面應用程式中。在網頁示範版中，「開啟 Hagicode」會開啟示範網站。',
     consoleUnavailable: '網頁示範中無法使用',
@@ -134,6 +146,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     checkUpdates: 'Check for updates (demo only)',
     checkUpdatesOff: 'Background updates are off. Turn them on in Settings to check for updates.',
     startupError: 'Show startup error (demo only)',
+    startupFailedVersion: 'The installed version could not be read.',
+    startupFailedDependency: 'A managed dependency is missing.',
+    startupFailedSpawn: 'Failed to start the server process.',
     logsOpened: 'The web demo opens no folder. The desktop app opens this version\'s logs folder.',
     webViewPlaceholder: 'The running service\'s web app appears here in the desktop app. Open Hagicode opens the web demo.',
     consoleUnavailable: 'not available in the web demo',
@@ -163,6 +178,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     checkUpdates: 'アップデートを確認（デモのみ）',
     checkUpdatesOff: 'バックグラウンドアップデートがオフです。確認するには設定でオンにしてください。',
     startupError: '起動エラーを表示（デモのみ）',
+    startupFailedVersion: 'インストール済みのバージョンを読み取れませんでした。',
+    startupFailedDependency: '管理対象の依存関係が見つかりません。',
+    startupFailedSpawn: 'サーバープロセスを起動できませんでした。',
     logsOpened: 'ウェブデモではフォルダーは開きません。デスクトップアプリがこのバージョンのログフォルダーを開きます。',
     webViewPlaceholder: '実行中のサービスの Web アプリは、デスクトップアプリでここに表示されます。「Hagicode を開く」でデモサイトを開きます。',
     consoleUnavailable: 'Web デモでは利用できません',
@@ -192,6 +210,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     checkUpdates: '업데이트 확인 (데모 전용)',
     checkUpdatesOff: '백그라운드 업데이트가 꺼져 있습니다. 업데이트를 확인하려면 설정에서 켜세요.',
     startupError: '시작 오류 표시 (데모 전용)',
+    startupFailedVersion: '설치된 버전을 읽을 수 없습니다.',
+    startupFailedDependency: '관리 대상 종속성이 없습니다.',
+    startupFailedSpawn: '서버 프로세스를 시작하지 못했습니다.',
     logsOpened: '웹 데모에서는 폴더를 열지 않습니다. 데스크톱 앱이 이 버전의 로그 폴더를 엽니다.',
     webViewPlaceholder: '실행 중인 서비스의 웹 앱은 데스크톱 앱에서 여기에 표시됩니다. "Hagicode 열기"는 데모 사이트를 엽니다.',
     consoleUnavailable: '웹 데모에서는 사용할 수 없습니다',
@@ -221,6 +242,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     checkUpdates: 'Auf Updates prüfen (nur Demo)',
     checkUpdatesOff: 'Hintergrund-Updates sind ausgeschaltet. Schalten Sie sie in den Einstellungen ein, um nach Updates zu suchen.',
     startupError: 'Startfehler anzeigen (nur Demo)',
+    startupFailedVersion: 'Die installierte Version konnte nicht gelesen werden.',
+    startupFailedDependency: 'Eine verwaltete Abhängigkeit fehlt.',
+    startupFailedSpawn: 'Der Serverprozess konnte nicht gestartet werden.',
     logsOpened: 'Die Web-Demo öffnet keinen Ordner. Die Desktop-App öffnet den Protokollordner dieser Version.',
     webViewPlaceholder: 'Die Web-App des laufenden Dienstes wird hier in der Desktop-App angezeigt. „Hagicode öffnen“ öffnet die Demo-Seite.',
     consoleUnavailable: 'in der Web-Demo nicht verfügbar',
@@ -250,6 +274,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     checkUpdates: 'Rechercher des mises à jour (démo uniquement)',
     checkUpdatesOff: 'Les mises à jour en arrière-plan sont désactivées. Activez-les dans les paramètres pour rechercher des mises à jour.',
     startupError: 'Afficher l\'erreur de démarrage (démo uniquement)',
+    startupFailedVersion: 'La version installée n’a pas pu être lue.',
+    startupFailedDependency: 'Une dépendance gérée est manquante.',
+    startupFailedSpawn: 'Le processus du serveur n’a pas pu être lancé.',
     logsOpened: 'La démo web n\'ouvre aucun dossier. L\'application de bureau ouvre le dossier des journaux de cette version.',
     webViewPlaceholder: 'L\'application web du service en cours s\'affiche ici dans l\'application de bureau. « Ouvrir Hagicode » ouvre la démo web.',
     consoleUnavailable: 'non disponible dans la démo web',
@@ -279,6 +306,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     checkUpdates: 'Buscar actualizaciones (solo demo)',
     checkUpdatesOff: 'Las actualizaciones en segundo plano están desactivadas. Actívelas en Ajustes para buscar actualizaciones.',
     startupError: 'Mostrar error de inicio (solo demo)',
+    startupFailedVersion: 'No se pudo leer la versión instalada.',
+    startupFailedDependency: 'Falta una dependencia gestionada.',
+    startupFailedSpawn: 'No se pudo iniciar el proceso del servidor.',
     logsOpened: 'La demo web no abre ninguna carpeta. La aplicación de escritorio abre la carpeta de registros de esta versión.',
     webViewPlaceholder: 'La aplicación web del servicio en ejecución aparece aquí en la aplicación de escritorio. Abrir Hagicode abre la demo web.',
     consoleUnavailable: 'no disponible en la demo web',
@@ -308,6 +338,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     checkUpdates: 'Verificar atualizações (somente demo)',
     checkUpdatesOff: 'As atualizações em segundo plano estão desativadas. Ative-as em Configurações para verificar atualizações.',
     startupError: 'Mostrar erro de inicialização (somente demo)',
+    startupFailedVersion: 'Não foi possível ler a versão instalada.',
+    startupFailedDependency: 'Falta uma dependência gerenciada.',
+    startupFailedSpawn: 'Não foi possível iniciar o processo do servidor.',
     logsOpened: 'A demo web não abre nenhuma pasta. O aplicativo de desktop abre a pasta de logs desta versão.',
     webViewPlaceholder: 'O aplicativo web do serviço em execução aparece aqui no aplicativo de desktop. Abrir Hagicode abre a demo web.',
     consoleUnavailable: 'não disponível na demo web',
@@ -337,6 +370,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     checkUpdates: 'Проверить обновления (только демо)',
     checkUpdatesOff: 'Фоновые обновления выключены. Включите их в настройках, чтобы проверять обновления.',
     startupError: 'Показать ошибку запуска (только демо)',
+    startupFailedVersion: 'Не удалось прочитать установленную версию.',
+    startupFailedDependency: 'Не хватает управляемой зависимости.',
+    startupFailedSpawn: 'Не удалось запустить серверный процесс.',
     logsOpened: 'Веб-демо не открывает папки. Настольное приложение откроет папку журналов этой версии.',
     webViewPlaceholder: 'Веб-приложение запущенной службы отображается здесь в настольном приложении. «Открыть Hagicode» открывает веб-демо.',
     consoleUnavailable: 'недоступно в веб-демо',
