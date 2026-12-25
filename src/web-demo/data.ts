@@ -190,8 +190,21 @@ const PACKAGE_NAMES: Record<string, [packageName: string, binName: string, versi
   tokscale: ['@tokscale/cli', 'tokscale', '1.4.0'],
 }
 
+/**
+ * Agent CLIs that install with a per-platform script, not npm. Each platform gets its own shell line, so the batch
+ * command shows PowerShell on Windows and a POSIX shell elsewhere. The hosts are fictional.
+ */
+const INSTALLERS: Partial<Record<string, Partial<Record<'win32' | 'linux' | 'darwin', { command: string; args: string[] }>>>> = {
+  omp: {
+    win32: { command: 'powershell', args: ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', 'irm https://installers.example.test/omp/install.ps1 | iex'] },
+    linux: { command: 'sh', args: ['-c', 'curl -fsSL https://installers.example.test/omp/install.sh | sh'] },
+    darwin: { command: 'sh', args: ['-c', 'curl -fsSL https://installers.example.test/omp/install.sh | sh'] },
+  },
+}
+
 function metadataEntry([id, [packageName, binName, version]]: [string, (typeof PACKAGE_NAMES)[string]]): AgentCliMetadataEntry {
   const page = `https://www.npmjs.com/package/${packageName}`
+  const installers = INSTALLERS[id]
   return {
     id,
     packageName,
@@ -200,7 +213,7 @@ function metadataEntry([id, [packageName, binName, version]]: [string, (typeof P
     minimumVersion: MINIMUM_VERSIONS[id] ?? version,
     recommendedVersion: version,
     progression: [],
-    install: { kind: 'npm', spec: `${packageName}@${version}`, args: [] },
+    install: installers ? { kind: 'installers', installers } : { kind: 'npm', spec: `${packageName}@${version}`, args: [] },
     website: { homepage: page, docs: page },
   }
 }
@@ -560,6 +573,30 @@ const TOOLCHAIN_PROBLEMS: Partial<Record<DiagnosticOutcome, Partial<Record<Toolc
   },
 }
 
+/**
+ * The platform sections of the report, after the toolchain and the Windows code page. Made-up values, in the form the
+ * platform's own tools print: `sw_vers` on macOS, `/etc/os-release` and `lscpu` on Linux, the installer build and the
+ * MSIX package on Windows.
+ */
+function platformReportLines(platform: NodeJS.Platform): string[] {
+  if (platform === 'win32') {
+    return ['', '[windows-powershell]', 'edition=Core', 'version=7.4.6', '', '[windows-packaging]', 'format=installer', 'msix=not-installed']
+  }
+  if (platform === 'darwin') {
+    return [
+      '',
+      '[macos-sw-vers]',
+      'ProductName=Demo macOS',
+      'ProductVersion=15.4',
+      'BuildVersion=24E-DEMO',
+      '',
+      '[macos-menu-bar]',
+      'hint=The Hagicode icon is in the menu bar. The console shortcut on this platform is Cmd+Alt+Shift+K.',
+    ]
+  }
+  return ['', '[linux-os-release]', 'NAME="Demo Linux"', 'VERSION_ID="42"', 'ID=demo', '', '[linux-lscpu]', 'Architecture=x86_64', 'Model name=Demo CPU', 'CPU(s)=8', '', '[linux-package]', 'format=AppImage']
+}
+
 export function diagnosticResult(platform: NodeJS.Platform, outcome: DiagnosticOutcome, mirrorEnabled: boolean): SystemDiagnosticResult {
   const now = new Date().toISOString()
   const snapshot = dependencySnapshot(mirrorEnabled)
@@ -697,6 +734,7 @@ export function diagnosticResult(platform: NodeJS.Platform, outcome: DiagnosticO
           `shell=${windowsCodePage.shell}`,
         ]
       : []),
+    ...platformReportLines(platform),
     ...issues.map((issue) => `Issue [${issue.kind}] ${issue.section}/${issue.key}: ${issue.message}`),
   ].join('\n')
   return {

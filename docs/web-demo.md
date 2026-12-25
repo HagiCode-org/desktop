@@ -205,9 +205,17 @@ Press Ctrl+Alt+Shift+K (Cmd+Alt+Shift+K on macOS, or with `?platform=osx`) to op
 
 `set`, `guide`, `defaults` and `setup` answer "not available in the web demo". Any other word answers "unknown command". The overlay header shows the HID device as not connected, because the demo has no HID device. The product has no HID command, so `hid status` is not answered.
 
-### Windows diagnostic
+### Platform differences
 
-Open the demo with `?platform=windows` (any browser), then run the diagnostic until the report appears, which takes three presses. The report then has a `[windows-code-page]` section with the active code page 936, the output encoding gb2312 and the PowerShell shell. Without the parameter, the browser's own platform is used: a Windows browser shows the section, and other browsers do not.
+The platform is the one in the address (`?platform=windows`, `windows`, `osx` or `linux`, in any browser), or else the browser's own. It changes the diagnostic report, the batch command and the shortcut of the console. Every report has its platform's sections, whatever the outcome of the run, and each platform's sections are the only platform sections in its report:
+
+| Platform | Report sections | Batch command |
+| --- | --- | --- |
+| Windows | `[windows-code-page]` (code page 936, gb2312, the PowerShell shell), `[windows-powershell]` (PowerShell 7.4.6), `[windows-packaging]` (the installer build; the MSIX package is not installed) | Oh My Pi installs with a PowerShell line (`install.ps1`). |
+| macOS | `[macos-sw-vers]` (ProductName, ProductVersion, BuildVersion, the `sw_vers` form), `[macos-menu-bar]` (the tray icon is in the menu bar, and the console shortcut is Cmd+Alt+Shift+K) | Oh My Pi installs with a POSIX shell line (`install.sh`). |
+| Linux | `[linux-os-release]` (`/etc/os-release` values), `[linux-lscpu]` (architecture, model, CPU count), `[linux-package]` (AppImage) | Oh My Pi installs with a POSIX shell line (`install.sh`). |
+
+The platform sections are data in `src/web-demo/data.ts` (`platformReportLines`, and `INSTALLERS` for the batch lines). The batch command itself is the desktop's own: on macOS and Linux the shell choice (cmd or PowerShell) makes no difference, because the desktop writes a POSIX line there. The names, versions and hosts are made up.
 
 ### Log folders
 

@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { SUPPORTED_DESKTOP_LANGUAGE_CODES } from '../../shared/desktop-languages.js'
 import {
+  buildBatchInstallCommand,
   filterBatchDefinitions,
   getManagedPackageDisplayStatus,
   getManagedPackageRequiredVersion,
@@ -1007,6 +1008,43 @@ describe('web demo bridges', () => {
     const onLinux = await createBridges({ storage: memoryStorage(), delay: immediately }).electronAPI.systemDiagnostic.run()
     assert.equal(onLinux.data.windowsCodePage, undefined)
     assert.doesNotMatch(onLinux.report, /windows-code-page/)
+  })
+
+  it('show each platform its own diagnostic sections and its own installer in the batch command', async () => {
+    const cases = [
+      {
+        platform: 'linux' as const,
+        sections: ['[linux-os-release]', 'NAME="Demo Linux"', '[linux-lscpu]', 'Architecture=x86_64', '[linux-package]\nformat=AppImage'],
+        absent: ['[windows-', '[macos-'],
+        installer: 'install.sh',
+        otherInstaller: 'install.ps1',
+      },
+      {
+        platform: 'osx' as const,
+        sections: ['[macos-sw-vers]\nProductName=Demo macOS', 'BuildVersion=24E-DEMO', '[macos-menu-bar]', 'Cmd+Alt+Shift+K'],
+        absent: ['[windows-', '[linux-'],
+        installer: 'install.sh',
+        otherInstaller: 'install.ps1',
+      },
+      {
+        platform: 'windows' as const,
+        sections: ['[windows-code-page]', '[windows-powershell]', 'version=7.4.6', '[windows-packaging]\nformat=installer\nmsix=not-installed'],
+        absent: ['[macos-', '[linux-'],
+        installer: 'install.ps1',
+        otherInstaller: 'install.sh',
+      },
+    ]
+    for (const item of cases) {
+      const { electronAPI } = createBridges({ platform: item.platform, storage: memoryStorage(), delay: immediately })
+      const { report } = await electronAPI.systemDiagnostic.run()
+      for (const section of item.sections) assert.ok(report.includes(section), `${item.platform} report shows ${section}`)
+      for (const other of item.absent) assert.equal(report.includes(other), false, `${item.platform} report has no ${other}`)
+
+      const snapshot = await electronAPI.dependencyManagement.getSnapshot()
+      const batch = buildBatchInstallCommand(filterBatchDefinitions(snapshot.packages.map((status) => status.definition)), null, await electronAPI.getPlatform())
+      assert.ok(batch.includes(item.installer), `${item.platform} batch command runs ${item.installer}`)
+      assert.equal(batch.includes(item.otherInstaller), false, `${item.platform} batch command has no ${item.otherInstaller}`)
+    }
   })
 
   it('ask the rating prompt for an install ten days old, so the prompt is due as the app shows it after a week', async () => {
