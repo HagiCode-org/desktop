@@ -13,7 +13,7 @@ import type { DesktopBootstrapSnapshot } from '../types/bootstrap.js'
 import type { DebugOptionsBridge, DebugOptionsSettings } from '../types/debug-options.js'
 import type { DependencyManagementBridge, DependencyManagementSnapshot } from '../types/dependency-management.js'
 import { createDefaultDistributionModeState } from '../types/distribution-mode.js'
-import type { LogDirectoryBridge, LogDirectoryTarget } from '../types/log-directory.js'
+import type { LogDirectoryBridge, LogDirectoryTarget, LogDirectoryTargetStatus } from '../types/log-directory.js'
 import type { DownloadProgress, LegalDocumentType, OnboardingShowPayload, OnboardingTriggerResult } from '../types/onboarding.js'
 import type { RuntimeDataPathBridge, RuntimeDataPathPreset, RuntimeDataPathSettingsSnapshot } from '../types/runtime-data-path.js'
 import type { ServiceRegion, ServiceRegionState } from '../types/service-region.js'
@@ -123,6 +123,10 @@ interface DemoState {
   restartCount: number
   /** The next stop fails (set by a start on `STOP_FAILS_ONCE_PORT`). */
   stopFailurePending: boolean
+  /** The web app has written its logs: the service has started once (the logs folder exists from then on). */
+  logsWritten: boolean
+  /** The vanishing version (`data.VANISHING_VERSION`) has gone once, so the list dropped it. */
+  vanished: boolean
   host: string
   port: number
   region: ServiceRegionState
@@ -245,6 +249,8 @@ export function createBridges({
     startedAt: null,
     restartCount: 0,
     stopFailurePending: false,
+    logsWritten: false,
+    vanished: false,
     host: DEFAULT_WEB_SERVICE_HOST,
     port: DEFAULT_WEB_SERVICE_PORT,
     // Not explicit: the dashboard asks for the region once per launch, as it does on a fresh install.
@@ -410,6 +416,18 @@ export function createBridges({
     const port = state.port
     const failStage = data.STARTUP_FAILURE_PORTS[port] as data.StartupStage | undefined
     const stamp = (line: string) => `[${new Date().toISOString()}] ${line}`
+    const scenario = data.START_ERROR_PORTS[port]
+    if (scenario) {
+      // The stages up to the one the error comes from, then the error the main process reports, with no log.
+      for (const stage of data.STARTUP_STAGES.slice(0, data.STARTUP_STAGES.indexOf(scenario.stage) + 1)) {
+        phaseChanged.emit({ phase: stage, timestamp: Date.now() })
+        await delay(350)
+      }
+      phaseChanged.emit({ phase: 'error', message: scenario.details, timestamp: Date.now() })
+      return { success: false as const, error: { type: scenario.type, details: scenario.details } }
+    }
+    state.logsWritten = true
+    save()
     // The header makes a copied log say which version and address it is for.
     const log: string[] = [stamp(`Starting hagicode ${version} on ${state.host}:${port}`)]
     for (const stage of data.STARTUP_STAGES) {
@@ -816,17 +834,27 @@ export function createBridges({
     onVendoredRuntimeActivationProgress: subscribe,
   }
 
+  /**
+   * The desktop logs always exist. The web app's logs need an active version (the app names none otherwise) and a
+   * first start (the server writes them). An unavailable target has its reason, as the app reports it.
+   */
+  const logTargets = (): LogDirectoryTargetStatus[] => {
+    const webApp: LogDirectoryTargetStatus = !state.active
+      ? { target: 'web-app', available: false, exists: false, path: null, reason: 'no_active_version' }
+      : state.logsWritten
+        ? { target: 'web-app', available: true, exists: true, path: data.demoPaths.serverLogs }
+        : { target: 'web-app', available: false, exists: false, path: data.demoPaths.serverLogs, reason: 'logs_not_found' }
+    return [{ target: 'desktop', available: true, exists: true, path: data.demoPaths.desktopLogs }, webApp]
+  }
   const logDirectory: LogDirectoryBridge = {
-    listTargets: () =>
-      resolve(
-        (['desktop', 'web-app'] as LogDirectoryTarget[]).map((target) => ({
-          target,
-          available: true,
-          exists: true,
-          path: target === 'desktop' ? data.demoPaths.desktopLogs : data.demoPaths.serverLogs,
-        })),
-      ),
-    open: refusedOpenFolder,
+    listTargets: () => resolve(logTargets()),
+    // An unavailable target is refused with its reason, as the app does. The app disables Open for it, so the
+    // banner has nothing to say. An available one needs the desktop app to open the folder.
+    open: (target: LogDirectoryTarget) => {
+      const status = logTargets().find((item) => item.target === target)
+      if (status && !status.available) return resolve({ success: false, error: status.reason })
+      return refusedOpenFolder(target)
+    },
   }
 
   const runtimeDataSettings = (): RuntimeDataPathSettingsSnapshot => {
@@ -980,7 +1008,17 @@ export function createBridges({
     versionGetActive: () => resolve(activeVersion()),
     versionSwitch: async (id: string) => {
       const version = findVersion(id)
-      if (!version || !state.installed.includes(version)) return { success: false, errorCode: 'not-installed' as const }
+      if (version === data.VANISHING_VERSION && version && state.installed.includes(version) && !state.vanished) {
+        // The list read the version, then its files were gone: the switch finds nothing, and the list drops it.
+        state.vanished = true
+        state.installed = state.installed.filter((v) => v !== version)
+        save()
+        publishVersions()
+        return { success: false, errorCode: 'not-installed' as const, error: data.VERSION_NOT_INSTALLED_MESSAGE }
+      }
+      if (!version || !state.installed.includes(version)) {
+        return { success: false, errorCode: 'not-installed' as const, error: data.VERSION_NOT_INSTALLED_MESSAGE }
+      }
       const status = statusOf(version)
       if (status === 'desktop-incompatible') {
         // No error text: the app shows its own upgrade guidance next to the version.
@@ -1224,5 +1262,11 @@ export function createBridges({
     onNotificationShown: notificationShown.on,
   }
 
-  return { electronAPI, hagiNode: electronAPI.hagiNode, hagihub, toggleConsole, clearActiveVersion }
+  /**
+   * Demo only: asks the app's own uninstall for the version the service runs. The app has no control for it, and its
+   * uninstall refuses it, so the banner says why. Read at click time, like `clearActiveVersion`.
+   */
+  const uninstallActiveVersion = () => (state.active ? electronAPI.versionUninstall(data.versionId(state.active, platform)) : resolve(false))
+
+  return { electronAPI, hagiNode: electronAPI.hagiNode, hagihub, toggleConsole, clearActiveVersion, uninstallActiveVersion }
 }

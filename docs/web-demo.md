@@ -33,6 +33,12 @@ Open the listening address on the dashboard card, enter the port, press Enter, t
 | 36561 | Start fails in the health-check phase. The log keeps only the last 8 lines, and the dialog says the output is truncated. |
 | 36570 | Slow start. "Still starting (N seconds)" appears after 1.2 s, and the service runs after about 3.6 s. |
 | 36571 | The first Stop after each successful start fails with "Failed to stop web service". The card goes back to Start; the next Start and Stop succeed. |
+| 36562 | The banner says "Desktop managed dependencies are not ready", after the dependency phase. The readiness check had read Node.js and npm as ready; the start check found them missing, as if they were removed in between. No failure dialog. |
+| 36563 | The banner says "No active version found", although the dashboard still shows an active version: the version was cleared while the start was on its way. |
+| 36564 | The banner says "Web service manager not initialized", at the first phase. |
+| 36565 | The banner says "spawn demo-server ENOENT: the server file is missing", the message of an error the desktop does not classify. |
+
+The four banners of 36562 to 36565 come from the start result, as the desktop's main process returns it. They have no failure dialog, because the app does not show one for them. The card shows its banner in all of them.
 
 To see the stop-and-install prompt fail, use port 36571, start the service, then press **Install Latest**. Confirm with **Stop and Continue**: the stop fails and the notice says "Installation cancelled".
 
@@ -56,6 +62,7 @@ The card at the top of the dashboard follows the newest version, 0.2.16.
 | 0.2.12 | **Install Version** | Installs as Runtime incompatible. **Switch** is enabled and shows the refusal text as a toast. |
 | 0.2.12 | Trash icon, first attempt | "Uninstallation failed" with the in-use message. The second attempt uninstalls. |
 | 0.2.15 (active at the start) | **Open Logs** | Refused: an error toast, and the banner says the demo cannot open folders. |
+| 0.2.16, after it is installed | **Switch**, first attempt | "Version not installed" toast, untranslated, as the desktop's main process returns it. The list drops 0.2.16, because its files were gone after the list read them (`VANISHING_VERSION`). **Install Version** brings it back, and the next Switch works. |
 
 ### Diagnostic
 
@@ -108,7 +115,10 @@ Clicks:
 
 ### No active version and no version installed
 
-The app has no control that leaves a version installed but not active, and it refuses to uninstall the active version. So the banner has one demo-only button, **Clear active version (demo only)**. It clears the active version and keeps the installed ones. The app's own controls then work on the rest: the former active version has an uninstall control, and **Switch** on any installed version makes it active again. The button is refused while the service runs, with a notice to stop the service first.
+The app has no control that leaves a version installed but not active, and it refuses to uninstall the active version. So the banner has two demo-only buttons:
+
+- **Clear active version (demo only)** clears the active version and keeps the installed ones. The app's own controls then work on the rest: the former active version has an uninstall control, and **Switch** on any installed version makes it active again. The button is refused while the service runs, with a notice to stop the service first.
+- **Uninstall active version (demo only)** asks the app's own uninstall for the version the service runs. The app refuses it, and the banner says why: the version is in use, so another version must be switched to first. The version stays installed.
 
 Clicks:
 
@@ -199,15 +209,23 @@ Press Ctrl+Alt+Shift+K (Cmd+Alt+Shift+K on macOS, or with `?platform=osx`) to op
 
 Open the demo with `?platform=windows` (any browser), then run the diagnostic until the report appears, which takes three presses. The report then has a `[windows-code-page]` section with the active code page 936, the output encoding gb2312 and the PowerShell shell. Without the parameter, the browser's own platform is used: a Windows browser shows the section, and other browsers do not.
 
+### Log folders
+
+The Log Quick Access card lists two targets. The desktop logs are always there. The web app logs need an active version and a first start, since the server writes them then:
+
+- Before the first start, the web app target is unavailable with "Logs folder not found". Its **Open** button is disabled, as the app disables it for an unavailable target.
+- After **Clear active version (demo only)**, the web app target is unavailable with "No active version is selected".
+- Once a start has run, the web app target is available. **Open** on an available folder is refused by the banner (see below).
+
 ### Refused actions
 
 Opening a folder is refused everywhere it is offered: Open Web Logs on the dashboard, Open in Log Quick Access, and Open Logs in Version Management. The banner says that the web demo cannot open folders on this computer and points to the desktop app.
 
 ### Not simulated
 
-- Uninstalling the active version. The app shows no uninstall control for it, so the refusal cannot be reached from the page. The banner's **Clear active version (demo only)** makes the no-active state reachable instead, see [No active version and no version installed](#no-active-version-and-no-version-installed).
+- An uninstall control for the active version. The app has none. The banner's **Uninstall active version (demo only)** button asks the app's own uninstall for it, which refuses it with the reason; see [No active version and no version installed](#no-active-version-and-no-version-installed).
 - The update card's checking state.
-- The start-error banners for dependencies not met, for the manager not initialized and for no active version. The card hides Start when no version is active, and the readiness check opens Dependency management before the main process checks the dependencies, so none of these is reached from the card (see [Dependency readiness and Start](#dependency-readiness-and-start)).
+- The timing of the start checks. The races behind the banners of ports 36562 to 36565 are chosen by the port, not by real timing (see [Start and stop](#start-and-stop)).
 - The tray and the portable build.
 - The switching stage of an install. The page never installs with auto-switch on, so the stage is not shown.
 - The sponsor thank-you animation. The product opens it only from the donation item, which the demo leaves out.

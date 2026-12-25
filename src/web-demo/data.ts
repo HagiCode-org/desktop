@@ -366,6 +366,37 @@ export const STARTUP_FAILURE_PORTS: Readonly<Record<number, StartupStage>> = {
   36560: 'waiting_listening',
   36561: 'health_check',
 }
+
+/**
+ * Start fails with an error the start reports before or outside the startup stages. The card shows it in its banner,
+ * from the same result the app gets from its main process. The stages up to `stage` run first, then the error.
+ *
+ * - 36562: the readiness check read the managed Node/npm as ready, but the start check found them missing (they were
+ *   removed in between). The banner shows the main process's text.
+ * - 36563: the active version was cleared while the start was on its way (the card still showed it).
+ * - 36564: the web service manager is not ready when the start reaches it.
+ * - 36565: an error the main process does not classify; the banner shows its message.
+ */
+export const START_ERROR_PORTS: Readonly<Record<number, { stage: StartupStage; type: string; details: string }>> = {
+  36562: {
+    stage: 'checking_dependencies',
+    type: 'dependency-requirements-not-met',
+    details: 'Desktop managed dependencies are not ready. Open Dependency Management and repair the managed environment before starting the service.',
+  },
+  36563: { stage: 'checking_version', type: 'no-active-version', details: 'No active version found. Please install and activate a version first.' },
+  36564: { stage: 'checking_version', type: 'manager-not-initialized', details: 'Web service manager not initialized' },
+  36565: { stage: 'checking_version', type: 'unknown', details: 'spawn demo-server ENOENT: the server file is missing' },
+}
+
+/**
+ * The version the list shows as installed, which its files no longer hold when the visitor first switches to it
+ * (the folder was cleaned by another program after the list read it). The switch then says it is not installed, and
+ * the list drops it. Installing it again works. Versions not listed here never vanish.
+ */
+export const VANISHING_VERSION = '0.2.16'
+/** The text the desktop's main process returns with `errorCode: 'not-installed'` (it is not translated). */
+export const VERSION_NOT_INSTALLED_MESSAGE = 'Version not installed'
+
 /** How long the slow start waits in `waiting_listening`, and when the slow notice appears in that wait. */
 export const SLOW_START_NOTICE_MS = 1200
 export const SLOW_START_WAIT_MS = 3600

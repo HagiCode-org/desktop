@@ -28,6 +28,8 @@ function barProps() {
     { label: text.download, href: downloadUrl(language), primary: true, attributes: { 'data-ga-category': 'download', 'data-ga-label': 'web_demo_download', 'data-ga-location': 'web_demo_banner' } },
     // Demo only: the app cannot leave a version installed but not active. Read at click time, after `bridges` exists.
     { label: text.clearActive, onClick: () => void bridges.clearActiveVersion() },
+    // Demo only: the app has no control for uninstalling the version it runs, so this asks its uninstall anyway. The app refuses.
+    { label: text.uninstallActiveButton, onClick: () => void bridges.uninstallActiveVersion() },
     {
       label: text.reset,
       onClick: () => {

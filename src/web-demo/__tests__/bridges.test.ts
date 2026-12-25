@@ -144,6 +144,9 @@ describe('web demo bridges', () => {
     assert.equal((await electronAPI.installWebServicePackage(newest)).success, true)
     assert.equal(stages.at(-1), 'completed')
     assert.equal(await electronAPI.versionUninstall(versionId('0.2.15', 'linux')), false, 'the active version stays')
+    // The first switch finds the files gone (see VANISHING_VERSION); a reinstall brings the version back for the switch.
+    assert.equal((await electronAPI.versionSwitch(newest)).errorCode, 'not-installed')
+    await electronAPI.installWebServicePackage(newest)
     assert.equal((await electronAPI.versionSwitch(newest)).success, true)
     assert.equal((await electronAPI.versionGetActive())?.version, '0.2.16')
     assert.equal(await electronAPI.versionUninstall(versionId('0.2.15', 'linux')), true)
@@ -366,6 +369,9 @@ describe('web demo bridges', () => {
     assert.equal(ready.failure, null)
     assert.equal(ready.downloadedVersionId, newest)
 
+    // The first switch finds the files gone (see VANISHING_VERSION); the reinstall brings the version back for the switch.
+    await electronAPI.versionSwitch(newest)
+    await electronAPI.installWebServicePackage(newest)
     await electronAPI.versionSwitch(newest)
     assert.equal((await electronAPI.versionGetUpdateSnapshot()).status, 'idle')
 
@@ -414,6 +420,81 @@ describe('web demo bridges', () => {
     const npm = result.data.builtinRuntimes?.rows.find((row) => row.id === 'npm')
     assert.equal(npm?.status, 'warning')
     assert.equal(result.data.builtinRuntimes?.npmConfig.mirrorEnabled, true)
+  })
+
+  it('start with each start-error reason of the banner, on its own port, with no failure dialog', async () => {
+    const ports = [...Object.keys(data.START_ERROR_PORTS), ...Object.keys(data.STARTUP_FAILURE_PORTS), data.SLOW_START_PORT, data.STOP_FAILS_ONCE_PORT].map(Number)
+    assert.equal(new Set(ports).size, ports.length, 'no two scenarios share a port')
+    assert.deepEqual(
+      new Set(Object.values(data.START_ERROR_PORTS).map((scenario) => scenario.type)),
+      new Set(['dependency-requirements-not-met', 'no-active-version', 'manager-not-initialized', 'unknown']),
+    )
+
+    for (const [port, scenario] of Object.entries(data.START_ERROR_PORTS)) {
+      const { electronAPI } = createBridges({ delay: immediately, language: 'en-US' })
+      const phases = recordPhases(electronAPI)
+      await electronAPI.setWebServiceConfig({ port: Number(port) })
+
+      const result = await electronAPI.startWebService()
+      assert.equal(result.success, false, `port ${port} starts`)
+      assert.deepEqual(result.error, { type: scenario.type, details: scenario.details })
+      assert.equal(result.startupFailure, undefined, 'the banner shows it, not the failure dialog')
+      const stages = data.STARTUP_STAGES.slice(0, data.STARTUP_STAGES.indexOf(scenario.stage) + 1)
+      assert.deepEqual(
+        phases.map((event) => event.phase),
+        [...stages, 'error'],
+      )
+      assert.equal((await electronAPI.getWebServiceStatus()).status, 'stopped')
+    }
+  })
+
+  it('list the web app logs as unavailable with their reason, until a start has written them', async () => {
+    const notices: string[] = []
+    const { electronAPI, clearActiveVersion } = createBridges({ delay: immediately, language: 'en-US', onNotice: (message) => notices.push(message) })
+    const targets = async () => Object.fromEntries((await electronAPI.logDirectory.listTargets()).map((status) => [status.target, status]))
+
+    const first = await targets()
+    assert.equal(first.desktop?.available, true)
+    assert.equal(first['web-app']?.available, false)
+    assert.equal(first['web-app']?.reason, 'logs_not_found')
+    assert.equal(first['web-app']?.path, data.demoPaths.serverLogs, 'the folder it would open')
+    assert.deepEqual(await electronAPI.logDirectory.open('web-app'), { success: false, error: 'logs_not_found' })
+    assert.equal(notices.length, 0, 'an unavailable target is refused with its reason, not the banner')
+
+    assert.equal((await electronAPI.startWebService()).success, true)
+    await electronAPI.stopWebService()
+    assert.equal((await targets())['web-app']?.available, true, 'the first start writes the logs')
+
+    assert.equal(clearActiveVersion(), true)
+    const noActive = (await targets())['web-app']
+    assert.equal(noActive?.reason, 'no_active_version')
+    assert.equal(noActive?.path, null)
+    assert.deepEqual(await electronAPI.logDirectory.open('web-app'), { success: false, error: 'no_active_version' })
+
+    // An available target is still refused by the banner, as the demo always did.
+    assert.equal((await electronAPI.logDirectory.open('desktop')).success, false)
+    assert.equal(notices.at(-1), STRINGS['en-US'].openFolder)
+  })
+
+  it('find a version gone when the visitor switches to it, drop it from the list, and take it back on a reinstall', async () => {
+    const { electronAPI } = createBridges({ delay: immediately, language: 'en-US' })
+    const id = versionId(data.VANISHING_VERSION, 'linux')
+    await electronAPI.installWebServicePackage(id)
+    await electronAPI.installWebServicePackage(id)
+    assert.equal((await electronAPI.versionGetInstalled()).some((item) => item.id === id), true)
+
+    assert.deepEqual(await electronAPI.versionSwitch(id), { success: false, errorCode: 'not-installed', error: data.VERSION_NOT_INSTALLED_MESSAGE })
+    assert.equal((await electronAPI.versionGetInstalled()).some((item) => item.id === id), false, 'the list drops it')
+
+    await electronAPI.installWebServicePackage(id)
+    assert.equal((await electronAPI.versionSwitch(id)).success, true, 'the reinstalled version switches')
+  })
+
+  it('ask the uninstall for the active version from the demo button, which the app refuses with its reason', async () => {
+    const notices: string[] = []
+    const { uninstallActiveVersion } = createBridges({ delay: immediately, language: 'en-US', onNotice: (message) => notices.push(message) })
+    assert.equal(await uninstallActiveVersion(), false)
+    assert.equal(notices.at(-1), STRINGS['en-US'].uninstallActive)
   })
 
   it('send a notification and report it shown with the platform transport', async () => {
