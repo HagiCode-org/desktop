@@ -32,7 +32,7 @@ Open the listening address on the dashboard card, enter the port, press Enter, t
 | 36560 | Start fails in the waiting-for-listen phase. |
 | 36561 | Start fails in the health-check phase. The log keeps only the last 8 lines, and the dialog says the output is truncated. |
 | 36570 | Slow start. "Still starting (N seconds)" appears after 1.2 s, and the service runs after about 3.6 s. |
-| 36571 | The first Stop after each successful start fails with "Failed to stop web service". The card goes back to Start; the next Start and Stop succeed. |
+| 36571 | The first Stop after each successful start fails with "Failed to stop web service". The card goes back to Start; the next Start and Stop succeed. A Start on a service that is already running does not make the next Stop fail again. |
 | 36562 | The banner says "Desktop managed dependencies are not ready", after the dependency phase. The readiness check had read Node.js and npm as ready; the start check found them missing, as if they were removed in between. No failure dialog. |
 | 36563 | The banner says "No active version found", although the dashboard still shows an active version: the version was cleared while the start was on its way. |
 | 36564 | The banner says "Web service manager not initialized", at the first phase. |

@@ -133,7 +133,7 @@ interface DemoState {
   running: boolean
   startedAt: number | null
   restartCount: number
-  /** The next stop fails (set by a start on `STOP_FAILS_ONCE_PORT`). */
+  /** The next stop fails (set by a start from the stopped state on `STOP_FAILS_ONCE_PORT`). */
   stopFailurePending: boolean
   /** The web app has written its logs: the service has started once (the logs folder exists from then on). */
   logsWritten: boolean
@@ -470,9 +470,11 @@ export function createBridges({
         }
       }
     }
+    // Arms the failing stop only when the service was stopped: a start on a running service (the card's Start
+    // after a failed stop) must not arm it again, or the visitor could never stop it.
+    if (!state.running) state.stopFailurePending = port === data.STOP_FAILS_ONCE_PORT
     state.running = true
     state.startedAt = Date.now()
-    state.stopFailurePending = port === data.STOP_FAILS_ONCE_PORT
     save()
     phaseChanged.emit({ phase: 'running', timestamp: Date.now() })
     statusChanged.emit(processInfo())

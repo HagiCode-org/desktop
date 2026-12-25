@@ -277,6 +277,17 @@ describe('web demo bridges', () => {
     assert.equal((await electronAPI.getWebServiceStatus()).status, 'stopped')
   })
 
+  it('let a start on the running service go through without arming the failing stop again', async () => {
+    const { electronAPI } = createBridges({ delay: immediately })
+    await electronAPI.setWebServiceConfig({ port: data.STOP_FAILS_ONCE_PORT })
+    assert.equal((await electronAPI.startWebService()).success, true)
+    assert.equal(await electronAPI.stopWebService(), false)
+
+    assert.equal((await electronAPI.startWebService()).success, true)
+    assert.equal(await electronAPI.stopWebService(), true)
+    assert.equal((await electronAPI.getWebServiceStatus()).status, 'stopped')
+  })
+
   it('count each restart the visitor asks for', async () => {
     const { electronAPI } = createBridges({ delay: immediately })
     await electronAPI.startWebService()
