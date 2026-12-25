@@ -58,6 +58,7 @@ export default function HagicodeActionButton({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -10 }}
         transition={{ duration: 0.3 }}
+        data-tour="service-start"
         onClick={onStart}
         disabled={isDisabled}
         whileHover={isDisabled ? undefined : { scale: 1.01, y: -2 }}
@@ -165,7 +166,7 @@ export default function HagicodeActionButton({
 
   // Running state - Open buttons
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div data-tour="service-open" className="grid grid-cols-2 gap-3">
       {/* Open in App Button */}
       <motion.button
         initial={{ opacity: 0, scale: 0.95 }}

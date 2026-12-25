@@ -11,6 +11,7 @@ import { normalizeDesktopLanguageCode, type DesktopLanguageCode } from '../share
 import { addressForPlatform, browserLanguage, browserPlatform, createBridges, isConsoleShortcut, nextDemoPlatform, platformFromSearch, STORAGE_KEY } from './bridges.js'
 import { DEMO_PLATFORM_NAMES, type DemoPlatform } from './data.js'
 import { STRINGS } from './strings.js'
+import { createTours, TOUR_STRINGS } from './tours.js'
 import { standInForWebView } from './web-view.js'
 
 /** Defined by `vite.demo.config.mjs`. */
@@ -31,6 +32,7 @@ function barProps() {
   const items: DemoBarItem[] = [
     // Read by the shared click tracking (`download_click` in Google Analytics, `cta_click` in PostHog).
     { label: text.download, href: downloadUrl(language), primary: true, attributes: { 'data-ga-category': 'download', 'data-ga-label': 'web_demo_download', 'data-ga-location': 'web_demo_banner' } },
+    { label: TOUR_STRINGS[language].heading, onClick: () => tours.open() },
     // Demo only: the app cannot leave a version installed but not active. Read at click time, after `bridges` exists.
     { label: text.clearActive, onClick: () => void bridges.clearActiveVersion() },
     // Demo only: the app has no control for uninstalling the version it runs, so this asks its uninstall anyway. The app refuses.
@@ -68,6 +70,9 @@ language = normalizeDesktopLanguageCode(localStorage.getItem(LANGUAGE_KEY)) ?? b
 localStorage.setItem(LANGUAGE_KEY, language)
 // The first-run tour would cover the page a visitor came to look at.
 localStorage.setItem(HOMEPAGE_TOUR_STORAGE_KEY, JSON.stringify({ version: 1, completed: true, completedAt: new Date().toISOString() }))
+
+// Read now: a tour named in the address resets the demo before the bridges read its state.
+const tours = createTours(() => language)
 
 // Room to scroll the end of a page out from under the bar.
 const clearBar = (collapsed: boolean): void => {
@@ -119,4 +124,4 @@ new MutationObserver(() => {
   }
 }).observe(document.body, { childList: true, subtree: true })
 
-void import('../renderer/main')
+void import('../renderer/main').then(tours.start)

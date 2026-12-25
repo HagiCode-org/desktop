@@ -9,5 +9,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["bridges.ts", "data.ts", "strings.ts", "__tests__/bridges.test.ts"]
+  "include": ["bridges.ts", "data.ts", "strings.ts", "tours.ts", "__tests__/bridges.test.ts"]
 }

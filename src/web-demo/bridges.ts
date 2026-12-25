@@ -68,6 +68,12 @@ export function addressForPlatform(href: string, platform: data.DemoPlatform): s
   return url.toString()
 }
 
+/**
+ * Stored before a guided tour that starts the service: the seed with the managed toolchain already found, so that Start
+ * starts the service instead of opening Dependency management.
+ */
+export const TOUR_STATE = JSON.stringify({ toolchainFound: true })
+
 /** The shape of `get-web-service-status`; `src/preload/` is not type-checked, so it is not imported from there. */
 export interface DemoProcessInfo {
   status: 'running' | 'stopped'

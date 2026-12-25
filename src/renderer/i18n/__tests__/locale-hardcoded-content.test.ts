@@ -20,6 +20,7 @@ const HARDCODED_LANGUAGE_ALLOWLIST: Readonly<Record<string, string>> = {
   'src/services/preset-loader.ts': 'preset fallback data that is not rendered by the Desktop UI',
   'src/renderer/lib/promo-links.ts': 'unreferenced provider link catalog',
   'src/web-demo/strings.ts': "web demo's own text table that covers every Desktop language",
+  'src/web-demo/tours.ts': "web demo's own guided tour texts that covers every Desktop language",
 }
 
 // Multi-word values that may legitimately stay identical to en-US (product names, protocols, units).

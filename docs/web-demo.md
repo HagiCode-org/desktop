@@ -2,13 +2,26 @@
 
 The web demo runs the app's renderer in a browser, so people can try Hagicode Desktop without installing it. Its address is `https://desktop-demo.hagicode.com`.
 
-- The renderer is not modified. `src/web-demo/bridges.ts` stands in for the preload bridges with made-up data.
+- The renderer is the app's own; the demo adds only the `data-tour` attributes its [guided tours](#guided-tours) point at. `src/web-demo/bridges.ts` stands in for the preload bridges with made-up data.
 - The banner is `mountDemoBar` from `@hagicode/ui/demo-bar`; `src/web-demo/main.ts` supplies its texts and actions.
 - Starting and stopping the service, installing, switching and removing versions, the diagnostic and the settings are simulated. They are kept in `sessionStorage`; the reset button or closing the tab brings the seed back.
 - Open HagiCode on the running service card shows the in-app web view. The web app does not run there: the view shows a placeholder, and its failures are demo triggers (see [Web view and startup shells](#web-view-and-startup-shells)). **Open in Browser** on that view opens the web demo at `https://web-demo.hagicode.com` in a new tab. The web demo is the web app with its own made-up data (`repos/web`, `web/docs/web-demo.md`); the two demos share no state.
 - Actions that need the desktop app (log folders, another local address, onboarding) are refused with a message in the banner.
 - The demo sends no app telemetry. It does send web analytics, see [Web analytics](#web-analytics). Cloudflare also adds its Web Analytics script to pages on the domain.
 - The subscription and TurboEngine license bridges give made-up license states, which the visitor walks through with the buttons on those pages (see [Sponsor plan and TurboEngine](#sponsor-plan-and-turboengine)). The Microsoft Store donation item is left out, so the donation card is not shown.
+
+## Guided tours
+
+A tour works the demo for the visitor while a popover explains each step. It starts from `https://desktop-demo.hagicode.com/?tour=<id>`, or from "Guided tours" in the banner. `@hagicode/ui/demo-tour` runs it; the flows and their texts are in `src/web-demo/tours.ts`, in all ten languages.
+
+| Id | Steps |
+| --- | --- |
+| `start-service` | read the service card, start the service, find the two ways to open Hagicode |
+
+- A step points at an element by its `data-tour` attribute, set in the renderer. Keep the attribute when the element changes. No test walks the tour, so open its link in the demo build after changing the dashboard.
+- A tour resets the demo before it starts, with Node.js and npm already found, so that Start works without the visit to Dependency management (see [Dependency readiness and Start](#dependency-readiness-and-start)).
+- A published link keeps naming the same tour, so do not rename an id.
+- Each tour carries `icon`, `catalog`, `level` (`beginner`, `basic`, `advanced`) and `tags`. The catalog names are `catalogList`, and the texts of the list's search and filters are in `TOUR_STRINGS`, in all ten languages.
 
 ## Language
 

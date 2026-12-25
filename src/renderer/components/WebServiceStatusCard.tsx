@@ -483,7 +483,7 @@ const WebServiceStatusCard: React.FC = () => {
 
   return (
     <div>
-      <Card className="relative overflow-hidden rounded-2xl border-border/80 shadow-sm">
+      <Card data-tour="service-card" className="relative overflow-hidden rounded-2xl border-border/80 shadow-sm">
         <ServiceSignalLine status={webServiceInfo.status} isBusy={isTransitioning} />
         <CardHeader className="pb-4">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">

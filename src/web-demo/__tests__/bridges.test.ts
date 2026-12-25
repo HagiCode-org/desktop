@@ -28,6 +28,7 @@ import {
   nextDemoPlatform,
   platformFromSearch,
   STORAGE_KEY,
+  TOUR_STATE,
   WEB_DEMO_URL,
   type DemoStorage,
 } from '../bridges.js'
@@ -131,6 +132,19 @@ describe('web demo bridges', () => {
     assert.equal(api.msstoreDonationItem, undefined)
     assert.equal(typeof (api.subscription as { getSnapshot?: unknown }).getSnapshot, 'function')
     assert.equal(typeof (api.turboEngineLicense as { getSnapshot?: unknown }).getSnapshot, 'function')
+  })
+
+  it('lets a guided tour start the service at once, with no visit to Dependency management', async () => {
+    const values = new Map([[STORAGE_KEY, TOUR_STATE]])
+    const storage: DemoStorage = {
+      getItem: (key) => values.get(key) ?? null,
+      setItem: (key, value) => void values.set(key, value),
+      removeItem: (key) => void values.delete(key),
+    }
+    const { electronAPI } = createBridges({ storage, delay: immediately })
+    const { environment } = await electronAPI.dependencyManagement.refresh()
+    assert.equal(environment.available, true)
+    assert.equal((await electronAPI.startWebService()).success, true)
   })
 
   it('start and stop the service, and keep it across a reload', async () => {

@@ -266,8 +266,8 @@ importers:
         specifier: ^0.3.4
         version: 0.3.4
       '@hagicode/ui':
-        specifier: 0.14.2
-        version: 0.14.2(3789067d151d8cfa998d9dc58a00d9f4)
+        specifier: 0.16.0
+        version: 0.16.0(3789067d151d8cfa998d9dc58a00d9f4)
       '@rabbitholesyndrome/electron-forge-maker-portable':
         specifier: ^0.2.0
         version: 0.2.0(bluebird@3.7.2)(supports-color@8.1.1)
@@ -865,8 +865,8 @@ packages:
       vite:
         optional: true
 
-  '@hagicode/ui@0.14.2':
-    resolution: {integrity: sha512-TUoZZBElaCZDmg0J0rwuHTKWb4hdodAiuP1u15xC7HT7UvcQpVIUZ9LxwSRG9ZFxUO+6APBiNhAZmde1EAcJSg==}
+  '@hagicode/ui@0.16.0':
+    resolution: {integrity: sha512-ek2Kge+3x+EgiI3S5Hf5KHrxk/daQd2HM38DbbwnlzVnc9fDUm9zxW8Ckmt/x9EQ5U9+DNww/WRxJ4HlmtkiUQ==}
     peerDependencies:
       '@base-ui/react': ^1.0.0
       '@hagicode/hagilight-mermaid': '>=0.33.0 <1.0.0'
@@ -7564,7 +7564,7 @@ snapshots:
     optionalDependencies:
       vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@24.19.0)(jiti@2.7.0)(terser@5.51.2)(tsrs@7.1.0-beta.tsrs7)(typescript@6.0.3)'
 
-  '@hagicode/ui@0.14.2(3789067d151d8cfa998d9dc58a00d9f4)':
+  '@hagicode/ui@0.16.0(3789067d151d8cfa998d9dc58a00d9f4)':
     dependencies:
       class-variance-authority: 0.7.1
       clsx: 2.1.1
