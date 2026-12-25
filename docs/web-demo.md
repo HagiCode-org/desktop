@@ -5,7 +5,7 @@ The web demo runs the app's renderer in a browser, so people can try Hagicode De
 - The renderer is not modified. `src/web-demo/bridges.ts` stands in for the preload bridges with made-up data.
 - The banner is `mountDemoBar` from `@hagicode/ui/demo-bar`; `src/web-demo/main.ts` supplies its texts and actions.
 - Starting and stopping the service, installing, switching and removing versions, the diagnostic and the settings are simulated. They are kept in `sessionStorage`; the reset button or closing the tab brings the seed back.
-- Opening HagiCode, in the app or in a browser, opens the web demo at `https://web-demo.hagicode.com` in a new tab. It is the web app with its own made-up data (`repos/web`, `web/docs/web-demo.md`); the two demos share no state.
+- Open HagiCode on the running service card shows the in-app web view. The web app does not run there: the view shows a placeholder, and its failures are demo triggers (see [Web view and startup shells](#web-view-and-startup-shells)). **Open in Browser** on that view opens the web demo at `https://web-demo.hagicode.com` in a new tab. The web demo is the web app with its own made-up data (`repos/web`, `web/docs/web-demo.md`); the two demos share no state.
 - Actions that need the desktop app (log folders, another local address, onboarding) are refused with a message in the banner.
 - The demo sends no app telemetry. It does send web analytics, see [Web analytics](#web-analytics). Cloudflare also adds its Web Analytics script to pages on the domain.
 - The subscription and TurboEngine license bridges give made-up license states, which the visitor walks through with the buttons on those pages (see [Sponsor plan and TurboEngine](#sponsor-plan-and-turboengine)). The Microsoft Store donation item is left out, so the donation card is not shown.
@@ -44,6 +44,20 @@ Which of these the desktop reaches by itself: 36557 (startup failed) is a real s
 
 To see the stop-and-install prompt fail, use port 36571, start the service, then press **Install Latest**. Confirm with **Stop and Continue**: the stop fails and the notice says "Installation cancelled".
 
+### Web view and startup shells
+
+**Open Hagicode** on the running service card switches to the in-app web view. The ports below start the service normally; only the view differs.
+
+| Port | Result in the in-app view |
+| --- | --- |
+| 36572 | The first load fails with `ERR_CONNECTION_REFUSED`. The failed-load overlay shows the reason and **Retry**. Retry loads the placeholder. |
+| 36573 | The first load crashes. The crash overlay shows **Retry** and no reason. Retry loads the placeholder. |
+| Any other port | The placeholder loads after a short delay. |
+
+Back and Forward are disabled on every port. The product never enables them (`WebView.tsx` never calls `setCanGoBack` or `setCanGoForward`), and the demo matches it. **Open in Browser** opens the web demo in a new tab, as the stand-in for the desktop's browser open.
+
+The cold start shows the loading shell for 1.2 s, then the dashboard. The banner's **Show startup error (demo only)** reloads the page into the error shell: a data-directory failure with a write-test diagnostic. **Reload app shell** clears the error and returns to the dashboard, and the error stays across a plain page reload until then. The browser cannot fail a real start, so this is the only way to see the error shell. As in the product, both shells render in Chinese before the saved language applies, so their buttons are in Chinese even in English.
+
 ### Update card
 
 The card at the top of the dashboard follows the newest version, 0.2.16.
@@ -51,6 +65,7 @@ The card at the top of the dashboard follows the newest version, 0.2.16.
 | Trigger | Card |
 | --- | --- |
 | Start of a visit | Update Available, ready. **Install Latest** is shown. |
+| Banner **Check for updates (demo only)** | Checking for 1.5 s, then Ready again. With background updates off, the banner says so and no check runs. |
 | **Install Latest**, first attempt | Shows "Processing 0.2.16" with the download stage, then "Background update failed: Download interrupted". The first attempt of 0.2.16 fails in both places. |
 | Version Management → **Install Version** for 0.2.16, second attempt | Installs through the source fallback, and the card's failure goes away. |
 | Settings → Background Updates: turn off, then **Save Settings** | Disabled: "Background predownloads are disabled", with **Open Settings**. |
@@ -63,7 +78,9 @@ The card at the top of the dashboard follows the newest version, 0.2.16.
 | 0.2.14 (installed at the start) | Downloaded Versions → **Reinstall**, first attempt | "Installation failed". The second attempt installs. The row starts as Payload invalid. |
 | 0.2.12 | **Install Version** | Installs as Runtime incompatible. **Switch** is enabled and shows the refusal text as a toast. |
 | 0.2.12 | Trash icon, first attempt | "Uninstallation failed" with the in-use message. The second attempt uninstalls. |
-| 0.2.15 (active at the start) | **Open Logs** | Refused: an error toast, and the banner says the demo cannot open folders. |
+| 0.2.15 (active at the start) | **Open Logs** | "Logs folder opened" toast. The demo opens no folder, and the banner says so. |
+| 0.2.14 (installed at the start) | **Open Logs** | "Logs folder not found" toast. |
+| 0.2.12 (after **Install Version**) | **Open Logs** | "Failed to open logs folder" toast. |
 | 0.2.16, after it is installed | **Switch**, first attempt | "Version not installed" toast, untranslated, as the desktop's main process returns it. The list drops 0.2.16, because its files were gone after the list read them (`VANISHING_VERSION`). **Install Version** brings it back, and the next Switch works. |
 
 ### Diagnostic
@@ -233,14 +250,17 @@ The Log Quick Access card lists two targets. The desktop logs are always there. 
 - After **Clear active version (demo only)**, the web app target stays available, as the product's folder does not depend on the active version.
 - Once a start has run, the web app target is available. **Open** on an available folder is refused by the banner (see below).
 
+**Open Logs** in Version Management is a separate action with a result per version, set in the table above. Installed versions it does not list succeed, and a version that is not installed reports the folder as not found.
+
 ### Refused actions
 
-Opening a folder is refused everywhere it is offered: Open Web Logs on the dashboard, Open in Log Quick Access, and Open Logs in Version Management. The banner says that the web demo cannot open folders on this computer and points to the desktop app.
+Opening a folder is refused in Log Quick Access: Open Web Logs on the dashboard and Open in Log Quick Access. The banner says that the web demo cannot open folders on this computer and points to the desktop app. **Open Logs** in Version Management is not refused; its result is set in the Versions table.
 
 ### Not simulated
 
 - An uninstall control for the active version. The app has none. The banner's **Uninstall active version (demo only)** button asks the app's own uninstall for it, which refuses it with the reason; see [No active version and no version installed](#no-active-version-and-no-version-installed).
-- The update card's checking state.
+- The web app in the in-app view. A placeholder stands in for it, and Back and Forward stay disabled, as in the product (see [Web view and startup shells](#web-view-and-startup-shells)).
+- A real bootstrap failure. The error shell comes from the banner's demo trigger.
 - The timing of the start checks. The races behind the banners of ports 36562 to 36565 are chosen by the port, not by real timing (see [Start and stop](#start-and-stop)).
 - The tray and the portable build.
 - The list after a failed switch. The desktop's Switch does not refresh the list when it fails (code reading), so a vanished version stays in the list until Refresh. The demo drops it at once (row 25).
