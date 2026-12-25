@@ -266,8 +266,8 @@ importers:
         specifier: ^0.3.4
         version: 0.3.4
       '@hagicode/ui':
-        specifier: 0.12.0
-        version: 0.12.0(@base-ui/react@1.8.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(framer-motion@12.43.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(input-otp@1.5.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(lucide-react@1.48.0(react@19.3.0))(radix-ui@1.9.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react-markdown@10.1.0(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react-resizable-panels@4.13.3(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)(remark-parse@11.0.0(supports-color@8.1.1))(shadcn@4.21.0(supports-color@8.1.1)(typescript@6.0.3))(sonner@2.0.8(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(tailwindcss@4.3.3)(unified@11.0.5)(unist-util-visit@5.1.0)(vaul@1.1.2(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))
+        specifier: 0.14.2
+        version: 0.14.2(3789067d151d8cfa998d9dc58a00d9f4)
       '@rabbitholesyndrome/electron-forge-maker-portable':
         specifier: ^0.2.0
         version: 0.2.0(bluebird@3.7.2)(supports-color@8.1.1)
@@ -865,11 +865,12 @@ packages:
       vite:
         optional: true
 
-  '@hagicode/ui@0.12.0':
-    resolution: {integrity: sha512-SNW5rpshfW3Vz4uvOPrCzbhRbhNj6rCt4P5/n9XrpPpjmT0VeH+OL79oL79L/C+APKYmGcQViKO6hLpo56z+mA==}
+  '@hagicode/ui@0.14.2':
+    resolution: {integrity: sha512-TUoZZBElaCZDmg0J0rwuHTKWb4hdodAiuP1u15xC7HT7UvcQpVIUZ9LxwSRG9ZFxUO+6APBiNhAZmde1EAcJSg==}
     peerDependencies:
       '@base-ui/react': ^1.0.0
       '@hagicode/hagilight-mermaid': '>=0.33.0 <1.0.0'
+      driver.js: ^1.14.0
       framer-motion: '>=12.0.0'
       input-otp: ^1.4.0
       lucide-react: '>=0.500.0'
@@ -895,6 +896,8 @@ packages:
       '@base-ui/react':
         optional: true
       '@hagicode/hagilight-mermaid':
+        optional: true
+      driver.js:
         optional: true
       framer-motion:
         optional: true
@@ -7561,7 +7564,7 @@ snapshots:
     optionalDependencies:
       vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@24.19.0)(jiti@2.7.0)(terser@5.51.2)(tsrs@7.1.0-beta.tsrs7)(typescript@6.0.3)'
 
-  '@hagicode/ui@0.12.0(@base-ui/react@1.8.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(framer-motion@12.43.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(input-otp@1.5.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(lucide-react@1.48.0(react@19.3.0))(radix-ui@1.9.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react-markdown@10.1.0(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react-resizable-panels@4.13.3(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)(remark-parse@11.0.0(supports-color@8.1.1))(shadcn@4.21.0(supports-color@8.1.1)(typescript@6.0.3))(sonner@2.0.8(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(tailwindcss@4.3.3)(unified@11.0.5)(unist-util-visit@5.1.0)(vaul@1.1.2(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))':
+  '@hagicode/ui@0.14.2(3789067d151d8cfa998d9dc58a00d9f4)':
     dependencies:
       class-variance-authority: 0.7.1
       clsx: 2.1.1
@@ -7574,6 +7577,7 @@ snapshots:
       tailwindcss: 4.3.3
     optionalDependencies:
       '@base-ui/react': 1.8.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      driver.js: 1.8.0
       framer-motion: 12.43.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       input-otp: 1.5.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       react-markdown: 10.1.0(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
