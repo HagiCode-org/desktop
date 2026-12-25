@@ -1,5 +1,5 @@
 {
-  // Published to the root of the gh-pages branch next to dist/ by .github/workflows/demo-deploy.yml.
+  // Published to the root of the gh-pages branch next to dist/ by the web-demo-deploy job in .circleci/config.yml.
   // Cloudflare Workers Builds deploys it from there with `npx wrangler deploy`.
   "name": "hagicode-desktop-demo",
   "compatibility_date": "2026-05-04",

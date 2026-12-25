@@ -67,6 +67,7 @@ pnpm run build:linux
 - New cloud telemetry events must be added to the typed event catalog and documented in `docs/cloud-telemetry.md`.
 - If packaging, runtime bootstrapping, or native dependency behavior changes, run the relevant smoke or verification scripts.
 - CI: `.github/workflows/pr-checks.yml` runs `pnpm install --frozen-lockfile`, `pnpm run check:registry`, `pnpm run build:tsc:check`, `pnpm run build:prod`, and `pnpm run smoke-test` on Node 24; `build.yml` handles release builds and `non-interactive-integration.yml` runs the packaged non-interactive check; `.gitea/workflows/desktop-appimage.yml` is a manual Linux AppImage build on the `local-linux` runner that publishes a Gitea Generic Package and releases nothing to GitHub or R2. Keep the PR checks passing.
+- `.circleci/config.yml` (CircleCI) publishes the web demo to `gh-pages` on a release tag, on a change of that config on `main`, or when triggered by hand (see `docs/web-demo.md`).
 - Desktop packages retain the managed .NET runtime and do not bundle Node or PM2 for Desktop-owned process management; external service distributions may still include their own Node tooling.
 - Git: workflow form `local-hub-source` (see `hagi:repo-workflow`). Commit on `main` and `git push origin main` to the NAS hub. `.gitea/workflows/sync-main.yml` relays `main` to GitHub (fast-forward only, on push and every 30 minutes). Never push to the GitHub remote directly, and never force-push.
 

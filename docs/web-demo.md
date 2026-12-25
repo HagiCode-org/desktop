@@ -34,7 +34,11 @@ When the renderer starts using a new bridge method, `check:demo` fails until `br
 
 ## Deploy
 
-`.github/workflows/demo-deploy.yml` publishes `src/web-demo/wrangler.jsonc` and the built files to the `gh-pages` branch on GitHub. `build.yml` runs it after a tag release; it can also be dispatched by hand.
+The CircleCI job `web-demo-deploy` (`.circleci/config.yml`) publishes `src/web-demo/wrangler.jsonc` and the built files to the `gh-pages` branch on GitHub.
+
+It runs when a release tag `vX.Y.Z` appears on GitHub, without waiting for the installers or the storage sync, and when a push to `main` changes the config. To publish by hand, trigger a pipeline on `main` in CircleCI: it builds `main` and shows the newest tag as the version.
+
+The push uses a GitHub deploy key with write access (`CircleCI gh-pages publish (write)`); its private half is an additional SSH key of the CircleCI project, named in the config by fingerprint. The checkout key stays read-only.
 
 ## Cloudflare
 
