@@ -2,82 +2,104 @@
 import type { DesktopLanguageCode } from '../shared/desktop-languages.js'
 
 export interface DemoStrings {
+  title: string
   notice: string
   download: string
   reset: string
-  hide: string
+  collapse: string
+  expand: string
   unsupported: string
 }
 
 export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
   'zh-CN': {
-    notice: '网页演示版，数据均为虚构',
+    title: '网页演示版',
+    notice: '页面里的数据均为虚构',
     download: '下载 Hagicode Desktop',
     reset: '重置',
-    hide: '隐藏',
+    collapse: '收起',
+    expand: '展开',
     unsupported: '网页演示版无法执行此操作，请在桌面应用中使用。',
   },
   'zh-Hant': {
-    notice: '網頁示範版，資料皆為虛構',
+    title: '網頁示範版',
+    notice: '頁面中的資料皆為虛構',
     download: '下載 Hagicode Desktop',
     reset: '重設',
-    hide: '隱藏',
+    collapse: '收合',
+    expand: '展開',
     unsupported: '網頁示範版無法執行此操作，請在桌面應用程式中使用。',
   },
   'en-US': {
-    notice: 'Web demo with made-up data',
+    title: 'Web demo',
+    notice: 'All data here is made up',
     download: 'Download Hagicode Desktop',
     reset: 'Reset',
-    hide: 'Hide',
+    collapse: 'Collapse',
+    expand: 'Expand',
     unsupported: 'The web demo cannot do this. Use the desktop app.',
   },
   'ja-JP': {
-    notice: '架空のデータを使った Web デモ版です',
+    title: 'Web デモ版',
+    notice: '表示されるデータはすべて架空です',
     download: 'Hagicode Desktop をダウンロード',
     reset: 'リセット',
-    hide: '非表示',
+    collapse: '折りたたむ',
+    expand: '展開する',
     unsupported: 'この操作は Web デモ版では実行できません。デスクトップアプリをご利用ください。',
   },
   'ko-KR': {
-    notice: '가상 데이터를 사용하는 웹 데모입니다',
+    title: '웹 데모',
+    notice: '화면의 데이터는 모두 가상입니다',
     download: 'Hagicode Desktop 다운로드',
     reset: '초기화',
-    hide: '숨기기',
+    collapse: '접기',
+    expand: '펼치기',
     unsupported: '웹 데모에서는 이 작업을 할 수 없습니다. 데스크톱 앱을 사용하세요.',
   },
   'de-DE': {
-    notice: 'Web-Demo mit erfundenen Daten',
+    title: 'Web-Demo',
+    notice: 'Alle Daten hier sind erfunden',
     download: 'Hagicode Desktop herunterladen',
     reset: 'Zurücksetzen',
-    hide: 'Ausblenden',
+    collapse: 'Einklappen',
+    expand: 'Ausklappen',
     unsupported: 'Das ist in der Web-Demo nicht möglich. Bitte verwenden Sie die Desktop-App.',
   },
   'fr-FR': {
-    notice: 'Démo web avec des données fictives',
+    title: 'Démo web',
+    notice: 'Toutes les données sont fictives',
     download: 'Télécharger Hagicode Desktop',
     reset: 'Réinitialiser',
-    hide: 'Masquer',
+    collapse: 'Réduire',
+    expand: 'Développer',
     unsupported: 'La démo web ne permet pas cette action. Utilisez l’application de bureau.',
   },
   'es-ES': {
-    notice: 'Demo web con datos ficticios',
+    title: 'Demo web',
+    notice: 'Todos los datos son ficticios',
     download: 'Descargar Hagicode Desktop',
     reset: 'Restablecer',
-    hide: 'Ocultar',
+    collapse: 'Contraer',
+    expand: 'Expandir',
     unsupported: 'La demo web no puede hacer esto. Usa la aplicación de escritorio.',
   },
   'pt-BR': {
-    notice: 'Demonstração web com dados fictícios',
+    title: 'Demonstração web',
+    notice: 'Todos os dados são fictícios',
     download: 'Baixar o Hagicode Desktop',
     reset: 'Redefinir',
-    hide: 'Ocultar',
+    collapse: 'Recolher',
+    expand: 'Expandir',
     unsupported: 'A demonstração web não faz isso. Use o aplicativo para desktop.',
   },
   'ru-RU': {
-    notice: 'Веб-демо с вымышленными данными',
+    title: 'Веб-демо',
+    notice: 'Все данные вымышлены',
     download: 'Скачать Hagicode Desktop',
     reset: 'Сбросить',
-    hide: 'Скрыть',
+    collapse: 'Свернуть',
+    expand: 'Развернуть',
     unsupported: 'В веб-демо это недоступно. Воспользуйтесь настольным приложением.',
   },
 }

@@ -35,7 +35,7 @@ function barProps() {
     },
     { label: resolveConsentCopy(language).footerEntry, onClick: () => openConsentPreferences() },
   ]
-  return { notice: text.notice, closeLabel: text.hide, items }
+  return { title: text.title, notice: text.notice, collapseLabel: text.collapse, expandLabel: text.expand, items }
 }
 
 language = normalizeDesktopLanguageCode(localStorage.getItem(LANGUAGE_KEY)) ?? browserLanguage(navigator.languages)
@@ -43,12 +43,12 @@ localStorage.setItem(LANGUAGE_KEY, language)
 // The first-run tour would cover the page a visitor came to look at.
 localStorage.setItem(HOMEPAGE_TOUR_STORAGE_KEY, JSON.stringify({ version: 1, completed: true, completedAt: new Date().toISOString() }))
 
-const bar = mountDemoBar({
-  ...barProps(),
-  onClose: () => {
-    document.body.style.paddingBottom = ''
-  },
-})
+// Room to scroll the end of a page out from under the bar.
+const clearBar = (collapsed: boolean): void => {
+  document.body.style.paddingBottom = collapsed ? '68px' : '92px'
+}
+const bar = mountDemoBar({ ...barProps(), onCollapsedChange: clearBar })
+clearBar(bar.collapsed)
 
 Object.assign(
   window,
@@ -67,8 +67,6 @@ Object.assign(
     openUrl: (url) => void window.open(url, '_blank', 'noopener'),
   }),
 )
-// Room to scroll the end of a page out from under the bar.
-document.body.style.paddingBottom = '44px'
 document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'icon', href: iconUrl }))
 
 void import('../renderer/main')
