@@ -19,6 +19,7 @@ const HARDCODED_LANGUAGE_ALLOWLIST: Readonly<Record<string, string>> = {
   'src/main/package-source-config-manager.ts': 'persisted default source name; UI shows localized officialSource labels',
   'src/services/preset-loader.ts': 'preset fallback data that is not rendered by the Desktop UI',
   'src/renderer/lib/promo-links.ts': 'unreferenced provider link catalog',
+  'src/web-demo/strings.ts': "web demo's own text table that covers every Desktop language",
 }
 
 // Multi-word values that may legitimately stay identical to en-US (product names, protocols, units).
