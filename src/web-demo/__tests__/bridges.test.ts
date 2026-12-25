@@ -16,6 +16,7 @@ import {
   getManagedPackageRequiredVersion,
   isPackageSelectable,
 } from '../../renderer/components/dependency-management/dependencyManagementPageModel.js'
+import { evaluateWebServiceStartReadiness } from '../../shared/npm-managed-packages.js'
 import { OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL } from '../../shared/package-source-defaults.js'
 import { browserLanguage, createBridges, isConsoleShortcut, isPublicWebUrl, platformFromSearch, STORAGE_KEY, WEB_DEMO_URL, type DemoStorage } from '../bridges.js'
 import * as data from '../data.js'
@@ -545,6 +546,69 @@ describe('web demo bridges', () => {
     const saved = await electronAPI.dependencyManagement.setMirrorSettings({ enabled: true })
     assert.equal(saved.requirements.status, 'unavailable')
     assert.equal((await electronAPI.dependencyManagement.refresh()).requirements.status, 'ready', 'the dashboard readiness reads the ready metadata')
+  })
+
+  it('report Node.js and npm missing to the dashboard until the first visit to Dependency management finds them', async () => {
+    const storage = memoryStorage()
+    const { electronAPI } = createBridges({ storage, delay: immediately, language: 'en-US' })
+    // The dashboard's readiness is the product's own evaluation of the snapshot, which decides whether Start goes ahead.
+    const readiness = async () => evaluateWebServiceStartReadiness(await electronAPI.dependencyManagement.refresh())
+
+    const before = await readiness()
+    assert.equal(before.environmentAvailable, false)
+    assert.equal(before.ready, false)
+    assert.deepEqual(
+      before.blockingReasons.map((reason) => reason.code),
+      ['environment-unavailable'],
+    )
+
+    // The visit that Start sends the visitor to still reports them missing, with the page's ready requirements.
+    const visit = await electronAPI.dependencyManagement.getSnapshot()
+    assert.equal(visit.environment.available, false)
+    assert.equal(visit.environment.nodeVersion, null)
+    assert.equal(visit.environment.node.status, 'unavailable')
+    assert.equal(visit.requirements.status, 'ready')
+
+    assert.equal((await readiness()).ready, true, 'from then on the dashboard finds them')
+    assert.equal((await createBridges({ storage }).electronAPI.dependencyManagement.refresh()).environment.available, true, 'and a reload keeps it')
+  })
+
+  it('clear the active version from the banner, so the dashboard has none, and every installed version can be uninstalled', async () => {
+    const storage = memoryStorage()
+    const notices: string[] = []
+    const { electronAPI, clearActiveVersion } = createBridges({ storage, delay: immediately, language: 'en-US', onNotice: (message) => notices.push(message) })
+
+    assert.equal(clearActiveVersion(), true)
+    assert.deepEqual(notices, [STRINGS['en-US'].clearActiveDone])
+    assert.equal(await electronAPI.versionGetActive(), null)
+    assert.deepEqual(
+      (await electronAPI.versionGetInstalled()).map((item) => item.version),
+      ['0.2.15', '0.2.14'],
+      'the installed versions stay',
+    )
+    assert.equal((await electronAPI.startWebService()).success, false, 'Start has no version to run')
+    assert.equal(clearActiveVersion(), false, 'there is no active version left to clear')
+
+    // Switch brings an active version back, and then the same version can be cleared again.
+    assert.equal((await electronAPI.versionSwitch(versionId('0.2.15', 'linux'))).success, true)
+    assert.equal((await electronAPI.versionGetActive())?.version, '0.2.15')
+    assert.equal(clearActiveVersion(), true)
+
+    // Non-active versions have their own uninstall control, so both can go, and the dashboard then has no version at all.
+    assert.equal(await electronAPI.versionUninstall(versionId('0.2.15', 'linux')), true)
+    assert.equal(await electronAPI.versionUninstall(versionId('0.2.14', 'linux')), true)
+    assert.deepEqual(await electronAPI.versionGetInstalled(), [])
+    assert.equal(await createBridges({ storage }).electronAPI.versionGetActive(), null, 'a reload keeps the cleared state')
+  })
+
+  it('keep the active version while the service runs, and say why in the banner', async () => {
+    const notices: string[] = []
+    const { electronAPI, clearActiveVersion } = createBridges({ delay: immediately, language: 'en-US', onNotice: (message) => notices.push(message) })
+    assert.equal((await electronAPI.startWebService()).success, true)
+
+    assert.equal(clearActiveVersion(), false)
+    assert.deepEqual(notices, [STRINGS['en-US'].clearActiveNeedsStop])
+    assert.equal((await electronAPI.versionGetActive())?.version, '0.2.15')
   })
 
   it('show the first-run wizard after a restart from Settings, and keep it due until the visitor finishes or skips it', async () => {

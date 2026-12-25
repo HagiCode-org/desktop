@@ -29,6 +29,12 @@ export interface DemoStrings {
   /** The console help line that lists the commands the web demo does not run. */
   consoleSettingsNote: string
   mirrorSaveFailed: string
+  /** Demo only: the banner button that clears the active version, which the app itself cannot do. */
+  clearActive: string
+  /** The banner notice once the active version is cleared. Installed versions stay. */
+  clearActiveDone: string
+  /** The banner notice when the service runs, so the active version is kept. */
+  clearActiveNeedsStop: string
 }
 
 export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
@@ -48,6 +54,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: '隐私政策',
     legalDeclined: '在桌面应用中拒绝后，应用会退出。网页演示版只会关闭向导，下次访问时仍会显示。',
     mirrorSaveFailed: '无法保存 npm 镜像设置，请重试。',
+    clearActive: '清除使用中的版本（仅演示）',
+    clearActiveDone: '已清除使用中的版本，已安装的版本仍保留。此操作只在网页演示版中可用。',
+    clearActiveNeedsStop: '请先停止网页服务，再清除使用中的版本。',
     consoleUnavailable: '网页演示中不可用',
     consoleSettingsNote: '（set、guide、defaults 与 setup 在网页演示中不可用）',
   },
@@ -67,6 +76,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: '隱私權政策',
     legalDeclined: '在桌面應用程式中拒絕後，應用程式會結束。網頁示範版只會關閉導覽，下次造訪時仍會顯示。',
     mirrorSaveFailed: '無法儲存 npm 鏡像設定，請再試一次。',
+    clearActive: '清除使用中的版本（僅示範）',
+    clearActiveDone: '已清除使用中的版本，已安裝的版本仍保留。此操作只在網頁示範版中可用。',
+    clearActiveNeedsStop: '請先停止網頁服務，再清除使用中的版本。',
     consoleUnavailable: '網頁示範中無法使用',
     consoleSettingsNote: '（set、guide、defaults 與 setup 在網頁示範中無法使用）',
   },
@@ -86,6 +98,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: 'Privacy Policy',
     legalDeclined: 'In the desktop app, declining quits the application. The demo only closes the setup, which shows again on the next visit.',
     mirrorSaveFailed: 'The npm mirror setting could not be saved. Try again.',
+    clearActive: 'Clear active version (demo only)',
+    clearActiveDone: 'The active version is cleared. Installed versions stay. Only the web demo can do this.',
+    clearActiveNeedsStop: 'Stop the web service before clearing the active version.',
     consoleUnavailable: 'not available in the web demo',
     consoleSettingsNote: '(set, guide, defaults and setup are not available in the web demo)',
   },
@@ -105,6 +120,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: 'プライバシーポリシー',
     legalDeclined: 'デスクトップアプリでは、拒否するとアプリが終了します。Web デモ版ではセットアップを閉じるだけで、次回の訪問時にまた表示されます。',
     mirrorSaveFailed: 'npm ミラーの設定を保存できませんでした。もう一度お試しください。',
+    clearActive: '使用中のバージョンを解除（デモのみ）',
+    clearActiveDone: '使用中のバージョンを解除しました。インストール済みのバージョンは残ります。この操作はウェブ版デモでのみ行えます。',
+    clearActiveNeedsStop: '使用中のバージョンを解除する前に、Web サービスを停止してください。',
     consoleUnavailable: 'Web デモでは利用できません',
     consoleSettingsNote: '（set、guide、defaults、setup は Web デモでは利用できません）',
   },
@@ -124,6 +142,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: '개인정보 처리방침',
     legalDeclined: '데스크톱 앱에서 거부하면 앱이 종료됩니다. 웹 데모에서는 설정 창만 닫히며, 다음 방문 때 다시 표시됩니다.',
     mirrorSaveFailed: 'npm 미러 설정을 저장하지 못했습니다. 다시 시도하세요.',
+    clearActive: '사용 중인 버전 해제(데모 전용)',
+    clearActiveDone: '사용 중인 버전을 해제했습니다. 설치된 버전은 그대로 남습니다. 이 작업은 웹 데모에서만 가능합니다.',
+    clearActiveNeedsStop: '사용 중인 버전을 해제하기 전에 웹 서비스를 중지하세요.',
     consoleUnavailable: '웹 데모에서는 사용할 수 없습니다',
     consoleSettingsNote: '(set, guide, defaults, setup 명령은 웹 데모에서 사용할 수 없습니다)',
   },
@@ -143,6 +164,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: 'Datenschutzerklärung',
     legalDeclined: 'In der Desktop-App beendet Ablehnen die Anwendung. Die Web-Demo schließt nur die Einrichtung, die beim nächsten Besuch wieder erscheint.',
     mirrorSaveFailed: 'Die npm-Spiegel-Einstellung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.',
+    clearActive: 'Aktive Version aufheben (nur Demo)',
+    clearActiveDone: 'Die aktive Version wurde aufgehoben. Installierte Versionen bleiben erhalten. Nur die Web-Demo kann das.',
+    clearActiveNeedsStop: 'Beenden Sie den Webdienst, bevor Sie die aktive Version aufheben.',
     consoleUnavailable: 'in der Web-Demo nicht verfügbar',
     consoleSettingsNote: '(set, guide, defaults und setup sind in der Web-Demo nicht verfügbar)',
   },
@@ -162,6 +186,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: 'Politique de confidentialité',
     legalDeclined: 'Dans l’application de bureau, refuser ferme l’application. La démo web ferme seulement l’assistant, qui s’affichera de nouveau à la prochaine visite.',
     mirrorSaveFailed: 'Le réglage du miroir npm n’a pas pu être enregistré. Réessayez.',
+    clearActive: 'Retirer la version active (démo uniquement)',
+    clearActiveDone: 'La version active a été retirée. Les versions installées restent disponibles. Seule la démo web peut faire cela.',
+    clearActiveNeedsStop: 'Arrêtez le service web avant de retirer la version active.',
     consoleUnavailable: 'non disponible dans la démo web',
     consoleSettingsNote: '(set, guide, defaults et setup ne sont pas disponibles dans la démo web)',
   },
@@ -181,6 +208,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: 'Política de privacidad',
     legalDeclined: 'En la aplicación de escritorio, rechazar cierra la aplicación. La demo web solo cierra la configuración, que volverá a aparecer en la próxima visita.',
     mirrorSaveFailed: 'No se pudo guardar la configuración del espejo de npm. Inténtalo de nuevo.',
+    clearActive: 'Quitar la versión activa (solo demo)',
+    clearActiveDone: 'Se ha quitado la versión activa. Las versiones instaladas se conservan. Solo la demo web puede hacer esto.',
+    clearActiveNeedsStop: 'Detén el servicio web antes de quitar la versión activa.',
     consoleUnavailable: 'no disponible en la demo web',
     consoleSettingsNote: '(set, guide, defaults y setup no están disponibles en la demo web)',
   },
@@ -200,6 +230,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: 'Política de Privacidade',
     legalDeclined: 'No aplicativo para desktop, recusar fecha o aplicativo. A demonstração web apenas fecha a configuração, que aparece de novo na próxima visita.',
     mirrorSaveFailed: 'Não foi possível salvar a configuração do espelho do npm. Tente novamente.',
+    clearActive: 'Remover a versão ativa (só demo)',
+    clearActiveDone: 'A versão ativa foi removida. As versões instaladas continuam disponíveis. Só a demo web pode fazer isso.',
+    clearActiveNeedsStop: 'Pare o serviço web antes de remover a versão ativa.',
     consoleUnavailable: 'não disponível na demo web',
     consoleSettingsNote: '(set, guide, defaults e setup não estão disponíveis na demo web)',
   },
@@ -219,6 +252,9 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     privacyTitle: 'Политика конфиденциальности',
     legalDeclined: 'В настольном приложении отказ закрывает приложение. В веб-демо закрывается только мастер настройки, он снова появится при следующем визите.',
     mirrorSaveFailed: 'Не удалось сохранить настройку зеркала npm. Повторите попытку.',
+    clearActive: 'Снять активную версию (только демо)',
+    clearActiveDone: 'Активная версия снята. Установленные версии сохранены. Так может действовать только веб-демо.',
+    clearActiveNeedsStop: 'Остановите веб-сервис, прежде чем снимать активную версию.',
     consoleUnavailable: 'недоступно в веб-демо',
     consoleSettingsNote: '(set, guide, defaults и setup недоступны в веб-демо)',
   },

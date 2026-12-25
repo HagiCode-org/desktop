@@ -136,6 +136,11 @@ interface DemoState {
   diagnosticRuns: number
   /** Visits to Dependency management so far: each visit reads the metadata afresh (see `data.DEPENDENCY_READINGS`). */
   dependencyVisits: number
+  /**
+   * Node.js and npm are in the managed toolchain. They are missing until the first visit to Dependency management has
+   * read them, so the dashboard's readiness check blocks Start until then (see `docs/web-demo.md`, Scenarios).
+   */
+  toolchainFound: boolean
   /** Npm mirror saves that failed so far (see `data.MIRROR_SAVE_FAILURES`). */
   mirrorSaveFailures: number
   /** The first-run wizard is due: it shows at the next start, until the visitor finishes or skips it. */
@@ -252,6 +257,7 @@ export function createBridges({
     diagnostic: null,
     diagnosticRuns: 0,
     dependencyVisits: 0,
+    toolchainFound: false,
     mirrorSaveFailures: 0,
     onboardingPending: false,
     subscription: { snapshot: null, refreshes: 0, purchases: 0 },
@@ -364,6 +370,22 @@ export function createBridges({
     installedChanged.emit(installedVersions())
     activeChanged.emit(activeVersion())
     updateChanged.emit(updateSnapshot())
+  }
+  /**
+   * Demo only: the app has no way to leave a version installed but not active, so no control in the page does this.
+   * The banner's button calls it, and the installed versions then get their own uninstall controls, which the app
+   * already has for non-active versions. The app's Switch brings an active version back.
+   */
+  const clearActiveVersion = (): boolean => {
+    if (!state.active) return false
+    if (state.running) {
+      onNotice(text().clearActiveNeedsStop)
+      return false
+    }
+    state.active = null
+    publishVersions()
+    onNotice(text().clearActiveDone)
+    return true
   }
 
   const processInfo = (): DemoProcessInfo => ({
@@ -761,13 +783,16 @@ export function createBridges({
     // The page reads its snapshot once per visit, so each visit follows the next reading of the cycle.
     getSnapshot: async (): Promise<DependencyManagementSnapshot> => {
       state.dependencyVisits += 1
+      // This visit still reports Node.js and npm as they were before it; every later read finds them (`toolchainFound`).
+      const found = state.toolchainFound
+      state.toolchainFound = true
       save()
       await delay(data.DEPENDENCY_LOADING_MS)
       if (pageReading() === 'load-failed') throw new Error(data.DEPENDENCY_LOAD_FAILURE_MESSAGE)
-      return data.dependencySnapshot(state.mirrorEnabled, pageReading())
+      return data.dependencySnapshot(state.mirrorEnabled, pageReading(), found)
     },
-    // The dashboard reads its readiness through this call too, so it always reports the ready metadata.
-    refresh: () => resolve(data.dependencySnapshot(state.mirrorEnabled)),
+    // The dashboard reads its readiness through this call too, so it reports the ready metadata, and Node.js and npm once found.
+    refresh: () => resolve(data.dependencySnapshot(state.mirrorEnabled, 'ready', state.toolchainFound)),
     getMirrorSettings: () => resolve(data.dependencySnapshot(state.mirrorEnabled).mirrorSettings),
     setMirrorSettings: async ({ enabled }): Promise<DependencyManagementSnapshot> => {
       await delay(400)
@@ -779,7 +804,7 @@ export function createBridges({
       }
       state.mirrorEnabled = enabled
       save()
-      return data.dependencySnapshot(enabled, pageReading())
+      return data.dependencySnapshot(enabled, pageReading(), state.toolchainFound)
     },
     // The app has no vendored runtime (`VendoredRuntimeId` is `never`), so these are never reached.
     enableVendoredRuntime: () => Promise.reject(new Error(unsupported())),
@@ -1199,5 +1224,5 @@ export function createBridges({
     onNotificationShown: notificationShown.on,
   }
 
-  return { electronAPI, hagiNode: electronAPI.hagiNode, hagihub, toggleConsole }
+  return { electronAPI, hagiNode: electronAPI.hagiNode, hagihub, toggleConsole, clearActiveVersion }
 }

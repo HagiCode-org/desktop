@@ -267,25 +267,55 @@ function metadataRead(reading: DependencyReading): AgentCliMetadataReadResult {
   }
 }
 
-export function dependencySnapshot(mirrorEnabled: boolean, reading: DependencyReading = 'ready'): DependencyManagementSnapshot {
+/** The managed environment's error while Node.js and npm are missing: the dashboard's readiness check says so, in English like the app's logs. */
+export const TOOLCHAIN_MISSING_MESSAGE = 'Desktop managed Node/npm environment is unavailable: node and npm were not found in the managed toolchain.'
+
+/**
+ * The managed Node.js and npm. They are missing until `found` is true (see `toolchainFound` in `bridges.ts`), which
+ * makes the dashboard's readiness check block Start and send the visitor to Dependency management.
+ */
+function environmentSnapshot(found: boolean): DependencyManagementSnapshot['environment'] {
   const nodeRoot = `${DATA_ROOT}/toolchain/node`
+  const globalRoot = `${DATA_ROOT}/toolchain/npm-global`
+  const paths = {
+    toolchainRoot: `${DATA_ROOT}/toolchain`,
+    nodeRuntimeRoot: nodeRoot,
+    nodeMajorVersion: '24',
+    npmGlobalPrefix: globalRoot,
+    npmGlobalBinRoot: `${globalRoot}/bin`,
+    npmGlobalModulesRoot: `${globalRoot}/lib/node_modules`,
+    npmCacheRoot: `${DATA_ROOT}/toolchain/npm-cache`,
+  }
+  if (!found) {
+    return {
+      available: false,
+      source: 'externally-managed',
+      ...paths,
+      nodeVersion: null,
+      node: { status: 'unavailable', executablePath: '', version: null, message: 'node was not found in the managed toolchain' },
+      npm: { status: 'unavailable', executablePath: '', version: null, message: 'npm was not found in the managed toolchain' },
+      error: TOOLCHAIN_MISSING_MESSAGE,
+    }
+  }
+  return {
+    available: true,
+    source: 'externally-managed',
+    ...paths,
+    nodeVersion: NODE_VERSION,
+    node: { status: 'available', executablePath: `${nodeRoot}/bin/node`, version: NODE_VERSION },
+    npm: { status: 'available', executablePath: `${nodeRoot}/bin/npm`, version: NPM_VERSION },
+  }
+}
+
+/**
+ * The snapshot the Dependency management page and the dashboard read. `found` is whether Node.js and npm are in the
+ * managed toolchain; the requirements and the packages do not depend on it.
+ */
+export function dependencySnapshot(mirrorEnabled: boolean, reading: DependencyReading = 'ready', found = true): DependencyManagementSnapshot {
   const globalRoot = `${DATA_ROOT}/toolchain/npm-global`
   const read = metadataRead(reading)
   return {
-    environment: {
-      available: true,
-      source: 'externally-managed',
-      toolchainRoot: `${DATA_ROOT}/toolchain`,
-      nodeRuntimeRoot: nodeRoot,
-      nodeVersion: NODE_VERSION,
-      nodeMajorVersion: '24',
-      npmGlobalPrefix: globalRoot,
-      npmGlobalBinRoot: `${globalRoot}/bin`,
-      npmGlobalModulesRoot: `${globalRoot}/lib/node_modules`,
-      npmCacheRoot: `${DATA_ROOT}/toolchain/npm-cache`,
-      node: { status: 'available', executablePath: `${nodeRoot}/bin/node`, version: NODE_VERSION },
-      npm: { status: 'available', executablePath: `${nodeRoot}/bin/npm`, version: NPM_VERSION },
-    },
+    environment: environmentSnapshot(found),
     requirements:
       read.status === 'ready'
         ? { status: 'ready', path: read.path }

@@ -68,7 +68,7 @@ Each press of **Start Diagnostic** or **Run Again** moves on one step of this cy
 
 ### Service region prompt
 
-The prompt opens on the dashboard after the homepage tour, on each load of the demo, until a region is chosen. **Later** hides it for that load only, so a reload asks again, as the desktop app does. Choosing CN or INTERNATIONAL stops the prompt for the rest of the visit, and the choice shows in Settings → 服务区域. **Reset** in the banner asks again.
+The prompt opens on the dashboard after the homepage tour, on each load of the demo, and again each time the dashboard is opened from another page, until a region is chosen. **Later** hides it until the dashboard is opened again or the demo is reloaded, as the desktop app does. Choosing CN or INTERNATIONAL stops the prompt for the rest of the visit, and the choice shows in Settings → 服务区域. **Reset** in the banner asks again.
 
 ### Dependency management
 
@@ -78,7 +78,7 @@ Each time the Dependency management page is opened, its reading moves on one ste
 2. Load failed: the page shows "Failed to read the dependency snapshot: the npm probe timed out." and no package list.
 3. Requirements unavailable, seven reasons in turn (no server package, file missing, file unreadable, invalid JSON, invalid metadata, unsupported schema version, disallowed installer). The banner shows the reason's message, and **Generate batch command** is blocked. Agent CLIs cannot be selected. The static developer tool, Impeccable, stays selectable.
 
-**Refresh** on this page reads the ready metadata, so the banner clears until the page is opened again. The dashboard's own readiness check also reads the ready metadata, so Start is not affected.
+**Refresh** on this page reads the ready metadata, so the banner clears until the page is opened again. The requirements are the same on the dashboard, where Node.js and npm are the only part that can block Start (see [Dependency readiness and Start](#dependency-readiness-and-start)).
 
 The CLI packages list shows:
 
@@ -90,6 +90,34 @@ The CLI packages list shows:
 The page also shows the notice that an npm-installed `hagi` exists at the demo's global npm path. It never blocks anything.
 
 **Turn on the npm mirror** in the CLI packages tab: the first save fails with "The npm mirror setting could not be saved. Try again." and the setting stays off. The retry saves, and the setting survives a reload. Turning the mirror off never fails.
+
+### Dependency readiness and Start
+
+Node.js and npm are not in the managed toolchain until the visitor's first visit to Dependency management. The dashboard's readiness check reads them with the requirements, so until that visit:
+
+- The card shows the alert **Dependencies are not ready**, with its message, under the status line (row 7 in `docs/web-demo-coverage.md`).
+- **Start Hagicode Service** does not start the service. It opens Dependency Management, the branch the desktop card takes when the readiness check blocks Start (row 6).
+
+The first visit still shows Node.js and npm missing on its Environment tab, because it reads the toolchain before it counts as the visit that finds them. From then on the dashboard and the page both find them, and the alert clears until **Reset**. The visits keep the reading cycle above: the first visit is the ready reading, and the second is the load failure.
+
+Clicks:
+
+1. Open the demo, or press **Reset** in the banner. Press **Later** on the region prompt and **Reject** on the consent popup if they show. The alert appears under the status line.
+2. Press **Start Hagicode Service**. Dependency Management opens, and the service stays stopped.
+3. Press **Dashboard** in the sidebar. The alert is gone, and **Start Hagicode Service** starts the service.
+
+### No active version and no version installed
+
+The app has no control that leaves a version installed but not active, and it refuses to uninstall the active version. So the banner has one demo-only button, **Clear active version (demo only)**. It clears the active version and keeps the installed ones. The app's own controls then work on the rest: the former active version has an uninstall control, and **Switch** on any installed version makes it active again. The button is refused while the service runs, with a notice to stop the service first.
+
+Clicks:
+
+1. Press **Clear active version (demo only)** in the banner. The banner says the active version is cleared. The card shows **No Active Version** with no Start button, and the dashboard shows "A runtime is installed, but no active version is selected" (row 14).
+2. Press **Open Version Management** in that dashboard section. Version Management opens.
+3. In the Downloaded tab, press **Uninstall** on each installed version (0.2.15, then 0.2.14), and **Confirm** each time.
+4. Press **Dashboard**. It shows "No Versions Installed Yet" with **Launch Wizard**, which opens the first-run wizard (row 15).
+
+**Reset** brings the seed back, with the active version and both installed versions.
 
 ### First-run wizard
 
@@ -177,8 +205,9 @@ Opening a folder is refused everywhere it is offered: Open Web Logs on the dashb
 
 ### Not simulated
 
-- Uninstalling the active version. The app shows no uninstall control for it, so the refusal cannot be reached from the page.
-- The update card's checking state, the no-active-version and no-installed-version empty states, and the dependency problems that block Start.
+- Uninstalling the active version. The app shows no uninstall control for it, so the refusal cannot be reached from the page. The banner's **Clear active version (demo only)** makes the no-active state reachable instead, see [No active version and no version installed](#no-active-version-and-no-version-installed).
+- The update card's checking state.
+- The start-error banners for dependencies not met, for the manager not initialized and for no active version. The card hides Start when no version is active, and the readiness check opens Dependency management before the main process checks the dependencies, so none of these is reached from the card (see [Dependency readiness and Start](#dependency-readiness-and-start)).
 - The tray and the portable build.
 - The switching stage of an install. The page never installs with auto-switch on, so the stage is not shown.
 - The sponsor thank-you animation. The product opens it only from the donation item, which the demo leaves out.
