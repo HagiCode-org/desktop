@@ -56,6 +56,18 @@ export function platformFromSearch(search: string): data.DemoPlatform | null {
   return data.DEMO_PLATFORMS.find((platform) => platform === value) ?? null
 }
 
+/** The platform the banner's switch goes to next: Linux, Windows, macOS, then Linux again. */
+export function nextDemoPlatform(platform: data.DemoPlatform): data.DemoPlatform {
+  return data.DEMO_PLATFORMS[(data.DEMO_PLATFORMS.indexOf(platform) + 1) % data.DEMO_PLATFORMS.length]
+}
+
+/** The address of the same page with `platform` set, so a reload shows that platform's view. Other parts are kept. */
+export function addressForPlatform(href: string, platform: data.DemoPlatform): string {
+  const url = new URL(href)
+  url.searchParams.set('platform', platform)
+  return url.toString()
+}
+
 /** The shape of `get-web-service-status`; `src/preload/` is not type-checked, so it is not imported from there. */
 export interface DemoProcessInfo {
   status: 'running' | 'stopped'

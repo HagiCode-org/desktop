@@ -19,7 +19,18 @@ import {
 } from '../../renderer/components/dependency-management/dependencyManagementPageModel.js'
 import { evaluateWebServiceStartReadiness } from '../../shared/npm-managed-packages.js'
 import { OFFICIAL_INTERNATIONAL_SERVER_HTTP_INDEX_URL } from '../../shared/package-source-defaults.js'
-import { browserLanguage, createBridges, isConsoleShortcut, isPublicWebUrl, platformFromSearch, STORAGE_KEY, WEB_DEMO_URL, type DemoStorage } from '../bridges.js'
+import {
+  addressForPlatform,
+  browserLanguage,
+  createBridges,
+  isConsoleShortcut,
+  isPublicWebUrl,
+  nextDemoPlatform,
+  platformFromSearch,
+  STORAGE_KEY,
+  WEB_DEMO_URL,
+  type DemoStorage,
+} from '../bridges.js'
 import * as data from '../data.js'
 import { versionId } from '../data.js'
 import { STRINGS } from '../strings.js'
@@ -997,6 +1008,21 @@ describe('web demo bridges', () => {
     assert.equal(platformFromSearch('?platform=OSX'), 'osx')
     assert.equal(platformFromSearch('?platform=plan9'), null)
     assert.equal(platformFromSearch(''), null)
+  })
+
+  it('move the banner switch through the platforms in turn, and keep the rest of the address', () => {
+    assert.equal(nextDemoPlatform('linux'), 'windows')
+    assert.equal(nextDemoPlatform('windows'), 'osx')
+    assert.equal(nextDemoPlatform('osx'), 'linux')
+    assert.equal(addressForPlatform('https://desktop-demo.example.test/app?lang=en#top', 'osx'), 'https://desktop-demo.example.test/app?lang=en&platform=osx#top')
+    assert.equal(addressForPlatform('https://desktop-demo.example.test/app?platform=linux', 'windows'), 'https://desktop-demo.example.test/app?platform=windows')
+  })
+
+  it('name the platform the banner switch goes to with a placeholder in every Desktop language', () => {
+    for (const [language, text] of Object.entries(STRINGS)) {
+      assert.equal(text.showPlatform.split('{platform}').length, 2, `${language} has one {platform}`)
+      assert.match(text.showPlatform.replace('{platform}', data.DEMO_PLATFORM_NAMES.osx), /macOS/, `${language} shows the platform name`)
+    }
   })
 
   it('show the code page block in the diagnostic on Windows only', async () => {

@@ -37,6 +37,8 @@ export interface DemoStrings {
   clearActiveNeedsStop: string
   /** Demo only: the banner button that asks the app to uninstall the version it runs, which the app refuses. */
   uninstallActiveButton: string
+  /** Demo only: the banner button that reloads the page as the next platform. `{platform}` is that platform's name. */
+  showPlatform: string
 }
 
 export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
@@ -60,6 +62,7 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveDone: '已清除使用中的版本，已安装的版本仍保留。此操作只在网页演示版中可用。',
     clearActiveNeedsStop: '请先停止网页服务，再清除使用中的版本。',
     uninstallActiveButton: '卸载使用中的版本（仅演示）',
+    showPlatform: '以 {platform} 显示（仅演示）',
     consoleUnavailable: '网页演示中不可用',
     consoleSettingsNote: '（set、guide、defaults 与 setup 在网页演示中不可用）',
   },
@@ -83,6 +86,7 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveDone: '已清除使用中的版本，已安裝的版本仍保留。此操作只在網頁示範版中可用。',
     clearActiveNeedsStop: '請先停止網頁服務，再清除使用中的版本。',
     uninstallActiveButton: '解除安裝使用中的版本（僅示範）',
+    showPlatform: '以 {platform} 顯示（僅示範）',
     consoleUnavailable: '網頁示範中無法使用',
     consoleSettingsNote: '（set、guide、defaults 與 setup 在網頁示範中無法使用）',
   },
@@ -106,6 +110,7 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveDone: 'The active version is cleared. Installed versions stay. Only the web demo can do this.',
     clearActiveNeedsStop: 'Stop the web service before clearing the active version.',
     uninstallActiveButton: 'Uninstall active version (demo only)',
+    showPlatform: 'Show as {platform} (demo only)',
     consoleUnavailable: 'not available in the web demo',
     consoleSettingsNote: '(set, guide, defaults and setup are not available in the web demo)',
   },
@@ -129,6 +134,7 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveDone: '使用中のバージョンを解除しました。インストール済みのバージョンは残ります。この操作はウェブ版デモでのみ行えます。',
     clearActiveNeedsStop: '使用中のバージョンを解除する前に、Web サービスを停止してください。',
     uninstallActiveButton: '使用中のバージョンをアンインストール（デモのみ）',
+    showPlatform: '{platform} として表示（デモのみ）',
     consoleUnavailable: 'Web デモでは利用できません',
     consoleSettingsNote: '（set、guide、defaults、setup は Web デモでは利用できません）',
   },
@@ -152,6 +158,7 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveDone: '사용 중인 버전을 해제했습니다. 설치된 버전은 그대로 남습니다. 이 작업은 웹 데모에서만 가능합니다.',
     clearActiveNeedsStop: '사용 중인 버전을 해제하기 전에 웹 서비스를 중지하세요.',
     uninstallActiveButton: '사용 중인 버전 제거(데모 전용)',
+    showPlatform: '{platform}으로 보기(데모 전용)',
     consoleUnavailable: '웹 데모에서는 사용할 수 없습니다',
     consoleSettingsNote: '(set, guide, defaults, setup 명령은 웹 데모에서 사용할 수 없습니다)',
   },
@@ -175,6 +182,7 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveDone: 'Die aktive Version wurde aufgehoben. Installierte Versionen bleiben erhalten. Nur die Web-Demo kann das.',
     clearActiveNeedsStop: 'Beenden Sie den Webdienst, bevor Sie die aktive Version aufheben.',
     uninstallActiveButton: 'Aktive Version deinstallieren (nur Demo)',
+    showPlatform: 'Als {platform} anzeigen (nur Demo)',
     consoleUnavailable: 'in der Web-Demo nicht verfügbar',
     consoleSettingsNote: '(set, guide, defaults und setup sind in der Web-Demo nicht verfügbar)',
   },
@@ -198,6 +206,7 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveDone: 'La version active a été retirée. Les versions installées restent disponibles. Seule la démo web peut faire cela.',
     clearActiveNeedsStop: 'Arrêtez le service web avant de retirer la version active.',
     uninstallActiveButton: 'Désinstaller la version active (démo uniquement)',
+    showPlatform: 'Afficher comme {platform} (démo uniquement)',
     consoleUnavailable: 'non disponible dans la démo web',
     consoleSettingsNote: '(set, guide, defaults et setup ne sont pas disponibles dans la démo web)',
   },
@@ -221,6 +230,7 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveDone: 'Se ha quitado la versión activa. Las versiones instaladas se conservan. Solo la demo web puede hacer esto.',
     clearActiveNeedsStop: 'Detén el servicio web antes de quitar la versión activa.',
     uninstallActiveButton: 'Desinstalar la versión activa (solo demo)',
+    showPlatform: 'Mostrar como {platform} (solo demo)',
     consoleUnavailable: 'no disponible en la demo web',
     consoleSettingsNote: '(set, guide, defaults y setup no están disponibles en la demo web)',
   },
@@ -244,6 +254,7 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveDone: 'A versão ativa foi removida. As versões instaladas continuam disponíveis. Só a demo web pode fazer isso.',
     clearActiveNeedsStop: 'Pare o serviço web antes de remover a versão ativa.',
     uninstallActiveButton: 'Desinstalar a versão ativa (só demo)',
+    showPlatform: 'Mostrar como {platform} (só demo)',
     consoleUnavailable: 'não disponível na demo web',
     consoleSettingsNote: '(set, guide, defaults e setup não estão disponíveis na demo web)',
   },
@@ -267,6 +278,7 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActiveDone: 'Активная версия снята. Установленные версии сохранены. Так может действовать только веб-демо.',
     clearActiveNeedsStop: 'Остановите веб-сервис, прежде чем снимать активную версию.',
     uninstallActiveButton: 'Удалить активную версию (только демо)',
+    showPlatform: 'Показать как {platform} (только демо)',
     consoleUnavailable: 'недоступно в веб-демо',
     consoleSettingsNote: '(set, guide, defaults и setup недоступны в веб-демо)',
   },

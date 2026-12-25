@@ -26,6 +26,8 @@ import type {
 
 export const DEMO_PLATFORMS = ['linux', 'windows', 'osx'] as const
 export type DemoPlatform = (typeof DEMO_PLATFORMS)[number]
+/** The platform names the banner's platform switch shows. They are product names, the same in every language. */
+export const DEMO_PLATFORM_NAMES: Readonly<Record<DemoPlatform, string>> = { linux: 'Linux', windows: 'Windows', osx: 'macOS' }
 
 export const DEMO_HOME = '/home/demo'
 const DATA_ROOT = `${DEMO_HOME}/.hagicode`

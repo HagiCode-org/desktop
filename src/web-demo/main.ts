@@ -8,7 +8,8 @@ import { mountDemoBar, type DemoBarItem } from '@hagicode/ui/demo-bar'
 import iconUrl from './favicon.png'
 import { HOMEPAGE_TOUR_STORAGE_KEY } from '../renderer/lib/homepageInteractiveTour'
 import { normalizeDesktopLanguageCode, type DesktopLanguageCode } from '../shared/desktop-languages.js'
-import { browserLanguage, browserPlatform, createBridges, isConsoleShortcut, platformFromSearch, STORAGE_KEY } from './bridges.js'
+import { addressForPlatform, browserLanguage, browserPlatform, createBridges, isConsoleShortcut, nextDemoPlatform, platformFromSearch, STORAGE_KEY } from './bridges.js'
+import { DEMO_PLATFORM_NAMES, type DemoPlatform } from './data.js'
 import { STRINGS } from './strings.js'
 
 /** Defined by `vite.demo.config.mjs`. */
@@ -21,6 +22,9 @@ const downloadUrl = (language: DesktopLanguageCode): string => `https://hagicode
 
 let language: DesktopLanguageCode
 
+// `?platform=windows` shows the Windows view from any browser (see `docs/web-demo.md`, Scenarios).
+const platform: DemoPlatform = platformFromSearch(window.location.search) ?? browserPlatform(navigator.userAgent)
+
 function barProps() {
   const text = STRINGS[language]
   const items: DemoBarItem[] = [
@@ -30,6 +34,13 @@ function barProps() {
     { label: text.clearActive, onClick: () => void bridges.clearActiveVersion() },
     // Demo only: the app has no control for uninstalling the version it runs, so this asks its uninstall anyway. The app refuses.
     { label: text.uninstallActiveButton, onClick: () => void bridges.uninstallActiveVersion() },
+    // Demo only: each platform's diagnostic and batch shell are its own, so this reloads the page as the next platform.
+    {
+      label: text.showPlatform.replace('{platform}', DEMO_PLATFORM_NAMES[nextDemoPlatform(platform)]),
+      onClick: () => {
+        window.location.href = addressForPlatform(window.location.href, nextDemoPlatform(platform))
+      },
+    },
     {
       label: text.reset,
       onClick: () => {
@@ -54,8 +65,6 @@ const clearBar = (collapsed: boolean): void => {
 const bar = mountDemoBar({ ...barProps(), onCollapsedChange: clearBar })
 clearBar(bar.collapsed)
 
-// `?platform=windows` shows the Windows view from any browser (see `docs/web-demo.md`, Scenarios).
-const platform = platformFromSearch(window.location.search) ?? browserPlatform(navigator.userAgent)
 const bridges = createBridges({
   storage: sessionStorage,
   platform,
