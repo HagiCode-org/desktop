@@ -4,10 +4,12 @@
  * `__tests__/bridges.test.ts` fails when the renderer calls a method that is missing here.
  *
  * The bridges an edition may not have (`subscription`, `turboEngineLicense`, `msstoreDonationItem`) are left
- * out, so the app hides those features.
+ * out, so the app hides those features. `docs/web-demo.md` lists the scenarios (ports, versions, retries) that
+ * make the failure states reachable.
  */
 import { DEFAULT_DESKTOP_LANGUAGE, normalizeDesktopLanguageCode, type DesktopLanguageCode } from '../shared/desktop-languages.js'
 import { OFFICIAL_SERVER_HTTP_INDEX_URL } from '../shared/package-source-defaults.js'
+import type { NotificationParams, NotificationResult, NotificationShownPayload, NotificationTransport } from '../shared/api.js'
 import type { DesktopBootstrapSnapshot } from '../types/bootstrap.js'
 import type { DebugOptionsBridge, DebugOptionsSettings } from '../types/debug-options.js'
 import type { DependencyManagementBridge } from '../types/dependency-management.js'
@@ -16,6 +18,7 @@ import type { LogDirectoryBridge, LogDirectoryTarget } from '../types/log-direct
 import type { RuntimeDataPathBridge, RuntimeDataPathPreset, RuntimeDataPathSettingsSnapshot } from '../types/runtime-data-path.js'
 import type { ServiceRegion, ServiceRegionState } from '../types/service-region.js'
 import type { SystemDiagnosticBridge, SystemDiagnosticResult } from '../types/system-diagnostic.js'
+import type { VersionDownloadMode, VersionInstallStage, VersionDownloadProgress } from '../types/version-download.js'
 import { buildAccessUrl, DEFAULT_WEB_SERVICE_HOST, DEFAULT_WEB_SERVICE_PORT, normalizeListenHost } from '../types/web-service-network.js'
 import * as data from './data.js'
 import { STRINGS } from './strings.js'
@@ -25,7 +28,7 @@ export const STORAGE_KEY = 'hagicode-desktop-web-demo-v1'
 /** The shape of `get-web-service-status`; `src/preload/` is not type-checked, so it is not imported from there. */
 export interface DemoProcessInfo {
   status: 'running' | 'stopped'
-  phase: 'idle' | 'checking_version' | 'checking_dependencies' | 'spawning' | 'waiting_listening' | 'health_check' | 'running'
+  phase: 'idle' | 'checking_version' | 'checking_dependencies' | 'spawning' | 'waiting_listening' | 'health_check' | 'running' | 'error'
   uptime: number
   startTime: number | null
   pid: number | null
@@ -35,11 +38,60 @@ export interface DemoProcessInfo {
   port: number
 }
 
+/** A startup phase event, as `web-service-startup-phase` sends it. */
+interface StartupPhaseEvent {
+  phase: DemoProcessInfo['phase']
+  message?: string
+  timestamp: number
+  slow?: boolean
+  elapsedMs?: number
+}
+
+/** The update snapshot the update card reads (`versionGetUpdateSnapshot`). */
+interface UpdateVersionRef {
+  id: string
+  version: string
+  packageFilename: string
+  platform: string
+  sourceType?: string
+}
+
+interface UpdateSnapshot {
+  status: 'idle' | 'checking' | 'downloading' | 'ready' | 'failed' | 'disabled'
+  currentVersion: UpdateVersionRef | null
+  latestVersion: UpdateVersionRef | null
+  downloadedVersionId: string | null
+  lastCheckedAt: string | null
+  lastUpdatedAt: string | null
+  disabledReason: 'settings-disabled' | 'portable-mode' | 'steam-mode' | 'no-package-source' | null
+  cachedArchives: Array<{
+    versionId: string
+    version: string
+    packageFilename: string
+    cachePath: string
+    retainedAt: string
+    verifiedAt: string
+    fileSize: number
+    sourceType?: string
+  }>
+  failure: { message: string; at: string } | null
+}
+
 interface DemoState {
   installed: string[]
   active: string | null
+  /** A status other than `installed-ready`, by version. */
+  status: Partial<Record<string, data.InstalledStatus>>
+  /** Install and reinstall calls so far, by version: the first ones fail when `INSTALL_FAILURES` says so. */
+  attempts: Partial<Record<string, number>>
+  /** Uninstall calls that failed so far, by version. */
+  uninstallAttempts: Partial<Record<string, number>>
+  updateFailure: { message: string; at: string } | null
   running: boolean
   startedAt: number | null
+  restartCount: number
+  /** The next stop fails (set by a start on `STOP_FAILS_ONCE_PORT`). */
+  stopFailurePending: boolean
   host: string
   port: number
   region: ServiceRegionState
@@ -49,6 +101,8 @@ interface DemoState {
   debug: DebugOptionsSettings
   sourceId: string
   diagnostic: SystemDiagnosticResult | null
+  /** Diagnostic runs so far: the outcome follows the run number (see `systemDiagnostic.run`). */
+  diagnosticRuns: number
 }
 
 export type DemoStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
@@ -82,6 +136,12 @@ export function browserPlatform(userAgent: string): data.DemoPlatform {
 }
 
 const NODE_PLATFORMS = { linux: 'linux', windows: 'win32', osx: 'darwin' } as const
+
+const NOTIFICATION_TRANSPORT: Record<data.DemoPlatform, NotificationTransport> = {
+  linux: 'linux-libnotify',
+  windows: 'windows-toast',
+  osx: 'macos-notification-center',
+}
 
 /** Stands in for the installed app's own service: the web app with made-up data (`repos/web`, `web/src/web-demo`). */
 export const WEB_DEMO_URL = 'https://web-demo.hagicode.com'
@@ -120,8 +180,14 @@ export function createBridges({
   const seed = (): DemoState => ({
     installed: [...data.INITIAL_INSTALLED],
     active: data.INITIAL_ACTIVE,
+    status: { ...data.INITIAL_STATUS },
+    attempts: {},
+    uninstallAttempts: {},
+    updateFailure: null,
     running: false,
     startedAt: null,
+    restartCount: 0,
+    stopFailurePending: false,
     host: DEFAULT_WEB_SERVICE_HOST,
     port: DEFAULT_WEB_SERVICE_PORT,
     // Explicit, so that the app does not open with its region question.
@@ -132,6 +198,7 @@ export function createBridges({
     debug: { useIgnoreScriptsForManagedNpm: false, skipPurchaseSimulateSuccess: false },
     sourceId: 'official',
     diagnostic: null,
+    diagnosticRuns: 0,
   })
   const load = (): DemoState => {
     try {
@@ -153,11 +220,17 @@ export function createBridges({
 
   let currentLanguage = language
   const resolve = <T>(value: T): Promise<T> => Promise.resolve(value)
+  const text = () => STRINGS[currentLanguage]
   const unsupported = () => STRINGS[currentLanguage].unsupported
   const notify = () => onNotice(unsupported())
   const refused = () => {
     notify()
     return resolve({ success: false, error: unsupported() })
+  }
+  // Opening a folder needs the desktop app; the banner says so, and the app shows its own "could not open" toast.
+  const refusedOpenFolder = () => {
+    onNotice(text().openFolder)
+    return resolve({ success: false, error: 'open_failed' as const })
   }
 
   const openWebDemo = () => {
@@ -166,21 +239,70 @@ export function createBridges({
   }
 
   const statusChanged = events<[DemoProcessInfo]>()
-  const phaseChanged = events<[{ phase: DemoProcessInfo['phase']; message?: string; timestamp: number }]>()
+  const phaseChanged = events<[StartupPhaseEvent]>()
   const installedChanged = events<[ReturnType<typeof installedVersions>]>()
   const activeChanged = events<[ReturnType<typeof activeVersion>]>()
-  const installProgress = events<[{ current: number; total: number; percentage: number; stage: string; mode: string }]>()
+  const installProgress = events<[VersionDownloadProgress]>()
+  const updateChanged = events<[UpdateSnapshot]>()
+  const notificationShown = events<[NotificationShownPayload]>()
   const sourceChanged = events<[unknown]>()
   const regionChanged = events<[ServiceRegionState]>()
   const subscribe = () => () => {}
 
-  const installedVersions = () => data.SERVER_VERSIONS.filter((v) => state.installed.includes(v)).map((v) => data.installedVersion(v, platform, state.active))
+  /** The install that is downloading the newest version right now, which the update card shows as downloading. */
+  let updating: string | null = null
+  const statusOf = (version: string): data.InstalledStatus => state.status[version] ?? 'installed-ready'
+  const installedVersions = () =>
+    data.SERVER_VERSIONS.filter((v) => state.installed.includes(v)).map((v) =>
+      data.installedVersion(v, platform, state.active, statusOf(v), data.invalidValidation(statusOf(v), v, platform, desktopVersion)),
+    )
   const activeVersion = () => installedVersions().find((v) => v.isActive) ?? null
   const findVersion = (id: string) => data.SERVER_VERSIONS.find((v) => v === id || data.versionId(v, platform) === id)
+  const versionRef = (v: { id: string; version: string; packageFilename: string; platform: string; sourceType?: string }): UpdateVersionRef => ({
+    id: v.id,
+    version: v.version,
+    packageFilename: v.packageFilename,
+    platform: v.platform,
+    sourceType: v.sourceType,
+  })
+  const updateSnapshot = (): UpdateSnapshot => {
+    const latest = data.availableVersion(data.SERVER_VERSIONS[0], platform)
+    const current = activeVersion()
+    const base: UpdateSnapshot = {
+      status: 'idle',
+      currentVersion: current ? versionRef(current) : null,
+      latestVersion: versionRef(latest),
+      downloadedVersionId: null,
+      lastCheckedAt: data.daysAgo(0),
+      lastUpdatedAt: null,
+      disabledReason: null,
+      cachedArchives: [],
+      failure: null,
+    }
+    if (!state.autoUpdate.enabled) return { ...base, status: 'disabled', disabledReason: 'settings-disabled' }
+    if (updating) return { ...base, status: 'downloading' }
+    if (state.updateFailure) return { ...base, status: 'failed', failure: state.updateFailure }
+    if (current?.version === latest.version) return base
+    if (state.installed.includes(latest.version)) {
+      const archive = {
+        versionId: latest.id,
+        version: latest.version,
+        packageFilename: latest.packageFilename,
+        cachePath: `${data.demoPaths.data}/cache/updates/${latest.packageFilename}`,
+        retainedAt: data.daysAgo(0),
+        verifiedAt: data.daysAgo(0),
+        fileSize: latest.size,
+        sourceType: latest.sourceType,
+      }
+      return { ...base, status: 'ready', downloadedVersionId: latest.id, cachedArchives: [archive] }
+    }
+    return { ...base, status: 'ready' }
+  }
   const publishVersions = () => {
     save()
     installedChanged.emit(installedVersions())
     activeChanged.emit(activeVersion())
+    updateChanged.emit(updateSnapshot())
   }
 
   const processInfo = (): DemoProcessInfo => ({
@@ -190,18 +312,54 @@ export function createBridges({
     startTime: state.startedAt,
     pid: state.running ? 4242 : null,
     url: state.running ? buildAccessUrl(state.host, state.port) : null,
-    restartCount: 0,
+    restartCount: state.restartCount,
     host: state.host,
     port: state.port,
   })
+
+  /**
+   * Walks the startup stages in order. The port picks the scenario: a failing port stops at its stage with an
+   * `error` phase and a startup failure, the slow port waits longer in `waiting_listening`, and any other port starts.
+   */
   const startService = async () => {
     if (!state.active) return { success: false as const, error: { type: 'no-active-version', details: '' } }
-    for (const phase of ['checking_version', 'checking_dependencies', 'spawning', 'waiting_listening', 'health_check'] as const) {
-      phaseChanged.emit({ phase, timestamp: Date.now() })
-      await delay(350)
+    const version = state.active
+    const port = state.port
+    const failStage = data.STARTUP_FAILURE_PORTS[port] as data.StartupStage | undefined
+    const stamp = (line: string) => `[${new Date().toISOString()}] ${line}`
+    // The header makes a copied log say which version and address it is for.
+    const log: string[] = [stamp(`Starting hagicode ${version} on ${state.host}:${port}`)]
+    for (const stage of data.STARTUP_STAGES) {
+      phaseChanged.emit({ phase: stage, timestamp: Date.now() })
+      log.push(stamp(data.startupStageLine(stage, version, platform, port)))
+      if (port === data.SLOW_START_PORT && stage === 'waiting_listening') {
+        await delay(data.SLOW_START_NOTICE_MS)
+        phaseChanged.emit({ phase: stage, timestamp: Date.now(), slow: true, elapsedMs: data.SLOW_START_NOTICE_MS })
+        await delay(data.SLOW_START_WAIT_MS - data.SLOW_START_NOTICE_MS)
+      } else {
+        await delay(350)
+      }
+      if (stage === failStage) {
+        const detail = data.startupFailureDetail(stage, version, platform, port)
+        const lines = [...log, ...detail.lines.map(stamp)]
+        const kept = detail.truncated ? lines.slice(-data.TRUNCATED_LOG_LINES) : lines
+        phaseChanged.emit({ phase: 'error', message: detail.summary, timestamp: Date.now() })
+        return {
+          success: false as const,
+          error: { type: 'startup-failed', details: detail.summary },
+          startupFailure: {
+            summary: detail.summary,
+            log: (detail.truncated ? [data.truncatedLogMarker(), ...kept] : kept).join('\n'),
+            port,
+            timestamp: new Date().toISOString(),
+            truncated: detail.truncated,
+          },
+        }
+      }
     }
     state.running = true
     state.startedAt = Date.now()
+    state.stopFailurePending = port === data.STOP_FAILS_ONCE_PORT
     save()
     phaseChanged.emit({ phase: 'running', timestamp: Date.now() })
     statusChanged.emit(processInfo())
@@ -209,6 +367,12 @@ export function createBridges({
   }
   const stopService = async () => {
     await delay(500)
+    if (state.stopFailurePending) {
+      // Fails once; the next stop goes through, so the visitor can retry.
+      state.stopFailurePending = false
+      save()
+      return false
+    }
     state.running = false
     state.startedAt = null
     save()
@@ -216,24 +380,69 @@ export function createBridges({
     return true
   }
 
-  const install = async (version: string, autoSwitch = false) => {
+  /**
+   * Installs a version. The first attempts of the versions in `INSTALL_FAILURES` fail after the download has
+   * started; the retry runs through the source fallback. Returns the result the app expects.
+   */
+  const runInstall = async (version: string, autoSwitch: boolean, isUpdate: boolean) => {
     const total = data.availableVersion(version, platform).size
-    for (const [stage, percentage] of [
-      ['downloading', 15],
-      ['downloading', 55],
-      ['downloading', 90],
-      ['verifying', 94],
-      ['extracting', 98],
-      ['completed', 100],
-    ] as const) {
-      installProgress.emit({ stage, percentage, current: (total * percentage) / 100, total, mode: 'http-direct' })
+    const attempt = (state.attempts[version] ?? 0) + 1
+    state.attempts[version] = attempt
+    const failing = attempt <= (data.INSTALL_FAILURES[version] ?? 0)
+    const mode: VersionDownloadMode = attempt > 1 ? 'source-fallback' : 'http-direct'
+    const progress = (stage: VersionInstallStage, percentage: number, message?: string, verified?: boolean) =>
+      installProgress.emit({
+        stage,
+        percentage,
+        current: (total * percentage) / 100,
+        total,
+        mode,
+        ...(message ? { message } : {}),
+        ...(verified === undefined ? {} : { verified }),
+      })
+
+    progress('queued', 0)
+    await delay(400)
+    progress('downloading', 15, mode === 'source-fallback' ? 'source-fallback-active' : 'direct-http')
+    await delay(400)
+    progress('downloading', 55)
+    await delay(400)
+    if (failing) {
+      progress('error', 55)
+      if (isUpdate) state.updateFailure = { message: data.DOWNLOAD_FAILURE_MESSAGE, at: new Date().toISOString() }
+      return { success: false, autoSwitched: false, activeVersionId: null as string | null }
+    }
+
+    progress('downloading', 90)
+    await delay(400)
+    progress('verifying', 94, 'sha256-verifying')
+    await delay(400)
+    progress('verifying', 96, 'sha256-verified', true)
+    progress('extracting', 98, 'extracting-package')
+    await delay(400)
+    const autoSwitched = autoSwitch && !state.running
+    if (autoSwitched) {
+      progress('switching', 99, 'switching-active-version')
       await delay(400)
     }
+    progress('completed', 100, 'installation-complete')
+
     if (!state.installed.includes(version)) state.installed.push(version)
-    const autoSwitched = autoSwitch && !state.running
+    state.status[version] = data.STATUS_AFTER_INSTALL[version] ?? 'installed-ready'
     if (autoSwitched) state.active = version
-    publishVersions()
+    if (isUpdate) state.updateFailure = null
     return { success: true, autoSwitched, activeVersionId: state.active ? data.versionId(state.active, platform) : null }
+  }
+  const install = async (version: string, autoSwitch = false) => {
+    const isUpdate = version === data.SERVER_VERSIONS[0]
+    if (isUpdate) {
+      updating = version
+      updateChanged.emit(updateSnapshot())
+    }
+    const result = await runInstall(version, autoSwitch, isUpdate)
+    updating = null
+    publishVersions()
+    return result
   }
 
   const sourceConfig = () => ({ id: state.sourceId, type: 'http-index' as const, createdAt: data.daysAgo(60), indexUrl: OFFICIAL_SERVER_HTTP_INDEX_URL })
@@ -272,10 +481,7 @@ export function createBridges({
           path: target === 'desktop' ? data.demoPaths.desktopLogs : data.demoPaths.serverLogs,
         })),
       ),
-    open: () => {
-      notify()
-      return resolve({ success: false, error: 'open_failed' })
-    },
+    open: refusedOpenFolder,
   }
 
   const runtimeDataSettings = (): RuntimeDataPathSettingsSnapshot => {
@@ -321,9 +527,15 @@ export function createBridges({
 
   const systemDiagnostic: SystemDiagnosticBridge = {
     getLast: () => resolve(state.diagnostic),
+    // The outcome follows the run number: partial failure, failed run, success, then the cycle repeats.
     run: async () => {
+      const run = state.diagnosticRuns
+      state.diagnosticRuns += 1
+      save()
       await delay(900)
-      state.diagnostic = data.diagnosticResult(NODE_PLATFORMS[platform])
+      const step = run % 3
+      if (step === 1) throw new Error(data.DIAGNOSTIC_RUN_FAILURE_MESSAGE)
+      state.diagnostic = data.diagnosticResult(NODE_PLATFORMS[platform], step === 0 ? 'partial-failure' : 'success', state.mirrorEnabled)
       save()
       return state.diagnostic
     },
@@ -387,7 +599,10 @@ export function createBridges({
     startWebService: startService,
     stopWebService: stopService,
     restartWebService: async () => {
-      await stopService()
+      // Counted once per click, as the card shows it; a failed stop ends the restart.
+      state.restartCount += 1
+      save()
+      if (!(await stopService())) return false
       return (await startService()).success
     },
     getWebServiceVersion: () => resolve(state.active ?? 'unknown'),
@@ -414,6 +629,13 @@ export function createBridges({
     versionSwitch: async (id: string) => {
       const version = findVersion(id)
       if (!version || !state.installed.includes(version)) return { success: false, errorCode: 'not-installed' as const }
+      const status = statusOf(version)
+      if (status === 'desktop-incompatible') {
+        // No error text: the app shows its own upgrade guidance next to the version.
+        const desktopCompatibility = data.invalidValidation(status, version, platform, desktopVersion).desktopCompatibility
+        return { success: false, errorCode: 'desktop-incompatible' as const, desktopCompatibility }
+      }
+      if (status !== 'installed-ready') return { success: false, errorCode: 'unknown' as const, error: text().switchRefused }
       await delay(400)
       state.active = version
       publishVersions()
@@ -429,35 +651,37 @@ export function createBridges({
     },
     versionUninstall: (id: string) => {
       const version = findVersion(id)
-      if (!version || version === state.active) return resolve(false)
+      if (!version || !state.installed.includes(version)) return resolve(false)
+      if (version === state.active) {
+        // The app's own toast says it failed; the banner says why.
+        onNotice(text().uninstallActive)
+        return resolve(false)
+      }
+      const tries = state.uninstallAttempts[version] ?? 0
+      state.uninstallAttempts[version] = tries + 1
+      if (tries < (data.UNINSTALL_FAILURES[version] ?? 0)) {
+        onNotice(text().uninstallLocked)
+        save()
+        return resolve(false)
+      }
       state.installed = state.installed.filter((v) => v !== version)
       publishVersions()
       return resolve(true)
     },
-    versionOpenLogs: refused,
+    versionOpenLogs: refusedOpenFolder,
     versionSetChannel: () => resolve({ success: true }),
-    versionGetUpdateSnapshot: () =>
-      resolve({
-        status: 'idle' as const,
-        currentVersion: activeVersion(),
-        latestVersion: data.availableVersion(data.SERVER_VERSIONS[0], platform),
-        downloadedVersionId: null,
-        lastCheckedAt: data.daysAgo(0),
-        lastUpdatedAt: null,
-        disabledReason: null,
-        cachedArchives: [],
-        failure: null,
-      }),
+    versionGetUpdateSnapshot: () => resolve(updateSnapshot()),
     versionGetAutoUpdateSettings: () => resolve(state.autoUpdate),
     versionSetAutoUpdateSettings: (settings: DemoState['autoUpdate']) => {
       state.autoUpdate = settings
       save()
+      updateChanged.emit(updateSnapshot())
       return resolve(settings)
     },
     onInstalledVersionsChanged: installedChanged.on,
     onActiveVersionChanged: activeChanged.on,
     onVersionListChanged: subscribe,
-    onVersionUpdateChanged: subscribe,
+    onVersionUpdateChanged: updateChanged.on,
     onVersionInstallProgress: installProgress.on,
 
     // Packages and package sources
@@ -564,13 +788,20 @@ export function createBridges({
     onConsoleVisibility: subscribe,
   }
 
+  // Notifications reach the operating system in the app. The demo has none to show, so it reports the send and
+  // the shown event, as the app would after a real send. A click needs a notification on screen, so it is not sent.
+  let notificationCount = 0
   const hagihub = {
-    sendNotification: () => {
-      notify()
-      return resolve({ success: false, error: unsupported() })
+    sendNotification: async (_params: NotificationParams): Promise<NotificationResult> => {
+      notificationCount += 1
+      const notificationId = `web-demo-notification-${notificationCount}`
+      const transport = NOTIFICATION_TRANSPORT[platform]
+      await delay(300)
+      notificationShown.emit({ notificationId, transport })
+      return { success: true, notificationId, transport }
     },
     onNotificationClicked: subscribe,
-    onNotificationShown: subscribe,
+    onNotificationShown: notificationShown.on,
   }
 
   return { electronAPI, hagiNode: electronAPI.hagiNode, hagihub }

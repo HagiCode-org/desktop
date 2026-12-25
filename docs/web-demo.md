@@ -14,6 +14,72 @@ The web demo runs the app's renderer in a browser, so people can try Hagicode De
 
 The demo follows the first browser language the app supports, and falls back to the app's default (Simplified Chinese). The banner follows a language change in the app. Its text is in `src/web-demo/strings.ts`, in all ten languages.
 
+## Scenarios
+
+The failures below are triggered by fixed inputs, so the same steps give the same result every time. Triggers that count attempts count within the visit; **Reset** in the banner brings the seed and the counts back. The timestamps in the failure dialog and in the logs are the visitor's clock. Everything else is fixed.
+
+The numbers come from `src/web-demo/data.ts` (ports, attempt counts, the diagnostic cycle) and `src/web-demo/bridges.ts` (behaviour). `src/web-demo/__tests__/bridges.test.ts` checks each one.
+
+### Start and stop
+
+Open the listening address on the dashboard card, enter the port, press Enter, then press Start.
+
+| Port | Result |
+| --- | --- |
+| 36557 | Start fails in the checking-version phase. The failure dialog opens by itself: summary, port, time and the log. "View Failure Log" reopens it and "Copy Log" copies it. |
+| 36558 | Start fails in the checking-dependencies phase. |
+| 36559 | Start fails in the spawning phase. |
+| 36560 | Start fails in the waiting-for-listen phase. |
+| 36561 | Start fails in the health-check phase. The log keeps only the last 8 lines, and the dialog says the output is truncated. |
+| 36570 | Slow start. "Still starting (N seconds)" appears after 1.2 s, and the service runs after about 3.6 s. |
+| 36571 | The first Stop after each successful start fails with "Failed to stop web service". The card goes back to Start; the next Start and Stop succeed. |
+
+To see the stop-and-install prompt fail, use port 36571, start the service, then press **Install Latest**. Confirm with **Stop and Continue**: the stop fails and the notice says "Installation cancelled".
+
+### Update card
+
+The card at the top of the dashboard follows the newest version, 0.2.16.
+
+| Trigger | Card |
+| --- | --- |
+| Start of a visit | Update Available, ready. **Install Latest** is shown. |
+| **Install Latest**, first attempt | Shows "Processing 0.2.16" with the download stage, then "Background update failed: Download interrupted". The first attempt of 0.2.16 fails in both places. |
+| Version Management → **Install Version** for 0.2.16, second attempt | Installs through the source fallback, and the card's failure goes away. |
+| Settings → Background Updates: turn off, then **Save Settings** | Disabled: "Background predownloads are disabled", with **Open Settings**. |
+
+### Versions
+
+| Version | Trigger | Result |
+| --- | --- | --- |
+| 0.2.13 | **Install Version**, first attempt | "Installation failed". The second attempt uses the source fallback and installs. The row then shows Desktop incompatible, with the upgrade guidance, and Switch is disabled. |
+| 0.2.14 (installed at the start) | Downloaded Versions → **Reinstall**, first attempt | "Installation failed". The second attempt installs. The row starts as Payload invalid. |
+| 0.2.12 | **Install Version** | Installs as Runtime incompatible. **Switch** is enabled and shows the refusal text as a toast. |
+| 0.2.12 | Trash icon, first attempt | "Uninstallation failed" with the in-use message. The second attempt uninstalls. |
+| 0.2.15 (active at the start) | **Open Logs** | Refused: an error toast, and the banner says the demo cannot open folders. |
+
+### Diagnostic
+
+Each press of **Start Diagnostic** or **Run Again** moves on one step of this cycle, and then repeats:
+
+1. Partial failure: "Partial Failure", two issues (git is missing, the Codex CLI check errored).
+2. Error: "Diagnostic run failed", with a probe-timeout message. The page shows no report, and Copy Result is disabled.
+3. Completed: the full report, with **Copy Result** enabled.
+
+### Notifications
+
+In Settings → Notification Center, press **Send Test Notification**. The success toast appears and "Latest shown event" shows the notification id and the transport for the visitor's platform (Linux in headless tests). Clicks are not simulated: the browser has no notification to click, so "Latest click event" stays empty.
+
+### Refused actions
+
+Opening a folder is refused everywhere it is offered: Open Web Logs on the dashboard, Open in Log Quick Access, and Open Logs in Version Management. The banner says that the web demo cannot open folders on this computer and points to the desktop app.
+
+### Not simulated
+
+- Uninstalling the active version. The app shows no uninstall control for it, so the refusal cannot be reached from the page.
+- The update card's checking state, the no-active-version and no-installed-version empty states, and the dependency problems that block Start.
+- The tray and the portable build.
+- The switching stage of an install. The page never installs with auto-switch on, so the stage is not shown.
+
 ## Web analytics
 
 `vite.demo.config.mjs` adds `hagilightAnalytics()` from `@hagicode/hagilight-core/vite`: Google Analytics, 51LA and PostHog (`site_id` is `desktop-demo.hagicode.com`, `site_framework` is `vite`).
