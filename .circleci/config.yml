@@ -1,6 +1,5 @@
 # Publishes the web demo to the gh-pages branch, where Cloudflare Workers Builds deploys it from (see docs/web-demo.md).
-# The demo follows the released version: a release tag publishes it. A push to main publishes only when this file
-# changed, and a pipeline triggered by hand always publishes.
+# Every push to main publishes the demo. A release tag publishes it again, which brings the version it shows up to date.
 version: 2.1
 
 jobs:
@@ -12,14 +11,6 @@ jobs:
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
     steps:
       - checkout
-      - run:
-          name: Stop on a push to main that does not change this config
-          command: |
-            base='<< pipeline.git.base_revision >>'
-            if [ -z "${CIRCLE_TAG:-}" ] && [ '<< pipeline.trigger_source >>' = webhook ] &&
-              [ -n "$base" ] && git diff --quiet "$base" HEAD -- .circleci/config.yml; then
-              circleci-agent step halt
-            fi
       - run: sudo corepack enable
       - run: pnpm install --frozen-lockfile
       - run:

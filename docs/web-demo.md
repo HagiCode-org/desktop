@@ -18,7 +18,8 @@ The demo follows the first browser language the app supports, and falls back to 
 
 `vite.demo.config.mjs` adds `hagilightAnalytics()` from `@hagicode/hagilight-core/vite`: Google Analytics, 51LA and PostHog (`site_id` is `desktop-demo.hagicode.com`, `site_framework` is `vite`).
 
-- Nothing loads until the visitor accepts in the consent popup. "Cookie settings" in the banner reopens it; after the banner is closed, reloading brings it back.
+- Nothing loads until the visitor accepts in the consent popup. "Cookie settings" in the banner reopens it. The banner can be
+  collapsed to one button, not closed.
 - The banner's download link is tagged, so a click is reported as `download_click` (Google Analytics) and `cta_click` (PostHog).
 - Only production builds carry it, and the domain is not checked: a `build:demo` output served from anywhere reports once accepted. Block the analytics hosts when testing locally.
 - The installed app is built by `vite.config.mjs`, which does not use the plugin.
@@ -37,7 +38,7 @@ When the renderer starts using a new bridge method, `check:demo` fails until `br
 
 The CircleCI job `web-demo-deploy` (`.circleci/config.yml`) publishes `src/web-demo/wrangler.jsonc` and the built files to the `gh-pages` branch on GitHub.
 
-It runs when a release tag `vX.Y.Z` appears on GitHub, without waiting for the installers or the storage sync, and when a push to `main` changes the config. To publish by hand, trigger a pipeline on `main` in CircleCI: it builds `main` and shows the newest tag as the version.
+It runs on every push to `main` on GitHub, and again when a release tag `vX.Y.Z` appears, without waiting for the installers or the storage sync. The version the demo shows is the newest tag. To publish by hand, trigger a pipeline on `main` in CircleCI.
 
 The push uses a GitHub deploy key with write access (`CircleCI gh-pages publish (write)`); its private half is an additional SSH key of the CircleCI project, named in the config by fingerprint. The checkout key stays read-only.
 
