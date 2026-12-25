@@ -40,6 +40,8 @@ Open the listening address on the dashboard card, enter the port, press Enter, t
 
 The four banners of 36562 to 36565 come from the start result, as the desktop's main process returns it. They have no failure dialog, because the app does not show one for them. The card shows its banner in all of them.
 
+Which of these the desktop reaches by itself: 36557 (startup failed) is a real start failure, and 36565 stands for the desktop's catch-all for an error it does not classify. 36562 needs the readiness check and the start check to disagree. 36563 needs a stale view, because the card hides Start without an active version. 36564 has no path from the window. So 36562 to 36564 are demo-only, and the demo's texts for them are English in every language, as the desktop's own texts are for no active version and dependencies not met (see the Round 5 product findings in `docs/web-demo-coverage.md`).
+
 To see the stop-and-install prompt fail, use port 36571, start the service, then press **Install Latest**. Confirm with **Stop and Continue**: the stop fails and the notice says "Installation cancelled".
 
 ### Update card
@@ -207,22 +209,28 @@ Press Ctrl+Alt+Shift+K (Cmd+Alt+Shift+K on macOS, or with `?platform=osx`) to op
 
 ### Platform differences
 
-The platform is the one in the address (`?platform=windows`, `windows`, `osx` or `linux`, in any browser), or else the browser's own. It changes the diagnostic report, the batch command and the shortcut of the console. Every report has its platform's sections, whatever the outcome of the run, and each platform's sections are the only platform sections in its report:
+The platform is the one in the address (`?platform=windows`, `windows`, `osx` or `linux`, in any browser), or else the browser's own. It changes the diagnostic report, the batch command and the shortcut of the console.
 
-| Platform | Report sections | Batch command |
+The report uses the desktop's own layout, from `formatReport` in `src/main/system-diagnostic-manager.ts`: `[meta]`, `[system]`, `[hardware]`, `[agent-cli]`, `[toolchain]` and `[built-in-runtimes]`, then `[windows-code-page]` on Windows only, then `[errors]` when a run has issues. The platform changes only the values in `[system]` and `[hardware]`, and the Windows block:
+
+| Platform | `[system]` and `[hardware]` values | Batch command |
 | --- | --- | --- |
-| Windows | `[windows-code-page]` (code page 936, gb2312, the PowerShell shell), `[windows-powershell]` (PowerShell 7.4.6), `[windows-packaging]` (the installer build; the MSIX package is not installed) | Oh My Pi installs with a PowerShell line (`install.ps1`). |
-| macOS | `[macos-sw-vers]` (ProductName, ProductVersion, BuildVersion, the `sw_vers` form), `[macos-menu-bar]` (the tray icon is in the menu bar, and the console shortcut is Cmd+Alt+Shift+K) | Oh My Pi installs with a POSIX shell line (`install.sh`). |
-| Linux | `[linux-os-release]` (`/etc/os-release` values), `[linux-lscpu]` (architecture, model, CPU count), `[linux-package]` (AppImage) | Oh My Pi installs with a POSIX shell line (`install.sh`). |
+| Windows | `os.name=Microsoft Windows 11 Pro`, `os.version=10.0.26100`; `[windows-code-page]` with code page 936, gb2312 and the PowerShell 7 host path as the shell | A shell choice (cmd or Windows PowerShell). The command installs Oh My Pi with `install.ps1`. |
+| macOS | `os.name=Demo macOS`, `os.version=15.4`, `os.release=24E-DEMO` | A POSIX line (` && \`) that installs with `install.sh`. No shell choice. |
+| Linux | `os.name=Demo Linux 42`, `os.version=42`, `os.release=6.8.0-demo`; `cpu.model=Demo CPU` | A POSIX line that installs with `install.sh`. No shell choice. |
 
-The platform sections are data in `src/web-demo/data.ts` (`platformReportLines`, and `INSTALLERS` for the batch lines). The batch command itself is the desktop's own: on macOS and Linux the shell choice (cmd or PowerShell) makes no difference, because the desktop writes a POSIX line there. The names, versions and hosts are made up.
+Items the product does not show are 演示不适用 and are not made up: the PowerShell edition and version, MSIX packaging in the diagnostic, the AppImage build, the macOS menu bar and its native accelerators. Rows 71 to 73 in `docs/web-demo-coverage.md` give the reason for each.
+
+The batch dialog shows the Windows shell choice on macOS too. Its check tests the platform name for "win", and "darwin" contains it (a product defect, row 72). The command itself stays POSIX on macOS.
+
+The platform values are in `src/web-demo/data.ts` (`platformSystemInfo`, `DEMO_HARDWARE`, and `INSTALLERS` for the batch lines). The batch command itself is the desktop's own. The names, versions and hosts are made up.
 
 ### Log folders
 
-The Log Quick Access card lists two targets. The desktop logs are always there. The web app logs need an active version and a first start, since the server writes them then:
+The Log Quick Access card lists two targets. The desktop logs are always there. The web app logs folder is the server's, so it exists once a first start has written it. It does not depend on the active version:
 
 - Before the first start, the web app target is unavailable with "Logs folder not found". Its **Open** button is disabled, as the app disables it for an unavailable target.
-- After **Clear active version (demo only)**, the web app target is unavailable with "No active version is selected".
+- After **Clear active version (demo only)**, the web app target stays available, as the product's folder does not depend on the active version.
 - Once a start has run, the web app target is available. **Open** on an available folder is refused by the banner (see below).
 
 ### Refused actions
@@ -235,6 +243,7 @@ Opening a folder is refused everywhere it is offered: Open Web Logs on the dashb
 - The update card's checking state.
 - The timing of the start checks. The races behind the banners of ports 36562 to 36565 are chosen by the port, not by real timing (see [Start and stop](#start-and-stop)).
 - The tray and the portable build.
+- The list after a failed switch. The desktop's Switch does not refresh the list when it fails (code reading), so a vanished version stays in the list until Refresh. The demo drops it at once (row 25).
 - The switching stage of an install. The page never installs with auto-switch on, so the stage is not shown.
 - The sponsor thank-you animation. The product opens it only from the donation item, which the demo leaves out.
 - Scanning a local package folder. The product's source tab does not call the scan.

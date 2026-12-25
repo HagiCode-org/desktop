@@ -847,15 +847,15 @@ export function createBridges({
   }
 
   /**
-   * The desktop logs always exist. The web app's logs need an active version (the app names none otherwise) and a
-   * first start (the server writes them). An unavailable target has its reason, as the app reports it.
+   * The desktop logs always exist. The web app's logs folder is the managed server logs folder, whichever version is
+   * active (`logDirectoryHandlers.ts`), so it is missing only until the first start writes it. An unavailable target
+   * has its reason, as the app reports it. The app never reports `no_active_version` for a log target, so the demo
+   * does not either.
    */
   const logTargets = (): LogDirectoryTargetStatus[] => {
-    const webApp: LogDirectoryTargetStatus = !state.active
-      ? { target: 'web-app', available: false, exists: false, path: null, reason: 'no_active_version' }
-      : state.logsWritten
-        ? { target: 'web-app', available: true, exists: true, path: data.demoPaths.serverLogs }
-        : { target: 'web-app', available: false, exists: false, path: data.demoPaths.serverLogs, reason: 'logs_not_found' }
+    const webApp: LogDirectoryTargetStatus = state.logsWritten
+      ? { target: 'web-app', available: true, exists: true, path: data.demoPaths.serverLogs }
+      : { target: 'web-app', available: false, exists: false, path: data.demoPaths.serverLogs, reason: 'logs_not_found' }
     return [{ target: 'desktop', available: true, exists: true, path: data.demoPaths.desktopLogs }, webApp]
   }
   const logDirectory: LogDirectoryBridge = {

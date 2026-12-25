@@ -477,14 +477,17 @@ describe('web demo bridges', () => {
     await electronAPI.stopWebService()
     assert.equal((await targets())['web-app']?.available, true, 'the first start writes the logs')
 
+    // The logs folder does not depend on the active version, so clearing it keeps the web app's logs available.
     assert.equal(clearActiveVersion(), true)
     const noActive = (await targets())['web-app']
-    assert.equal(noActive?.reason, 'no_active_version')
-    assert.equal(noActive?.path, null)
-    assert.deepEqual(await electronAPI.logDirectory.open('web-app'), { success: false, error: 'no_active_version' })
+    assert.equal(noActive?.available, true, 'the web app logs stay after the active version is cleared')
+    assert.equal(noActive?.reason, undefined)
+    assert.equal(noActive?.path, data.demoPaths.serverLogs)
 
-    // An available target is still refused by the banner, as the demo always did.
+    // An available target is refused by the banner, as the demo always did.
     assert.equal((await electronAPI.logDirectory.open('desktop')).success, false)
+    assert.equal(notices.at(-1), STRINGS['en-US'].openFolder)
+    assert.equal((await electronAPI.logDirectory.open('web-app')).success, false)
     assert.equal(notices.at(-1), STRINGS['en-US'].openFolder)
   })
 
@@ -1036,28 +1039,38 @@ describe('web demo bridges', () => {
     assert.doesNotMatch(onLinux.report, /windows-code-page/)
   })
 
-  it('show each platform its own diagnostic sections and its own installer in the batch command', async () => {
+  it('show each platform the system values the product reports, and its own installer in the batch command', async () => {
+    // The product writes these sections in this order on every platform; only the values and the Windows block differ.
+    const common = ['[meta]', '[system]', '[hardware]', '[agent-cli]', '[toolchain]', '[built-in-runtimes]']
     const cases = [
       {
         platform: 'linux' as const,
-        sections: ['[linux-os-release]', 'NAME="Demo Linux"', '[linux-lscpu]', 'Architecture=x86_64', '[linux-package]\nformat=AppImage'],
-        absent: ['[windows-', '[macos-'],
+        sections: ['[system]\nos.name=Demo Linux 42\nos.version=42\n', '[hardware]\ncpu.model=Demo CPU\n'],
+        // The Linux values come from /etc/os-release and lscpu; the product prints no section named after them.
+        absent: ['[windows-', '[macos-', '[linux-', 'AppImage', 'menu', 'msix'],
         installer: 'install.sh',
         otherInstaller: 'install.ps1',
+        batch: ' && \\\n',
       },
       {
         platform: 'osx' as const,
-        sections: ['[macos-sw-vers]\nProductName=Demo macOS', 'BuildVersion=24E-DEMO', '[macos-menu-bar]', 'Cmd+Alt+Shift+K'],
-        absent: ['[windows-', '[linux-'],
+        sections: ['[system]\nos.name=Demo macOS\nos.version=15.4\nos.release=24E-DEMO\n'],
+        absent: ['[windows-', '[linux-', '[macos-', 'menu', 'Cmd+', 'bash'],
         installer: 'install.sh',
         otherInstaller: 'install.ps1',
+        batch: ' && \\\n',
       },
       {
         platform: 'windows' as const,
-        sections: ['[windows-code-page]', '[windows-powershell]', 'version=7.4.6', '[windows-packaging]\nformat=installer\nmsix=not-installed'],
-        absent: ['[macos-', '[linux-'],
+        sections: [
+          '[system]\nos.name=Microsoft Windows 11 Pro\nos.version=10.0.26100\nos.release=26100\n',
+          '[windows-code-page]\nactiveCodePage=936\noutputEncoding=gb2312\nshell=C:\\Program Files\\PowerShell\\7\\pwsh.exe\n',
+        ],
+        // The product does not print the PowerShell edition or version, nor an MSIX status (see docs/web-demo.md).
+        absent: ['[macos-', '[linux-', '[windows-powershell]', 'version=7.4.6', 'msix', 'AppImage', 'menu'],
         installer: 'install.ps1',
         otherInstaller: 'install.sh',
+        batch: ' && ^\n',
       },
     ]
     for (const item of cases) {
@@ -1065,11 +1078,15 @@ describe('web demo bridges', () => {
       const { report } = await electronAPI.systemDiagnostic.run()
       for (const section of item.sections) assert.ok(report.includes(section), `${item.platform} report shows ${section}`)
       for (const other of item.absent) assert.equal(report.includes(other), false, `${item.platform} report has no ${other}`)
+      // The first run has issues, so the report ends with the errors section; only Windows adds its code page block.
+      const headers = [...report.matchAll(/^\[([a-z-]+)\]$/gm)].map((match) => `[${match[1]}]`)
+      assert.deepEqual(headers, item.platform === 'windows' ? [...common, '[windows-code-page]', '[errors]'] : [...common, '[errors]'], `${item.platform} section order`)
 
       const snapshot = await electronAPI.dependencyManagement.getSnapshot()
       const batch = buildBatchInstallCommand(filterBatchDefinitions(snapshot.packages.map((status) => status.definition)), null, await electronAPI.getPlatform())
       assert.ok(batch.includes(item.installer), `${item.platform} batch command runs ${item.installer}`)
       assert.equal(batch.includes(item.otherInstaller), false, `${item.platform} batch command has no ${item.otherInstaller}`)
+      assert.ok(batch.includes(item.batch), `${item.platform} batch command uses its own line continuation`)
     }
   })
 

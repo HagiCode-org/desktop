@@ -575,29 +575,32 @@ const TOOLCHAIN_PROBLEMS: Partial<Record<DiagnosticOutcome, Partial<Record<Toolc
   },
 }
 
+/** The `system` values of the report: what the product reads for each platform (made-up values). */
+interface DemoSystemInfo {
+  osName: string
+  osVersion: string
+  osRelease: string
+  shell: string
+}
+
 /**
- * The platform sections of the report, after the toolchain and the Windows code page. Made-up values, in the form the
- * platform's own tools print: `sw_vers` on macOS, `/etc/os-release` and `lscpu` on Linux, the installer build and the
- * MSIX package on Windows.
+ * The `system` section of each platform, as the product fills it (`system-diagnostic-manager.ts`, `collectSystemInfo`):
+ * PRETTY_NAME and VERSION_ID from `/etc/os-release` on Linux, `sw_vers` on macOS, Win32_OperatingSystem on Windows.
+ * The product writes no other platform section in the report, so the demo writes none either: no PowerShell edition,
+ * no MSIX status, no menu bar and no AppImage (see `docs/web-demo.md`, Platform differences).
  */
-function platformReportLines(platform: NodeJS.Platform): string[] {
+function platformSystemInfo(platform: NodeJS.Platform): DemoSystemInfo {
   if (platform === 'win32') {
-    return ['', '[windows-powershell]', 'edition=Core', 'version=7.4.6', '', '[windows-packaging]', 'format=installer', 'msix=not-installed']
+    return { osName: 'Microsoft Windows 11 Pro', osVersion: '10.0.26100', osRelease: '26100', shell: 'C:\\Windows\\system32\\cmd.exe' }
   }
   if (platform === 'darwin') {
-    return [
-      '',
-      '[macos-sw-vers]',
-      'ProductName=Demo macOS',
-      'ProductVersion=15.4',
-      'BuildVersion=24E-DEMO',
-      '',
-      '[macos-menu-bar]',
-      'hint=The Hagicode icon is in the menu bar. The console shortcut on this platform is Cmd+Alt+Shift+K.',
-    ]
+    return { osName: 'Demo macOS', osVersion: '15.4', osRelease: '24E-DEMO', shell: '/bin/zsh' }
   }
-  return ['', '[linux-os-release]', 'NAME="Demo Linux"', 'VERSION_ID="42"', 'ID=demo', '', '[linux-lscpu]', 'Architecture=x86_64', 'Model name=Demo CPU', 'CPU(s)=8', '', '[linux-package]', 'format=AppImage']
+  return { osName: 'Demo Linux 42', osVersion: '42', osRelease: '6.8.0-demo', shell: '/bin/bash' }
 }
+
+/** The `hardware` section of every platform: `os.cpus()` and the memory counters, made up. */
+const DEMO_HARDWARE = { cpuModel: 'Demo CPU', cpuCores: 8, cpuArchitecture: 'x64', memoryTotalGb: '32.0', memoryFreeGb: '18.4' } as const
 
 export function diagnosticResult(platform: NodeJS.Platform, outcome: DiagnosticOutcome, mirrorEnabled: boolean): SystemDiagnosticResult {
   const now = new Date().toISOString()
@@ -722,30 +725,83 @@ export function diagnosticResult(platform: NodeJS.Platform, outcome: DiagnosticO
   // The product reads the code page only on Windows (`system-diagnostic-manager.ts`, `collectWindowsCodePageInfo`).
   const windowsCodePage: SystemDiagnosticWindowsCodePageInfo | undefined =
     platform === 'win32' ? { activeCodePage: '936', outputEncoding: 'gb2312', shell: 'C:\\Program Files\\PowerShell\\7\\pwsh.exe' } : undefined
+  const system = platformSystemInfo(platform)
+  // The report has the layout of the product's `formatReport`: named sections of `key=value` lines, in the same order.
+  const section = (name: string, lines: Array<string | null>) => [`[${name}]`, ...lines.filter((line): line is string => line !== null), '']
+  const npm = builtinRuntimes.npmConfig
   const report = [
-    'Hagicode Desktop system diagnostic (web demo, made-up data)',
-    '',
-    ...toolchain.map((tool) => `${tool.displayName}: ${tool.status === 'available' ? tool.version : tool.status}`),
-    ...agentCli.map((cli) => `${cli.displayName}: ${cli.version ?? cli.message ?? 'not installed'}`),
+    ...section('meta', [
+      `generatedAt=${now}`,
+      `completedAt=${now}`,
+      `platform=${platform}-${DEMO_HARDWARE.cpuArchitecture}`,
+      'hostname=demo',
+      `status=${status}`,
+      `issueCount=${issues.length}`,
+      `coverage.requiredByCoreRuntime=${toolchain.map((tool) => tool.command).join(',')}`,
+    ]),
+    ...section('system', [`os.name=${system.osName}`, `os.version=${system.osVersion}`, `os.release=${system.osRelease}`, `shell=${system.shell}`]),
+    ...section('hardware', [
+      `cpu.model=${DEMO_HARDWARE.cpuModel}`,
+      `cpu.cores=${DEMO_HARDWARE.cpuCores}`,
+      `cpu.architecture=${DEMO_HARDWARE.cpuArchitecture}`,
+      `memory.totalGb=${DEMO_HARDWARE.memoryTotalGb}`,
+      `memory.freeGb=${DEMO_HARDWARE.memoryFreeGb}`,
+    ]),
+    ...section(
+      'agent-cli',
+      agentCli.flatMap((probe) => [
+        `${probe.cliType}.displayName=${probe.displayName}`,
+        `${probe.cliType}.status=${probe.status}`,
+        `${probe.cliType}.commandCandidates=${probe.commandCandidates.join(',') || 'none'}`,
+        `${probe.cliType}.resolvedPath=${probe.resolvedPath ?? 'unresolved'}`,
+        `${probe.cliType}.version=${probe.version ?? 'unknown'}`,
+        probe.message ? `${probe.cliType}.message=${probe.message}` : null,
+      ]),
+    ),
+    ...section(
+      'toolchain',
+      toolchain.flatMap((probe) => [
+        `${probe.command}.scope=${probe.scope}`,
+        `${probe.command}.status=${probe.status}`,
+        `${probe.command}.resolvedPath=${probe.resolvedPath ?? 'unresolved'}`,
+        `${probe.command}.version=${probe.version ?? 'unknown'}`,
+        probe.message ? `${probe.command}.message=${probe.message}` : null,
+      ]),
+    ),
+    ...section('built-in-runtimes', [
+      ...builtinRuntimes.rows.flatMap((row) => [
+        `${row.id}.name=${row.name}`,
+        `${row.id}.source=${row.source}`,
+        `${row.id}.status=${row.status}`,
+        `${row.id}.version=${row.version ?? 'unknown'}`,
+        `${row.id}.executablePath=${row.executablePath ?? 'unresolved'}`,
+        row.manifestPath ? `${row.id}.manifestPath=${row.manifestPath}` : null,
+        `${row.id}.summary=${row.summary}`,
+      ]),
+      `npm.registry=${npm.registry ?? 'unknown'}`,
+      `npm.cachePath=${npm.cachePath ?? 'unknown'}`,
+      `npm.prefixPath=${npm.prefixPath ?? 'unknown'}`,
+      `npm.globalBinRoot=${npm.binRootPath ?? 'unknown'}`,
+      `npm.globalModulesRoot=${npm.packageRootPath ?? 'unknown'}`,
+      `npm.nodeMajorVersion=${npm.nodeMajorVersion ?? 'unknown'}`,
+      `npm.mirrorEnabled=${npm.mirrorEnabled ?? 'unknown'}`,
+      `npm.configStatus=${npm.status}`,
+      npm.message ? `npm.message=${npm.message}` : null,
+    ]),
     ...(windowsCodePage
-      ? [
-          '',
-          '[windows-code-page]',
-          `activeCodePage=${windowsCodePage.activeCodePage}`,
-          `outputEncoding=${windowsCodePage.outputEncoding}`,
-          `shell=${windowsCodePage.shell}`,
-        ]
+      ? section('windows-code-page', [`activeCodePage=${windowsCodePage.activeCodePage}`, `outputEncoding=${windowsCodePage.outputEncoding}`, `shell=${windowsCodePage.shell}`])
       : []),
-    ...platformReportLines(platform),
-    ...issues.map((issue) => `Issue [${issue.kind}] ${issue.section}/${issue.key}: ${issue.message}`),
-  ].join('\n')
+    ...(issues.length > 0 ? section('errors', issues.map((issue) => `${issue.section}.${issue.key}=${issue.kind}: ${issue.message}`)) : []),
+  ]
+    .join('\n')
+    .trim()
   return {
     report,
     summary: { status, completedAt: now, errorCount: issues.length, sectionCount: 4 },
     data: {
       meta: { generatedAt: now, completedAt: now, platform, architecture: 'x64', hostname: 'demo' },
-      system: { osName: 'Demo OS', osVersion: '1.0', osRelease: '1.0.0', shell: '/bin/bash' },
-      hardware: { cpuModel: 'Demo CPU', cpuCores: 8, cpuArchitecture: 'x64', memoryTotalGb: '32.0', memoryFreeGb: '18.4' },
+      system,
+      hardware: DEMO_HARDWARE,
       agentCli: { probes: agentCli },
       toolchain,
       builtinRuntimes,
