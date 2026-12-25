@@ -374,6 +374,15 @@ function resolveReadinessDefinitions(snapshot: DependencyManagementSnapshot): Ma
   return ids.map((id) => fromSnapshot.get(id) ?? fallbacks.get(id)!)
 }
 
+/**
+ * Readiness the dashboard alert shows, matching what the main-process start gate enforces: only the
+ * managed Node/npm environment blocks starting the Hagicode service. Agent CLIs and developer tools
+ * are optional here, so none is required.
+ */
+export function evaluateWebServiceStartReadiness(snapshot: DependencyManagementSnapshot): DependencyReadinessSummary {
+  return evaluateDependencyReadiness(snapshot, [])
+}
+
 export function evaluateDependencyReadiness(
   snapshot: DependencyManagementSnapshot,
   selectedAgentCliPackageIds: readonly string[],

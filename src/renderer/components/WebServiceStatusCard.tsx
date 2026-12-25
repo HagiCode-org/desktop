@@ -18,7 +18,7 @@ import {
 } from '../store/slices/webServiceSlice'
 import { STATE_IMAGES } from '@/assets/illustrations'
 import { writeTextToClipboard } from '../lib/clipboard.js'
-import { evaluateDependencyReadiness, npmInstallableAgentCliPackageIds } from '../../shared/npm-managed-packages.js'
+import { evaluateWebServiceStartReadiness } from '../../shared/npm-managed-packages.js'
 import type { DependencyReadinessSummary } from '../../types/dependency-management.js'
 import { startWebService, stopWebService, restartWebService, fetchWebServiceVersion, fetchActiveVersion, updateWebServiceConfig } from '../store/thunks/webServiceThunks'
 import { RootState, AppDispatch } from '../store'
@@ -162,7 +162,7 @@ const WebServiceStatusCard: React.FC = () => {
       try {
         const snapshot = await window.electronAPI.dependencyManagement.refresh()
         if (!disposed) {
-          setDependencyReadiness(evaluateDependencyReadiness(snapshot, [npmInstallableAgentCliPackageIds[0]].filter(Boolean)))
+          setDependencyReadiness(evaluateWebServiceStartReadiness(snapshot))
           setDependencyReadinessError(null)
         }
       } catch (error) {

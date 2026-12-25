@@ -5,6 +5,7 @@ import {
   buildManagedNpmPackageDefinitions,
   buildUnavailableManagedNpmPackageDefinitions,
   evaluateDependencyReadiness,
+  evaluateWebServiceStartReadiness,
   getManagedPackageRequiredVersionRange,
   isManagedPackageVersionSatisfied,
 } from '../npm-managed-packages.js'
@@ -537,5 +538,27 @@ describe('tokscale optional developer tool from the metadata tools list', () => 
     assert.equal(definition.installSpec, '')
     assert.equal(definition.packageName, '@tokscale/cli')
     assert.equal(definition.category, 'developer-tool')
+  })
+})
+
+describe('web service start readiness (dashboard alert)', () => {
+  it('stays ready when no Agent CLI is installed, because the start gate never requires one', () => {
+    const snapshot = createSnapshot({ 'claude-code': 'not-installed', codex: 'not-installed', tokscale: 'not-installed', impeccable: 'not-installed' })
+    const summary = evaluateWebServiceStartReadiness(snapshot)
+
+    assert.equal(summary.ready, true)
+    assert.equal(summary.agentCliReady, true)
+    assert.deepEqual(summary.blockingReasons, [])
+  })
+
+  it('is not ready only when the managed Node/npm environment is unavailable', () => {
+    const snapshot = createSnapshot({})
+    const summary = evaluateWebServiceStartReadiness({ ...snapshot, environment: { ...snapshot.environment, available: false, error: 'Node missing' } })
+
+    assert.equal(summary.ready, false)
+    assert.deepEqual(
+      summary.blockingReasons.map((reason) => reason.code),
+      ['environment-unavailable'],
+    )
   })
 })
