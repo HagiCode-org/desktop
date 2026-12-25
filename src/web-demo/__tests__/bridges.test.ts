@@ -9,7 +9,7 @@ import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { SUPPORTED_DESKTOP_LANGUAGE_CODES } from '../../shared/desktop-languages.js'
-import { browserLanguage, createBridges, isPublicWebUrl, type DemoStorage } from '../bridges.js'
+import { browserLanguage, createBridges, isPublicWebUrl, WEB_DEMO_URL, type DemoStorage } from '../bridges.js'
 import { versionId } from '../data.js'
 import { STRINGS } from '../strings.js'
 
@@ -127,12 +127,22 @@ describe('web demo bridges', () => {
     const opened: string[] = []
     const { electronAPI } = createBridges({ language: 'en-US', onNotice: (message) => notices.push(message), openUrl: (url) => opened.push(url) })
 
-    assert.equal((await electronAPI.openHagicodeInApp()).success, false)
     assert.equal((await electronAPI.openExternal('http://localhost:36556')).success, false)
     assert.equal((await electronAPI.openExternal('https://hagicode.com/')).success, true)
-    assert.deepEqual(notices, [STRINGS['en-US'].unsupported, STRINGS['en-US'].unsupported])
+    assert.deepEqual(notices, [STRINGS['en-US'].unsupported])
     assert.deepEqual(opened, ['https://hagicode.com/'])
     assert.equal(isPublicWebUrl('not a url'), false)
+  })
+
+  it('open the web demo where the app would open its own service', async () => {
+    const opened: string[] = []
+    const { electronAPI } = createBridges({ delay: async () => {}, openUrl: (url) => opened.push(url) })
+    await electronAPI.startWebService()
+    const { url } = await electronAPI.getWebServiceStatus()
+
+    assert.equal((await electronAPI.openHagicodeInApp()).success, true)
+    assert.equal((await electronAPI.openExternal(url!)).success, true)
+    assert.deepEqual(opened, [WEB_DEMO_URL, WEB_DEMO_URL])
   })
 
   it('follow the language the app switches to', async () => {
@@ -140,7 +150,7 @@ describe('web demo bridges', () => {
     const notices: string[] = []
     const { electronAPI } = createBridges({ onLanguage: (language) => changes.push(language), onNotice: (message) => notices.push(message) })
     await electronAPI.languageChanged('ja-JP')
-    await electronAPI.openHagicodeInApp()
+    await electronAPI.versionOpenLogs()
     assert.deepEqual(changes, ['ja-JP'])
     assert.deepEqual(notices, [STRINGS['ja-JP'].unsupported])
   })

@@ -83,6 +83,9 @@ export function browserPlatform(userAgent: string): data.DemoPlatform {
 
 const NODE_PLATFORMS = { linux: 'linux', windows: 'win32', osx: 'darwin' } as const
 
+/** Stands in for the installed app's own service: the web app with made-up data (`repos/web`, `web/src/web-demo`). */
+export const WEB_DEMO_URL = 'https://web-demo.hagicode.com'
+
 /** A web address the visitor's browser can open. A local one would reach the visitor's own machine. */
 export function isPublicWebUrl(url: string): boolean {
   try {
@@ -155,6 +158,11 @@ export function createBridges({
   const refused = () => {
     notify()
     return resolve({ success: false, error: unsupported() })
+  }
+
+  const openWebDemo = () => {
+    openUrl(WEB_DEMO_URL)
+    return resolve({ success: true })
   }
 
   const statusChanged = events<[DemoProcessInfo]>()
@@ -358,11 +366,13 @@ export function createBridges({
       return resolve({ success: true })
     },
     openExternal: (url: string) => {
+      const serviceUrl = processInfo().url
+      if (serviceUrl && url.startsWith(serviceUrl)) return openWebDemo()
       if (!isPublicWebUrl(url)) return refused()
       openUrl(url)
       return resolve({ success: true })
     },
-    openHagicodeInApp: refused,
+    openHagicodeInApp: openWebDemo,
     recordInterfaceOpeningMethod: () => resolve(undefined),
     switchView: () => resolve({ success: true }),
     getCurrentView: () => resolve('system'),

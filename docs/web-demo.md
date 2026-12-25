@@ -4,7 +4,8 @@ The web demo runs the app's renderer in a browser, so people can try Hagicode De
 
 - The renderer is not modified. `src/web-demo/bridges.ts` stands in for the preload bridges with made-up data.
 - Starting and stopping the service, installing, switching and removing versions, the diagnostic and the settings are simulated. They are kept in `sessionStorage`; the reset button or closing the tab brings the seed back.
-- Actions that need the desktop app (opening HagiCode, log folders, a local address, onboarding) are refused with a message in the banner.
+- Opening HagiCode, in the app or in a browser, opens the web demo at `https://web-demo.hagicode.com` in a new tab. It is the web app with its own made-up data (`repos/web`, `web/docs/web-demo.md`); the two demos share no state.
+- Actions that need the desktop app (log folders, another local address, onboarding) are refused with a message in the banner.
 - The demo sends no app telemetry. It does send web analytics, see [Web analytics](#web-analytics). Cloudflare also adds its Web Analytics script to pages on the domain.
 - The subscription and TurboEngine license bridges are left out, so those pages show what a copy without a Microsoft Store license shows.
 
