@@ -182,6 +182,8 @@ webService:
     stopFailed: "Failed to stop web service"
     restartFailed: "Failed to restart web service"
     dependencyServiceUninitialized: 'The managed dependency service is not ready yet. Restart Desktop and try again.'
+    managerNotInitialized: 'The web service manager is not ready yet. Restart Desktop and try again.'
+    versionManagerNotInitialized: 'The version manager is not ready yet. Restart Desktop and try again.'
 versionManagement:
   tabs:
     newVersions: New Versions

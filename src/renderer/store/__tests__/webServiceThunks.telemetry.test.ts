@@ -281,3 +281,19 @@ describe('web service start telemetry', () => {
     })
   })
 })
+
+describe('web service start error text', () => {
+  it('translates the start errors that carry a fixed English sentence', async () => {
+    for (const [type, key] of [
+      ['manager-not-initialized', 'managerNotInitialized'],
+      ['version-manager-not-initialized', 'versionManagerNotInitialized'],
+    ]) {
+      installWindow({ startWebService: async () => failureResult(type) })
+      const store = createStore()
+
+      await store.dispatch(thunks.startWebService())
+
+      assert.equal(store.getState().webService.lastError, `pages:webService.errors.${key}`)
+    }
+  })
+})

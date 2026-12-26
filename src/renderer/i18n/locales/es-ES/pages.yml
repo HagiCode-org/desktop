@@ -182,6 +182,8 @@ webService:
     stopFailed: "Error al detener el servicio web"
     restartFailed: "Error al reiniciar el servicio web"
     dependencyServiceUninitialized: 'El servicio de dependencias administradas aún no está inicializado. Reinicia Desktop e inténtalo de nuevo.'
+    managerNotInitialized: 'El administrador del servicio web aún no está inicializado. Reinicia Desktop e inténtalo de nuevo.'
+    versionManagerNotInitialized: 'El administrador de versiones aún no está inicializado. Reinicia Desktop e inténtalo de nuevo.'
 versionManagement:
   tabs:
     newVersions: Nuevas versiones

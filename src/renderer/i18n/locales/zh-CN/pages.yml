@@ -182,6 +182,8 @@ webService:
     stopFailed: "Web 服务停止失败"
     restartFailed: "Web 服务重启失败"
     dependencyServiceUninitialized: '托管依赖服务尚未初始化。请重启 Desktop 后重试。'
+    managerNotInitialized: 'Web 服务管理器尚未初始化。请重启 Desktop 后重试。'
+    versionManagerNotInitialized: '版本管理器尚未初始化。请重启 Desktop 后重试。'
 versionManagement:
   tabs:
     newVersions: 新版本

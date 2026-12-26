@@ -182,6 +182,8 @@ webService:
     stopFailed: "Échec de l'arrêt du service web"
     restartFailed: "Échec du redémarrage du service web"
     dependencyServiceUninitialized: 'Le service des dépendances gérées n’est pas encore initialisé. Redémarrez Desktop et réessayez.'
+    managerNotInitialized: 'Le gestionnaire du service web n’est pas encore initialisé. Redémarrez Desktop et réessayez.'
+    versionManagerNotInitialized: 'Le gestionnaire de versions n’est pas encore initialisé. Redémarrez Desktop et réessayez.'
 versionManagement:
   tabs:
     newVersions: Nouvelles versions

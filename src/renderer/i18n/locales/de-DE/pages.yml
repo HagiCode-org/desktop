@@ -182,6 +182,8 @@ webService:
     stopFailed: "Webdienst konnte nicht gestoppt werden"
     restartFailed: "Webdienst konnte nicht neu gestartet werden"
     dependencyServiceUninitialized: 'Der Dienst für verwaltete Abhängigkeiten ist noch nicht initialisiert. Starten Sie Desktop neu und versuchen Sie es erneut.'
+    managerNotInitialized: 'Der Webdienst-Manager ist noch nicht initialisiert. Starten Sie Desktop neu und versuchen Sie es erneut.'
+    versionManagerNotInitialized: 'Die Versionsverwaltung ist noch nicht initialisiert. Starten Sie Desktop neu und versuchen Sie es erneut.'
 versionManagement:
   tabs:
     newVersions: Neue Versionen

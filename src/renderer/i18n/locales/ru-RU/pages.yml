@@ -182,6 +182,8 @@ webService:
     stopFailed: "Не удалось остановить веб-службу"
     restartFailed: "Не удалось перезапустить веб-службу"
     dependencyServiceUninitialized: 'Служба управляемых зависимостей ещё не инициализирована. Перезапустите Desktop и повторите попытку.'
+    managerNotInitialized: 'Менеджер веб-службы ещё не инициализирован. Перезапустите Desktop и повторите попытку.'
+    versionManagerNotInitialized: 'Менеджер версий ещё не инициализирован. Перезапустите Desktop и повторите попытку.'
 versionManagement:
   tabs:
     newVersions: Новые версии

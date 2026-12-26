@@ -182,6 +182,8 @@ webService:
     stopFailed: "Web サービスの停止に失敗しました"
     restartFailed: "Web サービスの再起動に失敗しました"
     dependencyServiceUninitialized: '管理対象の依存関係サービスはまだ初期化されていません。Desktop を再起動して、もう一度お試しください。'
+    managerNotInitialized: 'Web サービスマネージャーはまだ初期化されていません。Desktop を再起動して、もう一度お試しください。'
+    versionManagerNotInitialized: 'バージョンマネージャーはまだ初期化されていません。Desktop を再起動して、もう一度お試しください。'
 versionManagement:
   tabs:
     newVersions: 新しいバージョン

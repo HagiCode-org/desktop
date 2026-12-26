@@ -56,10 +56,17 @@ export interface StartWebServiceError {
   code?: 'dependencyServiceUninitialized' | 'dependencyRequirementsNotMet'
 }
 
+// Error types whose details are one fixed English sentence.
+const FIXED_START_ERROR_KEYS: Partial<Record<string, string>> = {
+  'manager-not-initialized': 'managerNotInitialized',
+  'version-manager-not-initialized': 'versionManagerNotInitialized',
+}
+
 /** The main process writes its own messages in English; translate the ones it names. */
 function toStartErrorDetail(error: StartWebServiceError, failure?: StartupFailurePayload): string {
-  if (error.code) {
-    return i18n.t(`pages:webService.errors.${error.code}`)
+  const key = error.code ?? FIXED_START_ERROR_KEYS[error.type]
+  if (key) {
+    return i18n.t(`pages:webService.errors.${key}`)
   }
 
   return failure?.summaryCode ? getStartupFailureSummary((key, params) => i18n.t(`components:${key}`, params) as string, failure) : error.details

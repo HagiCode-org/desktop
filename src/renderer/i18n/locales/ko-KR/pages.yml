@@ -182,6 +182,8 @@ webService:
     stopFailed: "웹 서비스 중지에 실패했습니다"
     restartFailed: "웹 서비스 재시작에 실패했습니다"
     dependencyServiceUninitialized: '관리형 종속성 서비스가 아직 초기화되지 않았습니다. Desktop을 다시 시작한 후 다시 시도하세요.'
+    managerNotInitialized: '웹 서비스 관리자가 아직 초기화되지 않았습니다. Desktop을 다시 시작한 후 다시 시도하세요.'
+    versionManagerNotInitialized: '버전 관리자가 아직 초기화되지 않았습니다. Desktop을 다시 시작한 후 다시 시도하세요.'
 versionManagement:
   tabs:
     newVersions: 새 버전
