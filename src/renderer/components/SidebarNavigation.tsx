@@ -16,8 +16,6 @@ import type { DistributionModeState } from '../../types/distribution-mode'
 import type { DesktopVersionInfoPayload } from '../../types/version-info'
 import { useSidebarLayout } from '../hooks/useSidebarLayout'
 import { isDesktopTheme } from '../lib/desktop-theme'
-import { resolveDesktopLanguageCode } from '../../shared/desktop-languages'
-import { buildRelatedSitesModel, type RelatedSitesModel } from '../lib/related-sites'
 import { cn } from '../lib/utils'
 
 type NavigationEmphasis = 'default' | 'sponsor' | 'turboengine'
@@ -67,8 +65,6 @@ const turboEngineNavigationItem: NavigationItem = {
 }
 
 const featuredNavigationItems: NavigationItem[] = [subscriptionNavigationItem, turboEngineNavigationItem]
-
-const SIDEBAR_SECTION_TITLE_CLASS = 'px-1 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground/90'
 
 interface SidebarNavigationProps {
   distributionState: DistributionModeState
@@ -131,7 +127,7 @@ function CollapsedTooltip({ label, enabled, children }: { label: string; enabled
 }
 
 export default function SidebarNavigation({ distributionState }: SidebarNavigationProps) {
-  const { t, i18n } = useTranslation('common')
+  const { t } = useTranslation('common')
   const { resolvedTheme } = useTheme()
   const dispatch = useDispatch()
   const currentView = useSelector((state: RootState) => state.view.currentView)
@@ -146,8 +142,6 @@ export default function SidebarNavigation({ distributionState }: SidebarNavigati
   // Settings is pinned to the footer, so the scrolling list only holds the other two groups.
   const workspaceItems = visibleNavigationItems.filter((item) => item.emphasis === 'default' && item.id !== settingsNavigationItem.id)
   const featuredItems = visibleNavigationItems.filter((item) => item.emphasis !== 'default')
-  const relatedSitesLocale = useMemo(() => resolveDesktopLanguageCode(i18n.resolvedLanguage ?? i18n.language), [i18n.language, i18n.resolvedLanguage])
-  const relatedSitesModel = useMemo(() => buildRelatedSitesModel(relatedSitesLocale), [relatedSitesLocale])
 
   const { collapsed, toggleCollapsed } = useSidebarLayout()
   const [versionInfo, setVersionInfo] = useState<DesktopVersionInfoPayload | null>(null)
@@ -237,33 +231,6 @@ export default function SidebarNavigation({ distributionState }: SidebarNavigati
     return currentView === viewId
   }
 
-  const renderRelatedSitesBlock = (model: RelatedSitesModel) => (
-    <div className="space-y-2" data-related-sites>
-      <p className={SIDEBAR_SECTION_TITLE_CLASS}>{model.title}</p>
-      <div className="space-y-1.5">
-        {model.entries.map((entry) => {
-          const accessibleLabel = entry.description ? `${entry.name} · ${entry.description}` : entry.name
-
-          return (
-            <button
-              key={entry.id}
-              type="button"
-              aria-label={accessibleLabel}
-              title={accessibleLabel}
-              onClick={() => void openExternalUrl(entry.href)}
-              className="group flex w-full items-center gap-2 rounded-xl border border-border/60 bg-background/80 px-3 py-2 text-left shadow-sm transition-colors hover:border-primary/40 hover:bg-accent/50 focus-visible:border-primary/40 focus-visible:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-xs font-medium text-foreground">{entry.name}</span>
-                {entry.description ? <span className="block truncate text-[11px] text-muted-foreground">{entry.description}</span> : null}
-              </span>
-              <ExternalLink aria-hidden className="h-3 w-3 shrink-0 text-muted-foreground" />
-            </button>
-          )
-        })}
-      </div>
-    </div>
-  )
   const OfficialWebsiteIcon = officialWebsiteItem.icon
   const collapseLabel = collapsed ? t('sidebar.expand') : t('sidebar.collapse')
   const navRowClass = cn(NAV_ROW_CLASS, collapsed ? 'pr-[15px]' : 'pr-2')
@@ -330,7 +297,7 @@ export default function SidebarNavigation({ distributionState }: SidebarNavigati
           The whole list scrolls as one region between the pinned header and footer, so no row can end up
           hidden behind the footer on a short window. The inset lives inside the viewport so focus rings
           are not clipped, and the viewport's inner table wrapper is made a block so wide content
-          (official card, related-site cards) is laid out against the sidebar width instead of widening past it.
+          (the official card) is laid out against the sidebar width instead of widening past it.
         */}
         <nav className="min-h-0 flex-1">
           <ScrollArea className="h-full [&_[data-slot=scroll-area-scrollbar]]:w-1.5! [&_[data-slot=scroll-area-scrollbar]]:p-0.5! [&_[data-slot=scroll-area-thumb]]:bg-border/65! [&_[data-slot=scroll-area-viewport]>div]:block!" type="auto">
@@ -346,42 +313,38 @@ export default function SidebarNavigation({ distributionState }: SidebarNavigati
 
               <div role="separator" className="mx-2 my-1.5 border-t border-border/70" />
 
-              <div className="space-y-2">
-                <CollapsedTooltip label={t(officialWebsiteItem.labelKey)} enabled={collapsed}>
-                  <motion.button
-                    type="button"
-                    onClick={() => void handleNavClick(officialWebsiteItem)}
-                    aria-label={collapsed ? t(officialWebsiteItem.labelKey) : undefined}
-                    whileTap={{ scale: 0.98 }}
-                    className={
-                      collapsed
-                        ? cn(navRowClass, 'text-muted-foreground hover:bg-muted/60 hover:text-foreground focus-visible:ring-primary/35')
-                        : 'group relative w-full overflow-hidden rounded-xl border border-border/70 bg-card px-3 py-2.5 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35'
-                    }
-                  >
-                    <div className={collapsed ? 'flex items-center' : 'flex items-start gap-3'}>
-                      <div
-                        className={
-                          collapsed ? 'flex shrink-0 items-center justify-center' : 'mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background/80'
-                        }
-                      >
-                        <OfficialWebsiteIcon className={collapsed ? 'h-[18px] w-[18px]' : 'h-5 w-5 text-foreground'} />
-                      </div>
-
-                      {!collapsed ? (
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-start gap-2">
-                            <p className="min-w-0 break-words text-sm font-semibold leading-5 text-foreground">{t(officialWebsiteItem.labelKey)}</p>
-                            <ExternalLink className="mt-[3px] h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-70 group-hover:opacity-100" />
-                          </div>
-                        </div>
-                      ) : null}
+              <CollapsedTooltip label={t(officialWebsiteItem.labelKey)} enabled={collapsed}>
+                <motion.button
+                  type="button"
+                  onClick={() => void handleNavClick(officialWebsiteItem)}
+                  aria-label={collapsed ? t(officialWebsiteItem.labelKey) : undefined}
+                  whileTap={{ scale: 0.98 }}
+                  className={
+                    collapsed
+                      ? cn(navRowClass, 'text-muted-foreground hover:bg-muted/60 hover:text-foreground focus-visible:ring-primary/35')
+                      : 'group relative w-full overflow-hidden rounded-xl border border-border/70 bg-card px-3 py-2.5 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35'
+                  }
+                >
+                  <div className={collapsed ? 'flex items-center' : 'flex items-start gap-3'}>
+                    <div
+                      className={
+                        collapsed ? 'flex shrink-0 items-center justify-center' : 'mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background/80'
+                      }
+                    >
+                      <OfficialWebsiteIcon className={collapsed ? 'h-[18px] w-[18px]' : 'h-5 w-5 text-foreground'} />
                     </div>
-                  </motion.button>
-                </CollapsedTooltip>
 
-                {!collapsed && relatedSitesModel ? <div className="pl-3 pr-2">{renderRelatedSitesBlock(relatedSitesModel)}</div> : null}
-              </div>
+                    {!collapsed ? (
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start gap-2">
+                          <p className="min-w-0 break-words text-sm font-semibold leading-5 text-foreground">{t(officialWebsiteItem.labelKey)}</p>
+                          <ExternalLink className="mt-[3px] h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-70 group-hover:opacity-100" />
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                </motion.button>
+              </CollapsedTooltip>
             </div>
           </ScrollArea>
         </nav>

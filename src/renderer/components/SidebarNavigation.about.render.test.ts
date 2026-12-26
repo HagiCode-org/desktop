@@ -5,7 +5,7 @@ import { describe, it } from 'node:test'
 
 const sidebarPath = path.resolve(process.cwd(), 'src/renderer/components/SidebarNavigation.tsx')
 
-describe('sidebar related sites under the official website entry', () => {
+describe('sidebar official website entry', () => {
   it('no longer wires the removed about feed into the sidebar', async () => {
     const source = await fs.readFile(sidebarPath, 'utf8')
 
@@ -30,26 +30,12 @@ describe('sidebar related sites under the official website entry', () => {
     assert.doesNotMatch(source, /github-project/)
   })
 
-  it('renders related sites from the core helper directly below the official website entry', async () => {
+  it('keeps the official website entry without an ecosystem sites list', async () => {
     const source = await fs.readFile(sidebarPath, 'utf8')
 
-    assert.match(source, /import \{ buildRelatedSitesModel, type RelatedSitesModel \} from '\.\.\/lib\/related-sites'/)
-    assert.match(source, /const relatedSitesModel = useMemo\(\(\) => buildRelatedSitesModel\(relatedSitesLocale\), \[relatedSitesLocale\]\)/)
-    assert.match(source, /data-related-sites/)
+    assert.match(source, /handleNavClick\(officialWebsiteItem\)/)
+    assert.doesNotMatch(source, /related-sites|RelatedSites|hagilight-core/)
     assert.doesNotMatch(source, /community/)
-
-    const officialEntryIndex = source.indexOf('handleNavClick(officialWebsiteItem)')
-    const relatedSitesIndex = source.indexOf('renderRelatedSitesBlock(relatedSitesModel)')
-    assert.ok(officialEntryIndex > -1, 'official website entry is rendered')
-    assert.ok(relatedSitesIndex > officialEntryIndex, 'related sites are rendered after the official website entry')
-    assert.match(source, /\{!collapsed && relatedSitesModel \? <div/)
-  })
-
-  it('opens related sites through the existing external-link path without a hard-coded list', async () => {
-    const source = await fs.readFile(sidebarPath, 'utf8')
-
-    assert.match(source, /onClick=\{\(\) => void openExternalUrl\(entry\.href\)\}/)
-    assert.match(source, /<button\s+key=\{entry\.id\}\s+type="button"\s+aria-label=\{accessibleLabel\}/)
     assert.doesNotMatch(source, /tasks\.hagicode\.com|cost\.hagicode\.com|status\.hagicode\.com|builder\.hagicode\.com|HagiTask/)
   })
 })
