@@ -5,10 +5,11 @@
 import { openConsentPreferences } from '@hagicode/hagilight-core/consent'
 import { resolveConsentCopy } from '@hagicode/hagilight-core/consent-copy'
 import { mountDemoBar, type DemoBarItem } from '@hagicode/ui/demo-bar'
+import '@hagicode/ui/demo-tour.css'
 import iconUrl from './favicon.png'
 import { HOMEPAGE_TOUR_STORAGE_KEY } from '../renderer/lib/homepageInteractiveTour'
 import { normalizeDesktopLanguageCode, type DesktopLanguageCode } from '../shared/desktop-languages.js'
-import { addressForPlatform, browserLanguage, browserPlatform, createBridges, isConsoleShortcut, nextDemoPlatform, platformFromSearch, STORAGE_KEY } from './bridges.js'
+import { addressForPlatform, browserLanguage, browserPlatform, createBridges, isConsoleShortcut, nextDemoPlatform, platformFromSearch, scenariosFromSearch, STORAGE_KEY } from './bridges.js'
 import { DEMO_PLATFORM_NAMES, type DemoPlatform } from './data.js'
 import { STRINGS } from './strings.js'
 import { createTours, TOUR_STRINGS } from './tours.js'
@@ -27,16 +28,13 @@ let language: DesktopLanguageCode
 // `?platform=windows` shows the Windows view from any browser (see `docs/web-demo.md`, Scenarios).
 const platform: DemoPlatform = platformFromSearch(window.location.search) ?? browserPlatform(navigator.userAgent)
 
-function barProps() {
-  const text = STRINGS[language]
-  const items: DemoBarItem[] = [
-    // Read by the shared click tracking (`download_click` in Google Analytics, `cta_click` in PostHog).
-    { label: text.download, href: downloadUrl(language), primary: true, attributes: { 'data-ga-category': 'download', 'data-ga-label': 'web_demo_download', 'data-ga-location': 'web_demo_banner' } },
-    { label: TOUR_STRINGS[language].heading, onClick: () => tours.open() },
+const scenarios = scenariosFromSearch(window.location.search)
+
+/** The demo-only buttons of the retained scenarios (`?scenarios=1`). */
+function scenarioItems(text: (typeof STRINGS)[DesktopLanguageCode]): DemoBarItem[] {
+  return [
     // Demo only: the app cannot leave a version installed but not active. Read at click time, after `bridges` exists.
     { label: text.clearActive, onClick: () => void bridges.clearActiveVersion() },
-    // Demo only: the app has no control for uninstalling the version it runs, so this asks its uninstall anyway. The app refuses.
-    { label: text.uninstallActiveButton, onClick: () => void bridges.uninstallActiveVersion() },
     // Demo only: starts a background update check, which the update card shows as Checking for a moment.
     { label: text.checkUpdates, onClick: () => void bridges.checkForUpdates() },
     // Demo only: the next page load shows the startup error shell, so the page reloads now.
@@ -54,6 +52,16 @@ function barProps() {
         window.location.href = addressForPlatform(window.location.href, nextDemoPlatform(platform))
       },
     },
+  ]
+}
+
+function barProps() {
+  const text = STRINGS[language]
+  const items: DemoBarItem[] = [
+    // Read by the shared click tracking (`download_click` in Google Analytics, `cta_click` in PostHog).
+    { label: text.download, href: downloadUrl(language), primary: true, attributes: { 'data-ga-category': 'download', 'data-ga-label': 'web_demo_download', 'data-ga-location': 'web_demo_banner' } },
+    { label: TOUR_STRINGS[language].heading, onClick: () => tours.open() },
+    ...(scenarios ? scenarioItems(text) : []),
     {
       label: text.reset,
       onClick: () => {
@@ -86,6 +94,7 @@ const bridges = createBridges({
   platform,
   version: __WEB_DEMO_VERSION__,
   language,
+  mainPath: !scenarios,
   // Says in the bar that an action needs the desktop app.
   onNotice: (message) => bar.flash(message),
   onLanguage: (next) => {
@@ -104,6 +113,13 @@ window.addEventListener('keydown', (event) => {
   bridges.toggleConsole()
 })
 document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'icon', href: iconUrl }))
+
+// One way in on the main path: here the card's "open in browser" button does what "open Hagicode" does, so it is hidden.
+if (!scenarios) {
+  const oneOpenButton = document.createElement('style')
+  oneOpenButton.textContent = '[data-tour="service-open"] { grid-template-columns: minmax(0, 1fr) } [data-tour="service-open-app"] ~ * { display: none }'
+  document.head.appendChild(oneOpenButton)
+}
 
 // The in-app web view is an Electron `<webview>`, which a browser does not run. Each one that appears gets the app's
 // events and reload (`web-view.ts`), and shows a placeholder once loaded, since the service's page is not in the demo.

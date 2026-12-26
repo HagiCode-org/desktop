@@ -74,6 +74,14 @@ export function addressForPlatform(href: string, platform: data.DemoPlatform): s
  */
 export const TOUR_STATE = JSON.stringify({ toolchainFound: true })
 
+/**
+ * `?scenarios=1` shows the retained scenarios: the demo-only buttons, the dependency alert that blocks the first Start,
+ * the region prompt and the in-app web view. Without it the demo keeps to one path: start the service, then open Hagicode in a new tab.
+ */
+export function scenariosFromSearch(search: string): boolean {
+  return new URLSearchParams(search).get('scenarios') === '1'
+}
+
 /** The shape of `get-web-service-status`; `src/preload/` is not type-checked, so it is not imported from there. */
 export interface DemoProcessInfo {
   status: 'running' | 'stopped'
@@ -147,6 +155,8 @@ interface DemoState {
   startupError: boolean
   /** The vanishing version (`data.VANISHING_VERSION`) has gone once, so the list dropped it. */
   vanished: boolean
+  /** When the visitor closed the rating prompt. */
+  ratingDismissedAt: string | null
   host: string
   port: number
   region: ServiceRegionState
@@ -200,6 +210,8 @@ export interface DemoOptions {
   onNotice?: (message: string) => void
   onLanguage?: (language: DesktopLanguageCode) => void
   openUrl?: (url: string) => void
+  /** Seeds the demo so that nothing stands between the visitor and a running service (see `scenariosFromSearch`). */
+  mainPath?: boolean
 }
 
 /** The first of the browser's languages that the app supports, else the app's default. */
@@ -257,6 +269,7 @@ export function createBridges({
   onNotice = () => {},
   onLanguage = () => {},
   openUrl = () => {},
+  mainPath = false,
 }: DemoOptions = {}) {
   const seed = (): DemoState => ({
     installed: [...data.INITIAL_INSTALLED],
@@ -272,10 +285,11 @@ export function createBridges({
     logsWritten: false,
     startupError: false,
     vanished: false,
+    ratingDismissedAt: null,
     host: DEFAULT_WEB_SERVICE_HOST,
     port: DEFAULT_WEB_SERVICE_PORT,
-    // Not explicit: the dashboard asks for the region once per launch, as it does on a fresh install.
-    region: { region: language.startsWith('zh') ? 'CN' : 'INTERNATIONAL', isExplicit: false },
+    // Not explicit: the dashboard asks for the region once per launch, as it does on a fresh install. Off the main path.
+    region: { region: language.startsWith('zh') ? 'CN' : 'INTERNATIONAL', isExplicit: mainPath },
     mirrorEnabled: false,
     autoUpdate: { enabled: true, retainedArchiveCount: 2 },
     runtimeDataPreset: 'userData-runtime-data',
@@ -284,7 +298,7 @@ export function createBridges({
     diagnostic: null,
     diagnosticRuns: 0,
     dependencyVisits: 0,
-    toolchainFound: false,
+    toolchainFound: mainPath,
     mirrorSaveFailures: 0,
     onboardingPending: false,
     subscription: { snapshot: null, refreshes: 0, purchases: 0 },
@@ -446,6 +460,9 @@ export function createBridges({
     save()
   }
 
+  /** Installed ten days before the visit, so the rating prompt is due until the visitor closes it. */
+  const ratingPromptState = () => ({ installDate: data.daysAgo(10), ...(state.ratingDismissedAt ? { dismissedAt: state.ratingDismissedAt } : {}) })
+
   const processInfo = (): DemoProcessInfo => ({
     status: state.running ? 'running' : 'stopped',
     phase: state.running ? 'running' : 'idle',
@@ -476,7 +493,8 @@ export function createBridges({
         await delay(350)
       }
       phaseChanged.emit({ phase: 'error', message: scenario.details, timestamp: Date.now() })
-      return { success: false as const, error: { type: scenario.type, details: scenario.details } }
+      const { type, details, code } = scenario
+      return { success: false as const, error: { type, details, ...(code ? { code } : {}) } }
     }
     state.logsWritten = true
     save()
@@ -891,13 +909,12 @@ export function createBridges({
   /**
    * The desktop logs always exist. The web app's logs folder is the managed server logs folder, whichever version is
    * active (`logDirectoryHandlers.ts`), so it is missing only until the first start writes it. An unavailable target
-   * has its reason, as the app reports it. The app never reports `no_active_version` for a log target, so the demo
-   * does not either.
+   * has its reason, as the app reports it: with no log and no active version, that is `no_active_version`.
    */
   const logTargets = (): LogDirectoryTargetStatus[] => {
     const webApp: LogDirectoryTargetStatus = state.logsWritten
       ? { target: 'web-app', available: true, exists: true, path: data.demoPaths.serverLogs }
-      : { target: 'web-app', available: false, exists: false, path: data.demoPaths.serverLogs, reason: 'logs_not_found' }
+      : { target: 'web-app', available: false, exists: false, path: data.demoPaths.serverLogs, reason: state.active ? 'logs_not_found' : 'no_active_version' }
     return [{ target: 'desktop', available: true, exists: true, path: data.demoPaths.desktopLogs }, webApp]
   }
   const logDirectory: LogDirectoryBridge = {
@@ -914,7 +931,7 @@ export function createBridges({
   /**
    * Opens a version's logs folder, with the result the app gets for it (`data.VERSION_LOG_RESULTS`). A version that is
    * not installed has no folder. The demo cannot open a folder, so a success says so in the banner, and the app shows
-   * its own toast. The app never returns `no_active_version` here, so the demo does not either.
+   * its own toast. The app never returns `no_active_version` for a version's logs, so the demo does not either.
    */
   const openVersionLogs = (versionId: string): Promise<{ success: boolean; error?: string }> => {
     const version = findVersion(versionId)
@@ -1049,9 +1066,12 @@ export function createBridges({
     getVersionInfo: () => resolve({ desktopVersion, windowsStoreVersion: null, buildBranch: 'main', buildCommit: 'web-demo' }),
     getDistributionMode: () => resolve('normal' as const),
     getDistributionModeState: () => resolve(createDefaultDistributionModeState()),
-    // Ten days after the install, so the rating prompt is due (the app shows it a week after the install).
-    getMsstoreRatingPromptState: () => resolve({ installDate: data.daysAgo(10) }),
-    dismissMsstoreRatingPrompt: () => resolve({ installDate: data.daysAgo(10), dismissedAt: data.daysAgo(0) }),
+    getMsstoreRatingPromptState: () => resolve(ratingPromptState()),
+    dismissMsstoreRatingPrompt: () => {
+      state.ratingDismissedAt = new Date().toISOString()
+      save()
+      return resolve(ratingPromptState())
+    },
     getPlatform: () => resolve(NODE_PLATFORMS[platform]),
     showWindow: () => resolve(undefined),
     hideWindow: () => resolve(undefined),
@@ -1067,11 +1087,12 @@ export function createBridges({
       openUrl(url)
       return resolve({ success: true })
     },
-    // Opening the running service in the app shows the in-app web view (the page is a placeholder, see `web-view.ts`).
-    // Any other address, or none, opens the web demo in a new tab.
+    // On the main path, opening Hagicode opens the web demo in a new tab. With the retained scenarios, the running
+    // service shows the in-app web view (the page is a placeholder, see `web-view.ts`); other addresses, or none, open
+    // the tab. `openUrl` must run before any await, so the browser still counts the visitor's click.
     openHagicodeInApp: (url?: string) => {
       const serviceUrl = processInfo().url
-      if (serviceUrl && url?.startsWith(serviceUrl)) {
+      if (!mainPath && serviceUrl && url?.startsWith(serviceUrl)) {
         viewChanged.emit('web')
         return resolve({ success: true })
       }
@@ -1154,11 +1175,8 @@ export function createBridges({
     versionUninstall: (id: string) => {
       const version = findVersion(id)
       if (!version || !state.installed.includes(version)) return resolve(false)
-      if (version === state.active) {
-        // The app's own toast says it failed; the banner says why.
-        onNotice(text().uninstallActive)
-        return resolve(false)
-      }
+      // The page refuses the active version itself; the main process would refuse it too.
+      if (version === state.active) return resolve(false)
       const tries = state.uninstallAttempts[version] ?? 0
       state.uninstallAttempts[version] = tries + 1
       if (tries < (data.UNINSTALL_FAILURES[version] ?? 0)) {
@@ -1220,7 +1238,7 @@ export function createBridges({
         return activateSource(source)
       },
       validateConfig: () => resolve({ valid: true, isValid: true }),
-      // The app's folder scan. The source tab does not call it in the app, so only its own tests reach it.
+      // The source tab's folder scan button.
       scanFolder: (folder: string) =>
         resolve(
           folder === data.LOCAL_FOLDER_PATH
@@ -1374,19 +1392,12 @@ export function createBridges({
     onNotificationShown: notificationShown.on,
   }
 
-  /**
-   * Demo only: asks the app's own uninstall for the version the service runs. The app has no control for it, and its
-   * uninstall refuses it, so the banner says why. Read at click time, like `clearActiveVersion`.
-   */
-  const uninstallActiveVersion = () => (state.active ? electronAPI.versionUninstall(data.versionId(state.active, platform)) : resolve(false))
-
   return {
     electronAPI,
     hagiNode: electronAPI.hagiNode,
     hagihub,
     toggleConsole,
     clearActiveVersion,
-    uninstallActiveVersion,
     checkForUpdates,
     showStartupError,
     /** The web view's first load on the running port (see `web-view.ts`). */

@@ -14,8 +14,6 @@ export interface DemoStrings {
   openFolder: string
   /** A version that is installed but cannot be switched to for a reason the app does not name. */
   switchRefused: string
-  /** Uninstalling the version the service runs. */
-  uninstallActive: string
   /** Uninstalling a version whose files another program holds. */
   uninstallLocked: string
   /** The titles of the two legal documents the first-run wizard lists. */
@@ -35,8 +33,6 @@ export interface DemoStrings {
   clearActiveDone: string
   /** The banner notice when the service runs, so the active version is kept. */
   clearActiveNeedsStop: string
-  /** Demo only: the banner button that asks the app to uninstall the version it runs, which the app refuses. */
-  uninstallActiveButton: string
   /** Demo only: the banner button that reloads the page as the next platform. `{platform}` is that platform's name. */
   showPlatform: string
   /** Demo only: the banner button that starts a background update check, which the card shows as Checking. */
@@ -68,7 +64,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     unsupported: '网页演示版无法执行此操作，请在桌面应用中使用。',
     openFolder: '网页演示版无法打开这台电脑上的文件夹（日志或版本目录），请在桌面应用中打开。',
     switchRefused: '网页演示版无法切换到此版本，它的运行时与演示环境不兼容。',
-    uninstallActive: '活动版本不能卸载，请先切换到其他版本。',
     uninstallLocked: '此版本的文件正被其他程序占用，请关闭占用的程序后重试。',
     eulaTitle: '最终用户许可协议',
     privacyTitle: '隐私政策',
@@ -77,7 +72,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActive: '清除活动版本（仅演示）',
     clearActiveDone: '已清除活动版本，已安装的版本仍保留。此操作只在网页演示版中可用。',
     clearActiveNeedsStop: '请先停止 Hagicode 服务，再清除活动版本。',
-    uninstallActiveButton: '卸载活动版本（仅演示）',
     showPlatform: '以 {platform} 显示（仅演示）',
     checkUpdates: '检查更新（仅演示）',
     checkUpdatesOff: '后台更新已关闭，请先在设置中开启后再检查更新。',
@@ -100,7 +94,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     unsupported: '網頁示範版無法執行此操作，請在桌面應用程式中使用。',
     openFolder: '網頁示範版無法開啟這台電腦上的資料夾（日誌或版本目錄），請在桌面應用程式中開啟。',
     switchRefused: '網頁示範版無法切換到此版本，它的執行環境與示範環境不相容。',
-    uninstallActive: '目前活動版本不能解除安裝，請先切換到其他版本。',
     uninstallLocked: '此版本的檔案正被其他程式占用，請關閉占用的程式後再試。',
     eulaTitle: '最終使用者授權合約',
     privacyTitle: '隱私權政策',
@@ -109,7 +102,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActive: '清除活動版本（僅示範）',
     clearActiveDone: '已清除活動版本，已安裝的版本仍保留。此操作只在網頁示範版中可用。',
     clearActiveNeedsStop: '請先停止 Hagicode 服務，再清除活動版本。',
-    uninstallActiveButton: '解除安裝活動版本（僅示範）',
     showPlatform: '以 {platform} 顯示（僅示範）',
     checkUpdates: '檢查更新（僅示範）',
     checkUpdatesOff: '後台更新已關閉，請先在設定中開啟後再檢查更新。',
@@ -132,7 +124,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     unsupported: 'The web demo cannot do this. Use the desktop app.',
     openFolder: 'The web demo cannot open folders on this computer, such as logs or version folders. Use the desktop app.',
     switchRefused: 'The web demo cannot switch to this version: its runtime does not match the demo environment.',
-    uninstallActive: 'The active version cannot be uninstalled. Switch to another version first.',
     uninstallLocked: 'The files of this version are in use by another program. Close it and try again.',
     eulaTitle: 'End User License Agreement',
     privacyTitle: 'Privacy Policy',
@@ -141,7 +132,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActive: 'Clear active version (demo only)',
     clearActiveDone: 'The active version is cleared. Installed versions stay. Only the web demo can do this.',
     clearActiveNeedsStop: 'Stop the web service before clearing the active version.',
-    uninstallActiveButton: 'Uninstall active version (demo only)',
     showPlatform: 'Show as {platform} (demo only)',
     checkUpdates: 'Check for updates (demo only)',
     checkUpdatesOff: 'Background updates are off. Turn them on in Settings to check for updates.',
@@ -164,7 +154,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     unsupported: 'この操作は Web デモ版では実行できません。デスクトップアプリをご利用ください。',
     openFolder: 'Web デモ版では、このコンピューター上のフォルダー（ログやバージョンのフォルダー）を開けません。デスクトップアプリをご利用ください。',
     switchRefused: 'この版は実行環境がデモ環境と合わないため、Web デモ版では切り替えられません。',
-    uninstallActive: 'アクティブなバージョンはアンインストールできません。先に別のバージョンに切り替えてください。',
     uninstallLocked: 'このバージョンのファイルは別のプログラムが使用中です。そのプログラムを閉じてから再試行してください。',
     eulaTitle: 'エンドユーザー使用許諾契約',
     privacyTitle: 'プライバシーポリシー',
@@ -173,7 +162,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActive: 'アクティブなバージョンを解除（デモのみ）',
     clearActiveDone: 'アクティブなバージョンを解除しました。インストール済みのバージョンは残ります。この操作は Web デモ版でのみ行えます。',
     clearActiveNeedsStop: 'アクティブなバージョンを解除する前に、Webサービスを停止してください。',
-    uninstallActiveButton: 'アクティブなバージョンをアンインストール（デモのみ）',
     showPlatform: '{platform} として表示（デモのみ）',
     checkUpdates: 'アップデートを確認（デモのみ）',
     checkUpdatesOff: 'バックグラウンドアップデートがオフです。確認するには設定でオンにしてください。',
@@ -196,7 +184,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     unsupported: '웹 데모에서는 이 작업을 할 수 없습니다. 데스크톱 앱을 사용하세요.',
     openFolder: '웹 데모에서는 이 컴퓨터의 폴더(로그 또는 버전 폴더)를 열 수 없습니다. 데스크톱 앱을 사용하세요.',
     switchRefused: '이 버전은 런타임이 데모 환경과 맞지 않아 웹 데모에서 전환할 수 없습니다.',
-    uninstallActive: '활성 버전은 제거할 수 없습니다. 먼저 다른 버전으로 전환하세요.',
     uninstallLocked: '이 버전의 파일을 다른 프로그램이 사용 중입니다. 해당 프로그램을 닫고 다시 시도하세요.',
     eulaTitle: '최종 사용자 라이선스 계약',
     privacyTitle: '개인정보 처리방침',
@@ -205,7 +192,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActive: '활성 버전 해제(데모 전용)',
     clearActiveDone: '활성 버전을 해제했습니다. 설치된 버전은 그대로 남습니다. 이 작업은 웹 데모에서만 가능합니다.',
     clearActiveNeedsStop: '활성 버전을 해제하기 전에 웹 서비스를 중지하세요.',
-    uninstallActiveButton: '활성 버전 제거(데모 전용)',
     showPlatform: '{platform}으로 보기(데모 전용)',
     checkUpdates: '업데이트 확인 (데모 전용)',
     checkUpdatesOff: '배경 업데이트가 꺼져 있습니다. 업데이트를 확인하려면 설정에서 켜세요.',
@@ -228,7 +214,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     unsupported: 'Das ist in der Web-Demo nicht möglich. Bitte verwenden Sie die Desktop-App.',
     openFolder: 'Die Web-Demo kann keine Ordner auf diesem Computer öffnen, etwa Log- oder Versionsordner. Bitte verwenden Sie die Desktop-App.',
     switchRefused: 'Die Web-Demo kann auf diese Version nicht umschalten: Ihre Laufzeit passt nicht zur Demo-Umgebung.',
-    uninstallActive: 'Die aktive Version kann nicht deinstalliert werden. Wechseln Sie zuerst zu einer anderen Version.',
     uninstallLocked: 'Die Dateien dieser Version werden von einem anderen Programm verwendet. Schließen Sie es und versuchen Sie es erneut.',
     eulaTitle: 'Endbenutzer-Lizenzvereinbarung',
     privacyTitle: 'Datenschutzerklärung',
@@ -237,7 +222,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActive: 'Aktive Version aufheben (nur Demo)',
     clearActiveDone: 'Die aktive Version wurde aufgehoben. Installierte Versionen bleiben erhalten. Nur die Web-Demo kann das.',
     clearActiveNeedsStop: 'Beenden Sie den Webdienst, bevor Sie die aktive Version aufheben.',
-    uninstallActiveButton: 'Aktive Version deinstallieren (nur Demo)',
     showPlatform: 'Als {platform} anzeigen (nur Demo)',
     checkUpdates: 'Auf Updates prüfen (nur Demo)',
     checkUpdatesOff: 'Hintergrundaktualisierungen sind ausgeschaltet. Schalten Sie sie in den Einstellungen ein, um nach Updates zu suchen.',
@@ -260,7 +244,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     unsupported: 'La démo web ne permet pas cette action. Utilisez l’application de bureau.',
     openFolder: 'La démo web ne peut pas ouvrir de dossiers sur cet ordinateur, comme les journaux ou les dossiers de version. Utilisez l’application de bureau.',
     switchRefused: 'La démo web ne peut pas basculer sur cette version : son environnement d’exécution ne correspond pas à celui de la démo.',
-    uninstallActive: 'La version active ne peut pas être désinstallée. Passez d’abord à une autre version.',
     uninstallLocked: 'Les fichiers de cette version sont utilisés par un autre programme. Fermez-le et réessayez.',
     eulaTitle: 'Contrat de licence utilisateur final',
     privacyTitle: 'Politique de confidentialité',
@@ -269,7 +252,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActive: 'Retirer la version active (démo uniquement)',
     clearActiveDone: 'La version active a été retirée. Les versions installées restent disponibles. Seule la démo web peut faire cela.',
     clearActiveNeedsStop: 'Arrêtez le service web avant de retirer la version active.',
-    uninstallActiveButton: 'Désinstaller la version active (démo uniquement)',
     showPlatform: 'Afficher comme {platform} (démo uniquement)',
     checkUpdates: 'Rechercher des mises à jour (démo uniquement)',
     checkUpdatesOff: 'Les mises à jour en arrière-plan sont désactivées. Activez-les dans les paramètres pour rechercher des mises à jour.',
@@ -292,7 +274,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     unsupported: 'La demo web no puede hacer esto. Usa la aplicación de escritorio.',
     openFolder: 'La demo web no puede abrir carpetas de este equipo, como las de registros o versiones. Usa la aplicación de escritorio.',
     switchRefused: 'La demo web no puede cambiar a esta versión: su entorno de ejecución no coincide con el de la demo.',
-    uninstallActive: 'No se puede desinstalar la versión activa. Cambia primero a otra versión.',
     uninstallLocked: 'Otro programa está usando los archivos de esta versión. Ciérralo e inténtalo de nuevo.',
     eulaTitle: 'Contrato de licencia de usuario final',
     privacyTitle: 'Política de privacidad',
@@ -301,7 +282,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActive: 'Quitar la versión activa (solo demo)',
     clearActiveDone: 'Se ha quitado la versión activa. Las versiones instaladas se conservan. Solo la demo web puede hacer esto.',
     clearActiveNeedsStop: 'Detén el servicio web antes de quitar la versión activa.',
-    uninstallActiveButton: 'Desinstalar la versión activa (solo demo)',
     showPlatform: 'Mostrar como {platform} (solo demo)',
     checkUpdates: 'Buscar actualizaciones (solo demo)',
     checkUpdatesOff: 'Las actualizaciones de fondo están desactivadas. Actívalas en Configuración para buscar actualizaciones.',
@@ -324,7 +304,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     unsupported: 'A demonstração web não faz isso. Use o aplicativo para desktop.',
     openFolder: 'A demonstração web não pode abrir pastas deste computador, como as de registros ou versões. Use o aplicativo para desktop.',
     switchRefused: 'A demonstração web não pode mudar para esta versão: o ambiente de execução dela não corresponde ao da demonstração.',
-    uninstallActive: 'Não é possível desinstalar a versão ativa. Troque primeiro para outra versão.',
     uninstallLocked: 'Os arquivos desta versão estão em uso por outro programa. Feche-o e tente novamente.',
     eulaTitle: 'Contrato de Licença de Usuário Final',
     privacyTitle: 'Política de Privacidade',
@@ -333,7 +312,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActive: 'Remover a versão ativa (só demo)',
     clearActiveDone: 'A versão ativa foi removida. As versões instaladas continuam disponíveis. Só a demo web pode fazer isso.',
     clearActiveNeedsStop: 'Pare o serviço web antes de remover a versão ativa.',
-    uninstallActiveButton: 'Desinstalar a versão ativa (só demo)',
     showPlatform: 'Mostrar como {platform} (só demo)',
     checkUpdates: 'Verificar atualizações (somente demo)',
     checkUpdatesOff: 'As atualizações em segundo plano estão desativadas. Ative-as em Configurações para verificar atualizações.',
@@ -356,7 +334,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     unsupported: 'В веб-демо это недоступно. Воспользуйтесь настольным приложением.',
     openFolder: 'Веб-демо не может открывать папки на этом компьютере, например папки журналов или версий. Воспользуйтесь настольным приложением.',
     switchRefused: 'Веб-демо не может переключиться на эту версию: её среда выполнения не совпадает со средой демо.',
-    uninstallActive: 'Активную версию нельзя удалить. Сначала переключитесь на другую версию.',
     uninstallLocked: 'Файлы этой версии заняты другой программой. Закройте её и повторите попытку.',
     eulaTitle: 'Лицензионное соглашение с конечным пользователем',
     privacyTitle: 'Политика конфиденциальности',
@@ -365,7 +342,6 @@ export const STRINGS: Record<DesktopLanguageCode, DemoStrings> = {
     clearActive: 'Снять активную версию (только демо)',
     clearActiveDone: 'Активная версия снята. Установленные версии сохранены. Так может действовать только веб-демо.',
     clearActiveNeedsStop: 'Остановите веб-сервис, прежде чем снимать активную версию.',
-    uninstallActiveButton: 'Удалить активную версию (только демо)',
     showPlatform: 'Показать как {platform} (только демо)',
     checkUpdates: 'Проверить обновления (только демо)',
     checkUpdatesOff: 'Фоновые обновления выключены. Включите их в настройках, чтобы проверять обновления.',

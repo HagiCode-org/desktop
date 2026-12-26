@@ -2,7 +2,6 @@
  * The web demo's guided tours, run by `@hagicode/ui/demo-tour`. A step names an element of the app by its `data-tour`
  * attribute; the texts stay here, out of the app's locale files. A tour's id is part of published links.
  */
-import '@hagicode/ui/demo-tour.css'
 import { createDemoTours, type DemoTour, type DemoTourCatalog, type DemoTourLabels, type DemoTours } from '@hagicode/ui/demo-tour'
 import { Play, Server } from 'lucide-react'
 import type { DesktopLanguageCode } from '../shared/desktop-languages.js'
@@ -43,10 +42,10 @@ export const TOUR_STRINGS: Readonly<Record<DesktopLanguageCode, TourStrings>> = 
     startTag: '启动',
     startService: {
       title: '启动服务',
-      summary: '启动 Hagicode 服务，看它运行起来后能从哪里打开',
+      summary: '启动 Hagicode 服务，然后打开 Hagicode',
       card: { title: '服务卡片', body: '服务是否在运行、当前用的是哪个版本，都在这张卡片上。' },
       start: { title: '启动', body: '点“下一步”，演示替你启动服务。这是模拟操作，不会在你的电脑上运行任何东西。' },
-      running: { title: '已经运行', body: '服务起来后，可以在应用里打开 Hagicode，也可以用浏览器打开。' },
+      running: { title: '已经运行', body: '服务已经运行。点“完成”，Hagicode 会在新页面打开。' },
     },
   },
   'zh-Hant': {
@@ -71,10 +70,10 @@ export const TOUR_STRINGS: Readonly<Record<DesktopLanguageCode, TourStrings>> = 
     startTag: '啟動',
     startService: {
       title: '啟動服務',
-      summary: '啟動 Hagicode 服務，看它執行起來後能從哪裡開啟',
+      summary: '啟動 Hagicode 服務，然後開啟 Hagicode',
       card: { title: '服務卡片', body: '服務是否在執行、目前用的是哪個版本，都在這張卡片上。' },
       start: { title: '啟動', body: '點「下一步」，展示會替你啟動服務。這是模擬操作，不會在你的電腦上執行任何東西。' },
-      running: { title: '已經執行', body: '服務啟動後，可以在應用程式裡開啟 Hagicode，也可以用瀏覽器開啟。' },
+      running: { title: '已經執行', body: '服務已經執行。點「完成」，Hagicode 會在新分頁開啟。' },
     },
   },
   'en-US': {
@@ -99,10 +98,10 @@ export const TOUR_STRINGS: Readonly<Record<DesktopLanguageCode, TourStrings>> = 
     startTag: 'Start',
     startService: {
       title: 'Start the service',
-      summary: 'Start the Hagicode service and see where to open it',
+      summary: 'Start the Hagicode service, then open Hagicode',
       card: { title: 'The service card', body: 'Whether the service is running and which version it uses are both on this card.' },
       start: { title: 'Start it', body: 'Next starts the service for you. It is simulated: nothing runs on your computer.' },
-      running: { title: 'It is running', body: 'Once the service is up, open Hagicode inside the app or in your browser.' },
+      running: { title: 'It is running', body: 'The service is up. Done opens Hagicode in a new tab.' },
     },
   },
   'ja-JP': {
@@ -127,10 +126,10 @@ export const TOUR_STRINGS: Readonly<Record<DesktopLanguageCode, TourStrings>> = 
     startTag: '起動',
     startService: {
       title: 'サービスを起動する',
-      summary: 'Hagicode サービスを起動し、どこから開くかを確認します',
+      summary: 'Hagicode サービスを起動して、Hagicode を開きます',
       card: { title: 'サービスカード', body: 'サービスが実行中かどうかと、アクティブなバージョンがこのカードに表示されます。' },
       start: { title: '起動する', body: '「次へ」を押すと、デモがサービスを起動します。これはシミュレーションで、お使いのコンピューターでは何も実行されません。' },
-      running: { title: '起動しました', body: 'サービスが起動したら、アプリ内かブラウザで Hagicode を開けます。' },
+      running: { title: '起動しました', body: 'サービスが起動しました。「完了」を押すと、Hagicode が新しいタブで開きます。' },
     },
   },
   'ko-KR': {
@@ -155,10 +154,10 @@ export const TOUR_STRINGS: Readonly<Record<DesktopLanguageCode, TourStrings>> = 
     startTag: '시작',
     startService: {
       title: '서비스 시작하기',
-      summary: 'Hagicode 서비스를 시작하고 어디에서 여는지 확인합니다',
+      summary: 'Hagicode 서비스를 시작한 뒤 Hagicode를 엽니다',
       card: { title: '서비스 카드', body: '서비스 실행 여부와 활성 버전이 이 카드에 표시됩니다.' },
       start: { title: '시작', body: '「다음」을 누르면 데모가 서비스를 시작합니다. 모의 실행이라 컴퓨터에서는 아무것도 실행되지 않습니다.' },
-      running: { title: '실행 중', body: '서비스가 시작되면 앱 안이나 브라우저에서 Hagicode를 열 수 있습니다.' },
+      running: { title: '실행 중', body: '서비스가 실행 중입니다. "완료"를 누르면 Hagicode가 새 탭에서 열립니다.' },
     },
   },
   'de-DE': {
@@ -183,10 +182,10 @@ export const TOUR_STRINGS: Readonly<Record<DesktopLanguageCode, TourStrings>> = 
     startTag: 'Start',
     startService: {
       title: 'Dienst starten',
-      summary: 'Den Hagicode-Dienst starten und sehen, wo man ihn öffnet',
+      summary: 'Den Hagicode-Dienst starten und Hagicode öffnen',
       card: { title: 'Die Dienstkarte', body: 'Ob der Dienst läuft und welche Version er nutzt, steht auf dieser Karte.' },
       start: { title: 'Starten', body: '„Weiter“ startet den Dienst für Sie. Das ist simuliert: Auf Ihrem Computer läuft nichts.' },
-      running: { title: 'Er läuft', body: 'Sobald der Dienst läuft, öffnen Sie Hagicode in der App oder im Browser.' },
+      running: { title: 'Er läuft', body: 'Der Dienst läuft. „Fertig“ öffnet Hagicode in einem neuen Tab.' },
     },
   },
   'fr-FR': {
@@ -211,10 +210,10 @@ export const TOUR_STRINGS: Readonly<Record<DesktopLanguageCode, TourStrings>> = 
     startTag: 'Démarrage',
     startService: {
       title: 'Démarrer le service',
-      summary: 'Démarrez le service Hagicode et voyez où l’ouvrir',
+      summary: 'Démarrez le service Hagicode, puis ouvrez Hagicode',
       card: { title: 'La carte du service', body: 'Cette carte indique si le service tourne et quelle version il utilise.' },
       start: { title: 'Démarrez-le', body: '« Suivant » démarre le service pour vous. C’est une simulation : rien ne tourne sur votre ordinateur.' },
-      running: { title: 'Il tourne', body: 'Une fois le service lancé, ouvrez Hagicode dans l’application ou dans votre navigateur.' },
+      running: { title: 'Il tourne', body: 'Le service fonctionne. « Terminé » ouvre Hagicode dans un nouvel onglet.' },
     },
   },
   'es-ES': {
@@ -239,10 +238,10 @@ export const TOUR_STRINGS: Readonly<Record<DesktopLanguageCode, TourStrings>> = 
     startTag: 'Arranque',
     startService: {
       title: 'Iniciar el servicio',
-      summary: 'Inicia el servicio de Hagicode y mira desde dónde abrirlo',
+      summary: 'Inicia el servicio Hagicode y abre Hagicode',
       card: { title: 'La tarjeta del servicio', body: 'Esta tarjeta muestra si el servicio está en marcha y qué versión usa.' },
       start: { title: 'Inícialo', body: '«Siguiente» inicia el servicio por ti. Es una simulación: no se ejecuta nada en tu equipo.' },
-      running: { title: 'Ya está en marcha', body: 'Con el servicio en marcha, abre Hagicode en la aplicación o en el navegador.' },
+      running: { title: 'Ya está en marcha', body: 'El servicio está en marcha. «Listo» abre Hagicode en una pestaña nueva.' },
     },
   },
   'pt-BR': {
@@ -267,10 +266,10 @@ export const TOUR_STRINGS: Readonly<Record<DesktopLanguageCode, TourStrings>> = 
     startTag: 'Início',
     startService: {
       title: 'Iniciar o serviço',
-      summary: 'Inicie o serviço do Hagicode e veja onde abri-lo',
+      summary: 'Inicie o serviço Hagicode e abra o Hagicode',
       card: { title: 'O cartão do serviço', body: 'Este cartão mostra se o serviço está em execução e qual versão ele usa.' },
       start: { title: 'Inicie', body: '“Avançar” inicia o serviço para você. É uma simulação: nada é executado no seu computador.' },
-      running: { title: 'Em execução', body: 'Com o serviço no ar, abra o Hagicode no aplicativo ou no navegador.' },
+      running: { title: 'Em execução', body: 'O serviço está em execução. "Concluir" abre o Hagicode em uma nova aba.' },
     },
   },
   'ru-RU': {
@@ -295,10 +294,10 @@ export const TOUR_STRINGS: Readonly<Record<DesktopLanguageCode, TourStrings>> = 
     startTag: 'Запуск',
     startService: {
       title: 'Запустить службу',
-      summary: 'Запустите службу Hagicode и посмотрите, откуда её открыть',
+      summary: 'Запустите службу Hagicode и откройте Hagicode',
       card: { title: 'Карточка службы', body: 'Здесь видно, работает ли служба и какую версию она использует.' },
       start: { title: 'Запустите её', body: '«Далее» запустит службу за вас. Это имитация: на вашем компьютере ничего не выполняется.' },
-      running: { title: 'Служба работает', body: 'Когда служба запущена, откройте Hagicode в приложении или в браузере.' },
+      running: { title: 'Служба работает', body: 'Служба работает. Кнопка «Готово» откроет Hagicode в новой вкладке.' },
     },
   },
 }
@@ -320,7 +319,7 @@ export function tourList(language: DesktopLanguageCode): readonly DemoTour[] {
       steps: [
         { target: 'service-card', ...text.card },
         { target: 'service-start', ...text.start, act: { type: 'press' } },
-        { target: 'service-open', ...text.running },
+        { target: 'service-open-app', ...text.running, act: { type: 'press' } },
       ],
     },
   ]

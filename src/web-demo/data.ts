@@ -392,10 +392,11 @@ export const STARTUP_FAILURE_PORTS: Readonly<Record<number, StartupStage>> = {
  * - 36564: the web service manager is not ready when the start reaches it.
  * - 36565: an error the main process does not classify; the banner shows its message.
  */
-export const START_ERROR_PORTS: Readonly<Record<number, { stage: StartupStage; type: string; details: string }>> = {
+export const START_ERROR_PORTS: Readonly<Record<number, { stage: StartupStage; type: string; details: string; code?: 'dependencyRequirementsNotMet' }>> = {
   36562: {
     stage: 'checking_dependencies',
     type: 'dependency-requirements-not-met',
+    code: 'dependencyRequirementsNotMet',
     details: 'Desktop managed dependencies are not ready. Open Dependency Management and repair the managed environment before starting the service.',
   },
   36563: { stage: 'checking_version', type: 'no-active-version', details: 'No active version found. Please install and activate a version first.' },
@@ -446,7 +447,7 @@ export const STARTUP_ERROR_DETAILS = `Hagicode Desktop could not write to ${demo
  * the list drops it. Installing it again works. Versions not listed here never vanish.
  */
 export const VANISHING_VERSION = '0.2.16'
-/** The text the desktop's main process returns with `errorCode: 'not-installed'` (it is not translated). */
+/** The text the desktop's main process returns with `errorCode: 'not-installed'`. The page shows its own translation. */
 export const VERSION_NOT_INSTALLED_MESSAGE = 'Version not installed'
 
 /** How long the slow start waits in `waiting_listening`, and when the slow notice appears in that wait. */
@@ -914,7 +915,7 @@ export const SUBSCRIPTION_REFRESH_STEPS: readonly LicenseRefreshStep[] = [
       availability: 'store-unavailable',
       status: 'unknown',
       source: 'fallback',
-      diagnostics: [{ code: 'store-unavailable', message: 'The Store cannot be reached from this device.', detail: syncNote('fallback') }],
+      diagnostics: [{ code: 'store-unavailable', message: 'The Store cannot be reached from this device.' }],
     },
   },
   {
@@ -922,7 +923,7 @@ export const SUBSCRIPTION_REFRESH_STEPS: readonly LicenseRefreshStep[] = [
       availability: 'error',
       status: 'unknown',
       source: 'fallback',
-      diagnostics: [{ code: 'store-query-failed', message: 'The license query returned an error.', detail: syncNote('fallback') }],
+      diagnostics: [{ code: 'store-query-failed', message: 'The license query returned an error.' }],
     },
   },
   { patch: { status: 'unknown', source: 'store' } },
@@ -953,7 +954,7 @@ export const TURBOENGINE_REFRESH_STEPS: readonly LicenseRefreshStep[] = [
       availability: 'store-unavailable',
       status: 'unknown',
       source: 'fallback',
-      diagnostics: [{ code: 'store-unavailable', message: 'The Store cannot be reached from this device.', detail: syncNote('fallback') }],
+      diagnostics: [{ code: 'store-unavailable', message: 'The Store cannot be reached from this device.' }],
     },
   },
   {

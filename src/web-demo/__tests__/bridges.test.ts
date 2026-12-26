@@ -27,6 +27,7 @@ import {
   isPublicWebUrl,
   nextDemoPlatform,
   platformFromSearch,
+  scenariosFromSearch,
   STORAGE_KEY,
   TOUR_STATE,
   WEB_DEMO_URL,
@@ -35,6 +36,7 @@ import {
 import * as data from '../data.js'
 import { versionId } from '../data.js'
 import { STRINGS } from '../strings.js'
+import { TOUR_STRINGS, tourList } from '../tours.js'
 import { standInForWebView, type WebViewElementLike } from '../web-view.js'
 import type { DownloadProgress } from '../../types/onboarding.js'
 import { storeLicenseAvailabilityValues, storeLicensePurchaseOutcomeValues, storeLicenseStatusValues } from '../../types/store-license.js'
@@ -115,6 +117,40 @@ function recordPhases(electronAPI: ReturnType<typeof createBridges>['electronAPI
   electronAPI.onWebServiceStartupPhaseChange((event: (typeof phases)[number]) => phases.push(event))
   return phases
 }
+
+describe('web demo main path', () => {
+  it('names the guided tour and its steps in the visitor language', () => {
+    for (const language of SUPPORTED_DESKTOP_LANGUAGE_CODES) {
+      const { title, summary, card, start, running } = TOUR_STRINGS[language].startService
+      const [tour] = tourList(language)
+      assert.deepEqual([tour.title, tour.summary], [title, summary], language)
+      assert.deepEqual(
+        tour.steps.map((step) => [step.title, step.body]),
+        [card, start, running].map((step) => [step.title, step.body]),
+        language,
+      )
+    }
+  })
+
+  it('starts the service on the first click and opens Hagicode in a new tab', async () => {
+    const opened: string[] = []
+    const views: string[] = []
+    const { electronAPI } = createBridges({ mainPath: true, delay: async () => {}, openUrl: (url) => opened.push(url) })
+    electronAPI.onViewChange((view: string) => views.push(view))
+    assert.equal((await electronAPI.serviceRegion.get()).isExplicit, true)
+    assert.equal((await electronAPI.startWebService()).success, true)
+    const { url } = await electronAPI.getWebServiceStatus()
+    const opening = electronAPI.openHagicodeInApp(url!)
+    assert.deepEqual(opened, [WEB_DEMO_URL], 'opens during the click, before any await')
+    assert.equal((await opening).success, true)
+    assert.deepEqual(views, [])
+  })
+
+  it('shows the retained scenarios only when the address asks for them', () => {
+    assert.equal(scenariosFromSearch('?scenarios=1'), true)
+    assert.equal(scenariosFromSearch('?tour=start-service'), false)
+  })
+})
 
 describe('web demo bridges', () => {
   it('implement every bridge call of the renderer', () => {
@@ -396,12 +432,12 @@ describe('web demo bridges', () => {
     assert.equal(runtime.error, STRINGS['en-US'].switchRefused)
   })
 
-  it('refuse to uninstall the active version and a locked version, each with its reason', async () => {
+  it('refuse to uninstall the active version, and a locked version with its reason', async () => {
     const notices: string[] = []
     const { electronAPI } = createBridges({ delay: immediately, language: 'en-US', onNotice: (message) => notices.push(message) })
 
     assert.equal(await electronAPI.versionUninstall(versionId('0.2.15', 'linux')), false)
-    assert.equal(notices.at(-1), STRINGS['en-US'].uninstallActive)
+    assert.equal(notices.length, 0, 'the page explains the refusal itself')
 
     const runtimeOld = versionId('0.2.12', 'linux')
     await electronAPI.installWebServicePackage(runtimeOld)
@@ -499,7 +535,7 @@ describe('web demo bridges', () => {
 
       const result = await electronAPI.startWebService()
       assert.equal(result.success, false, `port ${port} starts`)
-      assert.deepEqual(result.error, { type: scenario.type, details: scenario.details })
+      assert.deepEqual(result.error, { type: scenario.type, details: scenario.details, ...(scenario.code ? { code: scenario.code } : {}) })
       assert.equal(result.startupFailure, undefined, 'the banner shows it, not the failure dialog')
       const stages = data.STARTUP_STAGES.slice(0, data.STARTUP_STAGES.indexOf(scenario.stage) + 1)
       assert.deepEqual(
@@ -553,13 +589,6 @@ describe('web demo bridges', () => {
 
     await electronAPI.installWebServicePackage(id)
     assert.equal((await electronAPI.versionSwitch(id)).success, true, 'the reinstalled version switches')
-  })
-
-  it('ask the uninstall for the active version from the demo button, which the app refuses with its reason', async () => {
-    const notices: string[] = []
-    const { uninstallActiveVersion } = createBridges({ delay: immediately, language: 'en-US', onNotice: (message) => notices.push(message) })
-    assert.equal(await uninstallActiveVersion(), false)
-    assert.equal(notices.at(-1), STRINGS['en-US'].uninstallActive)
   })
 
   it('send a notification and report it shown with the platform transport', async () => {
@@ -1146,6 +1175,21 @@ describe('web demo bridges', () => {
     assert.ok(state.installDate, 'an install date is given')
     assert.ok(Date.now() - Date.parse(state.installDate) >= 7 * 86_400_000)
   })
+
+  it('keep a closed rating prompt closed for the rest of the visit', async () => {
+    const storage = memoryStorage()
+    const first = createBridges({ storage }).electronAPI
+    assert.equal((await first.getMsstoreRatingPromptState()).dismissedAt, undefined)
+    const { dismissedAt } = await first.dismissMsstoreRatingPrompt()
+    assert.ok(dismissedAt)
+    assert.equal((await createBridges({ storage }).electronAPI.getMsstoreRatingPromptState()).dismissedAt, dismissedAt)
+  })
+
+  it('report no active version for the web app logs when there is neither a log nor a version', async () => {
+    const { electronAPI, clearActiveVersion } = createBridges({ delay: immediately })
+    assert.equal(clearActiveVersion(), true)
+    assert.deepEqual(await electronAPI.logDirectory.open('web-app'), { success: false, error: 'no_active_version' })
+  })
 })
 
 /** Runs the queued waits until none is left, so a load and the retry after it both finish. */
@@ -1263,7 +1307,7 @@ describe('web demo: web view, startup shell, version logs and update check', () 
     assert.equal(notices.length, 1, 'the failure adds no banner notice')
   })
 
-  it('never report no_active_version for the logs folder (the app never assigns it)', async () => {
+  it('never report no_active_version for a version logs folder (the app never assigns it there)', async () => {
     const { electronAPI } = createBridges({ delay: immediately, storage: memoryStorage() })
     for (const version of data.SERVER_VERSIONS) {
       const result = await electronAPI.versionOpenLogs(versionId(version, 'linux'))

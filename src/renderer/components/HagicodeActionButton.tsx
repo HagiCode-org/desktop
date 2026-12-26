@@ -169,6 +169,7 @@ export default function HagicodeActionButton({
     <div data-tour="service-open" className="grid grid-cols-2 gap-3">
       {/* Open in App Button */}
       <motion.button
+        data-tour="service-open-app"
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
