@@ -18,6 +18,8 @@ import {
 } from '@/store/slices/turboEngineLicenseSlice'
 import { PageShell } from '../ui/page-shell'
 import { BANNER_IMAGES } from '@/assets/illustrations'
+import { useLoadOnce } from '@/hooks/useLoadOnce'
+import { getStoreFailure, getStoreStatusLabelKey, isStoreRuntimeUnsupported } from '@/lib/store-license-status'
 
 function getStatusKey(snapshot: TurboEngineLicenseSnapshot | null): string {
   if (!snapshot) {
@@ -62,12 +64,10 @@ export default function TurboEnginePage() {
   const turboEngineBridgeAvailable = typeof window.electronAPI.turboEngineLicense?.getSnapshot === 'function'
   const { snapshot, lastPurchase, isLoading, isStartupVerifying, isRefreshing, isPurchasing, error } = useSelector((state: RootState) => selectTurboEngineLicenseState(state))
 
-  useEffect(() => {
-    if (turboEngineBridgeAvailable && !snapshot && !isLoading) {
-      void dispatch(loadTurboEngineLicenseSnapshot())
-      void dispatch(verifyTurboEngineLicenseStartup())
-    }
-  }, [dispatch, isLoading, snapshot, turboEngineBridgeAvailable])
+  useLoadOnce(turboEngineBridgeAvailable && !snapshot && !isLoading, () => {
+    void dispatch(loadTurboEngineLicenseSnapshot())
+    void dispatch(verifyTurboEngineLicenseStartup())
+  })
 
   useEffect(
     () => () => {
@@ -158,7 +158,8 @@ export default function TurboEnginePage() {
   const isActive = effectiveSnapshot?.status === 'active'
   const canRefresh = effectiveBridgeAvailable && !effectiveIsRefreshing && !effectiveIsStartupVerifying && !effectiveIsLoading
   const shouldShowPurchaseAction = bridgeAndStoreAvailable && !isActive
-  const statusSummary = effectiveIsLoading && !effectiveSnapshot ? t('turboEngine.status.loading') : bridgeAndStoreAvailable ? t(`turboEngine.status.${statusKey}`) : t('turboEngine.unsupported.title')
+  const statusSummary = t(`turboEngine.${getStoreStatusLabelKey(effectiveBridgeAvailable, effectiveSnapshot, effectiveError, statusKey)}`)
+  const storeFailure = getStoreFailure(effectiveSnapshot)
 
   return (
     <PageShell className="space-y-6 pb-8">
@@ -245,7 +246,7 @@ export default function TurboEnginePage() {
                     </Button>
                   ) : null}
 
-                  {!bridgeAndStoreAvailable ? (
+                  {isStoreRuntimeUnsupported(effectiveBridgeAvailable, effectiveSnapshot) ? (
                     <Button className="commerce-premium-button justify-between" onClick={() => void openStorePage(HAGICODE_DESKTOP_WINDOWS_STORE_WEB_URL)} disabled={isPreviewing}>
                       <span className="inline-flex items-center gap-2">
                         <BadgeCheck className="h-4 w-4" />
@@ -311,7 +312,13 @@ export default function TurboEnginePage() {
           </Alert>
         ) : null}
 
-        {effectiveSnapshot?.isStale ? (
+        {storeFailure ? (
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>{t('turboEngine.errorTitle')}</AlertTitle>
+            <AlertDescription>{t('turboEngine.errorDescription', { error: storeFailure })}</AlertDescription>
+          </Alert>
+        ) : effectiveSnapshot?.isStale ? (
           <Alert className="commerce-premium-alert">
             <CalendarClock className="h-4 w-4" />
             <AlertTitle>{t('turboEngine.stale.title')}</AlertTitle>

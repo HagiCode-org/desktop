@@ -173,6 +173,15 @@ dependencyManagement:
     title: 需要手动安装 CLI 包
     faqLinkLabel: 查看 Node 环境 FAQ
     faqUrl: https://docs.hagicode.com/faq/desktop-node-environment/
+webService:
+  errors:
+    noActiveVersion: "未找到活动版本，请先安装并激活一个版本。"
+    versionNotReady: "活动版本尚未就绪，可能缺少依赖。"
+    dependencyRequirementsNotMet: "启动 Web 服务前需要先修复必需的托管依赖。"
+    startFailed: "Web 服务启动失败"
+    stopFailed: "Web 服务停止失败"
+    restartFailed: "Web 服务重启失败"
+    dependencyServiceUninitialized: '托管依赖服务尚未初始化。请重启 Desktop 后重试。'
 versionManagement:
   tabs:
     newVersions: 新版本
@@ -239,6 +248,8 @@ versionManagement:
     onboardingFailed: 启动引导向导失败
     switchBlocked: 此软件包需要更新的 Desktop 版本。
     switchFailed: 切换版本失败
+    uninstallActive: '活动版本不能卸载，请先切换到其他版本。'
+    switchNotInstalled: '此版本尚未安装。'
   dialog:
     reinstallTitle: 确认重新安装
     reinstallDescription: 这将删除缓存和已安装版本，然后重新下载安装。是否继续？
@@ -318,6 +329,7 @@ subscription:
     unknown: 未知
     stale: 上次已知状态
     unsupported: 商店不可用
+    error: '查询失败'
   hero:
     inactive:
       title: 让 Hagicode 变得更好
@@ -476,6 +488,7 @@ turboEngine:
     unknown: 未知
     stale: 上次已知状态
     unsupported: 商店不可用
+    error: '查询失败'
   summary:
     productName: TurboEngine 永久许可证
     storeId: 'Store ID：{{storeId}}'
@@ -529,9 +542,11 @@ ratingPrompt:
   description: 您的使用体验对我们很重要，花一分钟在微软商店留个评价，帮更多人发现 HagiCode。
   actions:
     rate: 去评分
+    dismiss: '关闭'
   errors:
     openFailed: '打开微软商店评价页失败：{{error}}'
     openFailedFallback: 微软商店评价页暂不可用。
+    dismissFailed: '无法关闭评分提示。'
 
 donationItem:
   noPrivilegeNotice: '打赏是对作者工作的肯定，不附带任何特权、功能解锁或权益。'

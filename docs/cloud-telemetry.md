@@ -58,7 +58,7 @@ dependencies.
 | `language_changed` | session | `language`: `zh-CN`, `zh-Hant`, `en-US`, `ja-JP`, `ko-KR`, `de-DE`, `fr-FR`, `es-ES`, `pt-BR`, `ru-RU` | Listener on `changeLanguage` success |
 | `package_source_switched` | session | `sourceKind`: `local-folder`, `http-index` | Listener on `switchSource` success |
 | `service_region_changed` | session | `region`: `CN`, `INTERNATIONAL` | Listener on `setServiceRegion` success |
-| `store_rating_prompt_actioned` | session | `action`: `rate` | `HomeStoreRatingPrompt.tsx`, after the store opens |
+| `store_rating_prompt_actioned` | session | `action`: `rate`, `dismiss` | `HomeStoreRatingPrompt.tsx`, after the store opens or the prompt is closed |
 | `donation_item_actioned` | session | `action`: `purchase`, `dismiss`; `tier` (optional): `coffee`, `dinner`, `candy` | `HomeStoreDonationItem.tsx`, purchase start and dismiss |
 | `console_command_applied` | always | `command`: `guide skip`, `defaults load`, `setup fast`, `service start`, `service stop`, `service restart`, `set`, `view`, `help`, `close`; `outcome`: `success`, `error` | Keyboard console manager, after a parsed command runs; empty and unparseable lines send nothing. Only the command word is sent: no `set` key or value and no `view` name |
 

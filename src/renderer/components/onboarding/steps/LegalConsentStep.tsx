@@ -129,7 +129,7 @@ const LegalConsentStep = forwardRef<LegalConsentStepHandle, LegalConsentStepProp
     onCanAcceptChange?.(canAccept)
   }, [canAccept, onCanAcceptChange])
 
-  const sourceLabelKey = source === 'fresh' ? 'legal.source.fresh' : source === 'cache' ? 'legal.source.cache' : 'legal.source.unavailable'
+  const sourceLabelKey = source === 'remote' ? 'legal.source.fresh' : source === 'cache' ? 'legal.source.cache' : 'legal.source.unavailable'
 
   return (
     <div className="space-y-8">

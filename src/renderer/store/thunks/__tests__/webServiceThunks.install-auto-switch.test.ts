@@ -22,7 +22,6 @@ describe('web service install thunk auto-switch contract', () => {
     const [homepageSource, versionPageSource] = await Promise.all([fs.readFile(homepagePath, 'utf8'), fs.readFile(versionPagePath, 'utf8')])
 
     assert.match(homepageSource, /dispatch\(\s*installWebServicePackage\(\{\s*version: versionUpdateReminder\.latestVersion\.id,\s*options: \{\s*autoSwitchWhenIdle: true,/s)
-    assert.match(versionPageSource, /dispatch\(installWebServicePackage\(versionId\)\)/)
     assert.match(versionPageSource, /dispatch\(installWebServicePackage\(pendingVersionId\)\)/)
   })
 

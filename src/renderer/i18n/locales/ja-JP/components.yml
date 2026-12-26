@@ -195,6 +195,19 @@ webServiceStatus:
         label: "0.0.0.0（すべてのアドレス）"
       custom:
         label: カスタムIP
+  startupFailureSummaries:
+    exitedBeforeListening: 'バックエンドは待ち受けを開始する前に終了しました。'
+    exitedBeforeHealth: 'バックエンドは HTTP ヘルスチェックに合格する前に終了しました。'
+    listenTimeout: 'バックエンドは起動制限時間 {{limit}} 秒以内に {{host}}:{{port}} で待ち受けを開始しませんでした（経過 {{elapsed}} 秒、プロセスは実行中、pid {{pid}}、最初の出力まで {{firstOutput}} 秒）。'
+    listenTimeoutNoOutput: 'バックエンドは起動制限時間 {{limit}} 秒以内に {{host}}:{{port}} で待ち受けを開始しませんでした（経過 {{elapsed}} 秒、プロセスは実行中、pid {{pid}}、出力なし）。'
+    healthTimeout: 'バックエンドは起動制限時間 {{limit}} 秒以内に HTTP ヘルスチェックに合格しませんでした（経過 {{elapsed}} 秒、プロセスは実行中、pid {{pid}}、最初の出力まで {{firstOutput}} 秒）。'
+    healthTimeoutNoOutput: 'バックエンドは起動制限時間 {{limit}} 秒以内に HTTP ヘルスチェックに合格しませんでした（経過 {{elapsed}} 秒、プロセスは実行中、pid {{pid}}、出力なし）。'
+    portInUse: 'ポート {{port}} は Desktop が管理していないプロセスによって使用されています。そのサービスを停止してから Hagicode Server を起動してください。'
+    maxRestartAttempts: '再起動の試行回数が上限に達しました。'
+    stopExistingFailed: '実行中のサービスを停止できませんでした。'
+    stopBeforeRestartFailed: '再起動の前にサービスを停止できませんでした。'
+    noActiveVersion: 'アクティブなバージョンが設定されていません。'
+    startupStopped: 'バックエンドの準備が整う前に起動が停止されました。'
 languageSelector:
   currentLanguage: 現在の言語
   selectLanguage: 言語の選択

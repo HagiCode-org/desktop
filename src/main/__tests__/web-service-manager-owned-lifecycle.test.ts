@@ -602,6 +602,8 @@ describe('Desktop-owned backend startup readiness', () => {
       assert.equal(log.match(/no output received/g)?.length, 2)
       assert.match(log, /retrying 1\/3/)
       assert.match(result.parsedResult.errorMessage ?? '', /did not listen.*within the 120 s startup limit.*backend still alive, pid \d+/)
+      assert.equal(result.failureSummary?.code, 'listenTimeoutNoOutput')
+      assert.equal(result.failureSummary?.params?.limit, 120)
     } finally {
       await disposeFixture(fixture)
     }
@@ -621,6 +623,7 @@ describe('Desktop-owned backend startup readiness', () => {
       const result = await fixture.manager.start()
       assert.equal(result.success, false)
       assert.match(result.parsedResult.errorMessage ?? '', /failed its HTTP health check within the 120 s startup limit.*backend still alive/)
+      assert.equal(result.failureSummary?.code, 'healthTimeoutNoOutput')
       assert.equal((await fixture.manager.getStatus()).status, 'error')
     } finally {
       await disposeFixture(fixture)

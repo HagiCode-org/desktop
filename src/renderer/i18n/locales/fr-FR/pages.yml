@@ -173,6 +173,15 @@ dependencyManagement:
     title: Installation manuelle du package CLI requise
     faqLinkLabel: Afficher la FAQ sur l'environnement de nœud
     faqUrl: "https://docs.hagicode.com/fr-FR/faq/desktop-node-environment/"
+webService:
+  errors:
+    noActiveVersion: "Aucune version active trouvée. Installez et activez d'abord une version."
+    versionNotReady: "La version active n'est pas prête. Des dépendances sont peut-être manquantes."
+    dependencyRequirementsNotMet: "Les dépendances gérées requises doivent être réparées avant de démarrer le service web."
+    startFailed: "Échec du démarrage du service web"
+    stopFailed: "Échec de l'arrêt du service web"
+    restartFailed: "Échec du redémarrage du service web"
+    dependencyServiceUninitialized: 'Le service des dépendances gérées n’est pas encore initialisé. Redémarrez Desktop et réessayez.'
 versionManagement:
   tabs:
     newVersions: Nouvelles versions
@@ -239,6 +248,8 @@ versionManagement:
     onboardingFailed: Échec du démarrage de l'assistant de configuration
     switchBlocked: Ce package nécessite une version de bureau plus récente.
     switchFailed: Échec du changement de version
+    uninstallActive: 'La version active ne peut pas être désinstallée. Passez d’abord à une autre version.'
+    switchNotInstalled: 'Cette version n’est pas installée.'
   dialog:
     reinstallTitle: Confirmer la réinstallation
     reinstallDescription: Cela supprimera le cache et la version installée, puis téléchargera et réinstallera. Voulez-vous continuer?
@@ -318,6 +329,7 @@ subscription:
     unknown: Inconnu
     stale: État de cache obsolète
     unsupported: Store indisponible
+    error: 'Échec de la requête'
   hero:
     inactive:
       title: Faire avancer Hagicode
@@ -476,6 +488,7 @@ turboEngine:
     unknown: Inconnu
     stale: État en cache
     unsupported: Store indisponible
+    error: 'Échec de la requête'
   summary:
     productName: Licence perpétuelle TurboEngine
     storeId: 'Store ID : {{storeId}}'
@@ -527,9 +540,11 @@ ratingPrompt:
   description: Votre expérience compte pour nous. Prenez une minute pour laisser un avis sur le Microsoft Store et aider davantage de personnes à découvrir HagiCode.
   actions:
     rate: Noter
+    dismiss: 'Fermer'
   errors:
     openFailed: 'Échec de l''ouverture de la page d''avis du Microsoft Store : {{error}}'
     openFailedFallback: La page d''avis du Microsoft Store n''est pas disponible.
+    dismissFailed: 'Impossible de fermer l’invitation à noter.'
 donationItem:
   noPrivilegeNotice: Les pourboires remercient l'auteur. Ils n'offrent aucun privilège, fonctionnalité ni droit.
   thankYouAnimation:

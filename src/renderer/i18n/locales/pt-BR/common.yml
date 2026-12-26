@@ -376,6 +376,7 @@ systemDiagnostic:
     source:
       bundled: Empacotado
       host: PATH do host
+      external: Externo
       unknown: Fonte desconhecida
     status:
       healthy: Saudável
@@ -414,6 +415,11 @@ systemDiagnostic:
     runFailed: 'Falha no diagnóstico do sistema: {{error}}'
     copySuccess: Relatório de diagnóstico copiado
     copyFailed: 'Falha ao copiar o relatório de diagnóstico: {{error}}'
+  windowsCodePage:
+    title: 'Página de código do Windows'
+    activeCodePage: 'Página de código ativa: {{value}}'
+    outputEncoding: 'Codificação de saída: {{value}}'
+    shell: 'Interpretador de comandos: {{value}}'
 system:
   dashboard:
     title: Central de controle do Desktop

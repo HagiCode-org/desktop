@@ -605,12 +605,15 @@ function buildDependencyReadinessFailureMessage(): string {
 async function validateRequiredManagedDependenciesForWebServiceStart(): Promise<{
   ok: boolean
   details?: string
+  /** Set when `details` is Desktop's own fixed text, so the renderer can translate it. */
+  code?: 'dependencyServiceUninitialized' | 'dependencyRequirementsNotMet'
   missing?: WebServiceStartDependencyMissing
 }> {
   if (!dependencyManagementService) {
     return {
       ok: false,
       details: 'Desktop managed dependency service is not initialized yet. Restart Desktop and try again.',
+      code: 'dependencyServiceUninitialized',
       missing: classifyMissingStartDependencies({ reason: 'service-uninitialized' }),
     }
   }
@@ -620,6 +623,7 @@ async function validateRequiredManagedDependenciesForWebServiceStart(): Promise<
     return {
       ok: false,
       details: snapshot.environment.error ?? buildDependencyReadinessFailureMessage(),
+      code: snapshot.environment.error ? undefined : 'dependencyRequirementsNotMet',
       // The readiness environment is the Node/npm toolchain (nodeRuntimeRoot, nodeVersion).
       missing: classifyMissingStartDependencies({ reason: 'environment-unavailable' }),
     }
@@ -1075,6 +1079,13 @@ ipcMain.handle('get-msstore-rating-prompt-state', () => {
   return configManager.getMsstoreRatingPromptState()
 })
 
+ipcMain.handle('dismiss-msstore-rating-prompt', () => {
+  if (!configManager) {
+    return {}
+  }
+  return configManager.setMsstoreRatingPromptState({ ...configManager.getMsstoreRatingPromptState(), dismissedAt: new Date().toISOString() })
+})
+
 ipcMain.handle('cloud-telemetry:status', () => telemetryManager?.getStatus() ?? null)
 // The renderer sends no arguments: the error object, message and stack never cross the bridge.
 ipcMain.handle('cloud-telemetry:error', () => {
@@ -1263,6 +1274,7 @@ ipcMain.handle('start-web-service', async (_, force?: boolean) => {
         error: {
           type: 'dependency-requirements-not-met',
           details: dependencyValidation.details ?? buildDependencyReadinessFailureMessage(),
+          code: dependencyValidation.code,
         },
         telemetry: {
           failedPhase: StartupPhase.CheckingDependencies,

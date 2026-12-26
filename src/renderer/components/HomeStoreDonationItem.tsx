@@ -6,6 +6,7 @@ import { ArrowRight, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DONATION_TIER_IMAGES } from '@/assets/illustrations'
 import type { AppDispatch, RootState } from '@/store'
+import { useLoadOnce } from '@/hooks/useLoadOnce'
 import {
   dismissMsstoreDonationItem,
   loadMsstoreDonationItemState,
@@ -50,11 +51,9 @@ export default function HomeStoreDonationItem({ isWindowsStoreRuntime }: HomeSto
 
   const sponsorActive = subscriptionState.snapshot?.status === 'active'
 
-  useEffect(() => {
-    if (subscriptionBridgeAvailable && !subscriptionState.snapshot && !subscriptionState.isLoading) {
-      void dispatch(loadSubscriptionSnapshot())
-    }
-  }, [dispatch, subscriptionBridgeAvailable, subscriptionState.isLoading, subscriptionState.snapshot])
+  useLoadOnce(subscriptionBridgeAvailable && !subscriptionState.snapshot && !subscriptionState.isLoading, () => {
+    void dispatch(loadSubscriptionSnapshot())
+  })
 
   useEffect(() => {
     let cancelled = false

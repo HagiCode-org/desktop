@@ -7,6 +7,18 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { i18nConfig } from './config'
+import { resolveDesktopLanguageCode } from '../../shared/desktop-languages'
+
+// Read synchronously: the loading and bootstrap-error shells render before `initializeI18n` has run.
+function readSavedLanguage(): string | null {
+  try {
+    return globalThis.localStorage?.getItem('appSettings.language') ?? null
+  } catch {
+    return null
+  }
+}
+
+const savedLanguage = readSavedLanguage()
 
 const localeModules = import.meta.glob('./generated-locales/*/*.json', {
   eager: true,
@@ -30,6 +42,7 @@ i18n
   .use(initReactI18next) // Pass i18n instance to react-i18next
   .init({
     ...i18nConfig,
+    ...(savedLanguage ? { lng: resolveDesktopLanguageCode(savedLanguage) } : {}),
 
     // Translation resources
     resources,

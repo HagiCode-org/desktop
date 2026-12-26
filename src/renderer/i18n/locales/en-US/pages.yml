@@ -173,6 +173,15 @@ dependencyManagement:
     title: Manual CLI package install required
     faqLinkLabel: View Node environment FAQ
     faqUrl: https://docs.hagicode.com/en/faq/desktop-node-environment/
+webService:
+  errors:
+    noActiveVersion: "No active version found. Please install and activate a version first."
+    versionNotReady: "Active version is not ready. Dependencies may be missing."
+    dependencyRequirementsNotMet: "Required managed dependencies must be repaired before starting the web service."
+    startFailed: "Failed to start web service"
+    stopFailed: "Failed to stop web service"
+    restartFailed: "Failed to restart web service"
+    dependencyServiceUninitialized: 'The managed dependency service is not ready yet. Restart Desktop and try again.'
 versionManagement:
   tabs:
     newVersions: New Versions
@@ -239,6 +248,8 @@ versionManagement:
     onboardingFailed: Failed to start setup wizard
     switchBlocked: This package requires a newer Desktop version.
     switchFailed: Failed to switch version
+    uninstallActive: 'The active version cannot be uninstalled. Switch to another version first.'
+    switchNotInstalled: 'This version is not installed.'
   dialog:
     reinstallTitle: Confirm Reinstallation
     reinstallDescription: This will delete cache and installed version, then download and install again. Do you want to continue?
@@ -318,6 +329,7 @@ subscription:
     unknown: Unknown
     stale: Last known state
     unsupported: Store unavailable
+    error: 'Query failed'
   hero:
     inactive:
       title: Make Hagicode better
@@ -476,6 +488,7 @@ turboEngine:
     unknown: Unknown
     stale: Last known state
     unsupported: Store unavailable
+    error: 'Query failed'
   summary:
     productName: TurboEngine perpetual license
     storeId: 'Store ID: {{storeId}}'
@@ -529,9 +542,11 @@ ratingPrompt:
   description: Your experience matters to us. Take a minute to leave a review on the Microsoft Store and help more people find HagiCode.
   actions:
     rate: Rate us
+    dismiss: 'Close'
   errors:
     openFailed: 'Failed to open the Microsoft Store review page: {{error}}'
     openFailedFallback: Microsoft Store review page unavailable.
+    dismissFailed: 'Could not close the rating prompt.'
 
 donationItem:
   noPrivilegeNotice: 'Tips appreciate the author''s work. They do not unlock privileges, features, or entitlements.'

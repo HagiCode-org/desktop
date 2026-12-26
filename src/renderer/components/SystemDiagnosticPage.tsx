@@ -288,6 +288,17 @@ export default function SystemDiagnosticPage() {
             </div>
           )}
 
+          {showResult && result?.data.windowsCodePage && (
+            <div className="rounded-lg border border-border/70 bg-background/70 p-3 text-xs text-muted-foreground">
+              <p className="mb-2 text-sm font-medium text-foreground">{t('systemDiagnostic.windowsCodePage.title')}</p>
+              {(['activeCodePage', 'outputEncoding', 'shell'] as const).map((field) => (
+                <p key={field} className="break-all">
+                  {t(`systemDiagnostic.windowsCodePage.${field}`, { value: result.data.windowsCodePage?.[field] ?? t('systemDiagnostic.runtimeMatrix.unknown') })}
+                </p>
+              ))}
+            </div>
+          )}
+
           {pageStatus === 'idle' && !result && (
             <div className="flex min-h-72 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-muted/20 px-6 text-center">
               <TerminalSquare className="h-10 w-10 text-primary/70" />

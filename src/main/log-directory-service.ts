@@ -11,6 +11,7 @@ export interface LogDirectoryServiceDeps {
   getWebAppLogsPath: () => string
   access: (path: string) => Promise<unknown>
   openPath: (path: string) => Promise<string>
+  hasActiveVersion?: () => Promise<boolean>
   logger?: LoggerLike
 }
 
@@ -46,11 +47,18 @@ async function resolveTarget(deps: LogDirectoryServiceDeps, target: LogDirectory
   const webAppLogsPath = deps.getWebAppLogsPath()
   const exists = await pathExists(deps.access, webAppLogsPath)
 
+  if (exists) {
+    return { target, path: webAppLogsPath, exists }
+  }
+
+  // Logs left by an earlier run stay reachable; without them, a missing active version is the reason to report.
+  const hasActiveVersion = deps.hasActiveVersion ? await deps.hasActiveVersion() : true
+
   return {
     target,
     path: webAppLogsPath,
     exists,
-    error: exists ? undefined : 'logs_not_found',
+    error: hasActiveVersion ? 'logs_not_found' : 'no_active_version',
   }
 }
 

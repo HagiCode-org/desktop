@@ -195,6 +195,19 @@ webServiceStatus:
         label: "0.0.0.0（所有地址）"
       custom:
         label: 自定义 IP
+  startupFailureSummaries:
+    exitedBeforeListening: '后端在开始监听之前已退出。'
+    exitedBeforeHealth: '后端在通过 HTTP 健康检查之前已退出。'
+    listenTimeout: '后端未在 {{limit}} 秒启动时限内监听 {{host}}:{{port}}（已用 {{elapsed}} 秒，进程仍在运行，pid {{pid}}，{{firstOutput}} 秒后首次输出）。'
+    listenTimeoutNoOutput: '后端未在 {{limit}} 秒启动时限内监听 {{host}}:{{port}}（已用 {{elapsed}} 秒，进程仍在运行，pid {{pid}}，未收到任何输出）。'
+    healthTimeout: '后端未在 {{limit}} 秒启动时限内通过 HTTP 健康检查（已用 {{elapsed}} 秒，进程仍在运行，pid {{pid}}，{{firstOutput}} 秒后首次输出）。'
+    healthTimeoutNoOutput: '后端未在 {{limit}} 秒启动时限内通过 HTTP 健康检查（已用 {{elapsed}} 秒，进程仍在运行，pid {{pid}}，未收到任何输出）。'
+    portInUse: '端口 {{port}} 已被不属于 Desktop 的进程占用。请先停止该服务，再启动 Hagicode Server。'
+    maxRestartAttempts: '已达到最大重启次数。'
+    stopExistingFailed: '无法停止正在运行的服务。'
+    stopBeforeRestartFailed: '重启前无法停止服务。'
+    noActiveVersion: '尚未设置活动版本。'
+    startupStopped: '后端就绪之前，启动已被停止。'
 languageSelector:
   currentLanguage: 当前语言
   selectLanguage: 选择语言

@@ -16,6 +16,7 @@ import {
   StartupPhase,
   type ProcessStatus,
 } from '../store/slices/webServiceSlice'
+import { getStartupFailureSummary } from '@/lib/startupFailureSummary'
 import { STATE_IMAGES } from '@/assets/illustrations'
 import { writeTextToClipboard } from '../lib/clipboard.js'
 import { evaluateWebServiceStartReadiness } from '../../shared/npm-managed-packages.js'
@@ -813,7 +814,9 @@ const WebServiceStatusCard: React.FC = () => {
                   <img src={STATE_IMAGES.startFailed} alt="" aria-hidden="true" width={96} height={96} decoding="async" className="hidden h-24 w-24 shrink-0 rounded-2xl object-cover sm:block" />
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <DialogTitle>{t('webServiceStatus.startupFailureDialog.title')}</DialogTitle>
-                    <DialogDescription>{startupFailure?.summary || t('webServiceStatus.startupFailureDialog.emptySummary')}</DialogDescription>
+                    <DialogDescription>
+                      {(startupFailure && getStartupFailureSummary((key, params) => t(key, params ?? {}), startupFailure)) || t('webServiceStatus.startupFailureDialog.emptySummary')}
+                    </DialogDescription>
                   </div>
                 </div>
               </DialogHeader>

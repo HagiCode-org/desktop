@@ -24,13 +24,20 @@ describe('package source renderer cleanup', () => {
     assert.doesNotMatch(selectorSource, /github-release/)
   })
 
-  it('shows the selected official index URL in a labeled text field', async () => {
+  it('shows the index URL in a labeled, editable text field', async () => {
     const selectorSource = await fs.readFile(selectorPath, 'utf8')
 
     assert.match(selectorSource, /<Label htmlFor="http-index-url">/)
     assert.match(selectorSource, /id="http-index-url"/)
-    assert.match(selectorSource, /officialIndexUrls\[selectedChoice\]/)
-    assert.match(selectorSource, /readOnly/)
+    assert.match(selectorSource, /value=\{httpIndexUrl\}/)
+    assert.match(selectorSource, /dispatch\(setHttpIndexUrl\(event\.target\.value\)\)/)
+    assert.doesNotMatch(selectorSource, /readOnly/)
+  })
+
+  it('scans the local folder on request', async () => {
+    const selectorSource = await fs.readFile(selectorPath, 'utf8')
+
+    assert.match(selectorSource, /dispatch\(scanFolder\(folderPath\)\)/)
   })
 
   it('removes github-specific form state from the package source slice', async () => {

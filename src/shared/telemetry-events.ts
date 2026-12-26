@@ -258,7 +258,7 @@ export const TELEMETRY_EVENT_CATALOG = {
   store_rating_prompt_actioned: {
     sampling: 'session',
     properties: {
-      action: enumProp(['rate']),
+      action: enumProp(['rate', 'dismiss']),
     },
   },
   donation_item_actioned: {

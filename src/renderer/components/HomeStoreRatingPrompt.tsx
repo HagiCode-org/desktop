@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { ArrowRight, Star } from 'lucide-react'
+import { ArrowRight, Star, X } from 'lucide-react'
 import { HAGICODE_DESKTOP_WINDOWS_STORE_REVIEW_URL } from '../../types/store-license.js'
 import { shouldShowRatingPrompt } from '../lib/msstore-rating-prompt.js'
 import { trackEvent } from '../telemetry'
@@ -12,6 +12,7 @@ interface HomeStoreRatingPromptProps {}
 export default function HomeStoreRatingPrompt({}: HomeStoreRatingPromptProps = {}) {
   const { t } = useTranslation(['common', 'pages'])
   const [installDate, setInstallDate] = useState<string | undefined>(undefined)
+  const [dismissedAt, setDismissedAt] = useState<string | undefined>(undefined)
   const [isReady, setIsReady] = useState(false)
 
   useEffect(() => {
@@ -29,6 +30,7 @@ export default function HomeStoreRatingPrompt({}: HomeStoreRatingPromptProps = {
           return
         }
         setInstallDate(state?.installDate)
+        setDismissedAt(state?.dismissedAt)
       })
       .catch((error) => {
         console.error('Failed to load MS Store rating prompt state:', error)
@@ -48,7 +50,7 @@ export default function HomeStoreRatingPrompt({}: HomeStoreRatingPromptProps = {
     return null
   }
 
-  if (!shouldShowRatingPrompt({ installDate, isDevMode: import.meta.env.DEV })) {
+  if (!shouldShowRatingPrompt({ installDate, dismissedAt, isDevMode: import.meta.env.DEV })) {
     return null
   }
 
@@ -66,6 +68,17 @@ export default function HomeStoreRatingPrompt({}: HomeStoreRatingPromptProps = {
     }
 
     trackEvent('store_rating_prompt_actioned', { action: 'rate' })
+  }
+
+  const handleDismiss = async () => {
+    try {
+      const state = await window.electronAPI.dismissMsstoreRatingPrompt()
+      setDismissedAt(state?.dismissedAt)
+      trackEvent('store_rating_prompt_actioned', { action: 'dismiss' })
+    } catch (error) {
+      console.error('Failed to dismiss MS Store rating prompt:', error)
+      toast.error(t('ratingPrompt.errors.dismissFailed', { ns: 'pages' }))
+    }
   }
 
   return (
@@ -88,6 +101,9 @@ export default function HomeStoreRatingPrompt({}: HomeStoreRatingPromptProps = {
             </Button>
           </div>
         </div>
+        <Button type="button" variant="ghost" size="icon" aria-label={t('pages:ratingPrompt.actions.dismiss')} title={t('pages:ratingPrompt.actions.dismiss')} onClick={() => void handleDismiss()}>
+          <X className="h-4 w-4" />
+        </Button>
       </div>
     </section>
   )

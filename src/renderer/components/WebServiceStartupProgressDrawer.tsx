@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Progress } from '@/components/ui/progress'
 import { cn } from '@/lib/utils'
+import { getStartupFailureSummary } from '@/lib/startupFailureSummary'
 import { getSlowStartSummary, getStartupPhaseSummary, getStartupProgressSteps, resolveDisplayedStartupPhase } from '@/lib/webServiceStartupProgress'
 import { StartupPhase, type ProcessStatus, type StartupFailurePayload, type WebServiceSlowStart } from '../store/slices/webServiceSlice'
 
@@ -77,7 +78,8 @@ export default function WebServiceStartupProgressDrawer({
   const isStarting = status === 'starting'
   const isSuccessful = phase === StartupPhase.Running && status === 'running'
   const isFailed = phase === StartupPhase.Error || Boolean(errorMessage) || Boolean(startupFailure)
-  const currentSummary = startupFailure?.summary ?? errorMessage ?? getStartupPhaseSummary(t, status, phase, failurePhase)
+  const failureSummary = startupFailure ? getStartupFailureSummary((key, params) => t(key, params ?? {}), startupFailure) : null
+  const currentSummary = failureSummary ?? errorMessage ?? getStartupPhaseSummary(t, status, phase, failurePhase)
   const currentDetail = currentSummary
   const slowStartSummary = isStarting ? getSlowStartSummary(t, slowStart ?? null) : null
 

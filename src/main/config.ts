@@ -20,6 +20,8 @@ export type InterfaceOpeningMethod = 'in-app' | 'browser'
 
 export interface MsstoreRatingPromptState {
   installDate?: string
+  /** When the user closed the rating prompt; it stays hidden afterwards. */
+  dismissedAt?: string
 }
 
 export interface MsstoreDonationPurchaseCountsByTier {
@@ -120,7 +122,12 @@ export function normalizeMsstoreRatingPromptState(state?: Partial<MsstoreRatingP
     return {}
   }
 
-  return installDate === undefined ? {} : { installDate }
+  const dismissedAt = typeof state?.dismissedAt === 'string' && !Number.isNaN(Date.parse(state.dismissedAt)) ? state.dismissedAt : undefined
+
+  return {
+    ...(installDate === undefined ? {} : { installDate }),
+    ...(dismissedAt === undefined ? {} : { dismissedAt }),
+  }
 }
 
 function normalizeNonNegativeInt(value: unknown, fallback: number): number {
@@ -454,7 +461,7 @@ export class ConfigManager {
       return current
     }
 
-    const next: MsstoreRatingPromptState = { installDate: now.toISOString() }
+    const next: MsstoreRatingPromptState = { ...current, installDate: now.toISOString() }
     this.store.set('msstoreRatingPrompt', next)
     return next
   }

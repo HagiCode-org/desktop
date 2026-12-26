@@ -195,6 +195,19 @@ webServiceStatus:
         label: 0.0.0.0
       custom:
         label: Custom IP
+  startupFailureSummaries:
+    exitedBeforeListening: 'The backend exited before it began listening.'
+    exitedBeforeHealth: 'The backend exited before passing its HTTP health check.'
+    listenTimeout: 'The backend did not listen on {{host}}:{{port}} within the {{limit}} s startup limit (elapsed {{elapsed}} s, still running, pid {{pid}}, first output after {{firstOutput}} s).'
+    listenTimeoutNoOutput: 'The backend did not listen on {{host}}:{{port}} within the {{limit}} s startup limit (elapsed {{elapsed}} s, still running, pid {{pid}}, no output received).'
+    healthTimeout: 'The backend failed its HTTP health check within the {{limit}} s startup limit (elapsed {{elapsed}} s, still running, pid {{pid}}, first output after {{firstOutput}} s).'
+    healthTimeoutNoOutput: 'The backend failed its HTTP health check within the {{limit}} s startup limit (elapsed {{elapsed}} s, still running, pid {{pid}}, no output received).'
+    portInUse: 'Port {{port}} is already in use by a process Desktop does not own. Stop that service before starting Hagicode Server.'
+    maxRestartAttempts: 'The maximum number of restart attempts was reached.'
+    stopExistingFailed: 'The running service could not be stopped.'
+    stopBeforeRestartFailed: 'The service could not be stopped before restarting.'
+    noActiveVersion: 'No active version is set.'
+    startupStopped: 'Startup was stopped before the backend became ready.'
 languageSelector:
   currentLanguage: Current Language
   selectLanguage: Select Language

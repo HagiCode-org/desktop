@@ -195,6 +195,19 @@ webServiceStatus:
         label: "0.0.0.0 (toutes les adresses)"
       custom:
         label: IP personnalisée
+  startupFailureSummaries:
+    exitedBeforeListening: 'Le backend s’est arrêté avant de commencer à écouter.'
+    exitedBeforeHealth: 'Le backend s’est arrêté avant de réussir son contrôle d’intégrité HTTP.'
+    listenTimeout: 'Le backend n’a pas écouté sur {{host}}:{{port}} dans la limite de démarrage de {{limit}} s ({{elapsed}} s écoulées, toujours en cours d’exécution, pid {{pid}}, première sortie après {{firstOutput}} s).'
+    listenTimeoutNoOutput: 'Le backend n’a pas écouté sur {{host}}:{{port}} dans la limite de démarrage de {{limit}} s ({{elapsed}} s écoulées, toujours en cours d’exécution, pid {{pid}}, aucune sortie reçue).'
+    healthTimeout: 'Le backend n’a pas réussi son contrôle d’intégrité HTTP dans la limite de démarrage de {{limit}} s ({{elapsed}} s écoulées, toujours en cours d’exécution, pid {{pid}}, première sortie après {{firstOutput}} s).'
+    healthTimeoutNoOutput: 'Le backend n’a pas réussi son contrôle d’intégrité HTTP dans la limite de démarrage de {{limit}} s ({{elapsed}} s écoulées, toujours en cours d’exécution, pid {{pid}}, aucune sortie reçue).'
+    portInUse: 'Le port {{port}} est déjà utilisé par un processus que Desktop ne gère pas. Arrêtez ce service avant de démarrer Hagicode Server.'
+    maxRestartAttempts: 'Le nombre maximal de tentatives de redémarrage est atteint.'
+    stopExistingFailed: 'Impossible d’arrêter le service en cours d’exécution.'
+    stopBeforeRestartFailed: 'Impossible d’arrêter le service avant le redémarrage.'
+    noActiveVersion: 'Aucune version active n’est définie.'
+    startupStopped: 'Le démarrage a été interrompu avant que le backend soit prêt.'
 languageSelector:
   currentLanguage: Langue actuelle
   selectLanguage: Sélectionnez la langue

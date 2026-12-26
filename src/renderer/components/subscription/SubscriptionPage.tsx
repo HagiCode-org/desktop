@@ -17,6 +17,8 @@ import type { AppDispatch, RootState } from '@/store'
 import { clearSubscriptionPurchaseResult, loadSubscriptionSnapshot, purchaseSubscription, refreshSubscriptionSnapshot, selectSubscriptionState } from '@/store/slices/subscriptionSlice'
 import { PageShell } from '../ui/page-shell'
 import { BANNER_IMAGES } from '@/assets/illustrations'
+import { useLoadOnce } from '@/hooks/useLoadOnce'
+import { getStoreFailure, getStoreStatusLabelKey } from '@/lib/store-license-status'
 
 function getStatusKey(snapshot: SubscriptionSnapshot | null): string {
   if (!snapshot) {
@@ -56,11 +58,9 @@ export default function SubscriptionPage() {
   const subscriptionBridgeAvailable = typeof window.electronAPI.subscription?.getSnapshot === 'function'
   const { snapshot, lastPurchase, isLoading, isRefreshing, isPurchasing, error } = useSelector((state: RootState) => selectSubscriptionState(state))
 
-  useEffect(() => {
-    if (subscriptionBridgeAvailable && !snapshot && !isLoading) {
-      void dispatch(loadSubscriptionSnapshot())
-    }
-  }, [dispatch, isLoading, snapshot, subscriptionBridgeAvailable])
+  useLoadOnce(subscriptionBridgeAvailable && !snapshot && !isLoading, () => {
+    void dispatch(loadSubscriptionSnapshot())
+  })
 
   useEffect(
     () => () => {
@@ -152,12 +152,8 @@ export default function SubscriptionPage() {
   const canPurchase = effectiveBridgeAvailable && effectiveSnapshot?.availability === 'supported' && !isActive
   const canRefresh = effectiveBridgeAvailable && !effectiveIsRefreshing && !effectiveIsLoading
   const articleTitle = isActive ? t('subscription.hero.active.title') : t('subscription.hero.inactive.title')
-  const statusSummary =
-    effectiveIsLoading && !effectiveSnapshot
-      ? t('subscription.status.loading')
-      : effectiveBridgeAvailable && effectiveSnapshot?.availability === 'supported'
-        ? t(`subscription.status.${statusKey}`)
-        : t('subscription.unsupported.title')
+  const statusSummary = t(`subscription.${getStoreStatusLabelKey(effectiveBridgeAvailable, effectiveSnapshot, effectiveError, statusKey)}`)
+  const storeFailure = getStoreFailure(effectiveSnapshot)
 
   return (
     <PageShell className="space-y-6 pb-8">
@@ -271,7 +267,13 @@ export default function SubscriptionPage() {
           </Alert>
         ) : null}
 
-        {effectiveSnapshot?.isStale ? (
+        {storeFailure ? (
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>{t('subscription.errorTitle')}</AlertTitle>
+            <AlertDescription>{t('subscription.errorDescription', { error: storeFailure })}</AlertDescription>
+          </Alert>
+        ) : effectiveSnapshot?.isStale ? (
           <Alert className="commerce-premium-alert">
             <CalendarClock className="h-4 w-4" />
             <AlertTitle>{t('subscription.stale.title')}</AlertTitle>

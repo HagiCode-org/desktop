@@ -173,6 +173,15 @@ dependencyManagement:
     title: 手動 CLI パッケージのインストールが必要
     faqLinkLabel: ノード環境のよくある質問を見る
     faqUrl: "https://docs.hagicode.com/ja-JP/faq/desktop-node-environment/"
+webService:
+  errors:
+    noActiveVersion: "有効なバージョンが見つかりません。先にバージョンをインストールして有効化してください。"
+    versionNotReady: "有効なバージョンの準備ができていません。依存関係が不足している可能性があります。"
+    dependencyRequirementsNotMet: "Web サービスを開始する前に、必要な管理対象の依存関係を修復してください。"
+    startFailed: "Web サービスの起動に失敗しました"
+    stopFailed: "Web サービスの停止に失敗しました"
+    restartFailed: "Web サービスの再起動に失敗しました"
+    dependencyServiceUninitialized: '管理対象の依存関係サービスはまだ初期化されていません。Desktop を再起動して、もう一度お試しください。'
 versionManagement:
   tabs:
     newVersions: 新しいバージョン
@@ -239,6 +248,8 @@ versionManagement:
     onboardingFailed: セットアップウィザードの開始に失敗しました
     switchBlocked: このパッケージには、新しいデスクトップ バージョンが必要です。
     switchFailed: バージョンの切り替えに失敗しました
+    uninstallActive: 'アクティブなバージョンはアンインストールできません。先に別のバージョンに切り替えてください。'
+    switchNotInstalled: 'このバージョンはインストールされていません。'
   dialog:
     reinstallTitle: 再インストールの確認
     reinstallDescription: これにより、キャッシュとインストールされているバージョンが削除され、再度ダウンロードしてインストールされます。続けますか?
@@ -318,6 +329,7 @@ subscription:
     unknown: 不明
     stale: 古いキャッシュ状態
     unsupported: Store は利用できません
+    error: '照会に失敗'
   hero:
     inactive:
       title: Hagicode をもっと良くする
@@ -476,6 +488,7 @@ turboEngine:
     unknown: 不明
     stale: キャッシュ状態
     unsupported: Store は利用できません
+    error: '照会に失敗'
   summary:
     productName: TurboEngine 永久ライセンス
     storeId: "ストア ID: {{storeId}}"
@@ -527,9 +540,11 @@ ratingPrompt:
   description: あなたの体験は私たちにとって大切です。Microsoft Store でレビューを残して、より多くの方に HagiCode を届けるのにご協力ください。
   actions:
     rate: 評価する
+    dismiss: '閉じる'
   errors:
     openFailed: Microsoft Store のレビューページを開けませんでした：{{error}}
     openFailedFallback: Microsoft Store のレビューページは現在利用できません。
+    dismissFailed: '評価のお願いを閉じられませんでした。'
 donationItem:
   noPrivilegeNotice: チップは作者への感謝であり、特権・機能解除・権利は付きません。
   thankYouAnimation:

@@ -1,3 +1,4 @@
+import type { StartupFailureSummary } from '../types/startup-failure.js'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import log from 'electron-log'
@@ -62,6 +63,8 @@ export interface StartResult {
   port?: number // Service port if started successfully
   /** Startup phase in which a failed start stopped (a StartupPhase value); absent when unknown. */
   failedPhase?: string
+  /** Set when the failure is one the renderer can translate. */
+  failureSummary?: StartupFailureSummary
 }
 
 export interface DesktopCompatibility {

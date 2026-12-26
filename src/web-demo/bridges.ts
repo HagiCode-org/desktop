@@ -1051,6 +1051,7 @@ export function createBridges({
     getDistributionModeState: () => resolve(createDefaultDistributionModeState()),
     // Ten days after the install, so the rating prompt is due (the app shows it a week after the install).
     getMsstoreRatingPromptState: () => resolve({ installDate: data.daysAgo(10) }),
+    dismissMsstoreRatingPrompt: () => resolve({ installDate: data.daysAgo(10), dismissedAt: data.daysAgo(0) }),
     getPlatform: () => resolve(NODE_PLATFORMS[platform]),
     showWindow: () => resolve(undefined),
     hideWindow: () => resolve(undefined),

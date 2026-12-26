@@ -8,23 +8,27 @@ function `shouldShowRatingPrompt` in
 
 ## Visibility gate
 
-The prompt renders only when **both** conditions hold:
+The prompt renders only when **all** of these conditions hold:
 
 1. The app is running in the Windows Store distribution channel
    (`distributionState.winStoreMode === true`).
 2. The persisted install timestamp is at least seven days before the current
    time (`now - installDate >= 7 days`).
+3. The user has not closed the prompt (`dismissedAt` is unset).
+
+Development builds skip the seven-day check but still honor `dismissedAt`.
 
 In every other case the component returns `null` and renders nothing, so non
 `win-store` channels (`normal` / `fusion` / `steam`) and fresh installs are
 unaffected.
 
-## No dismiss affordance
+## Actions
 
-By design the prompt provides **no close, dismiss, or cancel control**. There is
-no top-right `×`, no "don't show again", and no "remind me later". As long as the
-visibility gate holds, the prompt stays on the home screen. The "Rate us" action
-opens the Microsoft Store review page through the existing `openExternal` IPC and
+The close button (`×`) hides the prompt for good. It calls the
+`dismiss-msstore-rating-prompt` IPC handler through
+`window.electronAPI.dismissMsstoreRatingPrompt()`. If that call fails, the prompt
+stays and a toast reports the error. There is no "remind me later". The "Rate us"
+action opens the Microsoft Store review page through the existing `openExternal` IPC and
 shows a toast if the launch fails.
 
 ## Persistence
@@ -34,6 +38,7 @@ The install timestamp lives in `electron-store` under the `AppConfig` field:
 ```ts
 msstoreRatingPrompt?: {
   installDate?: string; // ISO8601, written on first launch
+  dismissedAt?: string; // ISO8601, written when the user closes the prompt
 };
 ```
 

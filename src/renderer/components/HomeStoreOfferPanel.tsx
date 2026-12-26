@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
 import { toast } from 'sonner'
@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { BANNER_IMAGES } from '@/assets/illustrations'
 import { Button } from '@/components/ui/button'
 import { CommercePreviewDebugDialog, getCommercePreviewScenarioLabel, useCommercePreviewDebug } from '@/components/commerce/CommercePreviewDebug'
+import { useLoadOnce } from '@/hooks/useLoadOnce'
 import { useNavigate } from '@/hooks/useNavigate'
 import type { AppDispatch, RootState } from '@/store'
 import { loadSubscriptionSnapshot, purchaseSubscription, selectSubscriptionState } from '@/store/slices/subscriptionSlice'
@@ -72,17 +73,13 @@ export default function HomeStoreOfferPanel({ isWindowsStoreRuntime, compact = f
   const subscriptionState = useSelector((state: RootState) => selectSubscriptionState(state))
   const turboEngineState = useSelector((state: RootState) => selectTurboEngineLicenseState(state))
 
-  useEffect(() => {
-    if (subscriptionBridgeAvailable && !subscriptionState.snapshot && !subscriptionState.isLoading) {
-      void dispatch(loadSubscriptionSnapshot())
-    }
-  }, [dispatch, subscriptionBridgeAvailable, subscriptionState.isLoading, subscriptionState.snapshot])
+  useLoadOnce(subscriptionBridgeAvailable && !subscriptionState.snapshot && !subscriptionState.isLoading, () => {
+    void dispatch(loadSubscriptionSnapshot())
+  })
 
-  useEffect(() => {
-    if (turboEngineBridgeAvailable && !turboEngineState.snapshot && !turboEngineState.isLoading) {
-      void dispatch(loadTurboEngineLicenseSnapshot())
-    }
-  }, [dispatch, turboEngineBridgeAvailable, turboEngineState.isLoading, turboEngineState.snapshot])
+  useLoadOnce(turboEngineBridgeAvailable && !turboEngineState.snapshot && !turboEngineState.isLoading, () => {
+    void dispatch(loadTurboEngineLicenseSnapshot())
+  })
 
   const openStorePage = async (url: string, errorMessageKey: string, fallbackMessageKey: string) => {
     const result = await window.electronAPI.openExternal(url)

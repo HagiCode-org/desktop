@@ -35,7 +35,7 @@ describe('subscription sidebar and shell wiring', () => {
     assert.match(appSource, /import SubscriptionPage from '\.\/components\/subscription\/SubscriptionPage'/)
     assert.match(appSource, /currentView === 'subscription' && <SubscriptionPage \/>/)
     assert.match(subscriptionPageSource, /const subscriptionBridgeAvailable = typeof window\.electronAPI\.subscription\?\.getSnapshot === 'function'/)
-    assert.match(subscriptionPageSource, /if \(subscriptionBridgeAvailable && !snapshot && !isLoading\) \{/)
+    assert.match(subscriptionPageSource, /useLoadOnce\(subscriptionBridgeAvailable && !snapshot && !isLoading,/)
     assert.match(subscriptionPageSource, /openStorePage\(HAGICODE_DESKTOP_WINDOWS_STORE_WEB_URL\)/)
     assert.match(subscriptionTypesSource, /export const HAGICODE_SPONSOR_PLAN_STORE_WEB_URL = `https:\/\/apps\.microsoft\.com\/detail\/\$\{HAGICODE_SPONSOR_PLAN_STORE_ID\}`/)
     assert.match(subscriptionTypesSource, /export \{\s*HAGICODE_DESKTOP_WINDOWS_STORE_WEB_URL,?\s*\}/)

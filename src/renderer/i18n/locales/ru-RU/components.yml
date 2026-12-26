@@ -195,6 +195,19 @@ webServiceStatus:
         label: "0.0.0.0 (все адреса)"
       custom:
         label: Пользовательский IP-адрес
+  startupFailureSummaries:
+    exitedBeforeListening: 'Серверная часть завершилась до начала прослушивания.'
+    exitedBeforeHealth: 'Серверная часть завершилась до прохождения HTTP-проверки работоспособности.'
+    listenTimeout: 'Серверная часть не начала прослушивать {{host}}:{{port}} за отведённые {{limit}} с (прошло {{elapsed}} с, процесс работает, pid {{pid}}, первый вывод через {{firstOutput}} с).'
+    listenTimeoutNoOutput: 'Серверная часть не начала прослушивать {{host}}:{{port}} за отведённые {{limit}} с (прошло {{elapsed}} с, процесс работает, pid {{pid}}, вывода не было).'
+    healthTimeout: 'Серверная часть не прошла HTTP-проверку работоспособности за отведённые {{limit}} с (прошло {{elapsed}} с, процесс работает, pid {{pid}}, первый вывод через {{firstOutput}} с).'
+    healthTimeoutNoOutput: 'Серверная часть не прошла HTTP-проверку работоспособности за отведённые {{limit}} с (прошло {{elapsed}} с, процесс работает, pid {{pid}}, вывода не было).'
+    portInUse: 'Порт {{port}} уже занят процессом, которым Desktop не управляет. Остановите эту службу перед запуском Hagicode Server.'
+    maxRestartAttempts: 'Достигнуто максимальное число попыток перезапуска.'
+    stopExistingFailed: 'Не удалось остановить запущенную службу.'
+    stopBeforeRestartFailed: 'Не удалось остановить службу перед перезапуском.'
+    noActiveVersion: 'Активная версия не задана.'
+    startupStopped: 'Запуск остановлен до готовности серверной части.'
 languageSelector:
   currentLanguage: Текущий язык
   selectLanguage: Выберите язык

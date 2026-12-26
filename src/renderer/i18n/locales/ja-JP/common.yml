@@ -376,6 +376,7 @@ systemDiagnostic:
     source:
       bundled: 同梱
       host: ホストパス
+      external: 外部
       unknown: 出典不明
     status:
       healthy: 健康
@@ -414,6 +415,11 @@ systemDiagnostic:
     runFailed: 'システム診断に失敗しました: {{error}}'
     copySuccess: 診断レポートがコピーされました
     copyFailed: '診断レポートのコピーに失敗しました: {{error}}'
+  windowsCodePage:
+    title: 'Windows コードページ'
+    activeCodePage: 'アクティブなコードページ: {{value}}'
+    outputEncoding: '出力エンコーディング: {{value}}'
+    shell: 'シェル: {{value}}'
 system:
   dashboard:
     title: デスクトップ制御センター

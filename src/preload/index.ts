@@ -231,7 +231,8 @@ interface ElectronAPI {
   getVersionInfo: () => Promise<DesktopVersionInfoPayload>
   getDistributionMode: () => Promise<DistributionMode>
   getDistributionModeState: () => Promise<DistributionModeState>
-  getMsstoreRatingPromptState: () => Promise<{ installDate?: string }>
+  getMsstoreRatingPromptState: () => Promise<{ installDate?: string; dismissedAt?: string }>
+  dismissMsstoreRatingPrompt: () => Promise<{ installDate?: string; dismissedAt?: string }>
   msstoreDonationItem: MsstoreDonationItemBridge
   showWindow: () => Promise<void>
   hideWindow: () => Promise<void>
@@ -492,6 +493,7 @@ const electronAPI: ElectronAPI = {
   getDistributionMode: () => ipcRenderer.invoke('get-distribution-mode'),
   getDistributionModeState: () => ipcRenderer.invoke('get-distribution-mode-state'),
   getMsstoreRatingPromptState: () => ipcRenderer.invoke('get-msstore-rating-prompt-state'),
+  dismissMsstoreRatingPrompt: () => ipcRenderer.invoke('dismiss-msstore-rating-prompt'),
   showWindow: () => ipcRenderer.invoke('show-window'),
   hideWindow: () => ipcRenderer.invoke('hide-window'),
   openHagicodeInApp: (url: string) => ipcRenderer.invoke('open-hagicode-in-app', url),

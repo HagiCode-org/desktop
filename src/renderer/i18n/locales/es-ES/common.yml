@@ -376,6 +376,7 @@ systemDiagnostic:
     source:
       bundled: incluido
       host: RUTA del anfitrión
+      external: Externo
       unknown: Fuente desconocida
     status:
       healthy: saludable
@@ -414,6 +415,11 @@ systemDiagnostic:
     runFailed: 'Error de diagnóstico del sistema: {{error}}'
     copySuccess: Informe de diagnóstico copiado
     copyFailed: 'No se pudo copiar el informe de diagnóstico: {{error}}'
+  windowsCodePage:
+    title: 'Página de códigos de Windows'
+    activeCodePage: 'Página de códigos activa: {{value}}'
+    outputEncoding: 'Codificación de salida: {{value}}'
+    shell: 'Intérprete de comandos: {{value}}'
 system:
   dashboard:
     title: Centro de control de Desktop

@@ -173,6 +173,15 @@ dependencyManagement:
     title: Instalação manual do pacote CLI necessária
     faqLinkLabel: Ver perguntas frequentes sobre o ambiente Node
     faqUrl: "https://docs.hagicode.com/pt-BR/faq/desktop-node-environment/"
+webService:
+  errors:
+    noActiveVersion: "Nenhuma versão ativa encontrada. Instale e ative uma versão primeiro."
+    versionNotReady: "A versão ativa não está pronta. Dependências podem estar faltando."
+    dependencyRequirementsNotMet: "As dependências gerenciadas necessárias devem ser reparadas antes de iniciar o serviço web."
+    startFailed: "Falha ao iniciar o serviço web"
+    stopFailed: "Falha ao parar o serviço web"
+    restartFailed: "Falha ao reiniciar o serviço web"
+    dependencyServiceUninitialized: 'O serviço de dependências gerenciadas ainda não foi inicializado. Reinicie o Desktop e tente novamente.'
 versionManagement:
   tabs:
     newVersions: Novas versões
@@ -239,6 +248,8 @@ versionManagement:
     onboardingFailed: Falha ao iniciar o assistente de configuração
     switchBlocked: Este pacote requer uma versão mais recente do Desktop.
     switchFailed: Falha ao mudar de versão
+    uninstallActive: 'A versão ativa não pode ser desinstalada. Mude primeiro para outra versão.'
+    switchNotInstalled: 'Esta versão não está instalada.'
   dialog:
     reinstallTitle: Confirme a reinstalação
     reinstallDescription: Isso excluirá o cache e a versão instalada e, em seguida, fará o download e instalará novamente. Você quer continuar?
@@ -318,6 +329,7 @@ subscription:
     unknown: Desconhecido
     stale: Estado em cache desatualizado
     unsupported: Store indisponível
+    error: 'Falha na consulta'
   hero:
     inactive:
       title: Fazer o Hagicode avançar
@@ -476,6 +488,7 @@ turboEngine:
     unknown: Desconhecido
     stale: Estado em cache
     unsupported: Store indisponível
+    error: 'Falha na consulta'
   summary:
     productName: Licença perpétua do TurboEngine
     storeId: "ID da Loja: {{storeId}}"
@@ -527,9 +540,11 @@ ratingPrompt:
   description: Sua experiência é importante para nós. Reserve um minuto para deixar uma avaliação na Microsoft Store e ajudar mais pessoas a encontrarem o HagiCode.
   actions:
     rate: Avaliar
+    dismiss: 'Fechar'
   errors:
     openFailed: 'Falha ao abrir a página de avaliação da Microsoft Store: {{error}}'
     openFailedFallback: A página de avaliação da Microsoft Store não está disponível.
+    dismissFailed: 'Não foi possível fechar o convite de avaliação.'
 donationItem:
   noPrivilegeNotice: Gorjetas agradecem o trabalho do autor. Não liberam privilégios, recursos ou direitos.
   thankYouAnimation:

@@ -376,6 +376,7 @@ systemDiagnostic:
     source:
       bundled: 内置
       host: 系统 PATH
+      external: 外部
       unknown: 来源未知
     status:
       healthy: 健康
@@ -414,6 +415,11 @@ systemDiagnostic:
     runFailed: 系统诊断失败：{{error}}
     copySuccess: 诊断报告已复制
     copyFailed: 复制诊断报告失败：{{error}}
+  windowsCodePage:
+    title: 'Windows 代码页'
+    activeCodePage: '活动代码页：{{value}}'
+    outputEncoding: '输出编码：{{value}}'
+    shell: 'Shell：{{value}}'
 system:
   dashboard:
     title: 控制台总览

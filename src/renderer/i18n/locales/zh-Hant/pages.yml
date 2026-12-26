@@ -173,6 +173,15 @@ dependencyManagement:
     title: 需手動安裝 CLI 套件
     faqLinkLabel: 查看 Node 環境 FAQ
     faqUrl: https://docs.hagicode.com/faq/desktop-node-environment/
+webService:
+  errors:
+    noActiveVersion: "找不到啟用中的版本，請先安裝並啟用一個版本。"
+    versionNotReady: "啟用中的版本尚未就緒，可能缺少相依項目。"
+    dependencyRequirementsNotMet: "啟動 Web 服務前需要先修復必要的受管相依項目。"
+    startFailed: "Web 服務啟動失敗"
+    stopFailed: "Web 服務停止失敗"
+    restartFailed: "Web 服務重新啟動失敗"
+    dependencyServiceUninitialized: '受管理相依性服務尚未初始化。請重新啟動 Desktop 後再試一次。'
 versionManagement:
   tabs:
     newVersions: 新版本
@@ -239,6 +248,8 @@ versionManagement:
     onboardingFailed: 啟動引導精靈失敗
     switchBlocked: 此軟體包需要更新的 Desktop 版本。
     switchFailed: 切換版本失敗
+    uninstallActive: '目前活動版本不能解除安裝，請先切換到其他版本。'
+    switchNotInstalled: '此版本尚未安裝。'
   dialog:
     reinstallTitle: 確認重新安裝
     reinstallDescription: 這將刪除快取和已安裝版本，然後重新下載安裝。是否繼續？
@@ -318,6 +329,7 @@ subscription:
     unknown: 未知
     stale: 過期的快取狀態
     unsupported: Store 不可用
+    error: '查詢失敗'
   hero:
     inactive:
       title: 讓 Hagicode 變得更好
@@ -476,6 +488,7 @@ turboEngine:
     unknown: 未知
     stale: 快取狀態
     unsupported: Store 不可用
+    error: '查詢失敗'
   summary:
     productName: TurboEngine 永久授權
     storeId: 商店 ID：{{storeId}}
@@ -527,9 +540,11 @@ ratingPrompt:
   description: 您的使用體驗對我們很重要，花一分鐘在 Microsoft Store 留下評價，幫更多人發現 HagiCode。
   actions:
     rate: 前往評分
+    dismiss: '關閉'
   errors:
     openFailed: 無法開啟 Microsoft Store 評價頁面：{{error}}
     openFailedFallback: Microsoft Store 評價頁面暫時無法使用。
+    dismissFailed: '無法關閉評分提示。'
 donationItem:
   noPrivilegeNotice: 打賞是對作者工作的肯定，不附帶任何特權、功能解鎖或權益。
   thankYouAnimation:

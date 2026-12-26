@@ -86,7 +86,8 @@ declare global {
       getVersionInfo: () => Promise<DesktopVersionInfoPayload>
       getDistributionMode: () => Promise<DistributionMode>
       getDistributionModeState: () => Promise<DistributionModeState>
-      getMsstoreRatingPromptState: () => Promise<{ installDate?: string }>
+      getMsstoreRatingPromptState: () => Promise<{ installDate?: string; dismissedAt?: string }>
+      dismissMsstoreRatingPrompt: () => Promise<{ installDate?: string; dismissedAt?: string }>
       msstoreDonationItem?: MsstoreDonationItemBridge
       showWindow: () => Promise<void>
       hideWindow: () => Promise<void>

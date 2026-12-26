@@ -22,6 +22,12 @@ export default function WebView({ src }: WebViewProps) {
 
     if (!webView) return
 
+    // `canGoBack` throws before the guest is attached, so it is only read from the guest's own events.
+    const syncHistory = () => {
+      setCanGoBack(Boolean(webView.canGoBack?.()))
+      setCanGoForward(Boolean(webView.canGoForward?.()))
+    }
+
     const handleLoadStart = () => {
       setIsLoading(true)
       setError(null)
@@ -29,6 +35,7 @@ export default function WebView({ src }: WebViewProps) {
 
     const handleLoadStop = () => {
       setIsLoading(false)
+      syncHistory()
     }
 
     const handleDidFinishLoad = () => {
@@ -53,6 +60,8 @@ export default function WebView({ src }: WebViewProps) {
     webView.addEventListener('did-finish-load', handleDidFinishLoad)
     webView.addEventListener('did-fail-load', handleDidFailLoad)
     webView.addEventListener('crashed', handleCrashed)
+    webView.addEventListener('did-navigate', syncHistory)
+    webView.addEventListener('did-navigate-in-page', syncHistory)
 
     // Listen for navigation commands from menu
     const handleNavigate = (event: Event) => {
@@ -87,10 +96,12 @@ export default function WebView({ src }: WebViewProps) {
       webView.removeEventListener('did-finish-load', handleDidFinishLoad)
       webView.removeEventListener('did-fail-load', handleDidFailLoad)
       webView.removeEventListener('crashed', handleCrashed)
+      webView.removeEventListener('did-navigate', syncHistory)
+      webView.removeEventListener('did-navigate-in-page', syncHistory)
       window.removeEventListener('webview-navigate', handleNavigate)
       window.removeEventListener('webview-devtools', handleDevTools)
     }
-  }, [canGoBack, canGoForward, t])
+  }, [canGoBack, canGoForward, t, webServiceStatus])
 
   const handleNavigateBack = () => {
     const webView = webViewRef.current

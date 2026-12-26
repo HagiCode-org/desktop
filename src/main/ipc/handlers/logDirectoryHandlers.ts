@@ -24,6 +24,7 @@ function createService() {
     getWebAppLogsPath: () => pathManager.getManagedServerLogsDirectory(),
     access: (targetPath) => fs.access(targetPath),
     openPath: (targetPath) => shell.openPath(targetPath),
+    hasActiveVersion: async () => !state.versionManager || Boolean(await state.versionManager.getActiveVersion()),
     logger: log,
   })
 }

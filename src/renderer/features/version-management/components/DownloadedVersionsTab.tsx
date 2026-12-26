@@ -135,16 +135,16 @@ export default function DownloadedVersionsTab({
                             )}
                           </button>
                         )}
-                        {!version.isActive && (
-                          <button
-                            onClick={() => onUninstall(version.id)}
-                            disabled={uninstalling === version.id || isInstalling}
-                            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50"
-                            title={t('versionManagement.actions.uninstall')}
-                          >
-                            {uninstalling === version.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-                          </button>
-                        )}
+                        {/* Shown for the active version too: pressing it explains why that one cannot be uninstalled. */}
+                        <button
+                          onClick={() => onUninstall(version.id)}
+                          disabled={uninstalling === version.id || isInstalling}
+                          className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50"
+                          title={t('versionManagement.actions.uninstall')}
+                          aria-label={t('versionManagement.actions.uninstall')}
+                        >
+                          {uninstalling === version.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                        </button>
                       </div>
                     </div>
                     {isDesktopIncompatible(version) && (

@@ -376,6 +376,7 @@ systemDiagnostic:
     source:
       bundled: Bundled
       host: Host PATH
+      external: External
       unknown: Unknown source
     status:
       healthy: Healthy
@@ -414,6 +415,11 @@ systemDiagnostic:
     runFailed: 'System diagnostic failed: {{error}}'
     copySuccess: Diagnostic report copied
     copyFailed: 'Failed to copy diagnostic report: {{error}}'
+  windowsCodePage:
+    title: 'Windows code page'
+    activeCodePage: 'Active code page: {{value}}'
+    outputEncoding: 'Output encoding: {{value}}'
+    shell: 'Shell: {{value}}'
 system:
   dashboard:
     title: Desktop Control Center

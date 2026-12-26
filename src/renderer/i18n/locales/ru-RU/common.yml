@@ -376,6 +376,7 @@ systemDiagnostic:
     source:
       bundled: В комплекте
       host: ПУТЬ хоста
+      external: Внешний
       unknown: Неизвестный источник
     status:
       healthy: Здоровый
@@ -414,6 +415,11 @@ systemDiagnostic:
     runFailed: 'Диагностика системы не удалась: {{error}}'
     copySuccess: Отчет о диагностике скопирован.
     copyFailed: 'Не удалось скопировать диагностический отчет: {{error}}'
+  windowsCodePage:
+    title: 'Кодовая страница Windows'
+    activeCodePage: 'Активная кодовая страница: {{value}}'
+    outputEncoding: 'Кодировка вывода: {{value}}'
+    shell: 'Оболочка: {{value}}'
 system:
   dashboard:
     title: Центр управления Desktop

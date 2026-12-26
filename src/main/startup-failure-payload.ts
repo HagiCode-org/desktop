@@ -1,3 +1,4 @@
+import type { StartupFailureSummary } from '../types/startup-failure.js'
 import type { StartResult } from './manifest-reader.js'
 
 export interface StartupFailurePayload {
@@ -6,6 +7,8 @@ export interface StartupFailurePayload {
   port: number
   timestamp: string
   truncated: boolean
+  summaryCode?: StartupFailureSummary['code']
+  summaryParams?: StartupFailureSummary['params']
 }
 
 export function buildStartupFailurePayload(result: StartResult, fallbackPort: number): StartupFailurePayload {
@@ -19,5 +22,6 @@ export function buildStartupFailurePayload(result: StartResult, fallbackPort: nu
     port: result.port ?? result.parsedResult.port ?? result.resultSession.port ?? fallbackPort,
     timestamp: result.resultSession.timestamp || new Date().toISOString(),
     truncated,
+    ...(result.failureSummary ? { summaryCode: result.failureSummary.code, summaryParams: result.failureSummary.params } : {}),
   }
 }

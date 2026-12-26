@@ -173,6 +173,15 @@ dependencyManagement:
     title: Требуется установка пакета вручную CLI
     faqLinkLabel: Посмотреть часто задаваемые вопросы по среде Node
     faqUrl: "https://docs.hagicode.com/ru-RU/faq/desktop-node-environment/"
+webService:
+  errors:
+    noActiveVersion: "Активная версия не найдена. Сначала установите и активируйте версию."
+    versionNotReady: "Активная версия не готова. Возможно, отсутствуют зависимости."
+    dependencyRequirementsNotMet: "Перед запуском веб-службы необходимо исправить обязательные управляемые зависимости."
+    startFailed: "Не удалось запустить веб-службу"
+    stopFailed: "Не удалось остановить веб-службу"
+    restartFailed: "Не удалось перезапустить веб-службу"
+    dependencyServiceUninitialized: 'Служба управляемых зависимостей ещё не инициализирована. Перезапустите Desktop и повторите попытку.'
 versionManagement:
   tabs:
     newVersions: Новые версии
@@ -239,6 +248,8 @@ versionManagement:
     onboardingFailed: Не удалось запустить мастер настройки.
     switchBlocked: Для этого пакета требуется более новая версия для настольного компьютера.
     switchFailed: Не удалось переключить версию
+    uninstallActive: 'Активную версию нельзя удалить. Сначала переключитесь на другую.'
+    switchNotInstalled: 'Эта версия не установлена.'
   dialog:
     reinstallTitle: Подтвердить переустановку
     reinstallDescription: Это приведет к удалению кэша и установленной версии, а затем загрузит и установит снова. Хотите продолжить?
@@ -318,6 +329,7 @@ subscription:
     unknown: Неизвестно
     stale: Устаревшее состояние из кэша
     unsupported: Store недоступен
+    error: 'Ошибка запроса'
   hero:
     inactive:
       title: Делать Hagicode лучше
@@ -476,6 +488,7 @@ turboEngine:
     unknown: Неизвестно
     stale: Состояние из кэша
     unsupported: Store недоступен
+    error: 'Ошибка запроса'
   summary:
     productName: Постоянная лицензия TurboEngine
     storeId: "ID магазина: {{storeId}}"
@@ -527,9 +540,11 @@ ratingPrompt:
   description: Ваше мнение важно для нас. Потратьте минуту, чтобы оставить отзыв в Microsoft Store и помочь большему числу людей узнать о HagiCode.
   actions:
     rate: Оценить
+    dismiss: 'Закрыть'
   errors:
     openFailed: 'Не удалось открыть страницу отзывов Microsoft Store: {{error}}'
     openFailedFallback: Страница отзывов Microsoft Store недоступна.
+    dismissFailed: 'Не удалось закрыть просьбу об оценке.'
 donationItem:
   noPrivilegeNotice: Чаевые — благодарность автору. Они не дают привилегий, функций или прав.
   thankYouAnimation:

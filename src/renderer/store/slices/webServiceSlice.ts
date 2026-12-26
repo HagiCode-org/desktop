@@ -1,3 +1,4 @@
+import type { StartupFailureSummary } from '../../../types/startup-failure.js'
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import type { InstallWebServicePackageOptions } from '../../../types/version-install.js'
 import type { VersionDownloadProgress } from '../../../types/version-download.js'
@@ -92,6 +93,8 @@ export interface StartupFailurePayload {
   port: number
   timestamp: string
   truncated: boolean
+  summaryCode?: StartupFailureSummary['code']
+  summaryParams?: StartupFailureSummary['params']
 }
 
 export interface DependencyItem {

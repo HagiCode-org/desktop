@@ -173,6 +173,15 @@ dependencyManagement:
     title: Manuelle CLI-Paketinstallation erforderlich
     faqLinkLabel: Häufig gestellte Fragen zur Knotenumgebung anzeigen
     faqUrl: "https://docs.hagicode.com/de-DE/faq/desktop-node-environment/"
+webService:
+  errors:
+    noActiveVersion: "Keine aktive Version gefunden. Bitte zuerst eine Version installieren und aktivieren."
+    versionNotReady: "Die aktive Version ist nicht bereit. Möglicherweise fehlen Abhängigkeiten."
+    dependencyRequirementsNotMet: "Erforderliche verwaltete Abhängigkeiten müssen vor dem Start des Webdienstes repariert werden."
+    startFailed: "Webdienst konnte nicht gestartet werden"
+    stopFailed: "Webdienst konnte nicht gestoppt werden"
+    restartFailed: "Webdienst konnte nicht neu gestartet werden"
+    dependencyServiceUninitialized: 'Der Dienst für verwaltete Abhängigkeiten ist noch nicht initialisiert. Starten Sie Desktop neu und versuchen Sie es erneut.'
 versionManagement:
   tabs:
     newVersions: Neue Versionen
@@ -239,6 +248,8 @@ versionManagement:
     onboardingFailed: Der Setup-Assistent konnte nicht gestartet werden
     switchBlocked: Dieses Paket erfordert eine neuere Desktop-Version.
     switchFailed: Versionswechsel fehlgeschlagen
+    uninstallActive: 'Die aktive Version kann nicht deinstalliert werden. Wechseln Sie zuerst zu einer anderen Version.'
+    switchNotInstalled: 'Diese Version ist nicht installiert.'
   dialog:
     reinstallTitle: Bestätigen Sie die Neuinstallation
     reinstallDescription: Dadurch werden der Cache und die installierte Version gelöscht, dann erneut heruntergeladen und installiert. Möchten Sie fortfahren?
@@ -318,6 +329,7 @@ subscription:
     unknown: Unbekannt
     stale: Veralteter Cache-Stand
     unsupported: Store nicht verfügbar
+    error: 'Abfrage fehlgeschlagen'
   hero:
     inactive:
       title: Hagicode weiter voranbringen
@@ -476,6 +488,7 @@ turboEngine:
     unknown: Unbekannt
     stale: Cache-Stand
     unsupported: Store nicht verfügbar
+    error: 'Abfrage fehlgeschlagen'
   summary:
     productName: Unbefristete TurboEngine-Lizenz
     storeId: "Store-ID: {{storeId}}"
@@ -527,9 +540,11 @@ ratingPrompt:
   description: Deine Erfahrung ist uns wichtig. Nimm dir eine Minute Zeit, um im Microsoft Store eine Bewertung zu hinterlassen und mehr Menschen zu helfen, HagiCode zu entdecken.
   actions:
     rate: Bewerten
+    dismiss: 'Schließen'
   errors:
     openFailed: 'Die Microsoft Store-Bewertungsseite konnte nicht geöffnet werden: {{error}}'
     openFailedFallback: Die Microsoft Store-Bewertungsseite ist nicht verfügbar.
+    dismissFailed: 'Der Bewertungshinweis konnte nicht geschlossen werden.'
 donationItem:
   noPrivilegeNotice: Trinkgelder würdigen die Arbeit des Autors. Sie schalten keine Privilegien, Funktionen oder Ansprüche frei.
   thankYouAnimation:

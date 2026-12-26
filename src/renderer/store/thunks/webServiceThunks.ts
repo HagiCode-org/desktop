@@ -39,6 +39,7 @@ import type { InstallWebServicePackageOptions, InstallWebServicePackageResult } 
 import type { VersionDownloadMode } from '../../../types/version-download.js'
 import { waitForStartupStoreLicenseVerification } from '../startupStoreLicenseVerification.js'
 import { trackEvent } from '../../telemetry'
+import { getStartupFailureSummary } from '../../lib/startupFailureSummary.js'
 import { TELEMETRY_MISSING_DEPENDENCIES, TELEMETRY_STARTUP_PHASES, type TelemetryEventProperties } from '../../../shared/telemetry-events.js'
 
 type OutcomeStatus = 'success' | 'failure'
@@ -47,6 +48,21 @@ type WebServiceStartTrigger = TelemetryEventProperties<'web_service_start_reques
 
 export interface StartWebServiceOptions {
   trigger?: WebServiceStartTrigger
+}
+
+export interface StartWebServiceError {
+  type: string
+  details: string
+  code?: 'dependencyServiceUninitialized' | 'dependencyRequirementsNotMet'
+}
+
+/** The main process writes its own messages in English; translate the ones it names. */
+function toStartErrorDetail(error: StartWebServiceError, failure?: StartupFailurePayload): string {
+  if (error.code) {
+    return i18n.t(`pages:webService.errors.${error.code}`)
+  }
+
+  return failure?.summaryCode ? getStartupFailureSummary((key, params) => i18n.t(`components:${key}`, params) as string, failure) : error.details
 }
 
 // Optional detail the main process attaches to a failed start. Renderer filters it before telemetry.
@@ -64,7 +80,7 @@ declare global {
       getWebServiceStatus: () => Promise<ProcessInfo>
       startWebService: (force?: boolean) => Promise<{
         success: boolean
-        error?: { type: string; details: string }
+        error?: StartWebServiceError
         warning?: { type: string; missing: any[] }
         startupFailure?: StartupFailurePayload
         telemetry?: StartWebServiceTelemetry
@@ -203,7 +219,7 @@ export const startWebService = createAsyncThunk('webService/start', async (optio
 
     const result: {
       success: boolean
-      error?: { type: string; details: string }
+      error?: StartWebServiceError
       startupFailure?: StartupFailurePayload
       telemetry?: StartWebServiceTelemetry
     } = await window.electronAPI.startWebService()
@@ -224,19 +240,19 @@ export const startWebService = createAsyncThunk('webService/start', async (optio
       if (result.error) {
         switch (result.error.type) {
           case 'no-active-version':
-            dispatch(setErrorForBatch({ batch, error: 'No active version found. Please install and activate a version first.' }))
+            dispatch(setErrorForBatch({ batch, error: i18n.t('pages:webService.errors.noActiveVersion') }))
             break
           case 'version-not-ready':
-            dispatch(setErrorForBatch({ batch, error: 'Active version is not ready. Dependencies may be missing.' }))
+            dispatch(setErrorForBatch({ batch, error: i18n.t('pages:webService.errors.versionNotReady') }))
             break
           case 'dependency-requirements-not-met':
-            dispatch(setErrorForBatch({ batch, error: result.error.details || 'Required managed dependencies must be repaired before starting the web service.' }))
+            dispatch(setErrorForBatch({ batch, error: toStartErrorDetail(result.error, result.startupFailure) || i18n.t('pages:webService.errors.dependencyRequirementsNotMet') }))
             break
           default:
-            dispatch(setErrorForBatch({ batch, error: result.error.details || 'Failed to start web service' }))
+            dispatch(setErrorForBatch({ batch, error: toStartErrorDetail(result.error, result.startupFailure) || i18n.t('pages:webService.errors.startFailed') }))
         }
       } else {
-        dispatch(setErrorForBatch({ batch, error: 'Failed to start web service' }))
+        dispatch(setErrorForBatch({ batch, error: i18n.t('pages:webService.errors.startFailed') }))
       }
       dispatch(setStatusForBatch({ batch, status: 'error' }))
     }
@@ -273,7 +289,7 @@ export const confirmStartWithWarning = createAsyncThunk('webService/confirmStart
     // Call startWebService with force=true
     const result: {
       success: boolean
-      error?: { type: string; details: string }
+      error?: StartWebServiceError
       startupFailure?: StartupFailurePayload
       telemetry?: StartWebServiceTelemetry
     } = await window.electronAPI.startWebService(true)
@@ -291,9 +307,9 @@ export const confirmStartWithWarning = createAsyncThunk('webService/confirmStart
       }
       // Set error based on error type
       if (result.error) {
-        dispatch(setErrorForBatch({ batch, error: result.error.details || 'Failed to start web service' }))
+        dispatch(setErrorForBatch({ batch, error: toStartErrorDetail(result.error, result.startupFailure) || i18n.t('pages:webService.errors.startFailed') }))
       } else {
-        dispatch(setErrorForBatch({ batch, error: 'Failed to start web service' }))
+        dispatch(setErrorForBatch({ batch, error: i18n.t('pages:webService.errors.startFailed') }))
       }
       dispatch(setStatusForBatch({ batch, status: 'error' }))
     }
@@ -329,7 +345,7 @@ export const stopWebService = createAsyncThunk('webService/stop', async (_, { di
       dispatch(setStatusForBatch({ batch, status: 'stopped' }))
       dispatch(setUrl(null))
     } else {
-      dispatch(setErrorForBatch({ batch, error: 'Failed to stop web service' }))
+      dispatch(setErrorForBatch({ batch, error: i18n.t('pages:webService.errors.stopFailed') }))
     }
 
     return success
@@ -367,7 +383,7 @@ export const restartWebService = createAsyncThunk('webService/restart', async (_
       dispatch(setStatusForBatch({ batch, status: 'starting' }))
       await dispatch(fetchWebServiceStatus(batch))
     } else {
-      dispatch(setErrorForBatch({ batch, error: 'Failed to restart web service' }))
+      dispatch(setErrorForBatch({ batch, error: i18n.t('pages:webService.errors.restartFailed') }))
     }
 
     return success

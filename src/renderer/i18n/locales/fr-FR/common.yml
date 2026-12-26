@@ -376,6 +376,7 @@ systemDiagnostic:
     source:
       bundled: Regroupé
       host: CHEMIN de l'hôte
+      external: Externe
       unknown: Source inconnue
     status:
       healthy: Sain
@@ -414,6 +415,11 @@ systemDiagnostic:
     runFailed: 'Échec du diagnostic du système: {{error}}'
     copySuccess: Rapport de diagnostic copié
     copyFailed: 'Échec de la copie du rapport de diagnostic: {{error}}'
+  windowsCodePage:
+    title: 'Page de codes Windows'
+    activeCodePage: 'Page de codes active : {{value}}'
+    outputEncoding: 'Encodage de sortie : {{value}}'
+    shell: 'Interpréteur de commandes : {{value}}'
 system:
   dashboard:
     title: Centre de contrôle Desktop

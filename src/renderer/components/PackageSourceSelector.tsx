@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Folder, Globe, Package } from 'lucide-react'
 import { useDispatch, useSelector } from 'react-redux'
 import type { RootState, AppDispatch } from '../store'
-import { selectAllConfigs, selectCurrentConfig, selectFolderPath, selectHttpIndexUrl, selectSelectedSourceType, setFolderPath, setSelectedSourceType } from '../store/slices/packageSourceSlice'
-import { setSourceConfig, switchSource } from '../store/thunks/packageSourceThunks'
+import { selectAllConfigs, selectCurrentConfig, selectFolderPath, selectHttpIndexUrl, selectPackageSourceFetchingVersions, selectScanResult, selectSelectedSourceType, setFolderPath, setHttpIndexUrl, setScanResult, setSelectedSourceType } from '../store/slices/packageSourceSlice'
+import { scanFolder, setSourceConfig, switchSource } from '../store/thunks/packageSourceThunks'
 import { buildDraftSourceConfig, getSelectedSourceChoice, hasPackageSourceDraftChanges, officialIndexUrls, resolveSourceChoice } from './packageSourceSelectorState'
 import { Button } from './ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
@@ -20,6 +20,8 @@ export function PackageSourceSelector() {
   const folderPath = useSelector((state: RootState) => selectFolderPath(state))
   const httpIndexUrl = useSelector((state: RootState) => selectHttpIndexUrl(state))
   const sourceType = useSelector((state: RootState) => selectSelectedSourceType(state))
+  const isScanning = useSelector((state: RootState) => selectPackageSourceFetchingVersions(state))
+  const scanResult = useSelector((state: RootState) => selectScanResult(state))
   const selectedChoice = getSelectedSourceChoice(currentConfig, sourceType)
   const savedCustomSources = allConfigs.filter((source) => source.type === 'http-index' && source.indexUrl !== officialIndexUrls.mainland && source.indexUrl !== officialIndexUrls.international)
   const selectedCustomSourceId = savedCustomSources.find((source) => source.id === currentConfig?.id)?.id
@@ -29,9 +31,10 @@ export function PackageSourceSelector() {
       buildDraftSourceConfig({
         sourceType,
         folderPath,
-        httpIndexUrl,
+        httpIndexUrl: httpIndexUrl.trim(),
         folderSourceName: t('packageSource.sourceType.folder'),
-        httpIndexSourceName: t('packageSource.sourceType.httpIndex'),
+        // A custom index is listed by name among the saved sources, so name it by its address.
+        httpIndexSourceName: httpIndexUrl.trim() || t('packageSource.sourceType.httpIndex'),
       }),
     [folderPath, httpIndexUrl, sourceType, t],
   )
@@ -74,6 +77,8 @@ export function PackageSourceSelector() {
   const handleSave = () => {
     dispatch(setSourceConfig(draftConfig))
   }
+
+  const canApply = hasChanges && (sourceType === 'local-folder' || (currentConfig?.type === 'http-index' && httpIndexUrl.trim().length > 0))
 
   return (
     <Card>
@@ -136,10 +141,17 @@ export function PackageSourceSelector() {
               id="folder-path"
               type="text"
               value={folderPath}
-              onChange={(event) => dispatch(setFolderPath(event.target.value))}
+              onChange={(event) => {
+                dispatch(setFolderPath(event.target.value))
+                dispatch(setScanResult(null))
+              }}
               placeholder={t('packageSource.folder.path.placeholder')}
               className="font-mono text-sm"
             />
+            <Button type="button" variant="outline" onClick={() => void dispatch(scanFolder(folderPath))} disabled={isScanning || folderPath.trim().length === 0}>
+              {isScanning ? t('packageSource.folder.scanning') : t('packageSource.folder.scanButton')}
+            </Button>
+            {scanResult ? <p className="text-xs text-muted-foreground">{t('packageSource.scanSuccess', { count: scanResult.count })}</p> : null}
             {currentConfig?.type === 'local-folder' && (
               <p className="text-xs text-muted-foreground">{t('packageSource.folder.currentPath', { path: currentConfig.path || t('packageSource.notSet') })}</p>
             )}
@@ -152,14 +164,15 @@ export function PackageSourceSelector() {
             <Input
               id="http-index-url"
               type="url"
-              value={selectedChoice === 'mainland' || selectedChoice === 'international' ? officialIndexUrls[selectedChoice] : currentConfig.indexUrl || httpIndexUrl}
-              readOnly
+              value={httpIndexUrl}
+              onChange={(event) => dispatch(setHttpIndexUrl(event.target.value))}
+              placeholder={t('packageSource.httpIndex.indexUrl.placeholder')}
               className="font-mono text-sm"
             />
           </div>
         )}
 
-        {sourceType === 'local-folder' && hasChanges && (
+        {canApply && (
           <Button onClick={handleSave} className="w-full">
             {t('packageSource.applyButton')}
           </Button>

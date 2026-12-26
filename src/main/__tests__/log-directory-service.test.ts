@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { createLogDirectoryService } from '../log-directory-service.js'
 
-function createService(options?: { existingPaths?: string[]; openResult?: string }) {
+function createService(options?: { existingPaths?: string[]; openResult?: string; hasActiveVersion?: boolean }) {
   const openCalls: string[] = []
   const existingPaths = new Set(options?.existingPaths ?? ['/desktop-logs', '/managed-server/logs'])
 
@@ -14,6 +14,7 @@ function createService(options?: { existingPaths?: string[]; openResult?: string
         throw new Error('missing')
       }
     },
+    hasActiveVersion: async () => options?.hasActiveVersion ?? true,
     openPath: async (targetPath) => {
       openCalls.push(targetPath)
       return options?.openResult ?? ''
@@ -80,6 +81,19 @@ describe('log directory service', () => {
       error: 'logs_not_found',
     })
     assert.deepEqual(openCalls, [])
+  })
+
+  it('reports no_active_version for web-app when there are no logs and no active version', async () => {
+    const { service } = createService({ existingPaths: ['/desktop-logs'], hasActiveVersion: false })
+
+    assert.deepEqual(await service.open('web-app'), { success: false, error: 'no_active_version' })
+    assert.equal((await service.listTargets()).find((target) => target.target === 'web-app')?.reason, 'no_active_version')
+  })
+
+  it('still opens logs left by an earlier run when no version is active', async () => {
+    const { service } = createService({ hasActiveVersion: false })
+
+    assert.equal((await service.open('web-app')).success, true)
   })
 
   it('opens the requested logs folder when the target exists', async () => {

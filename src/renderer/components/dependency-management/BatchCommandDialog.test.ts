@@ -18,4 +18,11 @@ describe('BatchCommandDialog shell selection contract', () => {
     assert.match(source, /destinationHint/)
     assert.match(source, /isWindows \?/)
   })
+
+  it('detects Windows only from win32, so darwin is not treated as Windows', async () => {
+    const source = await readFile(sourcePath, 'utf8')
+
+    assert.match(source, /platform\.toLowerCase\(\) === 'win32'/)
+    assert.doesNotMatch(source, /includes\('win'\)/)
+  })
 })

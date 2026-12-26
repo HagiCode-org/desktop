@@ -19,7 +19,7 @@ export function BatchCommandDialog({ open, definitions, registryUrl, platform, o
   const { t } = useTranslation('common')
   const [copied, setCopied] = useState(false)
   const [shell, setShell] = useState<BatchCommandShell>('cmd')
-  const isWindows = platform.toLowerCase().includes('win')
+  const isWindows = platform.toLowerCase() === 'win32'
   const command = buildBatchInstallCommand(definitions, registryUrl, platform, shell)
 
   useEffect(() => {

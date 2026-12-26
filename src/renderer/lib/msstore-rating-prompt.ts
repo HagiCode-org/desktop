@@ -2,6 +2,8 @@ export const MSSTORE_RATING_PROMPT_DAY_THRESHOLD_MS = 7 * 24 * 60 * 60 * 1000
 
 export interface ShouldShowRatingPromptInput {
   installDate?: string
+  /** Set once the user closed the prompt; hides it for good, also in development builds. */
+  dismissedAt?: string
   now?: Date
   /**
    * When true (local development builds), bypass the install-date check and
@@ -13,11 +15,13 @@ export interface ShouldShowRatingPromptInput {
 /**
  * Pure gate for the MS Store rating prompt. Returns true when `isDevMode` is
  * set (local development), otherwise only when the persisted install date is
- * at least seven days before `now`. The prompt is shown across every
- * distribution channel; there is no opt-out state, so it stays visible
- * whenever this condition holds.
+ * at least seven days before `now`. A prompt the user closed never returns.
  */
-export function shouldShowRatingPrompt({ installDate, now = new Date(), isDevMode = false }: ShouldShowRatingPromptInput): boolean {
+export function shouldShowRatingPrompt({ installDate, dismissedAt, now = new Date(), isDevMode = false }: ShouldShowRatingPromptInput): boolean {
+  if (dismissedAt) {
+    return false
+  }
+
   if (isDevMode) {
     return true
   }

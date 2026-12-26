@@ -153,6 +153,11 @@ export default function VersionManagementPage({ distributionState }: VersionMana
   const handleUninstall = async (versionId: string) => {
     if (uninstalling) return
 
+    if (activeVersion?.id === versionId || installedVersions.some((version) => version.id === versionId && version.isActive)) {
+      toast.error(t('versionManagement.toast.uninstallActive'))
+      return
+    }
+
     // Open confirmation dialog instead of using native confirm
     setPendingVersionId(versionId)
     setUninstallDialogOpen(true)
@@ -194,14 +199,22 @@ export default function VersionManagementPage({ distributionState }: VersionMana
 
       if (result.success) {
         await fetchAllData()
-      } else if (result.errorCode === 'desktop-incompatible') {
-        toast.error(result.error || t('versionManagement.toast.switchBlocked'))
-      } else if (result.error) {
-        toast.error(result.error)
+        return
       }
+
+      if (result.errorCode === 'desktop-incompatible') {
+        toast.error(result.error || t('versionManagement.toast.switchBlocked'))
+      } else if (result.errorCode === 'not-installed') {
+        toast.error(t('versionManagement.toast.switchNotInstalled'))
+      } else {
+        toast.error(result.error || t('versionManagement.toast.switchFailed'))
+      }
+      // The list may be what was wrong (the version is gone), so read it again.
+      await fetchAllData()
     } catch (error) {
       console.error('Error switching version:', error)
       toast.error(t('versionManagement.toast.switchFailed'))
+      await fetchAllData()
     } finally {
       setSwitching(null)
     }
@@ -210,8 +223,9 @@ export default function VersionManagementPage({ distributionState }: VersionMana
   const handleReinstall = async (versionId: string) => {
     if (isInstallingFromState || webServiceOperating) return
 
-    // Use Redux thunk which will check service status and show confirmation dialog if needed
-    dispatch(installWebServicePackage(versionId))
+    // Open confirmation dialog first; confirmReinstall dispatches the Redux thunk
+    setPendingVersionId(versionId)
+    setReinstallDialogOpen(true)
   }
 
   const confirmReinstall = async () => {

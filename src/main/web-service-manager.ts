@@ -1,3 +1,4 @@
+import type { StartupFailureSummary } from '../types/startup-failure.js'
 import path from 'node:path'
 import fs from 'node:fs/promises'
 import { constants as fsConstants } from 'node:fs'
@@ -190,6 +191,16 @@ class ManagedLaunchError extends Error {
     super(message)
     this.name = 'ManagedLaunchError'
     this.code = code
+  }
+}
+
+class StartupSummaryError extends Error {
+  constructor(
+    message: string,
+    readonly failureSummary: StartupFailureSummary,
+  ) {
+    super(message)
+    this.name = 'StartupSummaryError'
   }
 }
 
@@ -510,7 +521,7 @@ export class PCodeWebServiceManager {
     }
   }
 
-  private buildStartupFailureResult(summary: string): StartResult {
+  private buildStartupFailureResult(summary: string, failureSummary?: StartupFailureSummary): StartResult {
     const failure = this.buildStartupFailureInfo(summary)
     return {
       success: false,
@@ -532,6 +543,7 @@ export class PCodeWebServiceManager {
       },
       port: failure.port,
       failedPhase: this.lastNonErrorPhase ?? undefined,
+      ...(failureSummary ? { failureSummary } : {}),
     }
   }
 
@@ -988,7 +1000,7 @@ export class PCodeWebServiceManager {
         this.status = 'error'
         this.emitPhase(StartupPhase.Error, 'Failed to stop existing service runtime')
         this.appendStartupLogLine('Start aborted: failed to stop existing service runtime')
-        return this.buildStartupFailureResult('Failed to stop existing service runtime')
+        return this.buildStartupFailureResult('Failed to stop existing service runtime', { code: 'stopExistingFailed' })
       }
     }
 
@@ -997,7 +1009,7 @@ export class PCodeWebServiceManager {
       this.status = 'error'
       this.emitPhase(StartupPhase.Error, 'Max restart attempts reached')
       this.appendStartupLogLine(`Start aborted: max restart attempts reached (${this.maxRestartAttempts})`)
-      return this.buildStartupFailureResult('Max restart attempts reached')
+      return this.buildStartupFailureResult('Max restart attempts reached', { code: 'maxRestartAttempts' })
     }
 
     if (!this.activeVersionPath) {
@@ -1005,7 +1017,7 @@ export class PCodeWebServiceManager {
       this.status = 'error'
       this.emitPhase(StartupPhase.Error, 'No active version')
       this.appendStartupLogLine('Start failed: no active version set')
-      return this.buildStartupFailureResult('No active version set')
+      return this.buildStartupFailureResult('No active version set', { code: 'noActiveVersion' })
     }
 
     return await this.runDirectLifecycleTransition('start')
@@ -1110,7 +1122,7 @@ export class PCodeWebServiceManager {
       this.restartCount = 0
       const stopped = await this.stopInternal()
       if (!stopped) {
-        return this.buildStartupFailureResult('Failed to stop the owned backend before restart.')
+        return this.buildStartupFailureResult('Failed to stop the owned backend before restart.', { code: 'stopBeforeRestartFailed' })
       }
       return await this.runDirectLifecycleTransition('restart')
     })
@@ -1291,7 +1303,7 @@ export class PCodeWebServiceManager {
       const dotnetExecutable = await this.resolveManagedDotnetExecutable()
       const available = await this.checkPortAvailable(this.config.port)
       if (!available) {
-        throw new Error(this.buildPortInUseMessage())
+        throw new StartupSummaryError(this.buildPortInUseMessage(), { code: 'portInUse', params: { port: this.config.port } })
       }
 
       const runtime = this.activeRuntime
@@ -1340,17 +1352,21 @@ export class PCodeWebServiceManager {
         const alive = this.ownedBackend?.isAlive() ?? false
         const elapsedMs = this.startupClock.now() - attempt.spawnAt
         const timedOutAlive = readiness === 'deadline' && alive
+        const timeout = {
+          stage,
+          limitMs: attempt.limitMs,
+          elapsedMs,
+          pid: this.ownedBackend?.pid ?? null,
+          firstOutputMs: attempt.firstOutputAt === null ? null : attempt.firstOutputAt - attempt.spawnAt,
+        }
         const summary = timedOutAlive
-          ? this.describeStartupTimeout({
-              stage,
-              limitMs: attempt.limitMs,
-              elapsedMs,
-              pid: this.ownedBackend?.pid ?? null,
-              firstOutputMs: attempt.firstOutputAt === null ? null : attempt.firstOutputAt - attempt.spawnAt,
-            })
+          ? this.describeStartupTimeout(timeout)
           : stage === 'listening'
             ? 'Owned backend exited before it began listening.'
             : 'Owned backend exited before passing its HTTP health check.'
+        const failureSummary: StartupFailureSummary = timedOutAlive
+          ? this.localizeStartupTimeout(timeout)
+          : { code: stage === 'listening' ? 'exitedBeforeListening' : 'exitedBeforeHealth' }
         this.appendStartupLogLine(summary)
         await this.stopBackendAfterStartupFailure()
         this.endStartupAttempt()
@@ -1362,14 +1378,14 @@ export class PCodeWebServiceManager {
           log.warn('[WebService]', retryMessage)
           this.appendStartupLogLine(retryMessage)
           if (!(await this.checkPortAvailable(this.config.port))) {
-            throw new Error(this.buildPortInUseMessage())
+            throw new StartupSummaryError(this.buildPortInUseMessage(), { code: 'portInUse', params: { port: this.config.port } })
           }
           continue
         }
 
         this.status = 'error'
         this.emitPhase(StartupPhase.Error, summary)
-        return this.buildStartupFailureResult(summary)
+        return this.buildStartupFailureResult(summary, failureSummary)
       }
 
       this.endStartupAttempt()
@@ -1391,7 +1407,8 @@ export class PCodeWebServiceManager {
       this.status = 'error'
       this.currentPhase = StartupPhase.Error
       this.emitPhase(StartupPhase.Error, summary)
-      return this.buildStartupFailureResult(summary)
+      // A cleanup failure adds detail that only the raw summary carries.
+      return this.buildStartupFailureResult(summary, !stopError && error instanceof StartupSummaryError ? error.failureSummary : undefined)
     }
   }
 
@@ -1444,7 +1461,7 @@ export class PCodeWebServiceManager {
   private abortStartup(): StartResult {
     this.endStartupAttempt()
     this.appendStartupLogLine('Startup stopped before the owned backend became ready.')
-    return this.buildStartupFailureResult('Startup was stopped before the owned backend became ready.')
+    return this.buildStartupFailureResult('Startup was stopped before the owned backend became ready.', { code: 'startupStopped' })
   }
 
   /**
@@ -1498,6 +1515,19 @@ export class PCodeWebServiceManager {
     const lead = input.stage === 'listening' ? `Owned backend did not listen on ${this.config.host}:${this.config.port}` : 'Owned backend failed its HTTP health check'
     const firstOutput = input.firstOutputMs === null ? 'no output received' : `first output after ${toWholeSeconds(input.firstOutputMs)} s`
     return `${lead} within the ${toWholeSeconds(input.limitMs)} s startup limit (elapsed ${toWholeSeconds(input.elapsedMs)} s, backend still alive, pid ${input.pid ?? 'unknown'}, ${firstOutput}).`
+  }
+
+  private localizeStartupTimeout(input: { stage: 'listening' | 'health'; limitMs: number; elapsedMs: number; pid: number | null; firstOutputMs: number | null }): StartupFailureSummary {
+    const kind = input.stage === 'listening' ? 'listen' : 'health'
+    const params = {
+      host: this.config.host,
+      port: this.config.port,
+      limit: toWholeSeconds(input.limitMs),
+      elapsed: toWholeSeconds(input.elapsedMs),
+      pid: input.pid ?? '-',
+    }
+
+    return input.firstOutputMs === null ? { code: `${kind}TimeoutNoOutput`, params } : { code: `${kind}Timeout`, params: { ...params, firstOutput: toWholeSeconds(input.firstOutputMs) } }
   }
 
   private async stopBackendAfterStartupFailure(): Promise<string | null> {

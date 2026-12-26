@@ -195,6 +195,19 @@ webServiceStatus:
         label: "0.0.0.0 (alle Adressen)"
       custom:
         label: Benutzerdefinierte IP
+  startupFailureSummaries:
+    exitedBeforeListening: 'Das Backend wurde beendet, bevor es auf Verbindungen wartete.'
+    exitedBeforeHealth: 'Das Backend wurde beendet, bevor es die HTTP-Integritätsprüfung bestand.'
+    listenTimeout: 'Das Backend hat innerhalb des Startlimits von {{limit}} s nicht auf {{host}}:{{port}} gelauscht (vergangen: {{elapsed}} s, läuft noch, PID {{pid}}, erste Ausgabe nach {{firstOutput}} s).'
+    listenTimeoutNoOutput: 'Das Backend hat innerhalb des Startlimits von {{limit}} s nicht auf {{host}}:{{port}} gelauscht (vergangen: {{elapsed}} s, läuft noch, PID {{pid}}, keine Ausgabe empfangen).'
+    healthTimeout: 'Das Backend hat die HTTP-Integritätsprüfung nicht innerhalb des Startlimits von {{limit}} s bestanden (vergangen: {{elapsed}} s, läuft noch, PID {{pid}}, erste Ausgabe nach {{firstOutput}} s).'
+    healthTimeoutNoOutput: 'Das Backend hat die HTTP-Integritätsprüfung nicht innerhalb des Startlimits von {{limit}} s bestanden (vergangen: {{elapsed}} s, läuft noch, PID {{pid}}, keine Ausgabe empfangen).'
+    portInUse: 'Port {{port}} wird bereits von einem Prozess belegt, der nicht zu Desktop gehört. Beenden Sie diesen Dienst, bevor Sie Hagicode Server starten.'
+    maxRestartAttempts: 'Die maximale Anzahl an Neustartversuchen wurde erreicht.'
+    stopExistingFailed: 'Der laufende Dienst konnte nicht beendet werden.'
+    stopBeforeRestartFailed: 'Der Dienst konnte vor dem Neustart nicht beendet werden.'
+    noActiveVersion: 'Es ist keine aktive Version festgelegt.'
+    startupStopped: 'Der Start wurde abgebrochen, bevor das Backend bereit war.'
 languageSelector:
   currentLanguage: Aktuelle Sprache
   selectLanguage: Wählen Sie Sprache aus

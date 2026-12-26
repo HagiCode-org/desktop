@@ -376,6 +376,7 @@ systemDiagnostic:
     source:
       bundled: Gebündelt
       host: Host-PFAD
+      external: Extern
       unknown: Unbekannte Quelle
     status:
       healthy: Gesund
@@ -414,6 +415,11 @@ systemDiagnostic:
     runFailed: 'Systemdiagnose fehlgeschlagen: {{error}}'
     copySuccess: Diagnosebericht kopiert
     copyFailed: 'Fehler beim Kopieren des Diagnoseberichts: {{error}}'
+  windowsCodePage:
+    title: 'Windows-Codepage'
+    activeCodePage: 'Aktive Codepage: {{value}}'
+    outputEncoding: 'Ausgabecodierung: {{value}}'
+    shell: 'Befehlsshell: {{value}}'
 system:
   dashboard:
     title: Desktop-Kontrollzentrum
