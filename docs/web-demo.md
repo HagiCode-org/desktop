@@ -2,10 +2,16 @@
 
 The web demo runs the app's renderer in a browser, so people can try Hagicode Desktop without installing it. Its address is `https://desktop-demo.hagicode.com`.
 
+## The supported path
+
+The demo supports one path: start the service, then open Hagicode. Start works on the first click, and the running card shows one button, **Open Hagicode**, which opens the web demo at `https://web-demo.hagicode.com` in a new tab. The app's second button, **Open in Browser**, is hidden. The [guided tour](#guided-tours) walks the same path. Check this path when you change the demo.
+
+The other scenarios on this page are kept for reference. Add `?scenarios=1` to the address to get them: the demo-only banner buttons, the dependency alert before the first Start, the region prompt, the second open button and the in-app web view. Without it, Node.js and npm count as installed and a region is already chosen. Where a section below mentions any of these, use that address.
+
 - The renderer is the app's own; the demo adds only the `data-tour` attributes its [guided tours](#guided-tours) point at. `src/web-demo/bridges.ts` stands in for the preload bridges with made-up data.
 - The banner is `mountDemoBar` from `@hagicode/ui/demo-bar`; `src/web-demo/main.ts` supplies its texts and actions.
 - Starting and stopping the service, installing, switching and removing versions, the diagnostic and the settings are simulated. They are kept in `sessionStorage`; the reset button or closing the tab brings the seed back.
-- Open HagiCode on the running service card shows the in-app web view. The web app does not run there: the view shows a placeholder, and its failures are demo triggers (see [Web view and startup shells](#web-view-and-startup-shells)). **Open in Browser** on that view opens the web demo at `https://web-demo.hagicode.com` in a new tab. The web demo is the web app with its own made-up data (`repos/web`, `web/docs/web-demo.md`); the two demos share no state.
+- Open HagiCode on the running service card opens the web demo in a new tab. With `?scenarios=1` it shows the in-app web view instead. The web app does not run there: the view shows a placeholder, and its failures are demo triggers (see [Web view and startup shells](#web-view-and-startup-shells)). **Open in Browser** on that view opens the web demo at `https://web-demo.hagicode.com` in a new tab. The web demo is the web app with its own made-up data (`repos/web`, `web/docs/web-demo.md`); the two demos share no state.
 - Actions that need the desktop app (log folders, another local address, onboarding) are refused with a message in the banner.
 - The demo sends no app telemetry. It does send web analytics, see [Web analytics](#web-analytics). Cloudflare also adds its Web Analytics script to pages on the domain.
 - The subscription and TurboEngine license bridges give made-up license states, which the visitor walks through with the buttons on those pages (see [Sponsor plan and TurboEngine](#sponsor-plan-and-turboengine)). The Microsoft Store donation item is left out, so the donation card is not shown.
@@ -16,7 +22,7 @@ A tour works the demo for the visitor while a popover explains each step. It sta
 
 | Id | Steps |
 | --- | --- |
-| `start-service` | read the service card, start the service, find the two ways to open Hagicode |
+| `start-service` | read the service card, start the service, open Hagicode in a new tab |
 
 - A step points at an element by its `data-tour` attribute, set in the renderer. Keep the attribute when the element changes. No test walks the tour, so open its link in the demo build after changing the dashboard.
 - A tour resets the demo before it starts, with Node.js and npm already found, so that Start works without the visit to Dependency management (see [Dependency readiness and Start](#dependency-readiness-and-start)).
@@ -48,18 +54,18 @@ Open the listening address on the dashboard card, enter the port, press Enter, t
 | 36571 | The first Stop after each successful start fails with "Failed to stop web service". The card goes back to Start; the next Start and Stop succeed. A Start on a service that is already running does not make the next Stop fail again. |
 | 36562 | The banner says "Desktop managed dependencies are not ready", after the dependency phase. The readiness check had read Node.js and npm as ready; the start check found them missing, as if they were removed in between. No failure dialog. |
 | 36563 | The banner says "No active version found", although the dashboard still shows an active version: the version was cleared while the start was on its way. |
-| 36564 | The banner says "Web service manager not initialized", at the first phase. |
+| 36564 | The banner says the web service manager is not ready yet, at the first phase. |
 | 36565 | The banner says "spawn demo-server ENOENT: the server file is missing", the message of an error the desktop does not classify. |
 
-The four banners of 36562 to 36565 come from the start result, as the desktop's main process returns it. They have no failure dialog, because the app does not show one for them. The card shows its banner in all of them.
+The four banners of 36562 to 36565 come from the start result, as the desktop's main process returns it. They have no failure dialog, because the app does not show one for them. The card shows its banner in all of them. The app translates the banners of 36562 to 36564. That of 36565 is the main process's own English text.
 
-Which of these the desktop reaches by itself: 36557 (startup failed) is a real start failure, and 36565 stands for the desktop's catch-all for an error it does not classify. 36562 needs the readiness check and the start check to disagree. 36563 needs a stale view, because the card hides Start without an active version. 36564 has no path from the window. So 36562 to 36564 are demo-only, and the demo's texts for them are English in every language, as the desktop's own texts are for no active version and dependencies not met (see the Round 5 product findings in `docs/web-demo-coverage.md`).
+Which of these the desktop reaches by itself: 36557 (startup failed) is a real start failure, and 36565 stands for the desktop's catch-all for an error it does not classify. 36562 needs the readiness check and the start check to disagree. 36563 needs a stale view, because the card hides Start without an active version. 36564 has no path from the window. So 36562 to 36564 are demo-only.
 
 To see the stop-and-install prompt fail, use port 36571, start the service, then press **Install Latest**. Confirm with **Stop and Continue**: the stop fails and the notice says "Installation cancelled".
 
 ### Web view and startup shells
 
-**Open Hagicode** on the running service card switches to the in-app web view. The ports below start the service normally; only the view differs.
+With `?scenarios=1`, **Open Hagicode** on the running service card switches to the in-app web view. The ports below start the service normally; only the view differs.
 
 | Port | Result in the in-app view |
 | --- | --- |
@@ -67,9 +73,9 @@ To see the stop-and-install prompt fail, use port 36571, start the service, then
 | 36573 | The first load crashes. The crash overlay shows **Retry** and no reason. Retry loads the placeholder. |
 | Any other port | The placeholder loads after a short delay. |
 
-Back and Forward are disabled on every port. The product never enables them (`WebView.tsx` never calls `setCanGoBack` or `setCanGoForward`), and the demo matches it. **Open in Browser** opens the web demo in a new tab, as the stand-in for the desktop's browser open.
+Back and Forward are disabled on every port, because the placeholder page has no history. In the app they follow the history of the web view. **Open in Browser** opens the web demo in a new tab, as the stand-in for the desktop's browser open.
 
-The cold start shows the loading shell for 1.2 s, then the dashboard. The banner's **Show startup error (demo only)** reloads the page into the error shell: a data-directory failure with a write-test diagnostic. **Reload app shell** clears the error and returns to the dashboard, and the error stays across a plain page reload until then. The browser cannot fail a real start, so this is the only way to see the error shell. As in the product, both shells render in Chinese before the saved language applies, so their buttons are in Chinese even in English.
+The cold start shows the loading shell for 1.2 s, then the dashboard. The banner's **Show startup error (demo only)** reloads the page into the error shell: a data-directory failure with a write-test diagnostic. **Reload app shell** clears the error and returns to the dashboard, and the error stays across a plain page reload until then. The browser cannot fail a real start, so this is the only way to see the error shell. As in the product, both shells use the saved language.
 
 ### Update card
 
@@ -88,13 +94,13 @@ The card at the top of the dashboard follows the newest version, 0.2.16.
 | Version | Trigger | Result |
 | --- | --- | --- |
 | 0.2.13 | **Install Version**, first attempt | "Installation failed". The second attempt uses the source fallback and installs. The row then shows Desktop incompatible, with the upgrade guidance, and Switch is disabled. |
-| 0.2.14 (installed at the start) | Downloaded Versions → **Reinstall**, first attempt | "Installation failed". The second attempt installs. The row starts as Payload invalid. |
+| 0.2.14 (installed at the start) | Downloaded Versions → **Reinstall**, then **Confirm**, first attempt | "Installation failed". The second attempt installs. The row starts as Payload invalid. |
 | 0.2.12 | **Install Version** | Installs as Runtime incompatible. **Switch** is enabled and shows the refusal text as a toast. |
 | 0.2.12 | Trash icon, first attempt | "Uninstallation failed" with the in-use message. The second attempt uninstalls. |
 | 0.2.15 (active at the start) | **Open Logs** | "Logs folder opened" toast. The demo opens no folder, and the banner says so. |
 | 0.2.14 (installed at the start) | **Open Logs** | "Logs folder not found" toast. |
 | 0.2.12 (after **Install Version**) | **Open Logs** | "Failed to open logs folder" toast. |
-| 0.2.16, after it is installed | **Switch**, first attempt | "Version not installed" toast, untranslated, as the desktop's main process returns it. The list drops 0.2.16, because its files were gone after the list read them (`VANISHING_VERSION`). **Install Version** brings it back, and the next Switch works. |
+| 0.2.16, after it is installed | **Switch**, first attempt | "This version is not installed" toast, and the list drops 0.2.16, because its files were gone after the list read them (`VANISHING_VERSION`). **Install Version** brings it back, and the next Switch works. |
 
 ### Diagnostic
 
@@ -147,10 +153,9 @@ Clicks:
 
 ### No active version and no version installed
 
-The app has no control that leaves a version installed but not active, and it refuses to uninstall the active version. So the banner has two demo-only buttons:
+The app has no control that leaves a version installed but not active. It shows **Uninstall** on the active version too, and pressing it says that the active version cannot be uninstalled and that another version must be switched to first. So the banner has one demo-only button:
 
-- **Clear active version (demo only)** clears the active version and keeps the installed ones. The app's own controls then work on the rest: the former active version has an uninstall control, and **Switch** on any installed version makes it active again. The button is refused while the service runs, with a notice to stop the service first.
-- **Uninstall active version (demo only)** asks the app's own uninstall for the version the service runs. The app refuses it, and the banner says why: the version is in use, so another version must be switched to first. The version stays installed.
+- **Clear active version (demo only)** clears the active version and keeps the installed ones. The app's own controls then work on the rest: the former active version can be uninstalled, and **Switch** on any installed version makes it active again. The button is refused while the service runs, with a notice to stop the service first.
 
 Clicks:
 
@@ -183,8 +188,8 @@ Open **Hagicode Sponsor Plan** or **TurboEngine** in the sidebar. The first read
 | --- | --- | --- |
 | 1 | Last known state | The stale notice: the Store did not complete the refresh. |
 | 2 | Last known state | The refresh fails with a toast, and the last state stays. |
-| 3 | Microsoft Store edition required | The availability is store-unavailable. |
-| 4 | Microsoft Store edition required | The availability is error. |
+| 3 | Store unavailable | The availability is store-unavailable. The error alert "Sponsor snapshot unavailable" shows the reason, and there is no buy button. |
+| 4 | Query failed | The availability is error, with the same alert and its own reason. |
 | 5 | Unknown | |
 | 6 | Grace period | |
 | 7 | Expired | |
@@ -193,7 +198,9 @@ Open **Hagicode Sponsor Plan** or **TurboEngine** in the sidebar. The first read
 | 10 | Not active | |
 | 11 | Active | The hero reads "Thank you for your support". |
 
-**Refresh status**, TurboEngine (7 steps): last known state (its diagnostics list "The Store did not confirm this license"), a failed refresh with a toast, Microsoft Store edition required (store-unavailable, then unsupported-runtime), unknown, not active, active. The diagnostics section lists each diagnostic with its code, message and a detail line such as `sync source: fallback`; the sponsor page does not show the sync source.
+**Refresh status**, TurboEngine (7 steps): last known state (its diagnostics list "The Store did not confirm this license"), a failed refresh with a toast, Store unavailable (with the error alert), Microsoft Store edition required (unsupported-runtime, with **Install Store edition**), unknown, not active, active. The diagnostics section lists each diagnostic with its code, message and, where there is one, a detail line such as `sync source: fallback`; the sponsor page does not show the sync source.
+
+The error alert needs a Store that has not synced yet in this visit. After a successful refresh, the later rounds of the cycle keep the status line and show no alert.
 
 **Buy sponsor plan** and **Buy TurboEngine license** are shown only when the license is not active and the availability is supported. Each press gives the next purchase outcome, and the "Purchase result" alert names it:
 
@@ -210,7 +217,7 @@ After a sponsor purchase that succeeds, the sponsor thank-you animation does not
 
 ### Store rating prompt
 
-The dashboard band shows "Rate us" when the install is at least seven days old. The demo sets the install date to ten days before the visit. **Rate us** opens the Microsoft Store review page in a new tab. The product has no dismiss action, so the demo has none either.
+The dashboard band shows "Rate us" when the install is at least seven days old. The demo sets the install date to ten days before the visit. **Rate us** opens the Microsoft Store review page in a new tab. **×** closes the prompt, and it stays closed until **Reset**.
 
 ### Commerce preview debugger
 
@@ -224,7 +231,7 @@ Open Version Management and choose **Source Management**.
 - **Team mirror (demo)**, the saved custom index: the first switch fails with an error toast, and the source in use stays. The next switch works.
 - **Local folder**: type `/home/demo/packages` and press **Apply Configuration** to apply it. `/home/demo/packages-broken` fails to activate, with an error toast.
 
-The product does not scan the folder from this tab, so the packages the demo can list in a folder are not shown. The index field is read-only in the product.
+With **Local folder** selected, **Scan Available Versions** reports the packages found in `/home/demo/packages`, and fails for any other folder. The index field can be edited: type an address and press **Apply Configuration** to save it as a custom source.
 
 ### Keyboard console
 
@@ -251,7 +258,7 @@ The report uses the desktop's own layout, from `formatReport` in `src/main/syste
 
 Items the product does not show are 演示不适用 and are not made up: the PowerShell edition and version, MSIX packaging in the diagnostic, the AppImage build, the macOS menu bar and its native accelerators. Rows 71 to 73 in `docs/web-demo-coverage.md` give the reason for each.
 
-The batch dialog shows the Windows shell choice on macOS too. Its check tests the platform name for "win", and "darwin" contains it (a product defect, row 72). The command itself stays POSIX on macOS.
+The batch dialog offers the shell choice on Windows only. The diagnostic page also shows the Windows code page in its own panel.
 
 The platform values are in `src/web-demo/data.ts` (`platformSystemInfo`, `DEMO_HARDWARE`, and `INSTALLERS` for the batch lines). The batch command itself is the desktop's own. The names, versions and hosts are made up.
 
@@ -259,8 +266,8 @@ The platform values are in `src/web-demo/data.ts` (`platformSystemInfo`, `DEMO_H
 
 The Log Quick Access card lists two targets. The desktop logs are always there. The web app logs folder is the server's, so it exists once a first start has written it. It does not depend on the active version:
 
-- Before the first start, the web app target is unavailable with "Logs folder not found". Its **Open** button is disabled, as the app disables it for an unavailable target.
-- After **Clear active version (demo only)**, the web app target stays available, as the product's folder does not depend on the active version.
+- Before the first start, the web app target is unavailable with "Logs folder not found". Its **Open** button is disabled, as the app disables it for an unavailable target. With no active version as well, the reason is "No active version is selected".
+- Once a start has written the logs, **Clear active version (demo only)** leaves the web app target available, as the product's folder does not depend on the active version.
 - Once a start has run, the web app target is available. **Open** on an available folder is refused by the banner (see below).
 
 **Open Logs** in Version Management is a separate action with a result per version, set in the table above. Installed versions it does not list succeed, and a version that is not installed reports the folder as not found.
@@ -271,15 +278,12 @@ Opening a folder is refused in Log Quick Access: Open Web Logs on the dashboard 
 
 ### Not simulated
 
-- An uninstall control for the active version. The app has none. The banner's **Uninstall active version (demo only)** button asks the app's own uninstall for it, which refuses it with the reason; see [No active version and no version installed](#no-active-version-and-no-version-installed).
-- The web app in the in-app view. A placeholder stands in for it, and Back and Forward stay disabled, as in the product (see [Web view and startup shells](#web-view-and-startup-shells)).
+- The web app in the in-app view. A placeholder stands in for it, with no history, so Back and Forward stay disabled (see [Web view and startup shells](#web-view-and-startup-shells)).
 - A real bootstrap failure. The error shell comes from the banner's demo trigger.
 - The timing of the start checks. The races behind the banners of ports 36562 to 36565 are chosen by the port, not by real timing (see [Start and stop](#start-and-stop)).
 - The tray and the portable build.
-- The list after a failed switch. The desktop's Switch does not refresh the list when it fails (code reading), so a vanished version stays in the list until Refresh. The demo drops it at once (row 25).
 - The switching stage of an install. The page never installs with auto-switch on, so the stage is not shown.
 - The sponsor thank-you animation. The product opens it only from the donation item, which the demo leaves out.
-- Scanning a local package folder. The product's source tab does not call the scan.
 
 ## Web analytics
 
