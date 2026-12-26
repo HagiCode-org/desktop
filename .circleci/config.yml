@@ -1,0 +1,61 @@
+# Publishes the web demo to the gh-pages branch, where Cloudflare Workers Builds deploys it from (see docs/web-demo.md).
+# Every push to main publishes the demo. A release tag publishes it again, which brings the version it shows up to date.
+version: 2.1
+
+jobs:
+  web-demo-deploy:
+    docker:
+      - image: cimg/node:24.18
+    resource_class: medium
+    environment:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - checkout
+      - run: sudo corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run:
+          name: Check the demo bridges against the app
+          command: pnpm run check:demo
+      - run:
+          name: Build the demo
+          # package.json does not carry the release version (it comes from the tag), so it is read from the tags.
+          command: |
+            tag="${CIRCLE_TAG:-$(git ls-remote --tags --refs origin 'v*.*.*' | sed 's#.*refs/tags/##' | sort -V | tail -n 1)}"
+            WEB_DEMO_VERSION="${tag#v}" pnpm run build:demo
+      - run:
+          name: Assemble the gh-pages payload
+          # The config goes along so that CircleCI reads the gh-pages push too and, by its filters, runs nothing.
+          command: |
+            mkdir -p .deploy/.circleci
+            cp src/web-demo/wrangler.jsonc .deploy/
+            cp .circleci/config.yml .deploy/.circleci/
+            cp -R dist-web-demo .deploy/dist
+      # The checkout key is read-only; this is the deploy key with write access.
+      - add_ssh_keys:
+          fingerprints:
+            - "fa:2e:a4:f4:7b:72:7c:86:48:08:66:9e:b4:fc:00:2f"
+      - run:
+          name: Publish to gh-pages
+          # One commit on the branch: old builds are not worth keeping in the repository. No "[skip ci]" in the
+          # message, Cloudflare Workers Builds would skip the deployment. -F /dev/null keeps ssh off the checkout key.
+          command: |
+            cd .deploy
+            touch .nojekyll
+            git init -q
+            git checkout -q -b gh-pages
+            git add -A -f
+            git -c user.name=circleci -c user.email=circleci@users.noreply.github.com commit -qm "deploy: ${CIRCLE_SHA1}"
+            GIT_SSH_COMMAND="ssh -F /dev/null -o IdentitiesOnly=yes -i ~/.ssh/id_rsa_fa2ea4f47b727c864808669eb4fc002f" \
+              git push -qf "git@github.com:${CIRCLE_PROJECT_USERNAME}/${CIRCLE_PROJECT_REPONAME}.git" gh-pages
+
+workflows:
+  web-demo:
+    jobs:
+      - web-demo-deploy:
+          # One publication at a time, so an older build cannot overwrite a newer one.
+          serial-group: << pipeline.project.slug >>/web-demo-deploy
+          filters:
+            branches:
+              only: main
+            tags:
+              only: /^v\d+\.\d+\.\d+.*/

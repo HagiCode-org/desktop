@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hagicode Desktop</title>
+    <style>#loading-container{z-index:9999;background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);flex-direction:column;justify-content:center;align-items:center;width:100%;height:100%;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;transition:opacity .18s,visibility .18s;display:flex;position:fixed;top:0;left:0}.loading-container-hidden{opacity:0;visibility:hidden;pointer-events:none}.brand-logo{color:#f8fafc;letter-spacing:-.5px;margin-bottom:24px;font-size:24px;font-weight:700}.loading-spinner{border:3px solid #ffffff1a;border-top-color:#3b82f6;border-radius:50%;width:40px;height:40px;animation:1s linear infinite spin}@keyframes spin{to{transform:rotate(360deg)}}.loading-text{color:#94a3b8;margin-top:16px;font-size:14px;font-weight:500}</style>
+    <script type="application/json" data-hagilight-analytics="googleAnalytics">{"measurementId":"G-EN03FMT2Q4"}</script>
+    <script type="application/json" data-hagilight-analytics="fiftyOneLa">{"siteId":"L6b88a5yK4h2Xnci"}</script>
+    <script type="application/json" data-hagilight-analytics="posthog">{"apiKey":"phc_qiVVihsL925ovhPYNdLJWz4k7aoKVMwYCevgZPE6PER5","loader":"(() => {\n  if (window.__hagilightPosthogInitialized) return;\n  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(\".\");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement(\"script\")).type=\"text/javascript\",p.crossOrigin=\"anonymous\",p.async=!0,p.src=s.api_host.replace(\".i.posthog.com\",\"-assets.i.posthog.com\")+\"/static/array.js\",(r=t.getElementsByTagName(\"script\")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a=\"posthog\",u.people=u.people||[],Object.defineProperty(u,\"toString\",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e=\"posthog\";return\"posthog\"!==a&&(e+=\".\"+a),t||(e+=\" (stub)\"),e}}),Object.defineProperty(u.people,\"toString\",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+\".people (stub)\"}}),o=\"init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug\".split(\" \"),n=0;n\u003co.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);\n  posthog.init(\"phc_qiVVihsL925ovhPYNdLJWz4k7aoKVMwYCevgZPE6PER5\", {\"api_host\":\"https://t.hagicode.com\",\"ui_host\":\"https://us.posthog.com\",\"defaults\":\"2026-05-30\",\"person_profiles\":\"identified_only\",\"capture_exceptions\":true});\n  (() => {\n    const context = {\"siteId\":\"desktop-demo.hagicode.com\",\"framework\":\"vite\",\"version\":\"0.34.1\"};\n    const pageTypes = [\"home\",\"docs\",\"blog\",\"compare\",\"404\",\"other\"];\n    const metaPageType = document.querySelector('meta[name=\"hagilight:page-type\"]')?.getAttribute('content');\n    const superProperties = {\n      site_id: context.siteId || window.location.hostname,\n      site_framework: context.framework,\n      hagilight_version: context.version,\n      locale: document.documentElement.lang,\n      page_type: [context.pageType, metaPageType].find((value) => pageTypes.includes(value)) ?? 'other',\n    };\n    posthog.register(Object.fromEntries(Object.entries(superProperties).filter(([, value]) => typeof value === 'string' && value !== '')));\n  })();\n  window.__hagilightPosthogInitialized = true;\n})();"}</script>
+    <script type="application/json" id="hagilight-consent-config">{"policyVersion":"1","privacyUrl":null,"providers":["googleAnalytics","fiftyOneLa","posthog"],"locale":"en-US"}</script>
+    <script type="module" crossorigin src="./assets/index-DVsyBsU6.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Dvhl4iLE.css">
+  </head>
+  <body>
+    <div id="loading-container">
+      <div class="brand-logo">Hagicode Desktop</div>
+      <div class="loading-spinner"></div>
+      <div class="loading-text" id="loading-text">Loading...</div>
+    </div>
+    <script>
+      // Pre-React splash text. The saved Desktop language is not known yet, so follow the
+      // system locale and cover every supported Desktop language. Keep in sync with
+      // src/shared/desktop-languages.ts.
+      (function () {
+        var labels = {
+          'zh-CN': '正在加载...',
+          'zh-Hant': '正在載入...',
+          'en-US': 'Loading...',
+          'ja-JP': '読み込み中...',
+          'ko-KR': '로드 중...',
+          'de-DE': 'Wird geladen...',
+          'fr-FR': 'Chargement...',
+          'es-ES': 'Cargando...',
+          'pt-BR': 'Carregando...',
+          'ru-RU': 'Загрузка...'
+        };
+        var locale = (navigator.language || 'en-US').replace(/_/g, '-').toLowerCase();
+        var code = 'en-US';
+        if (locale.indexOf('zh') === 0) {
+          code = /hant|-tw|-hk|-mo/.test(locale) ? 'zh-Hant' : 'zh-CN';
+        } else {
+          var byLanguage = { ja: 'ja-JP', ko: 'ko-KR', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', pt: 'pt-BR', ru: 'ru-RU' };
+          code = byLanguage[locale.split('-')[0]] || 'en-US';
+        }
+        var node = document.getElementById('loading-text');
+        if (node) node.textContent = labels[code];
+        document.documentElement.lang = code;
+      })();
+    </script>
+    <div id="root"></div>
+  </body>
+</html>
