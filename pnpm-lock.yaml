@@ -266,8 +266,8 @@ importers:
         specifier: ^0.3.4
         version: 0.3.4
       '@hagicode/ui':
-        specifier: 0.16.0
-        version: 0.16.0(3789067d151d8cfa998d9dc58a00d9f4)
+        specifier: 0.19.0
+        version: 0.19.0(3789067d151d8cfa998d9dc58a00d9f4)
       '@rabbitholesyndrome/electron-forge-maker-portable':
         specifier: ^0.2.0
         version: 0.2.0(bluebird@3.7.2)(supports-color@8.1.1)
@@ -865,8 +865,8 @@ packages:
       vite:
         optional: true
 
-  '@hagicode/ui@0.16.0':
-    resolution: {integrity: sha512-ek2Kge+3x+EgiI3S5Hf5KHrxk/daQd2HM38DbbwnlzVnc9fDUm9zxW8Ckmt/x9EQ5U9+DNww/WRxJ4HlmtkiUQ==}
+  '@hagicode/ui@0.19.0':
+    resolution: {integrity: sha512-1OApUXax9wBGKNp95A+kEoAnNX9BzZp1h7cRRyBnjDQXFFQ1Yj/UE4w41svOkKze0wAXGDFsnX1ppC6UzVeFBQ==}
     peerDependencies:
       '@base-ui/react': ^1.0.0
       '@hagicode/hagilight-mermaid': '>=0.33.0 <1.0.0'
@@ -877,11 +877,13 @@ packages:
       morphicons: ^2.0.2
       radix-ui: ^1.4.3
       react: ^19.0.0
+      react-diff-view: ^3.3.3
       react-dom: ^19.0.0
       react-hook-form: ^7.0.0
       react-markdown: ^10.0.0
       react-resizable-panels: ^4.0.0
       react-syntax-highlighter: ^16.0.0
+      refractor: ^3.6.0
       remark-cjk-friendly: ^2.3.0
       remark-gfm: ^4.0.0
       remark-github-blockquote-alert: ^2.1.0
@@ -905,6 +907,8 @@ packages:
         optional: true
       morphicons:
         optional: true
+      react-diff-view:
+        optional: true
       react-hook-form:
         optional: true
       react-markdown:
@@ -912,6 +916,8 @@ packages:
       react-resizable-panels:
         optional: true
       react-syntax-highlighter:
+        optional: true
+      refractor:
         optional: true
       remark-cjk-friendly:
         optional: true
@@ -7564,7 +7570,7 @@ snapshots:
     optionalDependencies:
       vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@24.19.0)(jiti@2.7.0)(terser@5.51.2)(tsrs@7.1.0-beta.tsrs7)(typescript@6.0.3)'
 
-  '@hagicode/ui@0.16.0(3789067d151d8cfa998d9dc58a00d9f4)':
+  '@hagicode/ui@0.19.0(3789067d151d8cfa998d9dc58a00d9f4)':
     dependencies:
       class-variance-authority: 0.7.1
       clsx: 2.1.1
