@@ -29,26 +29,27 @@ const defaultWait = (ms: number, callback: () => void) => {
  */
 export function standInForWebView(view: WebViewElementLike, { firstLoad, wait = defaultWait, onLoaded }: WebViewStandInOptions): void {
   let loads = 0
-  const emit = (type: string, detail: Record<string, unknown> = {}) => {
+  // Not named `emit`: the telemetry catalog test reads every bare `emit('…')` in the source as a telemetry event.
+  const dispatch = (type: string, detail: Record<string, unknown> = {}) => {
     view.dispatchEvent(Object.assign(new Event(type), detail))
   }
 
   const load = () => {
     loads += 1
     const failsOrCrashes = loads === 1 && firstLoad !== null
-    emit('did-start-loading')
+    dispatch('did-start-loading')
     wait(data.WEB_VIEW_LOAD_MS, () => {
       if (failsOrCrashes && firstLoad === 'crashes') {
-        emit('crashed')
+        dispatch('crashed')
         return
       }
       if (failsOrCrashes && firstLoad === 'load-fails') {
-        emit('did-fail-load', { isTopLevel: true, errorDescription: data.WEB_VIEW_ERROR_DESCRIPTION })
-        emit('did-stop-loading')
+        dispatch('did-fail-load', { isTopLevel: true, errorDescription: data.WEB_VIEW_ERROR_DESCRIPTION })
+        dispatch('did-stop-loading')
         return
       }
-      emit('did-stop-loading')
-      emit('did-finish-load')
+      dispatch('did-stop-loading')
+      dispatch('did-finish-load')
       onLoaded?.()
     })
   }
