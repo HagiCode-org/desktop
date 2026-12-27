@@ -1,0 +1,10 @@
+# Shared resources of this repository (`hagi agent resource`).
+version: 1
+resources:
+  # The build runs Node with an 8 GiB heap. One packaging run per checkout (they share the output folder). The memory comes out of the host's pool,
+  # which limits packaging across repositories. The amount is an estimate: history replaces it after a few runs.
+  electron-package:
+    type: exclusive
+    scope: directory
+    request:
+      memory: 10GiB
