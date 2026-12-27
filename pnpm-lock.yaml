@@ -181,8 +181,8 @@ importers:
   .:
     dependencies:
       '@hagicode/hagilight-core':
-        specifier: 0.35.0
-        version: 0.35.0(@voidzero-dev/vite-plus-core@8.4.0(@types/node@24.19.0)(jiti@2.7.0)(terser@5.51.2)(tsrs@7.1.0-beta.tsrs7)(typescript@6.0.3))
+        specifier: 0.36.0
+        version: 0.36.0(@voidzero-dev/vite-plus-core@8.4.0(@types/node@24.19.0)(jiti@2.7.0)(terser@5.51.2)(tsrs@7.1.0-beta.tsrs7)(typescript@6.0.3))
       adm-zip:
         specifier: ^0.5.17
         version: 0.5.18
@@ -854,8 +854,8 @@ packages:
     engines: {node: '>=24.0.0'}
     hasBin: true
 
-  '@hagicode/hagilight-core@0.35.0':
-    resolution: {integrity: sha512-YDC8ByhZDouTA1nA0Ib7dOwqzkTzECajOXC96VtpJ+OTEE0s4YSZGXeOwBFvxdVuJ/xPMiMUp++rx6yTcXzC+w==}
+  '@hagicode/hagilight-core@0.36.0':
+    resolution: {integrity: sha512-raoXDPstWP1oikGlEwUZjTxoYGnBjZSM1zKAtgcP3+a1RqUKiv9xb8Sjywrp77Se4gj7PxCa2jOd56SQqJbIMg==}
     peerDependencies:
       astro: '>=7'
       vite: '>=7'
@@ -7564,7 +7564,7 @@ snapshots:
       commander: 14.0.3
       js-yaml: 4.3.2
 
-  '@hagicode/hagilight-core@0.35.0(@voidzero-dev/vite-plus-core@8.4.0(@types/node@24.19.0)(jiti@2.7.0)(terser@5.51.2)(tsrs@7.1.0-beta.tsrs7)(typescript@6.0.3))':
+  '@hagicode/hagilight-core@0.36.0(@voidzero-dev/vite-plus-core@8.4.0(@types/node@24.19.0)(jiti@2.7.0)(terser@5.51.2)(tsrs@7.1.0-beta.tsrs7)(typescript@6.0.3))':
     dependencies:
       '@astrojs/rss': 4.0.19
     optionalDependencies:
