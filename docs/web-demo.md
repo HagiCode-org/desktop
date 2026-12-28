@@ -285,6 +285,12 @@ Opening a folder is refused in Log Quick Access: Open Web Logs on the dashboard 
 - The switching stage of an install. The page never installs with auto-switch on, so the stage is not shown.
 - The sponsor thank-you animation. The product opens it only from the donation item, which the demo leaves out.
 
+## Loading screen
+
+While the bundle loads, the demo shows one of hagilight's default startup images, served from `img-gen.hagicode.com`.
+`hagilightBootSplash()` in `vite.demo.config.mjs` writes it into `#root`, and React's first render replaces it.
+The installed app is not changed.
+
 ## Web analytics
 
 `vite.demo.config.mjs` adds `hagilightAnalytics()` from `@hagicode/hagilight-core/vite`: Google Analytics, 51LA and PostHog (`site_id` is `desktop-demo.hagicode.com`, `site_framework` is `vite`).

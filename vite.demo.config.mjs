@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { hagilightAnalytics } from '@hagicode/hagilight-core/vite'
+import { hagilightAnalytics, hagilightBootSplash } from '@hagicode/hagilight-core/vite'
 
 import base from './vite.config.mjs'
 
@@ -29,6 +29,8 @@ export default (env) => {
         resolveId: (id) => (id === '/main.tsx' ? entry : null),
       },
       config.plugins,
+      // A startup image instead of a white page while the bundle loads; React's first render replaces it.
+      hagilightBootSplash({ siteName: 'Hagicode Desktop' }),
       hagilightAnalytics({ siteId: 'desktop-demo.hagicode.com' }),
     ],
     // The release version the demo shows; package.json is only synced to it in the installer builds.
