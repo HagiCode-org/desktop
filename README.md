@@ -40,12 +40,12 @@ Use Node.js 24 (the version CI uses). pnpm is pinned in `package.json`; run `cor
 ```bash
 pnpm install
 pnpm run dev                  # renderer, main and preload watchers, then Electron
-pnpm run build:tsc:check      # type-check the main and preload sources
+pnpm run build:tsc:check      # type-check the main-process and shared sources
 pnpm run build:prod           # full build, then smoke test
 pnpm run test:source <files>  # run specific TypeScript test files with Node's test runner
 ```
 
-The packaging and runtime script tests live in `scripts/__tests__/`; see `docs/development.md` for details.
+The packaging and runtime script tests live in `scripts/__tests__/*.test.mjs` and `scripts/*.test.js`; run one with `node --test <file>`.
 
 ## License
 

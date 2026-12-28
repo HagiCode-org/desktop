@@ -34,6 +34,8 @@ pnpm run build:mac
 pnpm run build:linux
 ```
 
+`build:tsc:check` does not type-check all of the app: `tsconfig.json` leaves out `src/preload/`, and its `{ts,tsx}` pattern for `src/renderer/` matches nothing, so only renderer files imported from elsewhere are checked. No `package.json` script or CI workflow runs `tsconfig.preload.json` as a type check, and the Vite builds do not check types.
+
 Packaging is heavy: run it as `hagi --base-url http://127.0.0.1:39170 agent resource run electron-package -- pnpm run build:linux`. `--base-url` puts sessions from every HagiCode backend in one queue; keep it. This covers `build:win*`, `build:mac` and `build:linux`.
 
 ## Key Paths
