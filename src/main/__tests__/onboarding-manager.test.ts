@@ -43,7 +43,7 @@ describe('onboarding-manager legal consent gating', () => {
     assert.match(source, /Failed to fetch legal metadata, trying cache/)
     assert.match(source, /const cacheState = this\.getLegalMetadataCache\(\)/)
     assert.match(source, /source: 'cache'/)
-    assert.match(source, /source: 'unavailable'/)
+    assert.match(source, /source: 'bundled'/)
   })
 
   it('treats portable version mode as already provisioned only after onboarding is completed', async () => {

@@ -204,6 +204,7 @@ legal:
   progressLegalOnly: 合规拦截模式：会先显示语言选择，再进入当前协议确认步骤
   browserInstruction: 请先点击下方按钮在默认浏览器中查看正式文档。Desktop 只展示版本摘要，不内嵌协议全文。
   cacheHint: 当前显示的是最近一次成功获取的协议版本摘要。建议在网络恢复后刷新并再次确认是否有更新。
+  bundledHint: '无法获取最新的协议信息，当前显示随本版本 Desktop 附带的版本摘要。如果本机打不开协议页面，请先在能联网的设备上阅读，再点击同意。'
   unavailableHint: 暂时无法获取协议版本摘要，也没有可用缓存。请检查网络后重试；在获取到有效版本信息前，无法继续。
   reviewPrompt: 阅读完成后，再返回 Desktop 勾选同意并继续。
   effectiveDate: 生效日期
@@ -221,6 +222,7 @@ legal:
   source:
     fresh: 最新
     cache: 已缓存
+    bundled: '内置'
     unavailable: 不可用
   openEula: 打开 EULA
   openPrivacy: 打开隐私政策

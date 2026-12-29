@@ -129,7 +129,7 @@ const LegalConsentStep = forwardRef<LegalConsentStepHandle, LegalConsentStepProp
     onCanAcceptChange?.(canAccept)
   }, [canAccept, onCanAcceptChange])
 
-  const sourceLabelKey = source === 'remote' ? 'legal.source.fresh' : source === 'cache' ? 'legal.source.cache' : 'legal.source.unavailable'
+  const sourceLabelKey = source === 'remote' ? 'legal.source.fresh' : source === 'cache' ? 'legal.source.cache' : source === 'bundled' ? 'legal.source.bundled' : 'legal.source.unavailable'
 
   return (
     <div className="space-y-8">
@@ -137,7 +137,7 @@ const LegalConsentStep = forwardRef<LegalConsentStepHandle, LegalConsentStepProp
         <img src={ONBOARDING_IMAGES.legal} alt="" aria-hidden="true" width={800} height={450} decoding="async" className="mx-auto h-36 w-full max-w-xl rounded-2xl object-cover sm:h-44" />
         <h2 className="text-3xl font-semibold">{t('legal.title')}</h2>
         <div className="flex flex-wrap items-center justify-center gap-2">
-          <Badge variant={source === 'unavailable' ? 'destructive' : source === 'cache' ? 'secondary' : 'default'}>{t(sourceLabelKey)}</Badge>
+          <Badge variant={source === 'unavailable' ? 'destructive' : source === 'cache' || source === 'bundled' ? 'secondary' : 'default'}>{t(sourceLabelKey)}</Badge>
           <Button variant="ghost" size="sm" onClick={handleRefresh} disabled={isLoading || isAccepting || isDeclining}>
             <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
             {t('legal.refresh')}
@@ -153,6 +153,12 @@ const LegalConsentStep = forwardRef<LegalConsentStepHandle, LegalConsentStepProp
       {source === 'cache' && (
         <Alert>
           <AlertDescription>{t('legal.cacheHint')}</AlertDescription>
+        </Alert>
+      )}
+
+      {source === 'bundled' && (
+        <Alert>
+          <AlertDescription>{t('legal.bundledHint')}</AlertDescription>
         </Alert>
       )}
 

@@ -195,6 +195,7 @@ legal:
   progressLegalOnly: 'Mode Compliance Gate: la sélection de langue apparaît avant l''étape actuelle de consentement légal'
   browserInstruction: Ouvrez les documents officiels dans votre navigateur par défaut avant d'accepter. Desktop affiche uniquement le résumé de la révision, pas le texte juridique complet.
   cacheHint: Vous voyez actuellement le résumé juridique le plus récent mis en cache avec succès. Actualisez après la récupération du réseau pour confirmer si une révision plus récente existe.
+  bundledHint: 'Impossible de récupérer les derniers documents légaux : le résumé fourni avec cette version de Desktop est affiché. Si les pages ne s''ouvrent pas sur cet ordinateur, lisez-les sur un appareil connecté avant d''accepter.'
   unavailableHint: Le résumé de la révision légale n'est pas disponible et aucune copie en cache n'est encore disponible. Vérifiez votre réseau et réessayez; l'installation ne peut pas continuer tant que des métadonnées valides n'ont pas été chargées.
   reviewPrompt: Après avoir consulté la page officielle, revenez au bureau et confirmez votre acceptation.
   effectiveDate: Date d'entrée en vigueur
@@ -212,6 +213,7 @@ legal:
   source:
     fresh: À jour
     cache: En cache
+    bundled: 'Intégré'
     unavailable: Indisponible
   openEula: Ouvrir le CLUF
   openPrivacy: Ouvrir la politique de confidentialité

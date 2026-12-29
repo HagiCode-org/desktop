@@ -11,6 +11,7 @@ import { loadConsoleEnvironment } from './shell-env-loader.js'
 import { desktopHttpClient } from './http-client.js'
 import { executeCli } from './utils/cli-executor.js'
 import { pickInstallCandidate } from './version-channel.js'
+import { BUNDLED_LEGAL_DOCUMENTS, selectOfflineLegalSource } from './bundled-legal-documents.js'
 import { resolveDesktopLanguageCode } from '../shared/desktop-languages.js'
 import type {
   AcceptLegalDocumentsPayload,
@@ -483,23 +484,20 @@ export class OnboardingManager {
     } catch (error) {
       log.warn('[OnboardingManager] Failed to fetch legal metadata, trying cache:', error)
       const cacheState = this.getLegalMetadataCache()
-      if (cacheState?.payload) {
-        const snapshot: ResolvedLegalMetadataSnapshot = {
-          payload: cacheState.payload,
-          source: 'cache',
-          cachedAt: cacheState.cachedAt,
-          lastSuccessfulFetchAt: cacheState.lastSuccessfulFetchAt,
-        }
-        this.lastResolvedLegalMetadata = snapshot
-        return snapshot
-      }
-
-      const snapshot: ResolvedLegalMetadataSnapshot = {
-        payload: null,
-        source: 'unavailable',
-        cachedAt: null,
-        lastSuccessfulFetchAt: null,
-      }
+      const snapshot: ResolvedLegalMetadataSnapshot =
+        selectOfflineLegalSource(cacheState?.payload) === 'cache'
+          ? {
+              payload: cacheState!.payload,
+              source: 'cache',
+              cachedAt: cacheState!.cachedAt,
+              lastSuccessfulFetchAt: cacheState!.lastSuccessfulFetchAt,
+            }
+          : {
+              payload: BUNDLED_LEGAL_DOCUMENTS,
+              source: 'bundled',
+              cachedAt: null,
+              lastSuccessfulFetchAt: null,
+            }
       this.lastResolvedLegalMetadata = snapshot
       return snapshot
     }

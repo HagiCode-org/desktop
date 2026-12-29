@@ -198,6 +198,7 @@ legal:
   progressLegalOnly: 合規攔截模式：會先顯示語言選擇，再進入目前協定確認步驟
   browserInstruction: 請先點選下方按鈕在預設瀏覽器中查看正式文件。 Desktop 只展示版本摘要，不內嵌協定全文。
   cacheHint: 目前顯示的是最近一次成功取得的協定版本摘要。建議在網路恢復後刷新並再次確認是否有更新。
+  bundledHint: '無法取得最新的協定資訊，目前顯示隨本版本 Desktop 附帶的版本摘要。如果本機無法開啟協定頁面，請先在可連網的裝置上閱讀，再點選同意。'
   unavailableHint: 暫時無法取得協議版本摘要，也沒有可用快取。請檢查網路後重試；在取得有效版本資訊前，無法繼續。
   reviewPrompt: 閱讀完成後，再返回 Desktop 勾選同意並繼續。
   effectiveDate: 生效日期
@@ -215,6 +216,7 @@ legal:
   source:
     fresh: 最新
     cache: 已快取
+    bundled: '內建'
     unavailable: 不可用
   openEula: 開啟 EULA
   openPrivacy: 開啟隱私權政策

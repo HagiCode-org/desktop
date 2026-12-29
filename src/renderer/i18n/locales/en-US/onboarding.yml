@@ -204,6 +204,7 @@ legal:
   progressLegalOnly: 'Compliance gate mode: language selection appears before the current legal consent step'
   browserInstruction: Open the official documents in your default browser before you accept. Desktop only shows the revision summary, not the full legal text.
   cacheHint: You are currently seeing the most recent successfully cached legal summary. Refresh after network recovery to confirm whether a newer revision exists.
+  bundledHint: 'The latest legal documents could not be fetched, so the revision summary shipped with this version of Desktop is shown. If the document pages do not open here, read them on a connected device before you accept.'
   unavailableHint: The legal revision summary is unavailable and no cached copy is available yet. Check your network and try again; setup cannot continue until valid metadata is loaded.
   reviewPrompt: After reviewing the official page, return to Desktop and confirm your acceptance.
   effectiveDate: Effective Date
@@ -221,6 +222,7 @@ legal:
   source:
     fresh: Latest
     cache: Cached
+    bundled: 'Built-in'
     unavailable: Unavailable
   openEula: Open EULA
   openPrivacy: Open Privacy Policy

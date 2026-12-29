@@ -198,6 +198,7 @@ legal:
   progressLegalOnly: 'Modo de puerta de cumplimiento: la selección de idioma aparece antes del paso legal actual'
   browserInstruction: Abra los documentos oficiales en su navegador predeterminado antes de aceptar. Desktop solo muestra el resumen de la revisión, no el texto legal completo.
   cacheHint: Actualmente estás viendo el resumen legal más reciente almacenado en caché con éxito. Actualice después de la recuperación de la red para confirmar si existe una revisión más reciente.
+  bundledHint: 'No se han podido obtener los documentos legales más recientes, así que se muestra el resumen incluido en esta versión de Desktop. Si las páginas no se abren en este equipo, léalas en un dispositivo con conexión antes de aceptar.'
   unavailableHint: El resumen de la revisión legal no está disponible y aún no hay ninguna copia en caché disponible. Verifique su red e inténtelo nuevamente; La instalación no puede continuar hasta que se carguen metadatos válidos.
   reviewPrompt: Luego de revisar la página oficial, regresa al Escritorio y confirma tu aceptación.
   effectiveDate: Fecha de vigencia
@@ -215,6 +216,7 @@ legal:
   source:
     fresh: Más reciente
     cache: En caché
+    bundled: 'Incluido'
     unavailable: No disponible
   openEula: Abrir EULA
   openPrivacy: Abrir la Política de privacidad

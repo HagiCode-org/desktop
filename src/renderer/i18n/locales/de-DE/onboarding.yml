@@ -198,6 +198,7 @@ legal:
   progressLegalOnly: 'Compliance-Gate-Modus: Vor der aktuellen rechtlichen Einwilligung wird zuerst die Sprachauswahl angezeigt'
   browserInstruction: Öffnen Sie die offiziellen Dokumente in Ihrem Standardbrowser, bevor Sie sie akzeptieren. Desktop zeigt nur die Revisionszusammenfassung an, nicht den vollständigen Gesetzestext.
   cacheHint: Sie sehen derzeit die letzte erfolgreich zwischengespeicherte rechtliche Zusammenfassung. Aktualisieren Sie nach der Netzwerkwiederherstellung, um zu bestätigen, ob eine neuere Revision vorhanden ist.
+  bundledHint: 'Die aktuellen rechtlichen Dokumente konnten nicht abgerufen werden. Angezeigt wird die mit dieser Desktop-Version ausgelieferte Zusammenfassung. Wenn sich die Dokumentseiten hier nicht öffnen lassen, lesen Sie sie vor dem Akzeptieren auf einem Gerät mit Internetzugang.'
   unavailableHint: Die Zusammenfassung der Rechtsrevision ist nicht verfügbar und es ist noch keine zwischengespeicherte Kopie verfügbar. Überprüfen Sie Ihr Netzwerk und versuchen Sie es erneut. Das Setup kann erst fortgesetzt werden, wenn gültige Metadaten geladen sind.
   reviewPrompt: Nachdem Sie die offizielle Seite überprüft haben, kehren Sie zum Desktop zurück und bestätigen Sie Ihre Zustimmung.
   effectiveDate: Datum des Inkrafttretens
@@ -215,6 +216,7 @@ legal:
   source:
     fresh: Aktuell
     cache: Zwischengespeichert
+    bundled: 'Mitgeliefert'
     unavailable: Nicht verfügbar
   openEula: EULA öffnen
   openPrivacy: Datenschutzrichtlinie öffnen
