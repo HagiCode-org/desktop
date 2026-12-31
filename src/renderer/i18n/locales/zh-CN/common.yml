@@ -255,8 +255,6 @@ dependencyManagement:
       description: 通过 @opencode/cli npm 包分发的 OpenCode Agent CLI。
     qoder:
       description: 通过官方 @qoder-ai/qodercli npm 包分发的 QoderCLI。
-    impeccable:
-      description: 为 AI 编码代理提供设计技能、命令与反模式检测的 Impeccable 工具。
     ohMyPi:
       description: 通过官方 @oh-my-pi/pi-coding-agent 包分发的 Oh My Pi 编码代理 CLI。
     tokscale:

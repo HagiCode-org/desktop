@@ -255,8 +255,6 @@ dependencyManagement:
       description: Агент OpenCode CLI распространяется через пакет @opencode/cli npm.
     qoder:
       description: QoderCLI распространяется через официальный пакет @qder-ai/qodercli npm.
-    impeccable:
-      description: Инструмент Impeccable для дизайн-навыков, команд и обнаружения анти-паттернов у ИИ-агентов для программирования.
     ohMyPi:
       description: Агент программирования Oh My Pi (CLI) распространяется через официальный пакет @oh-my-pi/pi-coding-agent.
     tokscale:

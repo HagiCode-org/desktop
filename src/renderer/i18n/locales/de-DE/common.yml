@@ -255,8 +255,6 @@ dependencyManagement:
       description: OpenCode Agent CLI, verteilt über das Paket @opencode/cli npm.
     qoder:
       description: QoderCLI wird über das offizielle @qoder-ai/qodercli npm-Paket vertrieben.
-    impeccable:
-      description: Impeccable Werkzeug für Design-Skills, Befehle und Anti-Pattern-Erkennung für KI-Coding-Agenten.
     ohMyPi:
       description: Oh My Pi Coding-Agent-CLI, verteilt über das offizielle Paket @oh-my-pi/pi-coding-agent.
     tokscale:
