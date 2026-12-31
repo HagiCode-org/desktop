@@ -128,36 +128,6 @@ export const managedNpmPackagePresentations: readonly ManagedNpmPackagePresentat
   },
 ]
 
-type ManagedNpmPackageStaticDefinition = Omit<ManagedNpmPackageDefinition, 'installSpec' | 'requiredVersionRange' | 'requirementsAvailable'> & {
-  installSpec: string
-  installArgs?: string[]
-  requiredVersionRange?: string
-}
-
-/**
- * Packages outside the Server metadata scope. They keep Desktop-owned definitions (Impeccable is an
- * optional developer tool and stays as it was).
- */
-const staticManagedNpmPackages = [
-  {
-    id: 'impeccable',
-    packageName: 'impeccable',
-    displayName: 'Impeccable',
-    descriptionKey: 'dependencyManagement.packages.impeccable.description',
-    binName: 'impeccable',
-    installSpec: 'impeccable',
-    category: 'developer-tool',
-  },
-] as const satisfies readonly ManagedNpmPackageStaticDefinition[]
-
-function buildStaticDefinition(definition: ManagedNpmPackageStaticDefinition): ManagedNpmPackageDefinition {
-  return {
-    ...definition,
-    installSpec: definition.installSpec,
-    requirementsAvailable: true,
-  }
-}
-
 /** Requirements used when no Server metadata is available; the in-scope rows keep presentation only. */
 const UNAVAILABLE_REQUIREMENTS: AgentCliMetadataReadResult = {
   status: 'unavailable',
@@ -239,9 +209,7 @@ function buildScopedDefinition(presentation: ManagedNpmPackagePresentation, requ
  * presentation data only, with `requirementsAvailable: false`.
  */
 export function buildManagedNpmPackageDefinitions(requirements: AgentCliMetadataReadResult): readonly ManagedNpmPackageDefinition[] {
-  const scoped = managedNpmPackagePresentations.map((presentation) => buildScopedDefinition(presentation, requirements))
-  const staticDefinitions = staticManagedNpmPackages.map((definition) => buildStaticDefinition(definition as ManagedNpmPackageStaticDefinition))
-  return [...scoped, ...staticDefinitions]
+  return managedNpmPackagePresentations.map((presentation) => buildScopedDefinition(presentation, requirements))
 }
 
 /** Definitions without Server metadata; used where no snapshot is available. */
@@ -255,7 +223,7 @@ const npmInstallableAgentCliPresentations = managedNpmPackagePresentations.filte
 export const npmInstallableAgentCliPackageIds: readonly ManagedNpmPackageId[] = npmInstallableAgentCliPresentations.map((presentation) => presentation.id)
 
 export function isManagedNpmPackageId(id: string): id is ManagedNpmPackageId {
-  return managedNpmPackagePresentations.some((presentation) => presentation.id === id) || staticManagedNpmPackages.some((definition) => definition.id === id)
+  return managedNpmPackagePresentations.some((presentation) => presentation.id === id)
 }
 
 export function findManagedNpmPackage(definitions: readonly ManagedNpmPackageDefinition[], id: string): ManagedNpmPackageDefinition | null {

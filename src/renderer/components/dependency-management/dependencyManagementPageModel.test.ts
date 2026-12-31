@@ -215,16 +215,16 @@ describe('managed package links and grouping', () => {
   it('splits base dependencies and optional Agent CLIs, with no required group', () => {
     const developerTool = statusOf({
       ...definitions[0],
-      id: 'impeccable',
-      packageName: 'impeccable',
-      displayName: 'Impeccable',
+      id: 'tokscale',
+      packageName: '@tokscale/cli',
+      displayName: 'Tokscale',
       category: 'developer-tool',
     })
     const groups = splitManagedPackageGroups([statusOf(definitions[0]), developerTool, statusOf(definitions[1])])
     assert.equal('requiredPackages' in groups, false)
     assert.deepEqual(
       groups.basePackages.map((item) => item.id),
-      ['example-tool', 'impeccable'],
+      ['example-tool', 'tokscale'],
     )
     assert.deepEqual(
       groups.agentCliPackages.map((item) => item.id),

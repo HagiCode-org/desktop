@@ -1,7 +1,7 @@
 import type { AgentCliId } from './agent-cli-catalog.js'
 import type { AgentCliMetadataUnavailableReason } from './agent-cli-metadata.js'
 
-export type ManagedNpmPackageId = 'claude-code' | 'codex' | 'pi' | 'github-copilot' | 'codebuddy' | 'opencode' | 'qoder' | 'impeccable' | 'oh-my-pi' | 'tokscale'
+export type ManagedNpmPackageId = 'claude-code' | 'codex' | 'pi' | 'github-copilot' | 'codebuddy' | 'opencode' | 'qoder' | 'oh-my-pi' | 'tokscale'
 
 export type NpmEnvironmentComponentStatus = 'available' | 'unavailable' | 'error'
 export type ManagedNpmPackageStatus = 'installed' | 'not-installed' | 'unknown'

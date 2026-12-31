@@ -93,7 +93,7 @@ describe('dependency readiness evaluation', () => {
     assert.equal('requiredReady' in summary, false)
     assert.deepEqual(
       summary.optionalPackages.map((item) => item.id),
-      ['tokscale', 'impeccable'],
+      ['tokscale'],
     )
     assert.deepEqual(
       summary.agentCliPackages.map((item) => item.id),
@@ -288,55 +288,6 @@ describe('managed package minimum version satisfaction', () => {
     assert.equal(isManagedPackageVersionSatisfied(definition, ''), false)
     assert.equal(isManagedPackageVersionSatisfied(definition, 'not-a-version'), false)
     assert.equal(isManagedPackageVersionSatisfied(definition, '1.13'), true)
-  })
-})
-
-describe('impeccable optional, unpinned managed package', () => {
-  function resolveImpeccableDefinition(): ManagedNpmPackageDefinition {
-    const definition = managedNpmPackages.find((item) => item.id === 'impeccable')
-    if (!definition) {
-      throw new Error('impeccable definition missing from managed catalog')
-    }
-
-    return definition
-  }
-
-  it('resolves impeccable as optional with a bare install spec and no required version range', () => {
-    const definition = resolveImpeccableDefinition()
-
-    assert.equal(
-      optionalManagedNpmPackages.some((item) => item.id === 'impeccable'),
-      true,
-    )
-    assert.equal(definition.installSpec, 'impeccable')
-    assert.equal(definition.requiredVersionRange, undefined)
-    assert.equal(getManagedPackageRequiredVersionRange(definition), null)
-  })
-
-  it('accepts an installed impeccable at any version because no range is required', () => {
-    const definition = resolveImpeccableDefinition()
-
-    assert.equal(isManagedPackageVersionSatisfied(definition, '1.0.0'), true)
-    assert.equal(isManagedPackageVersionSatisfied(definition, '2.1.9'), true)
-    assert.equal(isManagedPackageVersionSatisfied(definition, null), true)
-  })
-
-  it('never blocks readiness when impeccable is not installed', () => {
-    const summary = evaluateDependencyReadiness(createSnapshot({ impeccable: 'not-installed' }), ['codex'])
-
-    assert.equal(summary.ready, true)
-    assert.equal(
-      summary.optionalPackages.some((item) => item.id === 'impeccable' && item.status === 'not-installed'),
-      true,
-    )
-  })
-
-  it('never reports a version mismatch for impeccable at an arbitrary installed version', () => {
-    const summary = evaluateDependencyReadiness(createSnapshot({}, { impeccable: '1.0.0' }), ['codex'])
-    const impeccable = summary.optionalPackages.find((item) => item.id === 'impeccable')
-
-    assert.equal(summary.ready, true)
-    assert.equal(impeccable?.versionSatisfied, true)
   })
 })
 
@@ -543,7 +494,7 @@ describe('tokscale optional developer tool from the metadata tools list', () => 
 
 describe('web service start readiness (dashboard alert)', () => {
   it('stays ready when no Agent CLI is installed, because the start gate never requires one', () => {
-    const snapshot = createSnapshot({ 'claude-code': 'not-installed', codex: 'not-installed', tokscale: 'not-installed', impeccable: 'not-installed' })
+    const snapshot = createSnapshot({ 'claude-code': 'not-installed', codex: 'not-installed', tokscale: 'not-installed' })
     const summary = evaluateWebServiceStartReadiness(snapshot)
 
     assert.equal(summary.ready, true)

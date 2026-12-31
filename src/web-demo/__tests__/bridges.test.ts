@@ -668,12 +668,12 @@ describe('web demo bridges', () => {
       assert.equal(requirements.reason, reason)
       assert.equal(requirements.message, data.REQUIREMENTS_UNAVAILABLE_MESSAGES[reason])
       assert.equal(requirements.path === null, reason === 'no-server-package')
-      // Agent CLIs need the Server metadata, so none of them can be picked or batched. The static developer tool does not.
+      // Agent CLIs need the Server metadata, so none of them can be picked or batched.
       const agentClis = snapshot?.packages.filter((item) => item.definition.category === 'agent-cli') ?? []
       assert.ok(agentClis.length > 0 && agentClis.every((item) => !isPackageSelectable(item) && item.definition.installSpec === ''))
       assert.deepEqual(
         filterBatchDefinitions(snapshot?.packages.map((item) => item.definition) ?? []).map((definition) => definition.id),
-        ['impeccable'],
+        [],
       )
     }
   })
