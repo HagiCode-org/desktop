@@ -48,7 +48,9 @@ test('without Apple credentials the bundle is only ad-hoc signed', async (t) => 
   signMacApp(app, options)
 
   assert.ok(commands.every(([command]) => command === 'codesign'))
-  assert.ok(commands.some((command) => command.includes(files.dotnet) && command.includes('-')))
+  const dotnetSteps = commands.filter((command) => command.at(-1) === files.dotnet)
+  assert.equal(dotnetSteps[0][1], '--remove-signature', 'the vendor signature is dropped before signing')
+  assert.ok(dotnetSteps[1].includes('-'))
   assert.equal(finalizeMacDmg('/tmp/app.dmg', options), false)
 })
 
@@ -61,8 +63,8 @@ test('signing path signs every nested Mach-O inside out, then notarizes and stap
   assert.ok(targets.includes(files.dotnet) && targets.includes(files.dylib))
   assert.ok(!targets.includes(files.assembly), 'managed assemblies are sealed as resources')
   assert.ok(!targets.includes(files.main) && !targets.includes(files.helper), 'main executables are signed with their bundle')
-  assert.ok(commands.find((command) => command.at(-1) === files.dotnet).includes('--entitlements'))
-  assert.ok(!commands.find((command) => command.at(-1) === files.dylib).includes('--entitlements'))
+  assert.ok(commands.find((command) => command.at(-1) === files.dotnet && command.includes('--sign')).includes('--entitlements'))
+  assert.ok(!commands.find((command) => command.at(-1) === files.dylib && command.includes('--sign')).includes('--entitlements'))
   assert.deepEqual(
     commands.filter(([command]) => command === 'xcrun').map((command) => command.slice(1, 3).join(' ').replace(/ \/.*/, '')),
     ['notarytool submit', 'stapler staple', 'stapler validate'],

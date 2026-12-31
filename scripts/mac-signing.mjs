@@ -128,7 +128,13 @@ function notarize(artifactPath, config, run) {
 export function signMacApp(appPath, { env = process.env, config = resolveMacSigningConfig(env), run = createRunner(config) } = {}) {
   const targets = collectSigningTargets(appPath)
   console.log(`[mac-signing] ${config.enabled ? 'Developer ID' : 'ad-hoc'} signing ${targets.length} Mach-O files and bundles in ${path.basename(appPath)}`)
+  const vendored = path.join(appPath, 'Contents', 'Resources', 'extra') + path.sep
   for (const target of targets) {
+    // Vendor signatures can be unusable: the .NET host carries mismatched timestamps, and the
+    // codesign of macOS 15 refuses to replace it. Drop them before signing.
+    if (target.startsWith(vendored)) {
+      run('codesign', ['--remove-signature', target])
+    }
     run('codesign', buildCodesignArgs(target, config))
   }
   run('codesign', ['--verify', '--deep', '--strict', appPath])
