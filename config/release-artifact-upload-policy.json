@@ -1,6 +1,7 @@
 {
   "defaultEnabled": true,
   "disableSigned": true,
+  "publishSignedMac": true,
   "packages": {
     "windows-portable": true,
     "windows-nsis": true,

@@ -7,7 +7,8 @@ import { FusesPlugin } from '@electron-forge/plugin-fuses'
 
 import { getMsixPaths, resolveMsixSigningConfig } from './scripts/msix-config.js'
 
-import { restoreForgePackagingResources, stageForgePackagingResources } from './scripts/forge-packaging-hooks.js'
+import { stageForgePackagingResources } from './scripts/forge-packaging-hooks.js'
+import { finalizeMacDmg, signForgeMacApplication } from './scripts/mac-signing.mjs'
 import { injectPsfIntoPackagedOutputs } from './scripts/psf-support.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -33,56 +34,6 @@ const windowsKitVersion = String(process.env.WINDOWS_KIT_VERSION || '').trim()
 const { generatedAssetsPath: msixAssetsPath, manifestOutputPath: msixManifestPath } = getMsixPaths(__dirname)
 const msixSigningConfig = resolveMsixSigningConfig(__dirname)
 
-function resolveMacSignConfig() {
-  if (String(process.env.HAGICODE_ENABLE_MAC_SIGNING || '').trim() !== 'true') {
-    return undefined
-  }
-
-  const identity = String(process.env.CSC_NAME || '').trim()
-
-  return {
-    hardenedRuntime: true,
-    gatekeeperAssess: false,
-    ignore: (filePath) => filePath.includes('/Contents/Resources/extra/runtime'),
-    ...(identity ? { identity } : {}),
-  }
-}
-
-function resolveMacNotarizeConfig() {
-  if (String(process.env.HAGICODE_ENABLE_MAC_SIGNING || '').trim() !== 'true') {
-    return undefined
-  }
-
-  const appleApiKey = String(process.env.APPLE_API_KEY_PATH || process.env.HAGICODE_APPLE_API_KEY_PATH || '').trim()
-  const appleApiKeyId = String(process.env.APPLE_API_KEY_ID || '').trim()
-  const appleApiIssuer = String(process.env.APPLE_API_ISSUER || '').trim()
-
-  if (appleApiKey && appleApiKeyId && appleApiIssuer) {
-    return {
-      appleApiKey,
-      appleApiKeyId,
-      appleApiIssuer,
-    }
-  }
-
-  const appleId = String(process.env.APPLE_ID || '').trim()
-  const appleIdPassword = String(process.env.APPLE_APP_SPECIFIC_PASSWORD || '').trim()
-  const teamId = String(process.env.APPLE_TEAM_ID || '').trim()
-
-  if (appleId && appleIdPassword && teamId) {
-    return {
-      appleId,
-      appleIdPassword,
-      teamId,
-    }
-  }
-
-  return undefined
-}
-
-const macSignConfig = resolveMacSignConfig()
-const macNotarizeConfig = resolveMacNotarizeConfig()
-
 export default {
   plugins: [
     // Flip Electron fuses on the packaged binary before it is signed. RunAsNode is off so the signed
@@ -103,6 +54,14 @@ export default {
     },
     async postPackage(_forgeConfig, packageResult) {
       await injectPsfIntoPackagedOutputs(__dirname, packageResult)
+    },
+    async postMake(_forgeConfig, makeResults) {
+      for (const artifact of makeResults.flatMap((result) => result.artifacts)) {
+        if (artifact.endsWith('.dmg')) {
+          finalizeMacDmg(artifact)
+        }
+      }
+      return makeResults
     },
   },
   packagerConfig: {
@@ -147,7 +106,7 @@ export default {
       /^\/resources\/toolchain($|\/)/,
       /^\/resources\/portable-fixed\/current($|\/)/,
       /^\/scripts\/__tests__($|\/)/,
-      /^\/scripts\/(?:build-macos|build-store-package(?:\.test)?|bump-version|check-ts-import-extensions|ci-build|desktop-managed-runtime-assets|desktop-runtime-layout|download-workflow-artifact|embedded-runtime-config|forge-packaging-hooks|generate-i18n-resources|global-hagiscript|msix-config|non-interactive-integration-test|package-msix|prepare-embedded-runtime|prepare-msix|prepare-runtime-if-supported|preserve-artifacts|run-electron-app|run-electron-forge|runtime-phase-timing|smoke-test|store-package-config|verify-native-libs|verify-signature|wait-for-dev-ready)\.(?:js|mjs|d\.ts)$/,
+      /^\/scripts\/(?:mac-signing|mac-import-signing|build-macos|build-store-package(?:\.test)?|bump-version|check-ts-import-extensions|ci-build|desktop-managed-runtime-assets|desktop-runtime-layout|download-workflow-artifact|embedded-runtime-config|forge-packaging-hooks|generate-i18n-resources|global-hagiscript|msix-config|non-interactive-integration-test|package-msix|prepare-embedded-runtime|prepare-msix|prepare-runtime-if-supported|preserve-artifacts|run-electron-app|run-electron-forge|runtime-phase-timing|smoke-test|store-package-config|verify-native-libs|verify-signature|wait-for-dev-ready)\.(?:js|mjs|sh|d\.ts)$/,
       /^\/src\/renderer\/test-utils($|\/)/,
       /\/__tests__\//,
       /\.test\.[cm]?[jt]s$/,
@@ -158,7 +117,8 @@ export default {
       /\.map$/,
     ],
     afterCopyExtraResources: [stageForgePackagingResources],
-    afterComplete: [restoreForgePackagingResources],
+    // Signs (Developer ID or ad-hoc), notarizes and staples the macOS app; see scripts/mac-signing.mjs.
+    afterComplete: [signForgeMacApplication],
     win32metadata: {
       CompanyName: 'HagiCode',
       FileDescription: productName,
@@ -166,8 +126,6 @@ export default {
       InternalName: productName,
       'requested-execution-level': 'asInvoker',
     },
-    ...(macSignConfig ? { osxSign: macSignConfig } : {}),
-    ...(macNotarizeConfig ? { osxNotarize: macNotarizeConfig } : {}),
   },
   makers: [
     {

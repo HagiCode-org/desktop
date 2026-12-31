@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const projectRoot = path.resolve(__dirname, '..')
 const runtimeSourceRoot = path.join(projectRoot, 'resources')
-const signingStashRoot = path.join(projectRoot, 'build', '.forge-signing-stash')
 
 function resolveDarwinBundlePath(buildPath) {
   if (buildPath.endsWith('.app')) {
@@ -40,24 +39,6 @@ function resolveRuntimeRoot(buildPath, platform) {
 
 function resolvePortableFixedRoot(buildPath, platform) {
   return path.join(resolveResourcesPath(buildPath, platform), 'extra', 'portable-fixed', 'current')
-}
-
-function resolveSigningStashKey(buildPath, platform) {
-  if (platform === 'darwin') {
-    return path.basename(resolveDarwinBundlePath(buildPath))
-  }
-
-  return path.basename(buildPath)
-}
-
-function resolveSigningPaths(buildPath, platform, arch) {
-  const runtimeRoot = resolveRuntimeRoot(buildPath, platform)
-  const stashPath = path.join(signingStashRoot, `${platform}-${arch}`, resolveSigningStashKey(buildPath, platform), 'runtime')
-  return {
-    runtimeRoot,
-    stashPath,
-    stashRoot: path.dirname(stashPath),
-  }
 }
 
 async function copyDirectoryIfExists(sourcePath, destinationPath) {
@@ -141,38 +122,6 @@ export async function materializeForgePackagingResources(buildPath, platform, re
   await stageLinuxLaunchWrappers(buildPath, platform)
 }
 
-export function stageForgePackagingResources(buildPath, _electronVersion, platform, arch, done) {
-  return runForgeHook(async () => {
-    await materializeForgePackagingResources(buildPath, platform)
-
-    const runtimeRoot = resolveRuntimeRoot(buildPath, platform)
-    if (platform !== 'darwin' || !fs.existsSync(runtimeRoot)) {
-      return
-    }
-
-    const signingPaths = resolveSigningPaths(buildPath, platform, arch)
-    await fsp.rm(signingPaths.stashPath, { recursive: true, force: true })
-    await fsp.mkdir(signingPaths.stashRoot, { recursive: true })
-    await fsp.rename(signingPaths.runtimeRoot, signingPaths.stashPath)
-    console.log(`[forge-packaging-hooks] Stashed packaged runtime before macOS signing: ${signingPaths.stashPath}`)
-  }, done)
-}
-
-export function restoreForgePackagingResources(finalPath, _electronVersion, platform, arch, done) {
-  return runForgeHook(async () => {
-    if (platform !== 'darwin') {
-      return
-    }
-
-    const signingPaths = resolveSigningPaths(finalPath, platform, arch)
-    if (!fs.existsSync(signingPaths.stashPath)) {
-      return
-    }
-
-    await fsp.rm(signingPaths.runtimeRoot, { recursive: true, force: true })
-    await fsp.mkdir(path.dirname(signingPaths.runtimeRoot), { recursive: true })
-    await fsp.rename(signingPaths.stashPath, signingPaths.runtimeRoot)
-    await fsp.rm(signingStashRoot, { recursive: true, force: true })
-    console.log(`[forge-packaging-hooks] Restored packaged runtime after macOS signing: ${signingPaths.runtimeRoot}`)
-  }, done)
+export function stageForgePackagingResources(buildPath, _electronVersion, platform, _arch, done) {
+  return runForgeHook(() => materializeForgePackagingResources(buildPath, platform), done)
 }

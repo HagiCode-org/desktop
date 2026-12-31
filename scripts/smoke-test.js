@@ -454,11 +454,7 @@ test('electron-forge configuration is valid', async () => {
   const portableFixedExcludedFromAsar = ignorePatterns.some((pattern) => pattern.includes('portable-fixed'))
   const runtimeCopyHookRegistered = Array.isArray(packagerConfig.afterCopyExtraResources) && packagerConfig.afterCopyExtraResources.length > 0
   const runtimeRestoreHookRegistered = Array.isArray(packagerConfig.afterComplete) && packagerConfig.afterComplete.length > 0
-  const macSignIgnore = packagerConfig?.osxSign?.ignore
-  const runtimeSkippedByMacSigning =
-    typeof macSignIgnore === 'function'
-      ? macSignIgnore('/Applications/Hagicode Desktop.app/Contents/Resources/extra/runtime/components/dotnet/runtime/osx-x64/current/dotnet')
-      : String(macSignIgnore || '').includes('extra/runtime') || forgeConfigSource.includes('extra/runtime')
+  const macSigningHandledAfterPackaging = !packagerConfig?.osxSign && forgeConfigSource.includes('signForgeMacApplication')
   const forgeIncludesAppImage = makerNames.includes('@reforged/maker-appimage')
   const forgeIncludesZip = makerNames.includes('@electron-forge/maker-zip')
   const forgeIncludesPortable = makerNames.includes('@rabbitholesyndrome/electron-forge-maker-portable')
@@ -495,8 +491,8 @@ test('electron-forge configuration is valid', async () => {
   assert(runtimeGeneratedPathsExcludedFromAsar, 'generated runtime directories are excluded from app.asar source files')
   assert(portableFixedExcludedFromAsar, 'portable fixed payload is excluded from app.asar source files')
   assert(runtimeCopyHookRegistered, 'desktop runtime staging hook is registered before packaging completes')
-  assert(runtimeRestoreHookRegistered, 'macOS runtime restore hook is registered after packaging completes')
-  assert(runtimeSkippedByMacSigning, 'desktop runtime is excluded from recursive macOS code signing')
+  assert(runtimeRestoreHookRegistered, 'macOS signing hook is registered after packaging completes')
+  assert(macSigningHandledAfterPackaging, 'macOS signing covers the whole bundle, bundled runtime included, in one place')
   assert(forgeIncludesAppImage, 'linux packaging keeps AppImage output')
   assert(forgeIncludesZip, 'Forge keeps ZIP packaging for Linux and macOS')
   assert(forgeIncludesPortable, 'windows packaging keeps the portable target')
@@ -535,7 +531,7 @@ test('desktop build workflow uses reusable ZIP-aware packaging workflows and spl
   assert(reusableUnixContent.includes('Resolve macOS signing mode'), 'reusable Unix workflow explicitly resolves macOS signing mode for production releases')
   assert(reusableUnixContent.includes('Build macOS artifacts'), 'reusable Unix workflow builds macOS artifacts for every macOS matrix job')
   assert(reusableUnixContent.includes('Preserve unsigned macOS artifacts'), 'reusable Unix workflow preserves unsigned macOS artifacts for production releases')
-  assert(reusableUnixContent.includes('Skip signed macOS upload surface'), 'reusable Unix workflow skips signed macOS upload artifacts when signing material is present')
+  assert(reusableUnixContent.includes('Preserve notarized macOS artifacts'), 'reusable Unix workflow publishes signed macOS artifacts without the unsigned suffix')
   assert(reusableUnixContent.includes('Summarize Linux artifacts'), 'reusable Unix workflow reports Linux ZIP diagnostics')
   assert(reusableUnixContent.includes('Upload Linux release bundle'), 'reusable Unix workflow uploads a Linux release bundle for later publication')
   assert(!reusableUnixContent.includes('pkg/*.deb'), 'reusable Unix workflow no longer references deb artifacts')

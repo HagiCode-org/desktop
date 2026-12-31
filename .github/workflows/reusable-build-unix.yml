@@ -58,47 +58,46 @@ jobs:
             artifact_glob: "*.zip"
             upload_policy_package: linux-zip
             release_upload_enabled: false
-          # PAUSED (macOS): the entries below are disabled for now. Uncomment to re-enable.
-          # - id: macos-x64-dmg
-          #   name: macOS x64 DMG
-          #   runs_on: macos-latest
-          #   mac_arch: x64
-          #   mac_runtime_platform: osx-x64
-          #   builder_target: dmg
-          #   report_suffix: dmg
-          #   artifact_glob: "*.dmg"
-          #   upload_policy_package: macos-x64-dmg
-          #   release_upload_enabled: true
-          # - id: macos-x64-zip
-          #   name: macOS x64 ZIP
-          #   runs_on: macos-latest
-          #   mac_arch: x64
-          #   mac_runtime_platform: osx-x64
-          #   builder_target: zip
-          #   report_suffix: zip
-          #   artifact_glob: "*.zip"
-          #   upload_policy_package: macos-x64-zip
-          #   release_upload_enabled: false
-          # - id: macos-arm64-dmg
-          #   name: macOS arm64 DMG
-          #   runs_on: macos-latest
-          #   mac_arch: arm64
-          #   mac_runtime_platform: osx-arm64
-          #   builder_target: dmg
-          #   report_suffix: dmg
-          #   artifact_glob: "*.dmg"
-          #   upload_policy_package: macos-arm64-dmg
-          #   release_upload_enabled: true
-          # - id: macos-arm64-zip
-          #   name: macOS arm64 ZIP
-          #   runs_on: macos-latest
-          #   mac_arch: arm64
-          #   mac_runtime_platform: osx-arm64
-          #   builder_target: zip
-          #   report_suffix: zip
-          #   artifact_glob: "*.zip"
-          #   upload_policy_package: macos-arm64-zip
-          #   release_upload_enabled: false
+          - id: macos-x64-dmg
+            name: macOS x64 DMG
+            runs_on: macos-latest
+            mac_arch: x64
+            mac_runtime_platform: osx-x64
+            builder_target: dmg
+            report_suffix: dmg
+            artifact_glob: "*.dmg"
+            upload_policy_package: macos-x64-dmg
+            release_upload_enabled: true
+          - id: macos-x64-zip
+            name: macOS x64 ZIP
+            runs_on: macos-latest
+            mac_arch: x64
+            mac_runtime_platform: osx-x64
+            builder_target: zip
+            report_suffix: zip
+            artifact_glob: "*.zip"
+            upload_policy_package: macos-x64-zip
+            release_upload_enabled: false
+          - id: macos-arm64-dmg
+            name: macOS arm64 DMG
+            runs_on: macos-latest
+            mac_arch: arm64
+            mac_runtime_platform: osx-arm64
+            builder_target: dmg
+            report_suffix: dmg
+            artifact_glob: "*.dmg"
+            upload_policy_package: macos-arm64-dmg
+            release_upload_enabled: true
+          - id: macos-arm64-zip
+            name: macOS arm64 ZIP
+            runs_on: macos-latest
+            mac_arch: arm64
+            mac_runtime_platform: osx-arm64
+            builder_target: zip
+            report_suffix: zip
+            artifact_glob: "*.zip"
+            upload_policy_package: macos-arm64-zip
+            release_upload_enabled: false
     env:
       RELEASE_CHANNEL: ${{ inputs.channel }}
 
@@ -229,6 +228,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HAGICODE_EMBEDDED_DOTNET_PLATFORM: linux-x64
 
+      - name: Import Apple signing material
+        if: startsWith(matrix.target.id, 'macos-') && steps.mac_signing.outputs.enabled == 'true'
+        shell: bash
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+        run: ./scripts/mac-import-signing.sh
+
       - name: Build macOS artifacts
         if: startsWith(matrix.target.id, 'macos-')
         shell: bash
@@ -239,23 +247,41 @@ jobs:
           HAGICODE_MAC_BUILD_ARCHS: ${{ matrix.target.mac_arch }}
           HAGICODE_EMBEDDED_DOTNET_PLATFORM: ${{ matrix.target.mac_runtime_platform }}
           HAGICODE_CODE_SERVER_PLATFORM: ${{ matrix.target.mac_runtime_platform }}
+          HAGICODE_ENABLE_MAC_SIGNING: ${{ steps.mac_signing.outputs.enabled == 'true' }}
+          APPLE_API_KEY_ID: ${{ steps.mac_signing.outputs.enabled == 'true' && secrets.APPLE_API_KEY_ID || '' }}
+          APPLE_API_ISSUER: ${{ steps.mac_signing.outputs.enabled == 'true' && secrets.APPLE_API_ISSUER || '' }}
+          APPLE_ID: ${{ steps.mac_signing.outputs.enabled == 'true' && secrets.APPLE_ID || '' }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ steps.mac_signing.outputs.enabled == 'true' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ steps.mac_signing.outputs.enabled == 'true' && secrets.APPLE_TEAM_ID || '' }}
 
       - name: Preserve unsigned macOS artifacts
-        if: success() && startsWith(matrix.target.id, 'macos-') && inputs.is_production_build
+        if: success() && startsWith(matrix.target.id, 'macos-') && inputs.is_production_build && steps.mac_signing.outputs.enabled != 'true'
         shell: bash
         run: |
           set -euo pipefail
           node scripts/preserve-artifacts.js \
             --source-dir pkg \
             --artifact-path "${{ matrix.target.artifact_glob }}" \
-            --output-dir unsigned-artifacts \
+            --output-dir release-artifacts \
             --suffix unsigned
 
-      - name: Skip signed macOS upload surface
+      - name: Preserve notarized macOS artifacts
         if: success() && startsWith(matrix.target.id, 'macos-') && inputs.is_production_build && steps.mac_signing.outputs.enabled == 'true'
         shell: bash
         run: |
-          echo 'Signed macOS artifact upload is disabled by config/release-artifact-upload-policy.json; retaining unsigned package output.'
+          set -euo pipefail
+          if [[ "$(node -p 'require("./config/release-artifact-upload-policy.json").publishSignedMac === true')" != 'true' ]]; then
+            echo '::error::macOS signing is enabled but publishSignedMac is false in config/release-artifact-upload-policy.json.'
+            exit 1
+          fi
+          mkdir -p release-artifacts
+          cp pkg/${{ matrix.target.artifact_glob }} release-artifacts/
+
+      - name: Remove Apple signing material
+        if: always() && startsWith(matrix.target.id, 'macos-')
+        shell: bash
+        run: ./scripts/mac-import-signing.sh --cleanup
+
       - name: Summarize Linux artifacts
         if: startsWith(matrix.target.id, 'linux-') && success()
         shell: bash
@@ -347,7 +373,7 @@ jobs:
         with:
           name: release-${{ matrix.target.id }}-assets
           path: |
-            unsigned-artifacts/*
+            release-artifacts/*
             pkg/ci-build-report-mac-${{ matrix.target.report_suffix }}.json
           retention-days: 30
           if-no-files-found: error
