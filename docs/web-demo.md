@@ -121,7 +121,7 @@ Each time the Dependency management page is opened, its reading moves on one ste
 
 1. Ready: the CLI packages list with their requirements.
 2. Load failed: the page shows "Failed to read the dependency snapshot: the npm probe timed out." and no package list.
-3. Requirements unavailable, seven reasons in turn (no server package, file missing, file unreadable, invalid JSON, invalid metadata, unsupported schema version, disallowed installer). The banner shows the reason's message, and **Generate batch command** is blocked. Agent CLIs cannot be selected. The static developer tool, Impeccable, stays selectable.
+3. Requirements unavailable, seven reasons in turn (no server package, file missing, file unreadable, invalid JSON, invalid metadata, unsupported schema version, disallowed installer). The banner shows the reason's message, and **Generate batch command** is blocked. No package can be selected.
 
 **Refresh** on this page reads the ready metadata, so the banner clears until the page is opened again. The requirements are the same on the dashboard, where Node.js and npm are the only part that can block Start (see [Dependency readiness and Start](#dependency-readiness-and-start)).
 
@@ -129,7 +129,6 @@ The CLI packages list shows:
 
 - Claude Code 2.1.63, installed.
 - Codex 0.98.0, installed but below its minimum 0.100.0, so it shows as needing an upgrade. The recommended version is 0.111.0.
-- Impeccable, not installed.
 - Tokscale, shown as unknown. The page does not display the reason in the list, so only the status is checked.
 
 The page also shows the notice that an npm-installed `hagi` exists at the demo's global npm path. It never blocks anything.
