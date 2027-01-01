@@ -120,7 +120,12 @@ function buildBashEnvExportCommand(): string {
 }
 
 function buildZshEnvExportCommand(): string {
-  return [buildOptionalSourceCommand('$HOME/.zprofile'), buildOptionalSourceCommand('$HOME/.zshrc'), NULL_DELIMITED_ENV_COMMAND].join(' ')
+  return [
+    buildOptionalSourceCommand('$HOME/.zshenv'),
+    buildOptionalSourceCommand('$HOME/.zprofile'),
+    buildOptionalSourceCommand('$HOME/.zshrc'),
+    NULL_DELIMITED_ENV_COMMAND,
+  ].join(' ')
 }
 
 function buildFirstAvailableSourceCommand(profilePaths: string[]): string {

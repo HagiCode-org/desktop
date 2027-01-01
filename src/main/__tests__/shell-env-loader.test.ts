@@ -51,9 +51,13 @@ describe('shell-env-loader', () => {
 
     const script = command[4]
     assert.ok(script)
-    assert.ok(script.indexOf('$HOME/.zprofile') >= 0)
-    assert.ok(script.indexOf('$HOME/.zshrc') > script.indexOf('$HOME/.zprofile'))
-    assert.ok(script.indexOf('env -0') > script.indexOf('$HOME/.zshrc'))
+    const zshenvIndex = script.indexOf('$HOME/.zshenv')
+    const zprofileIndex = script.indexOf('$HOME/.zprofile')
+    const zshrcIndex = script.indexOf('$HOME/.zshrc')
+    assert.ok(zshenvIndex >= 0)
+    assert.ok(zprofileIndex > zshenvIndex)
+    assert.ok(zshrcIndex > zprofileIndex)
+    assert.ok(script.indexOf('env -0') > zshrcIndex)
   })
 
   it('keeps fish and fallback shells on the existing env export flow', () => {

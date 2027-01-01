@@ -130,6 +130,32 @@ describe('resolveManagedCliExecutablePath', () => {
     assert.equal(result, executablePath)
   })
 
+  it('passes env to the npm prefix command runner', async (t) => {
+    const prefix = temporaryDirectory(t)
+    const binDirectory = path.join(prefix, 'bin')
+    mkdirSync(binDirectory)
+    const executablePath = path.join(binDirectory, 'claude')
+    createExecutable(executablePath)
+    const expectedEnv = { PATH: binDirectory }
+    let receivedEnv: NodeJS.ProcessEnv | undefined
+
+    const result = await resolveManagedCliExecutablePath({
+      binName: 'claude',
+      platform: 'darwin',
+      staticExecutablePath: path.join(prefix, 'missing'),
+      env: expectedEnv,
+      runCommand: async (command, args, env) => {
+        assert.equal(command, 'npm')
+        assert.deepEqual(args, ['prefix', '-g'])
+        receivedEnv = env
+        return { exitCode: 0, stdout: prefix }
+      },
+    })
+
+    assert.equal(receivedEnv, expectedEnv)
+    assert.equal(result, executablePath)
+  })
+
   it('returns the static path when npm and PATH both fail', async (t) => {
     const directory = temporaryDirectory(t)
     const staticExecutablePath = path.join(directory, 'missing')

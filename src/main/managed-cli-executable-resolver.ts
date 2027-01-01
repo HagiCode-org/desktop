@@ -9,7 +9,7 @@ export interface ManagedCliCommandResult {
   stdout: string
 }
 
-export type ManagedCliCommandRunner = (command: string, args: string[]) => Promise<ManagedCliCommandResult>
+export type ManagedCliCommandRunner = (command: string, args: string[], env?: NodeJS.ProcessEnv) => Promise<ManagedCliCommandResult>
 
 export interface ResolveManagedCliExecutablePathOptions {
   binName: string
@@ -21,10 +21,11 @@ export interface ResolveManagedCliExecutablePathOptions {
 
 const execFileAsync = promisify(execFile)
 
-async function runShellCommand(command: string, args: string[]): Promise<ManagedCliCommandResult> {
+async function runShellCommand(command: string, args: string[], env: NodeJS.ProcessEnv = process.env): Promise<ManagedCliCommandResult> {
   try {
     const { stdout } = await execFileAsync(command, args, {
       encoding: 'utf8',
+      env,
       shell: process.platform === 'win32',
     })
     return { exitCode: 0, stdout: String(stdout) }
@@ -35,8 +36,8 @@ async function runShellCommand(command: string, args: string[]): Promise<Managed
   }
 }
 
-async function resolveViaNpmGlobalBin(binName: string, platform: NodeJS.Platform, runCommand: ManagedCliCommandRunner): Promise<string | null> {
-  const result = await runCommand('npm', ['prefix', '-g'])
+async function resolveViaNpmGlobalBin(binName: string, platform: NodeJS.Platform, runCommand: ManagedCliCommandRunner, env: NodeJS.ProcessEnv): Promise<string | null> {
+  const result = await runCommand('npm', ['prefix', '-g'], env)
   if (result.exitCode !== 0) {
     return null
   }
@@ -80,5 +81,5 @@ export async function resolveManagedCliExecutablePath({
     return staticExecutablePath
   }
 
-  return (await resolveViaNpmGlobalBin(binName, platform, runCommand)) ?? (await resolveViaPath(binName, env)) ?? staticExecutablePath
+  return (await resolveViaNpmGlobalBin(binName, platform, runCommand, env)) ?? (await resolveViaPath(binName, env)) ?? staticExecutablePath
 }

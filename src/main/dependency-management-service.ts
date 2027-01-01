@@ -1,9 +1,11 @@
 import fs from 'node:fs/promises'
 import fsSync from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import log from 'electron-log'
 import Store from 'electron-store'
 import { PathManager } from './path-manager.js'
+import { loadConsoleEnvironment } from './shell-env-loader.js'
 import { resolveCommandLaunch } from './toolchain-launch.js'
 import { executeCliStreaming } from './utils/cli-executor.js'
 import { resolveManagedCliExecutablePath } from './managed-cli-executable-resolver.js'
@@ -37,6 +39,12 @@ interface DependencyManagementServiceOptions {
   resolveServerPackageRoot?: () => string | null
   /** Read-only probe for an npm-installed `hagi`; defaults to the system npm global prefix check. */
   probeExistingNpmHagi?: () => Promise<ExistingNpmHagiInstall | null>
+  /** Login-shell environment loader used on Unix so Finder-launched apps can find user tools. */
+  loadConsoleEnv?: () => Promise<Record<string, string>>
+  /** Base process environment override for testing. */
+  baseEnv?: NodeJS.ProcessEnv
+  /** Home directory override for testing Unix fallback bin paths. */
+  homeDir?: string
 }
 
 interface DependencyManagementSettingsStoreSchema {
@@ -100,6 +108,25 @@ function normalizeVersionOutput(value: string): string | null {
   return line ? line.replace(/^v/, '') : null
 }
 
+function mergeUnixPaths(entries: readonly (string | undefined)[]): string {
+  const seen = new Set<string>()
+  const merged: string[] = []
+  for (const entry of entries) {
+    if (!entry) {
+      continue
+    }
+    for (const part of entry.split(':')) {
+      const trimmed = part.trim()
+      if (!trimmed || seen.has(trimmed)) {
+        continue
+      }
+      seen.add(trimmed)
+      merged.push(trimmed)
+    }
+  }
+  return merged.join(':')
+}
+
 function isSinglePackageGlobalListCommand(command: string, args: readonly string[]): boolean {
   if (normalizeCommandName(command) !== 'npm') {
     return false
@@ -160,6 +187,9 @@ export class DependencyManagementService {
   private readonly settingsStore: Store<DependencyManagementSettingsStoreSchema>
   private readonly resolveServerPackageRoot: () => string | null
   private readonly probeExistingNpmHagi: () => Promise<ExistingNpmHagiInstall | null>
+  private readonly loadConsoleEnv: () => Promise<Record<string, string>>
+  private readonly baseEnv: NodeJS.ProcessEnv
+  private readonly homeDir: string
 
   constructor(options: DependencyManagementServiceOptions = {}) {
     this.pathManager = options.pathManager ?? PathManager.getInstance()
@@ -167,6 +197,9 @@ export class DependencyManagementService {
     this.platform = options.platform ?? process.platform
     this.resolveServerPackageRoot = options.resolveServerPackageRoot ?? (() => null)
     this.probeExistingNpmHagi = options.probeExistingNpmHagi ?? (() => detectExistingNpmHagi({ platform: this.platform, existsSync: this.existsSync }))
+    this.loadConsoleEnv = options.loadConsoleEnv ?? (() => loadConsoleEnvironment())
+    this.baseEnv = options.baseEnv ?? process.env
+    this.homeDir = options.homeDir ?? os.homedir()
     this.settingsStore =
       options.settingsStore ??
       new Store<DependencyManagementSettingsStoreSchema>({
@@ -191,10 +224,11 @@ export class DependencyManagementService {
   }
 
   async getSnapshot(): Promise<DependencyManagementSnapshot> {
+    const commandEnv = await this.resolveExternalCommandEnv()
     const environment = await this.detectEnvironment()
     const requirements = this.readAgentCliRequirements()
     const definitions = buildManagedNpmPackageDefinitions(requirements)
-    const packages = await Promise.all(definitions.map((definition) => this.detectPackageStatus(definition, environment)))
+    const packages = await Promise.all(definitions.map((definition) => this.detectPackageStatus(definition, environment, commandEnv)))
     const vendoredRuntimes = await this.getVendoredRuntimeSnapshots()
     const mirrorSettings = this.getMirrorSettings()
     // A failed probe must never block the snapshot; the notice is informational only.
@@ -236,7 +270,8 @@ export class DependencyManagementService {
 
   async getManagedCommandContext(packageId: ManagedNpmPackageId): Promise<ManagedNpmCommandContext> {
     const environment = await this.detectEnvironment()
-    const commandEnv = this.buildCommandEnv(environment.nodeVersion)
+    const commandEnv = await this.resolveExternalCommandEnv()
+    commandEnv.npm_config_cache = this.getNpmCacheRoot(environment.nodeVersion)
     const definition = findManagedNpmPackage(buildManagedNpmPackageDefinitions(this.readAgentCliRequirements()), packageId)
 
     if (!definition) {
@@ -248,7 +283,7 @@ export class DependencyManagementService {
       }
     }
 
-    const packageStatus = await this.detectPackageStatus(definition, environment)
+    const packageStatus = await this.detectPackageStatus(definition, environment, commandEnv)
     return {
       environment,
       commandEnv,
@@ -297,7 +332,11 @@ export class DependencyManagementService {
     return this.platform === 'win32' ? installPrefix : path.join(installPrefix, 'bin')
   }
 
-  private async getManagedPackagePaths(definition: ManagedNpmPackageDefinition, environment: DependencyManagementEnvironmentStatus): Promise<ManagedNpmPackagePaths> {
+  private async getManagedPackagePaths(
+    definition: ManagedNpmPackageDefinition,
+    environment: DependencyManagementEnvironmentStatus,
+    env?: NodeJS.ProcessEnv,
+  ): Promise<ManagedNpmPackagePaths> {
     const installPrefix = this.getManagedPackageInstallPrefix(definition, environment)
     const packageRoot = path.join(this.getNpmGlobalModulesRoot(installPrefix, environment.nodeVersion), ...definition.packageName.split('/').filter(Boolean))
     const executableName = getCommandExecutableName(this.platform, definition.binName)
@@ -309,6 +348,7 @@ export class DependencyManagementService {
         binName: definition.binName,
         platform: this.platform,
         staticExecutablePath,
+        env,
       }),
     }
   }
@@ -326,12 +366,24 @@ export class DependencyManagementService {
   }
 
   /**
-   * PATH audit (bundled OpenSpec and Skills): this environment inherits `PATH` unchanged and never prepends the managed
-   * npm bin directory, so a managed copy cannot precede the Server package's `bin/`. The managed npm bin is only used to
-   * locate executables (see `resolveManagedCliExecutablePath`), never to build a `PATH`.
+   * PATH audit (bundled OpenSpec and Skills): this environment never prepends the managed npm bin directory, so a
+   * managed copy cannot precede the Server package's `bin/`. The managed npm bin is only used to locate executables
+   * (see `resolveManagedCliExecutablePath`), never to build a `PATH`.
    */
-  private buildExternalCommandEnv(): NodeJS.ProcessEnv {
-    const env: NodeJS.ProcessEnv = { ...process.env }
+  private buildExternalCommandEnv(consoleEnv: Record<string, string> = {}): NodeJS.ProcessEnv {
+    const env: NodeJS.ProcessEnv = { ...consoleEnv, ...this.baseEnv }
+
+    if (this.platform !== 'win32') {
+      const mergedPath = mergeUnixPaths([
+        consoleEnv.PATH,
+        this.baseEnv.PATH,
+        path.join(this.homeDir, '.local', 'bin'),
+        ...(this.platform === 'darwin' ? ['/opt/homebrew/bin', '/usr/local/bin'] : []),
+      ])
+      if (mergedPath) {
+        env.PATH = mergedPath
+      }
+    }
 
     delete env.HAGICODE_PORTABLE_TOOLCHAIN_ROOT
     delete env.NODE
@@ -348,8 +400,20 @@ export class DependencyManagementService {
     return env
   }
 
-  private buildCommandEnv(nodeVersion?: string | null): NodeJS.ProcessEnv {
-    const env = this.buildExternalCommandEnv()
+  private async resolveExternalCommandEnv(): Promise<NodeJS.ProcessEnv> {
+    if (this.platform === 'win32') {
+      return this.buildExternalCommandEnv()
+    }
+
+    const consoleEnv = await this.loadConsoleEnv().catch((error) => {
+      log.warn('[DependencyManagementService] Failed to load console environment:', error)
+      return {}
+    })
+    return this.buildExternalCommandEnv(consoleEnv)
+  }
+
+  private buildCommandEnv(nodeVersion?: string | null, baseCommandEnv?: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+    const env = baseCommandEnv ? { ...baseCommandEnv } : this.buildExternalCommandEnv()
     env.npm_config_cache = this.getNpmCacheRoot(nodeVersion)
     return env
   }
@@ -359,8 +423,8 @@ export class DependencyManagementService {
   }
 
   private async detectExternalEnvironment(): Promise<DependencyManagementEnvironmentStatus> {
-    const commandEnv = this.buildExternalCommandEnv()
-    const inheritedNodeExecutable = process.env.npm_node_execpath?.trim() || 'node'
+    const commandEnv = await this.resolveExternalCommandEnv()
+    const inheritedNodeExecutable = this.baseEnv.npm_node_execpath?.trim() || 'node'
     const node = await this.detectExecutableVersion('node', inheritedNodeExecutable, ['--version'], commandEnv)
     const resolvedNodeExecutablePath = await this.resolveExternalNodeExecutablePath(commandEnv, inheritedNodeExecutable)
     const nodeVersion = node.version
@@ -523,7 +587,11 @@ export class DependencyManagementService {
     return this.runCommand(execution.command, execution.args, onOutput, env)
   }
 
-  private async detectPackageStatus(definition: ManagedNpmPackageDefinition, environment: DependencyManagementEnvironmentStatus): Promise<ManagedNpmPackageStatusSnapshot> {
+  private async detectPackageStatus(
+    definition: ManagedNpmPackageDefinition,
+    environment: DependencyManagementEnvironmentStatus,
+    providedCommandEnv?: NodeJS.ProcessEnv,
+  ): Promise<ManagedNpmPackageStatusSnapshot> {
     if (!definition.requirementsAvailable) {
       // Without metadata there is no package name to probe, so the row reports unknown rather than missing.
       return {
@@ -537,11 +605,13 @@ export class DependencyManagementService {
       }
     }
 
+    const commandEnv = providedCommandEnv ?? (await this.resolveExternalCommandEnv())
+
     if (definition.externalCli) {
-      return this.detectExternalCliStatus(definition, environment)
+      return this.detectExternalCliStatus(definition, environment, commandEnv)
     }
 
-    const { packageRoot, executablePath } = await this.getManagedPackagePaths(definition, environment)
+    const { packageRoot, executablePath } = await this.getManagedPackagePaths(definition, environment, commandEnv)
 
     try {
       const raw = await fs.readFile(path.join(packageRoot, 'package.json'), 'utf8')
@@ -560,7 +630,7 @@ export class DependencyManagementService {
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code
       if (code === 'ENOENT') {
-        const inventoryEntry = await this.detectInstalledPackageFromInventory(definition, environment)
+        const inventoryEntry = await this.detectInstalledPackageFromInventory(definition, environment, commandEnv)
         if (inventoryEntry) {
           return {
             id: definition.id,
@@ -571,6 +641,13 @@ export class DependencyManagementService {
             executablePath: this.existsSync(executablePath) ? executablePath : null,
             message: inventoryEntry.packageRoot ? `Installed package was resolved from npm inventory at ${inventoryEntry.packageRoot}` : 'Installed package was resolved from npm inventory',
           }
+        }
+
+        // Fall back to probing the binary on PATH so native installers (e.g. ~/.local/bin/claude)
+        // and differently-named npm packages providing the same bin (e.g. tokscale) are detected.
+        const nativeFallback = await this.detectExecutableFallbackStatus(definition, commandEnv)
+        if (nativeFallback) {
+          return nativeFallback
         }
 
         return {
@@ -595,8 +672,52 @@ export class DependencyManagementService {
     }
   }
 
-  private async detectExternalCliStatus(definition: ManagedNpmPackageDefinition, environment: DependencyManagementEnvironmentStatus): Promise<ManagedNpmPackageStatusSnapshot> {
-    const commandEnv = this.buildExternalCommandEnv()
+  private async detectExecutableFallbackStatus(definition: ManagedNpmPackageDefinition, commandEnv: NodeJS.ProcessEnv): Promise<ManagedNpmPackageStatusSnapshot | null> {
+    const executablePath = await this.findExecutableOnPath(definition.binName, commandEnv)
+    if (!executablePath) {
+      return null
+    }
+
+    try {
+      const result = await this.runCommand(executablePath, ['--version'], undefined, commandEnv)
+      if (result.exitCode !== 0) {
+        return {
+          id: definition.id,
+          definition,
+          status: 'unknown',
+          version: null,
+          packageRoot: '',
+          executablePath,
+          message: firstMeaningfulLine(result.stderr || result.stdout) ?? `${definition.displayName} version probe exited with code ${result.exitCode}.`,
+        }
+      }
+      return {
+        id: definition.id,
+        definition,
+        status: 'installed',
+        version: normalizeVersionOutput(result.stdout || result.stderr),
+        packageRoot: '',
+        executablePath,
+      }
+    } catch (error) {
+      return {
+        id: definition.id,
+        definition,
+        status: 'unknown',
+        version: null,
+        packageRoot: '',
+        executablePath,
+        message: error instanceof Error ? error.message : String(error),
+      }
+    }
+  }
+
+  private async detectExternalCliStatus(
+    definition: ManagedNpmPackageDefinition,
+    _environment: DependencyManagementEnvironmentStatus,
+    providedCommandEnv?: NodeJS.ProcessEnv,
+  ): Promise<ManagedNpmPackageStatusSnapshot> {
+    const commandEnv = providedCommandEnv ?? (await this.resolveExternalCommandEnv())
     const executablePath = await this.findExecutableOnPath(definition.binName, commandEnv)
     if (!executablePath) {
       return {
@@ -655,7 +776,11 @@ export class DependencyManagementService {
     )
   }
 
-  private async detectInstalledPackageFromInventory(definition: ManagedNpmPackageDefinition, environment: DependencyManagementEnvironmentStatus): Promise<InstalledPackageInventoryEntry | null> {
+  private async detectInstalledPackageFromInventory(
+    definition: ManagedNpmPackageDefinition,
+    environment: DependencyManagementEnvironmentStatus,
+    commandEnv?: NodeJS.ProcessEnv,
+  ): Promise<InstalledPackageInventoryEntry | null> {
     if (!environment.npmGlobalPrefix || !this.existsSync(environment.npmGlobalPrefix)) {
       return null
     }
@@ -664,7 +789,7 @@ export class DependencyManagementService {
       const result = await this.runNpmCommand(
         ['list', '-g', '--prefix', environment.npmGlobalPrefix, '--json', '--long', '--depth=0', definition.packageName],
         undefined,
-        this.buildCommandEnv(environment.nodeVersion),
+        this.buildCommandEnv(environment.nodeVersion, commandEnv),
       )
       const inventoryEntry = parseInstalledPackageInventoryEntry(result.stdout, definition.packageName)
       return inventoryEntry && (inventoryEntry.version || inventoryEntry.packageRoot) ? inventoryEntry : null

@@ -65,3 +65,21 @@ describe('HAGI CLI existing npm install', () => {
     assert.match(service, /existingNpmHagi,\n\s*bundledTools,\n\s*generatedAt/)
   })
 })
+
+describe('Unix login-shell environment and native CLI fallback', () => {
+  it('merges login-shell PATH, Finder fallback dirs, and ~/.local/bin without prepending managed npm bin', async () => {
+    const service = await fs.readFile(servicePath, 'utf8')
+
+    assert.match(service, /loadConsoleEnvironment/)
+    assert.match(service, /private async resolveExternalCommandEnv\(\)/)
+    assert.match(service, /path\.join\(this\.homeDir, '\.local', 'bin'\)/)
+    assert.match(service, /'\/opt\/homebrew\/bin', '\/usr\/local\/bin'/)
+  })
+
+  it('falls back to probing binName on PATH when npm package metadata is absent', async () => {
+    const service = await fs.readFile(servicePath, 'utf8')
+
+    assert.match(service, /const nativeFallback = await this\.detectExecutableFallbackStatus\(definition, commandEnv\)/)
+    assert.match(service, /private async detectExecutableFallbackStatus\(/)
+  })
+})

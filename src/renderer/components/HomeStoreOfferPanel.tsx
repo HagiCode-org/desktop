@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
 import { toast } from 'sonner'
@@ -68,10 +68,26 @@ export default function HomeStoreOfferPanel({ isWindowsStoreRuntime, compact = f
   const dispatch = useDispatch<AppDispatch>()
   const { navigateTo } = useNavigate()
   const previewDebug = useCommercePreviewDebug()
+  const [hostPlatform, setHostPlatform] = useState<string | null>(null)
   const subscriptionBridgeAvailable = typeof window.electronAPI.subscription?.getSnapshot === 'function'
   const turboEngineBridgeAvailable = typeof window.electronAPI.turboEngineLicense?.getSnapshot === 'function'
   const subscriptionState = useSelector((state: RootState) => selectSubscriptionState(state))
   const turboEngineState = useSelector((state: RootState) => selectTurboEngineLicenseState(state))
+
+  useEffect(() => {
+    let active = true
+    void window.electronAPI
+      .getPlatform?.()
+      .then((platform) => {
+        if (active) {
+          setHostPlatform(platform)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
 
   useLoadOnce(subscriptionBridgeAvailable && !subscriptionState.snapshot && !subscriptionState.isLoading, () => {
     void dispatch(loadSubscriptionSnapshot())
@@ -214,7 +230,7 @@ export default function HomeStoreOfferPanel({ isWindowsStoreRuntime, compact = f
           </div>
         </div>
 
-        {!effectiveWindowsStoreRuntime ? (
+        {!effectiveWindowsStoreRuntime && hostPlatform === 'win32' ? (
           <div className="commerce-premium-panel mt-5 flex flex-col gap-3 rounded-2xl p-4">
             <Button
               type="button"
