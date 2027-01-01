@@ -89,7 +89,7 @@
     "test:registry": "node --test scripts/check-registry-neutrality.node-test.mjs"
   },
   "dependencies": {
-    "@hagicode/hagilight-core": "0.39.0",
+    "@hagicode/hagilight-core": "0.40.2",
     "adm-zip": "^0.5.17",
     "electron-log": "^5.4.4",
     "electron-store": "^11.0.2",
@@ -118,7 +118,7 @@
     "@electron/asar": "^3.4.1",
     "@electron/fuses": "^1.8.0",
     "@fontsource-variable/jetbrains-mono": "^5.2.8",
-    "@hagicode/hagi18n": "^0.3.4",
+    "@hagicode/hagi18n": "^0.3.5",
     "@hagicode/ui": "0.19.0",
     "@rabbitholesyndrome/electron-forge-maker-portable": "^0.2.0",
     "@reduxjs/toolkit": "^2.12.0",
